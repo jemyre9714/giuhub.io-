@@ -483,123 +483,95 @@ function renderAvatarTag(key, cls = '', alt = '') {
   return `<img src="${a.fb}" data-local="${a.local}" class="${cls}" alt="${alt}">`;
 }
 
-// Web Audio API 音效與「異議あり！／待った！」喊聲引擎
+// Original Web Audio cues. Silent until the player enables them.
 class SoundFX {
   constructor() {
     this.ctx = null;
-    this.muted = false;
-  }
-  init() {
-    if (!this.ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) this.ctx = new AC();
+    this.output = null;
+    this.muted = true;
+    try {
+      this.muted = window.localStorage.getItem('watermelon-court-sound') !== 'on';
+    } catch {
+      // Private browsing or a disabled storage API can still use the session toggle.
     }
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
   }
+
+  init() {
+    if (this.muted) return false;
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return false;
+    try {
+      if (!this.ctx) {
+        this.ctx = new Audio();
+        this.output = this.ctx.createGain();
+        this.output.gain.value = 1;
+        this.output.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   toggleMute() {
     this.muted = !this.muted;
-    if (this.muted && window.speechSynthesis) window.speechSynthesis.cancel();
-    return this.muted;
-  }
-  blip(freq = 560) {
-    if (this.muted) return;
-    this.init();
-    if (!this.ctx) return;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-    gain.gain.setValueAtTime(0.025, this.ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-    osc.start();
-    osc.stop(this.ctx.currentTime + 0.04);
-  }
-  gavel() {
-    if (this.muted) return;
-    this.init();
-    if (!this.ctx) return;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(160, this.ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(38, this.ctx.currentTime + 0.22);
-    gain.gain.setValueAtTime(0.35, this.ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.25);
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-    osc.start();
-    osc.stop(this.ctx.currentTime + 0.25);
-  }
-  speakShout(jaText, zhFallback, pitch = 1.05, rate = 1.15) {
-    if (this.muted || !('speechSynthesis' in window)) return;
     try {
-      window.speechSynthesis.cancel();
-      const voices = window.speechSynthesis.getVoices();
-      const jaVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('ja'));
-      const zhVoice = voices.find(v => v.lang && (v.lang.toLowerCase().includes('zh-tw') || v.lang.toLowerCase().includes('zh')));
-      const utter = new SpeechSynthesisUtterance(jaVoice ? jaText : zhFallback);
-      if (jaVoice) {
-        utter.voice = jaVoice;
-        utter.lang = 'ja-JP';
-      } else if (zhVoice) {
-        utter.voice = zhVoice;
-        utter.lang = 'zh-TW';
-      }
-      utter.pitch = pitch;
-      utter.rate = rate;
-      utter.volume = 1.0;
-      window.speechSynthesis.speak(utter);
-    } catch (e) {}
-  }
-  objection(role = 'melon') {
-    if (this.muted) return;
-    this.init();
-    this.gavel();
-    if (this.ctx) {
-      const now = this.ctx.currentTime;
-      [220, 277.18, 329.63, 440, 554.37].forEach((freq, idx) => {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = idx % 2 === 0 ? 'sawtooth' : 'square';
-        osc.frequency.setValueAtTime(freq, now);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.04, now + 0.35);
-        gain.gain.setValueAtTime(0.07, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.38);
-      });
+      window.localStorage.setItem('watermelon-court-sound', this.muted ? 'off' : 'on');
+    } catch {
+      // The in-memory setting is sufficient for this session.
     }
-    const pitch = role === 'water' ? 0.85 : 1.15;
-    this.speakShout('いぎあり！', '異議！', pitch, 1.18);
+    if (this.output) this.output.gain.setValueAtTime(this.muted ? 0 : 1, this.ctx.currentTime);
+    if (!this.muted) this.blip(480);
   }
+
+  note(type, frequency, duration, level, slideTo = frequency, delay = 0) {
+    if (!this.init()) return;
+    const time = this.ctx.currentTime + delay;
+    const end = time + duration;
+    const oscillator = this.ctx.createOscillator();
+    const envelope = this.ctx.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, time);
+    oscillator.frequency.exponentialRampToValueAtTime(slideTo, end);
+    envelope.gain.setValueAtTime(0.001, time);
+    envelope.gain.linearRampToValueAtTime(level, time + 0.005);
+    envelope.gain.exponentialRampToValueAtTime(0.001, end);
+    oscillator.connect(envelope);
+    envelope.connect(this.output);
+    oscillator.onended = () => {
+      oscillator.disconnect();
+      envelope.disconnect();
+    };
+    oscillator.start(time);
+    oscillator.stop(end);
+  }
+
+  blip(frequency = 560) {
+    this.note('sine', frequency, 0.05, 0.04);
+  }
+
+  gavel() {
+    this.note('triangle', 178, 0.095, 0.15, 59);
+    this.note('sine', 470, 0.028, 0.035, 210);
+  }
+
+  objection(role = 'melon') {
+    const pitch = role === 'water' ? 260 : 330;
+    this.note('triangle', 170, 0.10, 0.12, 66);
+    this.note('triangle', pitch, 0.08, 0.085, pitch * 1.04, 0.027);
+    this.note('triangle', pitch * 1.5, 0.12, 0.065, pitch * 1.4, 0.105);
+  }
+
   holdIt(role = 'melon') {
-    if (this.muted) return;
-    this.init();
-    this.gavel();
-    const pitch = role === 'water' ? 0.88 : 1.15;
-    this.speakShout('まった！', '等等！', pitch, 1.15);
+    const pitch = role === 'water' ? 400 : 480;
+    this.note('triangle', pitch, 0.071, 0.07, pitch * 1.18);
+    this.note('sine', pitch * 1.24, 0.064, 0.045, pitch, 0.055);
   }
+
   penalty() {
-    if (this.muted) return;
-    this.init();
-    this.gavel();
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(140, now);
-    osc.frequency.linearRampToValueAtTime(65, now + 0.35);
-    gain.gain.setValueAtTime(0.22, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.36);
+    this.note('triangle', 165, 0.16, 0.085, 82);
+    this.note('sine', 105, 0.10, 0.045, 64, 0.055);
   }
 }
 const sfx = new SoundFX();
@@ -1329,14 +1301,14 @@ class View {
   }
 
   renderHeader(m) {
-    const muteLabel = sfx.muted ? '🔇 SFX OFF' : '🔊 SFX ON';
+    const muteLabel = sfx.muted ? '🔇 音效關閉' : '🔊 音效開啟';
     return `
       <div class="cps2-bar">
         <div class="text-cyan-400">西瓜寮裁判所</div>
         ${m.role ? '<button class="arcade-secondary" onclick="window.openCaseChronicle()">歷審檔案</button>' : ''}
         <div class="flex items-center gap-2">
           ${m.role && m.role !== 'select' ? `<button onclick="window.openRecord()" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded border border-blue-300 cursor-pointer">📁 法庭紀錄</button>` : ''}
-          <button onclick="window.toggleMute()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-600 cursor-pointer">${muteLabel}</button>
+          <button onclick="window.toggleMute()" aria-pressed="${!sfx.muted}" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-600 cursor-pointer">${muteLabel}</button>
           <button onclick="location.reload()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-600 cursor-pointer">🏠 TITLE</button>
         </div>
       </div>
