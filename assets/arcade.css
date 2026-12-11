@@ -35,9 +35,7 @@
 .lineup {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  min-height: 140px;
-  height: clamp(140px, 31vw, 320px);
-  gap: 4px;
+  gap: 3px;
   position: relative;
   overflow: hidden;
   border-block: 3px solid #f4b34d;
@@ -49,39 +47,35 @@
   position: relative;
   overflow: hidden;
   margin: 0;
-  background: linear-gradient(120deg, #632019, #130a18 68%);
-  animation: lineup-enter .65s steps(8, end) both;
-  animation-delay: calc(var(--slot) * 95ms);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-content: start;
+  background: #1d0f14;
+  animation: lineup-enter .55s steps(7, end) both;
+  animation-delay: calc(var(--slot) * 110ms);
 }
 
-.lineup-card:nth-child(odd) {
-  background: linear-gradient(135deg, #145d63, #121025 70%);
-}
-
-.lineup-card img {
-  position: absolute;
-  width: 165%;
-  max-width: none;
-  height: 100%;
-  left: -32.5%;
-  bottom: 10%;
-  object-fit: contain;
-  object-position: center bottom;
-  image-rendering: pixelated;
-  filter: drop-shadow(4px 3px #06020a) contrast(1.17) saturate(.8);
-  animation: portrait-push 1.55s steps(9, end) both;
-  animation-delay: calc(.4s + var(--slot) * 185ms);
+.lineup-portrait {
+  aspect-ratio: 3 / 5;
+  background: #1d0f14 url("manga-lineup.webp") calc(var(--slot) * 25%) center / 500% 100% no-repeat;
+  transform-origin: center 42%;
+  animation: portrait-push 1.15s steps(7, end) both;
+  animation-delay: calc(.28s + var(--slot) * 155ms);
 }
 
 .lineup-card figcaption {
-  position: absolute;
-  inset: auto 0 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 3.2em;
   background: #090711;
   border-top: 2px solid #945837;
   color: #ffe1a2;
-  padding: 6px 2px;
+  padding: 4px 2px;
   font-weight: 900;
-  font-size: clamp(10px, 2vw, 16px);
+  font-size: clamp(10px, 1.8vw, 16px);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 @keyframes lineup-enter {
@@ -90,8 +84,9 @@
 }
 
 @keyframes portrait-push {
-  from { transform: translateY(6%) scale(.96); }
-  38%, to { transform: translateY(12%) scale(1.18); }
+  0%, 16% { transform: scale(1); }
+  67%, 86% { transform: scale(1.14); }
+  to { transform: scale(1.06); }
 }
 
 .attract-actions {
@@ -201,3 +196,54 @@
   .cps2-bar { flex-wrap: wrap; gap: 6px; }
   .cps2-bar .arcade-secondary { padding: 3px 7px; }
 }
+
+.ruling-select { margin-top: 24px; }
+.ruling-select h3, .ruling-play h3 {
+  color: #ffe1a2;
+  font-size: 1.2rem;
+  font-weight: 900;
+  margin-bottom: 10px;
+}
+
+.ruling-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 10px;
+}
+
+.ruling-entry {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  text-align: left;
+  background: #241a2a;
+  color: #fff1da;
+  border: 1px solid #915b45;
+  cursor: pointer;
+}
+
+.ruling-entry:hover, .ruling-entry:focus-visible {
+  border-color: #ffc469;
+  background: #442634;
+}
+
+.ruling-entry span, .ruling-entry small, .ruling-play header p {
+  font-size: .82rem;
+  color: #e5bd8b;
+}
+
+.ruling-play {
+  padding: clamp(14px, 4vw, 32px);
+  min-height: 350px;
+  background: linear-gradient(90deg, #0b0914ee, #1a1023ed), url("courtroom.webp") center / cover;
+}
+.ruling-play header {
+  border-left: 4px solid #ec9f55;
+  padding-left: 12px;
+  margin-bottom: 18px;
+}
+.ruling-play header span { color: #82d7d3; font-weight: 800; }
+.ruling-play h2 { font-size: clamp(20px, 4vw, 34px); font-weight: 900; color: #ffc875; }
+.ruling-play p { margin-bottom: 12px; line-height: 1.6; }
+.ruling-play .river-stage { margin: 0 0 14px; }
+.ruling-feedback { border-left: 4px solid #cf9464; padding: 8px 10px; background: #281d30; }
