@@ -3,7 +3,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>西瓜寮裁判所：THE WEIGHT OF JUSTICE</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -385,7 +385,115 @@
       20%, 60% { transform: translateX(-12px); }
       40%, 80% { transform: translateX(12px); }
     }
-  </style>
+  
+/* V2: preserve original arcade assets, quieter editorial courtroom styling */
+:root{--gold:#e8bd70;--red:#ff627b;--green:#58d6a2;--blue:#8dcfff}
+body{padding:clamp(8px,2vw,24px);background:#0b111c radial-gradient(ellipse at top,#253043 0%,#0b111c 58%);background-attachment:fixed}
+body::after{opacity:.16}
+#app-frame{max-width:1140px;border:1px solid #3e4b60;border-radius:18px;background:#101827;box-shadow:0 20px 70px #0009}
+.cps2-bar{padding:10px 14px;flex-wrap:wrap;gap:8px;font-size:11px;letter-spacing:.6px}
+.cps2-bar>div:last-child{flex-wrap:wrap}
+.arcade-cover{background:radial-gradient(ellipse at 50% 50%,#263349,#101827 70%);padding:36px 12px 48px}
+.arcade-main-title{letter-spacing:clamp(1px,1vw,6px);filter:drop-shadow(2px 4px 0 #0008)}
+.v2-status{padding:12px 16px;border-bottom:1px solid #38465b;background:#172131;display:grid;grid-template-columns:1fr auto;gap:8px;color:#e8edf6;font-size:13px}
+.v2-status small,.v2-summary span{color:#aab8cc;letter-spacing:1px;font-size:10px;font-weight:800}
+.v2-status strong{display:block;color:#f3d39b;font-size:15px}
+.v2-progress{height:5px;background:#303e53;border-radius:8px;overflow:hidden;grid-column:1/-1}
+.v2-progress i{display:block;height:100%;background:#e8bd70;border-radius:8px;transition:width .25s}
+.v2-btn{border:1px solid #66768b;background:#233145;color:#f6e6c7;padding:9px 14px;border-radius:8px;font-weight:800;cursor:pointer}
+.v2-btn:hover{background:#35465d}
+.v2-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.v2-hint,.v2-notes,.v2-summary{background:#172538;border:1px solid #455c75;padding:13px 16px;margin:12px 0;border-radius:10px;line-height:1.65;font-size:14px}
+.v2-hint summary,.v2-summary summary{cursor:pointer;color:#e8bd70;font-weight:700}
+.v2-hint p,.v2-notes p,.v2-summary p{margin:8px 0;color:#d2dfed}
+.v2-summary strong{display:block;font-size:30px;color:#e8bd70}
+.v2-summary details{border-top:1px solid #455c75;padding:8px 0}
+.v2-resume{text-align:center;padding:16px;background:#172131;color:#e8edf6}
+.v2-resume p{margin:6px 0 12px}
+button:focus-visible,summary:focus-visible,[role=button]:focus-visible{outline:3px solid #e8bd70;outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){.v2-status{padding:10px;grid-template-columns:1fr}.v2-status .v2-actions{grid-column:1}.cps2-bar button{min-height:36px}.arcade-cover{padding:24px 8px}.v2-btn{min-height:40px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+/* V3 ARCADE COURT — original user character artwork, custom scenery */
+:root{--gold:#ffe160;--green:#59f3ae;--red:#ff6472;--blue:#63cfff}
+body{background:radial-gradient(ellipse at 50% -10%,#273c63,#080d1b 68%);padding:clamp(6px,1.6vw,20px)}
+body::after{opacity:.2}
+#app-frame{max-width:1180px;border:3px solid #364e71;border-radius:8px;box-shadow:0 0 0 4px #070c17,0 0 0 6px #657c98,0 20px 90px #000b;background:#0a1424}
+.cps2-bar{background:linear-gradient(#223b61,#0c182c);border-bottom:3px solid #81bbde;letter-spacing:.7px}
+.v2-status{background:#0f2038;border-bottom:1px solid #547594}
+.v2-progress i{background:linear-gradient(90deg,#29b2e5,#fee665)}
+.arcade-cover{background:repeating-linear-gradient(0deg,#0000 0 3px,#0002 3px 4px),repeating-conic-gradient(from -10deg at 50% 49%,#f6bb2120 0 10deg,#0000 10deg 22deg),radial-gradient(ellipse at 50% 52%,#442b1d 0,#152d4e 55%,#080d1a 90%);border-bottom:4px solid #e0b04e}
+.arcade-main-title{font-style:italic;font-size:clamp(36px,8vw,84px);filter:drop-shadow(3px 4px 0 #6e1622) drop-shadow(6px 8px 0 #02040a);letter-spacing:2px}
+.arcade-cover img,.v3-pixel{image-rendering:pixelated}
+.role-card-pro{background:linear-gradient(160deg,#263d62,#0b182b 65%);border-radius:4px;box-shadow:inset 0 0 0 2px #15253c,0 4px 0 #03060b;transition:transform .15s}
+.role-card-pro:hover{transform:translateY(-4px)}
+.v3-court{position:relative;width:100%;aspect-ratio:16/8.2;min-height:260px;overflow:hidden;isolation:isolate;border:3px solid #deb064;background:#301a17;box-shadow:inset 0 0 0 2px #25130f,0 5px 0 #02060b}
+.v3-set{position:absolute;inset:0;z-index:0;background:linear-gradient(0deg,#49281d 0 18%,#1a131a 18% 21%,transparent 21%),repeating-linear-gradient(90deg,#4a3027 0 4%,#7c4e37 4% 5%,#3b251e 5% 13%,#80553b 13% 14%,#39241d 14% 20%)}
+.v3-set:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 18%,#f6c27a38,#0000 48%,#05070f85 95%);pointer-events:none}
+.v3-architecture{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.v3-caption{position:absolute;left:10px;top:9px;z-index:12;background:#061322e8;border-left:4px solid #f7d060;padding:6px 11px;color:#f4dc99;font-size:clamp(9px,1.4vw,13px);font-weight:900;letter-spacing:1px}
+.v3-camera{position:absolute;right:10px;top:9px;z-index:15;background:#10233bea;color:#d1f1ff;border:1px solid #83bfd9;padding:5px 10px;font-size:12px;cursor:pointer}
+.v3-bench{position:absolute;bottom:0;left:0;right:0;height:19%;z-index:5;border-top:7px solid #e0ab60;background:linear-gradient(#97613a 0 8%,#3b211b 8% 14%,#82512e 14% 20%,#4f291e 20% 82%,#28151a 82%);box-shadow:0 -4px 0 #2e1715,0 -6px 0 #916444}
+.v3-bench:after{content:"";position:absolute;inset:25% 6% 25%;border:3px double #bd8956;background:repeating-linear-gradient(90deg,#603820 0 29%,#91613b 29% 30%,#4b281e 30% 33%)}
+.v3-cast{position:absolute;z-index:3;bottom:16%;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%}
+.v3-cast img{width:100%;height:100%;object-fit:contain;object-position:bottom;image-rendering:pixelated;filter:drop-shadow(4px 5px 0 #100b1488)}
+.v3-cast.v3-active{animation:v3-enter .28s steps(5,end) both}
+.v3-cast.v3-active img{filter:drop-shadow(0 0 9px #ffe1a888)}
+@keyframes v3-enter{from{opacity:.55;transform:translateY(9px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.v3-wide .v3-melon{left:4%;width:27%;height:55%;bottom:9%}
+.v3-wide .v3-water{right:4%;width:27%;height:55%;bottom:9%}
+.v3-wide .v3-judges{position:absolute;z-index:3;display:flex;align-items:flex-end;justify-content:center;gap:2%;width:44%;height:43%;left:28%;bottom:41%}
+.v3-judges img{width:31%;height:90%;object-fit:contain;object-position:bottom;image-rendering:pixelated}
+.v3-judges img:nth-child(2){width:38%;height:100%}
+.v3-wide .v3-centerbench{position:absolute;z-index:4;left:25%;right:25%;bottom:39%;height:9%;background:linear-gradient(#d39c58 0 12%,#6b3925 12% 90%,#2a1714 90%);border:2px solid #b48145}
+.v3-wide .v3-bench{height:12%;left:0;right:0}
+.v3-bailiff{position:absolute;left:2%;top:25%;width:10%;height:27%;z-index:2}
+.v3-bailiff img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.v3-close .v3-cast{width:68%;height:91%;left:16%;bottom:15%}
+.v3-close.v3-melon-shot .v3-cast{left:2%;width:75%}
+.v3-close.v3-water-shot .v3-cast{left:23%;width:75%}
+.v3-close .v3-judges{position:absolute;z-index:3;left:12%;right:12%;bottom:16%;height:75%;display:flex;gap:1%;align-items:flex-end;justify-content:center}
+.v3-close .v3-judges img{width:29%;height:78%}
+.v3-close .v3-judges img:nth-child(2){width:40%;height:100%}
+.v3-location{position:absolute;z-index:7;right:3%;bottom:4%;color:#ffe7a9;font-size:12px;letter-spacing:1px;font-weight:900;text-shadow:2px 2px #160c09}
+.v3-spot{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,#0d132a90,transparent 45%,#0d132a75)}
+.v3-dialogue{position:relative;background:linear-gradient(#132b45,#091522);border:3px solid #a1c5df;border-radius:4px;box-shadow:inset 0 0 0 2px #071322,0 4px 0 #02060c;margin-top:17px;padding:22px 18px 18px;min-height:106px}
+.v3-dialogue .v3-name{position:absolute;top:-13px;left:14px;padding:4px 14px;background:#f3d15f;color:#121720;font-weight:900;border:2px solid #091422;transform:skew(-8deg);font-size:13px}
+.v3-dialogue[data-tone=green] .v3-name{background:#65dcb2}
+.v3-dialogue[data-tone=red] .v3-name{background:#b32444;color:white}
+.v3-dialogue[data-tone=blue] .v3-name{background:#6bc5f6}
+.v3-words{font-size:clamp(15px,2vw,20px);font-weight:700;white-space:pre-wrap;line-height:1.8;color:#f6f5ed}
+.v3-dialogue:after{content:"▼";position:absolute;right:11px;bottom:4px;color:#f8d66a;font-size:10px;animation:v3-blink 1.4s steps(1) infinite}
+@keyframes v3-blink{50%{opacity:.2}}
+.v3-overlay{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:12px;background:#030814e8;backdrop-filter:blur(4px)}
+.v3-window{width:min(980px,100%);max-height:92dvh;overflow:auto;background:#0c1b30;border:3px solid #d6aa59;box-shadow:0 0 0 4px #14263c,0 10px 60px #000;padding:clamp(12px,2vw,22px);color:#e9eef4}
+.v3-window h2{color:#ffe07c;font-size:clamp(20px,3vw,30px);font-weight:900;margin:6px 0 10px}
+.v3-menu{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.v3-menu button,.v3-menu-btn{background:#173252;border:1px solid #8ba9c9;color:#e7f3ff;padding:8px 12px;font-weight:800;cursor:pointer;border-radius:2px}
+.v3-menu button:hover,.v3-menu-btn:hover{background:#2f537a}
+.v3-menu button[aria-pressed=true]{color:#151a22;background:#ffda70;border-color:#fff0b5}
+.v3-archive-row{display:grid;grid-template-columns:100px 1fr;gap:12px;align-items:start;border-top:1px solid #3c5270;padding:13px 0}
+.v3-archive-row time{font-size:12px;color:#a8c4df;font-weight:900}
+.v3-archive-row b{color:#f5d17c}
+.v3-archive-row p{color:#d6e1ef;font-size:14px;line-height:1.6}
+.v3-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:10px}
+.v3-gallery figure{margin:0;background:#15283f;border:1px solid #405a77;padding:8px;overflow:hidden;text-align:center}
+.v3-gallery img{height:120px;width:100%;object-fit:contain;background:#f2f2ef;image-rendering:pixelated}
+.v3-gallery figcaption{font-size:12px;margin-top:6px}
+.v3-archive-note{margin:10px 0;color:#bbcde0;font-size:13px;line-height:1.65}
+.v3-flashback{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;padding:20px;background:linear-gradient(#203d50,#111f2b);border:3px solid #be9a62}
+.v3-flashback img{width:100%;height:clamp(140px,23vw,260px);object-fit:contain}
+.v3-flashback h3{color:#ffde83;font-size:22px;font-weight:900}
+.v3-flashback p{color:#e2eaf0;line-height:1.7}
+.v3-press-portrait{height:clamp(140px,30vh,330px)!important;width:min(72vw,460px)!important;margin-bottom:-14px!important}
+.v3-press-portrait img{image-rendering:pixelated;object-position:bottom}
+.v3-dramatic-bg{background:repeating-conic-gradient(from 15deg at 50% 65%,#122644e8 0 9deg,#070d1be8 9deg 18deg)!important}
+@media(max-width:600px){.v3-court{min-height:200px;aspect-ratio:16/10}.v3-caption,.v3-camera{font-size:10px;padding:4px 6px}.v3-bench{border-top-width:4px}.v3-archive-row{grid-template-columns:1fr;gap:3px}.v3-dialogue{padding:20px 12px 14px}.v3-words{font-size:15px}.v3-flashback{grid-template-columns:1fr}.v3-location{font-size:10px}.v3-close .v3-cast{height:83%;bottom:15%}}
+@media(prefers-reduced-motion:reduce){.v3-active,.v3-dialogue:after{animation:none!important}}
+
+</style>
 </head>
 <body>
 
@@ -396,7 +504,7 @@
 <div id="victory-overlay">
   <div id="victory-title" class="text-5xl sm:text-7xl font-black italic text-yellow-400 mb-6" style="text-shadow: 6px 6px 0 #991b1b, 12px 12px 0 #000;">勝訴！</div>
   <div id="victory-sub" class="text-lg sm:text-2xl font-bold text-white max-w-2xl leading-relaxed mb-8">水利局應給付西瓜寮 1 億 2,722 萬 2,777 元</div>
-  <button onclick="location.reload()" class="px-8 py-3 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-lg rounded-lg border-2 border-white shadow-xl cursor-pointer">返回標題畫面</button>
+  <button onclick="window.returnTitle()" class="px-8 py-3 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-lg rounded-lg border-2 border-white shadow-xl cursor-pointer">返回標題畫面</button>
 </div>
 
 <!-- 向量圖示庫 -->
@@ -582,7 +690,7 @@ const sfx = new SoundFX();
 const ALL_EVIDENCE = {
   e_prep: {
     id: 'e_prep',
-    name: '準備書(一)狀',
+    name: '準備書(二)狀',
     category: '訴訟程序書證',
     origin: '108年2月19日被上訴人書狀',
     desc: '水利局直到108年2月19日更三審審理中才首度提出「依招標須知第8條終止契約」抗辯，屬民事訴訟法第447條禁止之二審新攻擊防禦方法。',
@@ -865,13 +973,13 @@ const SCENES_MELON = [
         text: '審判長，我方在108年2月19日所提準備書狀中，主張依招標須知第8條終止本件土石標售契約！',
         pressQ: '等一下！現在已經是「更三審」程序了，你們是什麼時候才第一次提出終止契約主張的？',
         pressA: '唔……雖然是在108年2月19日更三審才提出，但因為涉及第三人權益與河防安全，不許提出對我方顯失公平！',
-        contradictionHint: '【破綻】一審就委任專業律師，卻拖到更三審才突襲提出新抗辯！快提出《準備書(一)狀》指證違反民訴法第447條！'
+        contradictionHint: '【破綻】一審就委任專業律師，卻拖到更三審才突襲提出新抗辯！快提出《準備書(二)狀》指證違反民訴法第447條！'
       },
       {
         text: '況且招標須知第8條明定，機關因政策需要或河防安全未能辦理時得終止契約，這完全是合法行使終止權！',
         pressQ: '招標須知第8條說的是「河防安全未能辦理」，跟本件砂石早被檢察官扣押後拿來標售有什麼關係？',
         pressA: '這……如果土石是漢臨公司的，標售就違法侵害第三人權益，這也算政策需要吧……',
-        contradictionHint: '【破綻】連要件都套不上去，而且程序上早已逾時提出！出示《準備書(一)狀》徹底擊破！'
+        contradictionHint: '【破綻】連要件都套不上去，而且程序上早已逾時提出！出示《準備書(二)狀》徹底擊破！'
       }
     ],
     hint: '對造直到更三審才突襲提出「終止契約」。可先點擊「✋ 威懾」逼出時間點破綻，再出示書證反擊！',
@@ -1183,7 +1291,7 @@ class Model {
 
   pressStatement() {
     const s = this.cur;
-    if (!s || !s.statements) return;
+    if (!s || !s.statements || this.res?.ok || this.res?.rev === "GameOver" || this.gameover || this.bailiffAnim) return;
     const st = s.statements[this.statementIdx];
     const key = `${this.i}_${this.statementIdx}`;
     const isFirstPress = !this.pressedSet.has(key);
@@ -1245,7 +1353,7 @@ class Model {
   pick(id) {
     const s = this.cur;
     const ev = ALL_EVIDENCE[id];
-    if (!ev) return;
+    if (!ev || s?.type !== "trial" || this.res?.ok || this.res?.rev === "GameOver" || this.gameover || this.bailiffAnim || this.recordReadOnly) return;
     this.trustChange = null;
     this.bag = false;
 
@@ -1334,7 +1442,7 @@ class Model {
         this.trustChange = '舉證失誤 -10%';
         this.trustChangeColor = 'var(--red)';
       }
-      if (this.lives <= 0) {
+      if (this.lives <= 0 || (this.role === "melon" ? this.trustMelon : this.trustWater) <= 0) {
         this.res = { ok: false, rev: 'GameOver' };
         this.bailiffAnim = true;
         setTimeout(() => {
@@ -1384,14 +1492,16 @@ class Model {
   }
 
   setCalcInput(type, val) {
-    this.calcInput[type] = val;
+    if (Object.hasOwn(this.calcInput, type)) this.calcInput[type] = String(val).replace(/[^0-9.,]/g, "").slice(0, 24);
   }
 
   submitCalc() {
     const ans = this.cur.answer;
-    const userQty = parseFloat(this.calcInput.qty.replace(/,/g, ''));
-    const userPrice = parseFloat(this.calcInput.price.replace(/,/g, ''));
-    const userCost = parseFloat(this.calcInput.cost.replace(/,/g, ''));
+    const numeric = value => /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(value.trim()) ? Number(value.replace(/,/g, "")) : NaN;
+    if (this.cur?.type !== "calc" || this.res) return;
+    const userQty = numeric(this.calcInput.qty);
+    const userPrice = numeric(this.calcInput.price);
+    const userCost = numeric(this.calcInput.cost);
     const isCorrect = userQty === ans.qty && userPrice === ans.price && userCost === ans.cost;
     sfx.gavel();
     if (isCorrect) {
@@ -1434,12 +1544,13 @@ class View {
     const muteLabel = sfx.muted ? '🔇 SFX OFF' : '🔊 SFX ON';
     return `
       <div class="cps2-bar">
-        <div class="text-cyan-400">CAPCOM CPS-2 // 107重上更三17</div>
+        <div class="text-cyan-400">西瓜寮裁判所 // 107重上更三17</div>
         <div class="hidden sm:block text-amber-300">CREDIT 01 / FREE PLAY</div>
         <div class="flex items-center gap-2">
+          <button class="v3-menu-btn" onclick="window.v3Theater('wide')">場景</button><button class="v3-menu-btn" onclick="window.v3Theater('history')">裁判歷程</button>
           ${m.role && m.role !== 'select' ? `<button onclick="window.openRecord()" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded border border-blue-300 cursor-pointer">📁 法庭紀錄</button>` : ''}
           <button onclick="window.toggleMute()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-600 cursor-pointer">${muteLabel}</button>
-          <button onclick="location.reload()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-600 cursor-pointer">🏠 TITLE</button>
+          <button onclick="window.returnTitle()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-600 cursor-pointer">🏠 TITLE</button>
         </div>
       </div>
     `;
@@ -1503,78 +1614,14 @@ class View {
   }
 
   renderCourt(m, activeSpeaker) {
-    const isJudge = activeSpeaker === '審判長' || activeSpeaker === '旁白';
-    const isMelon = activeSpeaker === '上訴人西瓜寮訴訟代理人';
-    const isWater = activeSpeaker === '被上訴人水利局訴訟代理人';
-    const shockClass = m.bailiffShock ? 'bailiff-shock' : '';
-    const dangerClass = m.isDanger ? 'danger' : '';
-    const baldClass = m.effect === 'wig_fall' ? 'grayscale contrast-125' : '';
-    const deskLeft = m.deskItem && m.deskItem.side === 'left' ? m.deskItem.icon : '';
-    const deskRight = m.deskItem && m.deskItem.side === 'right' ? m.deskItem.icon : '';
-
-    return `
-      ${this.renderTopBar(m)}
-      <div class="p-3 sm:p-4">
-        <div class="courtroom-stage ${dangerClass}">
-          ${this.renderEffects(m)}
-          <div class="judge-bench">
-            <div class="flex items-end gap-3 sm:gap-8">
-              ${renderAvatarTag('judge_left', `w-12 h-12 sm:w-16 sm:h-16 object-contain opacity-80 ${isJudge ? 'speaking-anim' : ''}`, '左陪席')}
-              ${renderAvatarTag('judge', `w-16 h-16 sm:w-24 sm:h-24 object-contain ${isJudge ? 'speaking-anim drop-shadow-[0_0_16px_rgba(250,204,21,0.9)]' : ''} ${baldClass}`, '審判長')}
-              ${renderAvatarTag('judge_right', `w-12 h-12 sm:w-16 sm:h-16 object-contain opacity-80 ${isJudge ? 'speaking-anim' : ''}`, '右陪席')}
-            </div>
-            <div class="absolute left-2 bottom-1 flex flex-col items-center ${shockClass}">
-              ${renderAvatarTag('bailiff', 'w-10 h-10 sm:w-14 sm:h-14 object-contain', '法警')}
-              <span class="text-[10px] bg-black/80 text-yellow-400 px-1.5 rounded font-bold">法警</span>
-            </div>
-            <div class="absolute right-2 bottom-1 flex flex-col items-center ${shockClass}">
-              ${renderAvatarTag('bailiff', 'w-10 h-10 sm:w-14 sm:h-14 object-contain', '法警')}
-              <span class="text-[10px] bg-black/80 text-yellow-400 px-1.5 rounded font-bold">法警</span>
-            </div>
-          </div>
-
-          <div class="relative z-10 flex justify-between items-end px-3 sm:px-8 pb-3 h-[58%]">
-            <div class="w-[45%] flex flex-col items-center relative">
-              ${renderAvatarTag('melon', `w-20 h-20 sm:w-28 sm:h-28 object-contain transition-transform ${isMelon ? 'speaking-anim drop-shadow-[0_0_16px_rgba(0,255,102,0.85)]' : ''}`, '西瓜寮代理人')}
-              <div class="px-2.5 py-1 bg-slate-950/90 border-2 border-emerald-400 text-emerald-300 text-[11px] sm:text-xs font-black text-center leading-tight rounded mb-1">
-                上訴人<br>西瓜寮訴訟代理人
-              </div>
-              <div class="wooden-bench"></div>
-              ${deskLeft ? `<div class="absolute bottom-9 text-4xl animate-bounce">${deskLeft}</div>` : ''}
-            </div>
-
-            <div class="w-[45%] flex flex-col items-center relative">
-              ${renderAvatarTag('water', `w-20 h-20 sm:w-28 sm:h-28 object-contain transition-transform ${isWater ? 'speaking-anim drop-shadow-[0_0_16px_rgba(255,0,51,0.85)]' : ''}`, '水利局代理人')}
-              <div class="px-2.5 py-1 bg-slate-950/90 border-2 border-rose-500 text-rose-300 text-[11px] sm:text-xs font-black text-center leading-tight rounded mb-1">
-                被上訴人<br>水利局訴訟代理人
-              </div>
-              <div class="wooden-bench"></div>
-              ${deskRight ? `<div class="absolute bottom-9 text-4xl animate-bounce">${deskRight}</div>` : ''}
-            </div>
-          </div>
-        </div>
-    `;
+    let shot = activeSpeaker.includes('西瓜寮') ? 'melon' : activeSpeaker.includes('水利局') ? 'water' : activeSpeaker === '旁白' ? 'wide' : 'judge';
+    if (m.v3Camera === 'wide') shot = 'wide';
+    const pointed = m.res?.ok && m.res?.type === 'strong';
+    return this.renderTopBar(m) + '<div class="p-3 sm:p-4">' + arcadeStage(shot, pointed, m);
   }
 
   renderDialoguePanel(speaker, text, theme = 'gold') {
-    const borderMap = {
-      gold: 'border-amber-400',
-      green: 'border-emerald-400',
-      red: 'border-rose-500',
-      blue: 'border-sky-400'
-    };
-    const badgeMap = {
-      gold: 'bg-amber-400 text-slate-950',
-      green: 'bg-emerald-400 text-slate-950',
-      red: 'bg-rose-600 text-white',
-      blue: 'bg-sky-500 text-white'
-    };
-    return `
-      <div class="mt-4 bg-slate-950/95 border-4 ${borderMap[theme] || borderMap.gold} rounded-lg p-4 sm:p-5 relative shadow-2xl">
-        <span class="absolute -top-3.5 left-4 px-3.5 py-0.5 text-xs sm:text-sm font-black border-2 border-slate-950 -skew-x-12 ${badgeMap[theme] || badgeMap.gold}">${speaker}</span>
-        <div class="mt-2 text-sm sm:text-lg leading-relaxed font-bold text-slate-100 whitespace-pre-wrap">${text}</div>
-      </div>
-    `;
+    return '<div class="v3-dialogue" data-tone="' + theme + '"><span class="v3-name">' + speaker + '</span><div class="v3-words">' + text + '</div></div>';
   }
 
   renderEvidenceVisual(ev, sizeClass = 'w-24 h-24') {
@@ -1718,9 +1765,9 @@ class View {
     const bodyText = isStep0 ? `「${p.pressQ}」` : `「${p.pressA}」`;
 
     return `
-      <div class="fixed inset-0 z-50 bg-slate-950/85 flex items-end justify-center p-3 sm:p-6" onclick="window.advancePress()">
+      <div class="fixed inset-0 z-50 bg-slate-950/85 v3-dramatic-bg flex items-end justify-center p-3 sm:p-6" onclick="window.advancePress()">
         <div class="w-full max-w-2xl flex flex-col items-center" onclick="event.stopPropagation()">
-          <div class="w-40 h-40 sm:w-52 sm:h-52 -mb-5 z-10 speaking-anim" style="filter: drop-shadow(0 0 28px ${color});">
+          <div class="v3-press-portrait w-40 h-40 sm:w-52 sm:h-52 -mb-5 z-10 speaking-anim" style="filter: drop-shadow(0 0 28px ${color});">
             ${renderAvatarTag(avatarKey, 'w-full h-full object-contain', speaker)}
           </div>
           <div class="w-full bg-slate-950 border-4 rounded-xl p-5 shadow-2xl relative" style="border-color:${color};">
@@ -1749,9 +1796,9 @@ class View {
     const c = m.charPopup;
     if (!c) return '';
     return `
-      <div class="fixed inset-0 z-50 bg-slate-950/85 flex items-end justify-center p-3 sm:p-6" onclick="window.closePopup()">
+      <div class="fixed inset-0 z-50 bg-slate-950/85 v3-dramatic-bg flex items-end justify-center p-3 sm:p-6" onclick="window.closePopup()">
         <div class="w-full max-w-2xl flex flex-col items-center">
-          <div class="w-40 h-40 sm:w-52 sm:h-52 -mb-5 z-10 speaking-anim" style="filter: drop-shadow(0 0 30px ${c.color});">
+          <div class="v3-press-portrait w-40 h-40 sm:w-52 sm:h-52 -mb-5 z-10 speaking-anim" style="filter: drop-shadow(0 0 30px ${c.color});">
             ${renderAvatarTag(c.avatarKey, 'w-full h-full object-contain', c.speaker)}
           </div>
           <div class="w-full bg-slate-950 border-4 rounded-xl p-5 shadow-2xl relative text-left" style="border-color:${c.color};">
@@ -1872,7 +1919,7 @@ class View {
         </div>
         <div class="mt-4 flex justify-center gap-3">
           ${!m.res.ok ? `<button id="btnRetryCalc" class="px-6 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-lg cursor-pointer">重新填寫</button>` : ''}
-          <button id="btnNext" class="px-8 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-lg cursor-pointer">進入終局宣判 →</button>
+          ${m.res.ok ? `<button id="btnNext" class="px-8 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-lg cursor-pointer">進入終局宣判 →</button>` : ""}
         </div>
       `}
     `;
@@ -1913,10 +1960,12 @@ class View {
           <div class="mt-6">
             <button onclick="window.showRoleSelect()" class="press-start-btn">
               <span class="text-white">▶</span>
-              <span>PRESS START</span>
+              <span>開始審理 / START</span>
               <span class="text-white">◀</span>
             </button>
           </div>
+          <div class="v3-menu justify-center"><button onclick="window.v3Theater('wide')">場景展示室</button><button onclick="window.v3Theater('history')">八份裁判書</button><button onclick="window.v3Theater('gallery')">角色素材圖鑑</button></div>
+          <p class="text-xs text-slate-300 mt-3">原創司法教學遊戲・復古街機風格・非官方 CAPCOM 作品</p>
         </div>
       `;
       this.r.innerHTML = h;
@@ -2004,7 +2053,7 @@ class View {
         <div class="p-10 text-center bg-slate-950 min-h-[420px] flex flex-col items-center justify-center">
           <div class="text-5xl sm:text-7xl font-black italic text-rose-500 mb-4" style="text-shadow: 4px 4px 0 #fff;">GAME OVER</div>
           <p class="text-base sm:text-xl font-bold text-slate-200 mb-6">合議庭心證崩盤，你已被法警請出法庭！</p>
-          <button onclick="location.reload()" class="px-8 py-3 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-xl border-2 border-white cursor-pointer">重新開始審理</button>
+          <button onclick="window.retryChapter()" class="px-8 py-3 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-xl border-2 border-white cursor-pointer">從本章檢查點重試</button>
         </div>
       `;
       this.r.innerHTML = h;
@@ -2033,10 +2082,14 @@ class View {
       h += this.renderCourt(m, '審判長');
       const isTie = Math.round(m.trustMelon) === Math.round(m.trustWater);
       const isMelonWin = m.trustMelon > m.trustWater;
+      h += `<section class="v2-summary"><span>審理結算 / SIMULATED OUTCOME</span><strong>${m.score} PT</strong><p>心證 ${m.trustMelon} : ${m.trustWater} ・錯誤 ${m.mistakes?.length || 0} 次</p><p>下方為遊戲模擬結果，非真實裁判之重新宣告。<br>真實歷史：108年9月24日更三審判命給付127,222,777元；109年3月11日最高法院裁定駁回兩造上訴。</p>${(m.mistakes || []).map(x => `<details><summary>${x.title}</summary><p>${x.feedback}</p></details>`).join("")}</section>`;
 
       if (s.type === 'end_story' || isMelonWin) {
         h += this.renderDialoguePanel('審判長（主文宣判）', '原判決關於駁回上訴人後開第二項之訴部分均廢棄。\n被上訴人水利局應給付上訴人西瓜寮新臺幣 1 億 2,722 萬 2,777 元，及自民國99年6月8日起至清償日止，按週年利率5%計算之利息！', 'green');
         h += `<div class="mt-4 flex justify-center"><button onclick="window.playVictory(true)" class="px-8 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-lg rounded-xl border-2 border-white shadow-xl cursor-pointer">🎉 觀看勝訴判決結果</button></div>`;
+      } else if (isTie && m.role !== 'judge') {
+        h += this.renderDialoguePanel('審判長', '雙方心證持平，本次模擬未分勝負。請重新挑戰，或返回主畫面。', 'gold');
+        h += `<button class="v2-btn" onclick="window.retryChapter()">重試本章</button> <button class="v2-btn" onclick="window.returnTitle()">返回標題</button>`;
       } else if (isTie) {
         h += this.renderDialoguePanel('審判長', '兩造攻防勢均力敵，心證 50% / 50%，請行使最終裁判權：', 'gold');
         h += `
@@ -2065,7 +2118,7 @@ class View {
       if (!m.res) {
         h += `<div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">`;
         s.opts.forEach((opt, idx) => {
-          h += `<button onclick="window.storyDecide(${opt.correct})" class="p-3.5 font-black text-sm sm:text-base rounded-xl border-2 border-white shadow cursor-pointer ${idx === 1 ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-white'}">${opt.label}</button>`;
+          h += `<button onclick="window.storyDecide(${opt.correct})" class="p-3.5 font-black text-sm sm:text-base rounded-xl border-2 border-white shadow cursor-pointer bg-slate-800 hover:bg-slate-700 text-white">${opt.label}</button>`;
         });
         h += `</div>`;
       } else {
@@ -2094,7 +2147,7 @@ class View {
           </div>
         `;
         h += this.renderDialoguePanel(s.speaker, `「${st.text}」`, m.role === 'melon' ? 'red' : 'green');
-        h += `<div class="mt-3 p-3 bg-blue-950/75 border border-sky-400 rounded-lg text-xs sm:text-sm text-sky-100 font-bold">💡 ${s.hint}</div>`;
+        h += `<details class="v2-hint" ${m.hintOpen ? "open" : ""} ontoggle="app.m.hintOpen=this.open"><summary>調閱爭點提示（選擇性）</summary><p>${s.hint}</p></details>`;
         h += `
           <div class="mt-4 grid grid-cols-2 gap-3">
             <button onclick="window.pressNow()" class="py-3.5 px-4 bg-gradient-to-b from-blue-600 to-blue-800 hover:from-blue-500 hover:to-blue-700 text-white font-black text-base sm:text-xl italic rounded-xl border-2 border-cyan-300 shadow-[0_5px_0_#1e3a8a] active:translate-y-1 cursor-pointer">
@@ -2133,11 +2186,12 @@ class View {
         h += `<div class="mt-4 flex justify-center"><button id="btnJudgeNext" class="px-8 py-3 bg-amber-400 text-slate-950 font-black rounded-xl cursor-pointer">合議庭評議裁決 →</button></div>`;
       } else {
         h += this.renderDialoguePanel('合議庭評議', s.question, 'gold');
+        if (m.judgeNotes?.length) h += `<div class="v2-notes"><strong>庭訊紀錄</strong>${m.judgeNotes.map(note => `<p>${note}</p>`).join("")}</div>`;
         if (!m.res) {
           h += `<div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
           s.options.forEach(opt => {
-            const cls = opt.type === 'd' ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : opt.type === 'p' ? 'bg-rose-700 hover:bg-rose-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-amber-300';
-            h += `<button onclick="window.judgeDecide('${opt.type}', ${opt.trustM}, ${opt.trustW}, '${opt.fb}')" class="p-3 rounded-xl border border-slate-500 font-black text-xs sm:text-sm text-left cursor-pointer ${cls}">${opt.label}</button>`;
+            const cls = 'bg-slate-800 hover:bg-slate-700 text-white';
+            h += `<button onclick="window.judgeDecideIndex(${s.options.indexOf(opt)})" ${m.judgeAsked?.includes(opt.type) ? "disabled" : ""} class="p-3 rounded-xl border border-slate-500 font-black text-xs sm:text-sm text-left cursor-pointer ${cls}">${opt.label}${m.judgeAsked?.includes(opt.type) ? "（已追問）" : ""}</button>`;
           });
           h += `</div>`;
         } else {
@@ -2159,6 +2213,7 @@ class View {
   }
 }
 
+const imageCache = new Map();
 class Ctrl {
   constructor(m, v) {
     this.m = m;
@@ -2173,14 +2228,12 @@ class Ctrl {
     document.querySelectorAll('img[data-gh]').forEach(img => {
       if (img.dataset.probed) return;
       img.dataset.probed = '1';
+      const src = img.dataset.local;
+      if (imageCache.has(src)) { const cached = imageCache.get(src); if (cached) img.src = cached; return; }
       const tester = new Image();
-      tester.onload = () => { img.src = img.dataset.gh; };
-      tester.onerror = () => {
-        const localTester = new Image();
-        localTester.onload = () => { img.src = img.dataset.local; };
-        localTester.src = img.dataset.local;
-      };
-      tester.src = img.dataset.gh;
+      tester.onload = () => { imageCache.set(src, src); img.src = src; };
+      tester.onerror = () => { const remote = new Image(); remote.onload = () => { imageCache.set(src, img.dataset.gh); img.src = img.dataset.gh; }; remote.onerror = () => imageCache.set(src, null); remote.src = img.dataset.gh; };
+      tester.src = src;
     });
   }
   bind() {
@@ -2236,6 +2289,7 @@ window.switchRecordTab = (tab) => { sfx.blip(540); app.m.recordTab = tab; app.st
 window.selectEvidenceSlot = (idx) => { sfx.blip(640); app.m.selectedSlot = idx; app.start(); };
 window.presentSelectedEvidence = () => {
   const id = app.m.recordBag[app.m.selectedSlot];
+  if (!app.m.bag || app.m.recordReadOnly || app.m.recordTab !== "evidence") return;
   const r = app.m.pick(id);
   if (r && !r.ok) app.shake();
   app.start();
@@ -2296,6 +2350,8 @@ window.playVictory = (isMelonWin) => {
 };
 
 document.addEventListener('keydown', (e) => {
+  if (e.target.matches?.('input, textarea, select, button, [contenteditable]')) return;
+  if (app.m.bag && e.key === 'Escape') { e.preventDefault(); window.closeRecord(); return; }
   if (app.m.bag && app.m.recordTab === 'evidence') {
     const len = app.m.recordBag.length;
     if (e.key === 'ArrowRight') {
@@ -2313,11 +2369,179 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
-  if (app.m.cur && app.m.cur.type === 'trial' && !app.m.res && !app.m.pressPopup && !app.m.charPopup) {
+  if (app.m.cur && app.m.cur.type === 'trial' && !app.m.bag && !app.m.res?.ok && app.m.res?.rev !== "GameOver" && !app.m.gameover && !app.m.bailiffAnim && !app.m.pressPopup && !app.m.charPopup) {
     if (e.key === 'ArrowRight') { app.m.navStatement(1); app.start(); }
     else if (e.key === 'ArrowLeft') { app.m.navStatement(-1); app.start(); }
   }
 });
+
+
+// V2: checkpoint, neutral questioning, progress and review. Original scenes remain unchanged.
+const SAVE_KEY = 'melon-court-v2';
+const rolesV2 = {story:SCENES_STORY, melon:[...SCENES_MELON,SCENE_CALC,SCENE_END], water:[...SCENES_WATER,SCENE_CALC,SCENE_END],judge:[...SCENES_JUDGE,SCENE_CALC,SCENE_END]};
+const roleLabels = {story:'劇情導覽',melon:'西瓜寮代理人',water:'水利局代理人',judge:'審判長'};
+let checkpoint = null, saveAvailable = true;
+const escapeText = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function snapshot(m) {
+  return {role:m.role,i:m.i,score:m.score,lives:m.lives,trustMelon:m.trustMelon,trustWater:m.trustWater,statementIdx:m.statementIdx,judgeStep:m.judgeStep,pressed:[...m.pressedSet],calcInput:{...m.calcInput},res:m.res,judgeAsked:m.judgeAsked||[],judgeNotes:m.judgeNotes||[],mistakes:m.mistakes||[],hintOpen:!!m.hintOpen};
+}
+function readSave() {
+  try { const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if (!s || s.version!==2 || !validSnapshot(s.current) || !validSnapshot(s.checkpoint) || s.current.role!==s.checkpoint.role || s.current.i!==s.checkpoint.i) return null; return s; } catch { return null; }
+}
+function validSnapshot(s) {
+  return !!s && Object.hasOwn(rolesV2,s.role) && Number.isInteger(s.i) && s.i>=0 && s.i<rolesV2[s.role].length && Number.isInteger(s.score) && s.score>=0 && Number.isInteger(s.lives) && s.lives>=0 && s.lives<=5 && Number.isFinite(s.trustMelon) && s.trustMelon>=0 && s.trustMelon<=100 && Number.isFinite(s.trustWater) && s.trustWater>=0 && s.trustWater<=100;
+}
+function restore(s) {
+  if (!validSnapshot(s)) return null;
+  const m=new Model();
+  m.role=s.role; m.scenes=[...rolesV2[s.role]];
+  for (const k of ['i','score','lives','trustMelon','trustWater']) m[k]=s[k];
+  m.statementIdx=Math.min(Math.max(0,Number(s.statementIdx)||0),Math.max(0,(m.cur.statements?.length||1)-1));
+  m.judgeStep=Math.min(2,Math.max(0,Number(s.judgeStep)||0));
+  m.pressedSet=new Set(Array.isArray(s.pressed)?s.pressed.filter(x=>typeof x==='string'&&/^\d+_\d+$/.test(x)):[]);
+  for (const k of ['qty','price','cost']) m.setCalcInput(k,s.calcInput?.[k]||'');
+  m.res=s.res&&typeof s.res==='object'?{ok:!!s.res.ok,retry:!!s.res.retry,type:s.res.type==='strong'?'strong':s.res.type==='weak'?'weak':undefined,rev:s.res.rev==='GameOver'?'GameOver':undefined,fb:escapeText(s.res.fb),line:escapeText(s.res.line)}:null;
+  m.judgeAsked=(Array.isArray(s.judgeAsked)?s.judgeAsked:[]).filter(x=>x==='ask_p'||x==='ask_d');
+  m.judgeNotes=(Array.isArray(s.judgeNotes)?s.judgeNotes:[]).map(escapeText);
+  m.mistakes=(Array.isArray(s.mistakes)?s.mistakes:[]).slice(-100).map(x=>({title:escapeText(x?.title),feedback:escapeText(x?.feedback)}));
+  m.hintOpen=!!s.hintOpen;
+  return m;
+}
+function persist(m) {
+  if (!Object.hasOwn(rolesV2,m.role)||!checkpoint||m.gameover||m.bailiffAnim||m.res?.rev==='GameOver') return;
+  try {localStorage.setItem(SAVE_KEY,JSON.stringify({version:2,current:snapshot(m),checkpoint}));saveAvailable=true;}catch{saveAvailable=false;}
+}
+const oldSelect=window.selectRole;
+window.selectRole=role=>{
+  if (!Object.hasOwn(rolesV2,role)) return;
+  app.m=new Model();checkpoint=null;
+  app.m.mistakes=[];app.m.judgeAsked=[];app.m.judgeNotes=[];
+  // Initial render runs before checkpoint exists; save once the original route is initialized.
+  oldSelect(role);
+  checkpoint=snapshot(app.m);app.start();
+};
+window.resumeCourt=()=>{
+  const saved=readSave();if(!saved)return;
+  const m=restore(saved.current);if(!m)return;
+  checkpoint=saved.checkpoint;app.m=m;app.start();
+};
+window.returnTitle=()=>{
+  persist(app.m);
+  document.getElementById('victory-overlay')?.classList.remove('show');
+  document.querySelectorAll('#victory-overlay .confetti').forEach(n=>n.remove());
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  app.m=new Model();checkpoint=null;app.start();
+};
+window.retryChapter=()=>{
+  const m=checkpoint&&restore(checkpoint);if(!m)return;
+  // Keep the review history, but restore chapter-start score and trust.
+  m.mistakes=[...(app.m.mistakes||[])]; app.m=m;app.start();
+};
+const originalNext=Model.prototype.next;
+Model.prototype.next=function(){
+  if(['trial','judge_trial','story_choice','calc'].includes(this.cur?.type)&&(!this.res||(this.cur.type==='trial'||this.cur.type==='calc')&&!this.res.ok))return;
+  const before=this.i; originalNext.call(this);
+  if(this.i!==before){this.judgeAsked=[];this.judgeNotes=[];this.hintOpen=false;checkpoint=snapshot(this);}
+};
+function logMistake(m,feedback) {
+  (m.mistakes??=[]).push({title:m.cur?.title||'審理',feedback:String(feedback||'請重新檢視卷證。')});
+}
+const origPick=Model.prototype.pick;
+Model.prototype.pick=function(id){
+  const r=origPick.call(this,id);
+  if(r&&!r.ok)logMistake(this,r.fb||ALL_EVIDENCE[id]?.joke||this.cur?.fbNg);
+  return r;
+};
+const origStory=Model.prototype.storyPick;
+Model.prototype.storyPick=function(correct){
+  if(this.res)return;
+  origStory.call(this,correct);if(correct)this.score+=10;else logMistake(this,this.res.fb);
+};
+const origCalc=Model.prototype.submitCalc;
+Model.prototype.submitCalc=function(){
+  if(this.res)return;origCalc.call(this);
+  if(this.res&&!this.res.ok)logMistake(this,'核算錯誤：請核對數量、市價、清運費及損益相抵計算。');
+};
+window.judgeDecideIndex=index=>{
+  const m=app.m,s=m.cur,option=s?.options?.[index];
+  if(!option||s.type!=='judge_trial'||m.judgeStep!==2||m.res)return;
+  if(option.type.startsWith('ask_')){
+    m.judgeAsked??=[];m.judgeNotes??=[];
+    if(m.judgeAsked.includes(option.type))return;
+    m.judgeAsked.push(option.type);
+    m.judgeNotes.push(option.fb.replace(/，?心證.*$/, '。').replace(/，?依法不得例外准許.*$/, '。'));
+    sfx.blip(540);app.start();return;
+  }
+  m.judgePick(option.type,option.trustM,option.trustW,option.fb);
+  if(option.type!=='d')logMistake(m,option.fb+'（與本案原劇本採用的判斷不同）');
+  app.start();
+};
+const originalStart=app.start.bind(app);
+app.start=function(){
+  originalStart();
+  const m=this.m,frame=document.getElementById('app-frame');
+  if(Object.hasOwn(rolesV2,m.role)){
+    persist(m);
+    const status=document.createElement('section'); status.className='v2-status';
+    const progress=Math.round((m.i+1)/m.scenes.length*100);
+    status.innerHTML='<div><small>'+roleLabels[m.role]+' / CHAPTER '+(m.i+1)+' OF '+m.scenes.length+'</small><strong>'+escapeText(m.cur?.title)+'</strong></div><div class="v2-actions"><span>'+m.score+' PT · '+(saveAvailable?'自動存檔':'存檔不可用')+'</span><button class="v2-btn" onclick="window.retryChapter()" '+(m.bailiffAnim||m.res?.rev==='GameOver'&&!m.gameover?'disabled':'')+'>重試本章</button></div><div class="v2-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+progress+'"><i style="width:'+progress+'%"></i></div>';
+    frame.querySelector('.cps2-bar')?.after(status);
+  }else if(!m.role){
+    const saved=readSave();
+    if(saved){const panel=document.createElement('div');panel.className='v2-resume';panel.innerHTML='<p>上次進度：'+roleLabels[saved.current.role]+' ・ 第 '+(saved.current.i+1)+' 章</p><button class="v2-btn" onclick="window.resumeCourt()">繼續審理 / CONTINUE</button>';frame.append(panel);}
+  }
+  frame.querySelectorAll('.role-card-pro').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}};});
+};
+
+
+// Original stage architecture; all characters refer to the repository's original artwork.
+function arcadeArchitecture() {
+  return '<svg class="v3-architecture" viewBox="0 0 960 480" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#73513b"/><stop offset="1" stop-color="#352219"/></linearGradient><linearGradient id="pillar" x2="1" y2="0"><stop stop-color="#301c18"/><stop offset=".3" stop-color="#ac7951"/><stop offset=".62" stop-color="#805136"/><stop offset="1" stop-color="#352119"/></linearGradient><pattern id="tile" width="80" height="65" patternUnits="userSpaceOnUse"><path d="M0 0H80V65H0Z" fill="#64452c" stroke="#302019" stroke-width="2"/></pattern></defs><path fill="#291b1c" d="M0 0H960V65L0 65Z"/><path fill="#9c6c42" d="M0 56H960V65H0Z"/><path fill="#533422" d="M0 65H960V76H0Z"/><path fill="url(#wall)" d="M180 80H780V365H180Z"/><path fill="#2b1d21" stroke="#9a6c46" stroke-width="8" d="M367 72H593V300H367Z"/><path fill="#1a2c44" d="M382 83H578V295H382Z"/><path fill="#253e5a" d="M392 91H568V285H392Z"/><circle cx="480" cy="151" r="39" fill="#7b5430" stroke="#d8ad60" stroke-width="4"/><path d="M480 119V184M451 136H509M451 136L439 164H463ZM509 136L497 164H521ZM462 184H498" fill="none" stroke="#f4d28a" stroke-width="5"/><path fill="url(#tile)" d="M0 353H960V480H0Z"/><path d="M480 350L0 480M480 350L240 480M480 350L720 480M480 350L960 480M0 391H960M0 435H960" stroke="#3b281e" stroke-width="3"/>'+[60,215,690,845].map(x=>'<g><path d="M'+(x-16)+' 73H'+(x+67)+'V91H'+(x-16)+'Z" fill="#b28755" stroke="#34211b" stroke-width="3"/><rect x="'+x+'" y="91" width="50" height="249" fill="url(#pillar)"/><path d="M'+(x+10)+' 98V330M'+(x+20)+' 98V330M'+(x+30)+' 98V330" stroke="#4b3023" stroke-width="3"/><rect x="'+(x-14)+'" y="340" width="78" height="15" fill="#a87848" stroke="#34211b" stroke-width="3"/></g>').join('')+'<path fill="#c39b67" d="M0 350H960V357H0Z"/></svg>';
+}
+function arcadeStage(shot='wide',pointed=false,m=null,preview=false) {
+  const side = shot==='melon'||shot==='water';
+  const judgeGroup='<div class="v3-judges '+(shot==='judge'?'v3-active':'')+'">'+renderAvatarTag('judge_left','v3-pixel','左陪席法官')+renderAvatarTag('judge','v3-pixel','審判長')+renderAvatarTag('judge_right','v3-pixel','右陪席法官')+'</div>';
+  const cast=(role,active)=>'<div class="v3-cast v3-'+role+(active?' v3-active':'')+'">'+renderAvatarTag(role+(pointed&&active?'_point':''),'v3-pixel',role==='melon'?'西瓜寮訴訟代理人':'水利局訴訟代理人')+'</div>';
+  let actors=shot==='wide'?judgeGroup+'<div class="v3-centerbench"></div>'+cast('melon',false)+cast('water',false)+'<div class="v3-bailiff">'+renderAvatarTag('bailiff','v3-pixel','法警')+'</div>':side?cast(shot,true):judgeGroup;
+  const name={wide:'法庭全景',melon:'上訴人席',water:'被上訴人席',judge:'合議庭席'}[shot];
+  let effects=m?app.v.renderEffects(m):'';
+  if(m?.deskItem)effects+='<div style="position:absolute;z-index:9;bottom:19%;'+(m.deskItem.side==='left'?'left:16%':'right:16%')+';font-size:36px">'+m.deskItem.icon+'</div>';
+  return '<div class="v3-court '+(shot==='wide'?'v3-wide':'v3-close v3-'+shot+'-shot')+'"><div class="v3-set"></div>'+arcadeArchitecture()+'<div class="v3-spot"></div>'+actors+'<div class="v3-bench"></div>'+effects+'<span class="v3-caption">◆ '+name+' / '+(pointed?'OBJECTION':'COURT IN SESSION')+'</span>'+(preview?'':'<button class="v3-camera" onclick="window.toggleCourtCamera()">鏡頭：'+(m?.v3Camera==='wide'?'全景':'自動')+'</button>')+'<span class="v3-location">民事第四庭</span></div>';
+}
+const CASE_HISTORY_V3 = [
+  ['101/06/05','臺中高分院 100年度重上字第28號','上訴及假執行聲請駁回。','二審'],
+  ['102/06/13','最高法院 102年度台上字第1126號','原判決除假執行部分外廢棄，發回臺中高分院。','第一次發回'],
+  ['103/05/06','臺中高分院 102年度重上更㈠字第25號','上訴駁回。','更一審'],
+  ['104/07/22','最高法院 104年度台上字第1360號','原判決廢棄，發回臺中高分院。','第二次發回'],
+  ['105/01/26','臺中高分院 104年度重上更㈡字第40號','判命第三河川局給付50,505,690元及利息；其餘上訴駁回。','更二審'],
+  ['107/03/21','最高法院 106年度台上字第342號','原判決除假執行部分外廢棄，發回臺中高分院。','第三次發回'],
+  ['108/09/24','臺中高分院 107年度重上更三字第17號','判命第三河川局給付127,222,777元及自99年6月8日起按年息5%計算之利息；其餘上訴駁回。','更三審'],
+  ['109/03/11','最高法院 109年度台上字第639號民事裁定','兩造上訴均駁回；第三審訴訟費用由兩造各自負擔。','終局裁定']
+];
+const V3_GALLERY=[
+['lawyer_melon.png','西瓜寮代理人・原立繪'],['lawyer_melon_point.png','西瓜寮代理人・指證'],['lawyer_water.png','水利局代理人・原立繪'],['lawyer_water_point.png','水利局代理人・指證'],['judge.png','審判長'],['judge_left.png','左陪席'],['judge_right.png','右陪席'],['bailiff.png','法警'],['hanlin_boss.png','漢臨公司角色素材'],['miaoli_officer.png','苗栗角色素材'],['prosecutor_shao.png','檢察事務官角色素材'],['sprite_melon.png','西瓜寮角色方向圖'],['sprite_hanlin.png','漢臨角色方向圖'],['sprite_miaoli.png','苗栗角色方向圖'],['sprite_prosecutor.png','檢察角色方向圖'],['d569838.jpg','原專案彩蛋照片'],['20201230004372.webp','原專案彩蛋圖片']
+];
+let v3Tab='wide',v3PrevFocus=null;
+function v3Close(){document.getElementById('v3-theater')?.remove();v3PrevFocus?.focus();v3PrevFocus=null;}
+function v3Theater(tab='wide'){
+  v3Tab=tab;
+  let overlay=document.getElementById('v3-theater');
+  if(!overlay){v3PrevFocus=document.activeElement;overlay=document.createElement('div');overlay.id='v3-theater';overlay.className='v3-overlay';overlay.addEventListener('click',e=>{if(e.target===overlay)v3Close()});document.body.append(overlay);}
+  const labels={wide:'全景法庭',melon:'西瓜寮特寫',water:'水利局特寫',judge:'合議庭',objection:'異議演出',flashback:'案件回憶',history:'八份裁判書',gallery:'素材圖鑑'};
+  let body='';
+  if(tab==='history')body='<p class="v3-archive-note">依你提供的八份裁判書主文整理。日期為民國紀年；歷史裁判與遊戲分支結局分開呈現。</p>'+CASE_HISTORY_V3.map(x=>'<div class="v3-archive-row"><time>民國 '+x[0]+'<br>'+x[3]+'</time><div><b>'+x[1]+'</b><p>'+x[2]+'</p></div></div>').join('');
+  else if(tab==='gallery')body='<p class="v3-archive-note">全部沿用原儲存庫素材，未重新繪製角色。方向圖與照片以原圖展示，不宣稱已完成角色逐幀動畫。</p><div class="v3-gallery">'+V3_GALLERY.map(x=>'<figure><img loading="lazy" src="'+x[0]+'" alt="'+x[1]+'"><figcaption>'+x[1]+'</figcaption></figure>').join('')+'</div>';
+  else if(tab==='flashback')body='<div class="v3-flashback"><div><img src="hanlin_boss.png" alt="漢臨公司角色素材"></div><div><h3>民國91年・土石所有權爭議</h3><p>西瓜寮得標並清運30萬立方米後，尚餘559,221立方米遭漢臨公司主張所有權。此為案件回憶示意，角色立繪並非真實人物照片。</p><p class="v3-archive-note">來源：最高法院106年度台上字第342號判決，第1頁。</p></div></div>';
+  else if(tab==='objection')body=arcadeStage('melon',true,null,true)+'<div class="v3-dialogue" data-tone="green"><span class="v3-name">上訴人代理人</span><div class="v3-words">異議！請合議庭檢視書證及提出抗辯的時間。</div></div><div class="v3-menu"><button onclick="window.v3PlayBurst()">重播異議特效</button></div>';
+  else body=arcadeStage(tab,false,null,true)+'<div class="v3-dialogue"><span class="v3-name">'+labels[tab]+'</span><div class="v3-words">'+({wide:'本院民事第四庭，現在開始言詞辯論。',melon:'審判長，我方請求提出相關書證。',water:'我方就上訴人的主張提出答辯。',judge:'請雙方就本件爭點依序陳述。'}[tab])+'</div></div>';
+  overlay.innerHTML='<section class="v3-window" role="dialog" aria-modal="true" aria-label="場景展示室"><div class="flex justify-between items-center gap-2"><div><div class="text-xs text-cyan-300 font-bold">SCENE THEATER / ARCADE V3</div><h2>法庭場景展示室</h2></div><button class="v3-menu-btn" onclick="window.v3Close()">關閉 ✕</button></div><div class="v3-menu">'+Object.entries(labels).map(([key,label])=>'<button aria-pressed="'+(key===tab)+'" onclick="window.v3Theater(\''+key+'\')">'+label+'</button>').join('')+'</div>'+body+'</section>';
+  app.upgradeAvatarImages();
+  overlay.querySelector('.v3-window button')?.focus();
+}
+window.v3Theater=v3Theater;window.v3Close=v3Close;
+window.v3PlayBurst=()=>{sfx.objection('melon');app.m.triggerBurst('異議あり！','burst-objection');};
+window.toggleCourtCamera=()=>{app.m.v3Camera=app.m.v3Camera==='wide'?'auto':'wide';app.start();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('v3-theater')){e.stopImmediatePropagation();v3Close();}},true);
 
 app.start();
 </script>
