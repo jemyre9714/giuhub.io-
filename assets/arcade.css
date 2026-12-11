@@ -451,7 +451,28 @@
 .meme-council .meme-caption { color: #d2f89e; }
 .evidence-thumbnail .meme-caption { display: none; }
 
-.evidence-sidearm { background: #2a151b; }
+.evidence-sidearm {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse at center, #b33d22b0, #18080ff5 76%), url("ink-court.webp") center / cover;
+}
+.evidence-sidearm::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(from 20deg at 49% 46%, #ffb38869 0deg .7deg, transparent .7deg 12deg);
+  opacity: .5;
+  z-index: -1;
+}
+.evidence-sidearm svg {
+  display: block;
+  width: 92%;
+  transform: rotate(-18deg) scale(1.12);
+  filter: brightness(1.5) sepia(.35) drop-shadow(1px -1px #ffc28b) drop-shadow(3px 5px #0b0308);
+}
 
 #evidence-cut-in {
   width: min(88vw, 420px);
