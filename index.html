@@ -435,7 +435,7 @@
 <script type="module">
 import { installCaseChronicle } from './assets/case-chronicle.js';
 import { rulingModes, rulingScenes } from './assets/ruling-events.js';
-import { advocatePortrait, evidenceArtwork, fileArtwork } from './assets/artwork.js';
+import { advocatePortrait, courtStaffPortrait, evidenceArtwork, fileArtwork } from './assets/artwork.js';
 
 installCaseChronicle();
 
@@ -476,8 +476,8 @@ function inkPortrait(slot, cls = '', label = '') {
 }
 
 function renderAvatarTag(key, cls = '', alt = '') {
-  const advocate = advocatePortrait(key, cls, alt);
-  if (advocate) return advocate;
+  const portrait = advocatePortrait(key, cls, alt) || courtStaffPortrait(key, cls, alt);
+  if (portrait) return portrait;
   if (key === 'judge') return inkPortrait(2, cls, alt);
   const a = CHAR_ASSETS[key];
   return `<img src="${a.fb}" data-local="${a.local}" class="${cls}" alt="${alt}">`;
@@ -1401,27 +1401,38 @@ class View {
   }
 
   renderCourt(m, activeSpeaker) {
-    const stageCast = [
-      ['melon', '西瓜寮代理人', '上訴人西瓜寮訴訟代理人'],
-      ['judge', '審判長', '審判長'],
-      ['water', '水利局代理人', '被上訴人水利局訴訟代理人']
+    const speaker = m.charPopup?.speaker ?? activeSpeaker;
+    const bench = [
+      ['judge_left', '左陪席法官'],
+      ['judge', '審判長'],
+      ['judge_right', '右陪席法官']
     ];
+    const counsel = [
+      ['melon', '西瓜寮代理人', '上訴人西瓜寮訴訟代理人', 'left'],
+      ['water', '水利局代理人', '被上訴人水利局訴訟代理人', 'right']
+    ];
+    const seat = (key, label, name = label, side) => {
+      const active = name === speaker;
+      const pose = active && m.res?.type === 'strong' && key === m.role ? `${key}_point` : key;
+      return `<figure class="ink-court-panel ink-panel-${key} ${active ? 'ink-speaking' : ''}">
+        <div class="court-seat-portrait">${renderAvatarTag(pose, '', label)}</div>
+        <figcaption>${label}${side && m.deskItem?.side === side ? ` ${m.deskItem.icon}` : ''}</figcaption>
+      </figure>`;
+    };
     return `
       ${this.renderTopBar(m)}
       <div class="p-3 sm:p-4">
         <div class="courtroom-stage ink-court court-mode-${m.role} ${m.isDanger ? 'danger' : ''}">
           ${this.renderEffects(m)}
-          <div class="ink-court-cast">
-            ${stageCast.map(([key, name, speaker], index) => {
-              const active = speaker === activeSpeaker;
-              const pose = active && m.res?.type === 'strong' && key === m.role ? `${key}_point` : key;
-              return `<figure class="ink-court-panel ink-panel-${key} ${active ? 'ink-speaking' : ''}">
-                ${renderAvatarTag(pose, '', name)}
-                <figcaption>${name}${(index === 0 && m.deskItem?.side === 'left') || (index === 2 && m.deskItem?.side === 'right') ? ` ${m.deskItem.icon}` : ''}</figcaption>
-              </figure>`;
-            }).join('')}
+          <div class="court-bench-seats" role="group" aria-label="合議庭">
+            ${bench.map(args => seat(...args)).join('')}
           </div>
-          ${m.bailiffShock ? renderAvatarTag('bailiff', 'ink-bailiff bailiff-shock', '法警') : ''}
+          <div class="court-bailiff-seat ${m.bailiffShock ? 'bailiff-shock' : ''}">
+            ${seat('bailiff', '法警')}
+          </div>
+          <div class="court-counsel-seats" role="group" aria-label="兩造代理人">
+            ${counsel.map(args => seat(...args)).join('')}
+          </div>
         </div>
     `;
   }
