@@ -448,3 +448,23 @@
   .ink-speaking .court-seat-portrait { animation: none; }
   .advocate-card-art { transition: none; }
 }
+
+.atlas-memes {
+  --atlas-image: url("meme-props.webp");
+  --atlas-size: 200% 100%;
+  position: relative;
+}
+.meme-caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 5px 2px;
+  background: #14090de8;
+  color: #ffd391;
+  font-size: clamp(10px, 1.6vw, 15px);
+  font-weight: 900;
+  line-height: 1.12;
+  text-align: center;
+}
+.meme-rally .meme-caption { color: #ffd5bd; font-style: italic; }
+.meme-council .meme-caption { color: #d2f89e; }
+.evidence-thumbnail .meme-caption { display: none; }
