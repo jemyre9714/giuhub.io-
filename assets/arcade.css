@@ -467,11 +467,14 @@
   opacity: .5;
   z-index: -1;
 }
-.evidence-sidearm svg {
+.evidence-sidearm img {
   display: block;
-  width: 92%;
-  transform: rotate(-18deg) scale(1.12);
-  filter: brightness(1.5) sepia(.35) drop-shadow(1px -1px #ffc28b) drop-shadow(3px 5px #0b0308);
+  width: 96%;
+  height: 96%;
+  object-fit: contain;
+  transform: rotate(-4deg) scale(1.02);
+  filter: drop-shadow(1px -1px #ffc28b) drop-shadow(4px 6px #0b0308);
+  image-rendering: pixelated;
 }
 
 #evidence-cut-in {

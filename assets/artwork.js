@@ -49,7 +49,7 @@ const MEME_ART = {
 };
 
 export function evidenceArtwork(id, cls = '') {
-  if (id === 'j_gun') return `<span class="evidence-sidearm ${cls}" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#i-gun"/></svg></span>`;
+  if (id === 'j_gun') return `<span class="evidence-sidearm ${cls}" role="img" aria-label="黑色法警制式手槍"><img src="assets/bailiff-sidearm.webp?v=1" alt="" draggable="false"></span>`;
   const meme = MEME_ART[id];
   if (meme) {
     return `<span class="atlas-cell atlas-memes meme-${meme.theme} ${cls}" style="--art-x:${meme.x}%;--art-y:50%" aria-hidden="true"><span class="meme-caption">${meme.caption}</span></span>`;
