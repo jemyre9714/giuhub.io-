@@ -1,0 +1,203 @@
+.arcade-cover.attract-cover {
+  isolation: isolate;
+  padding: 20px clamp(12px, 4vw, 48px) 32px;
+  background: #130c1d;
+}
+
+.attract-cover::before,
+.river-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #11091650, #080510d9 75%), url("daan-river.webp") center / cover;
+  image-rendering: pixelated;
+}
+
+.attract-cover .case-pill {
+  box-shadow: 4px 4px #000;
+  background: #0b202e;
+  letter-spacing: 0;
+}
+
+.attract-cover .arcade-main-title {
+  margin: 14px 0 4px;
+  letter-spacing: clamp(1px, .65vw, 6px);
+}
+
+.attract-subtitle {
+  color: #ffe7a9;
+  font: 900 clamp(10px, 2vw, 17px) "Courier New", monospace;
+  letter-spacing: .22em;
+  margin: 0 0 16px;
+}
+
+.lineup {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  min-height: 140px;
+  height: clamp(140px, 31vw, 320px);
+  gap: 4px;
+  position: relative;
+  overflow: hidden;
+  border-block: 3px solid #f4b34d;
+  box-shadow: 0 5px #0b0711;
+  background: #130812;
+}
+
+.lineup-card {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  background: linear-gradient(120deg, #632019, #130a18 68%);
+  animation: lineup-enter .65s steps(8, end) both;
+  animation-delay: calc(var(--slot) * 95ms);
+}
+
+.lineup-card:nth-child(odd) {
+  background: linear-gradient(135deg, #145d63, #121025 70%);
+}
+
+.lineup-card img {
+  position: absolute;
+  width: 165%;
+  max-width: none;
+  height: 100%;
+  left: -32.5%;
+  bottom: 10%;
+  object-fit: contain;
+  object-position: center bottom;
+  image-rendering: pixelated;
+  filter: drop-shadow(4px 3px #06020a) contrast(1.17) saturate(.8);
+  animation: portrait-push 1.55s steps(9, end) both;
+  animation-delay: calc(.4s + var(--slot) * 185ms);
+}
+
+.lineup-card figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  background: #090711;
+  border-top: 2px solid #945837;
+  color: #ffe1a2;
+  padding: 6px 2px;
+  font-weight: 900;
+  font-size: clamp(10px, 2vw, 16px);
+}
+
+@keyframes lineup-enter {
+  from { transform: translateY(45px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes portrait-push {
+  from { transform: translateY(6%) scale(.96); }
+  38%, to { transform: translateY(12%) scale(1.18); }
+}
+
+.attract-actions {
+  margin-top: 23px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 22px;
+}
+
+.arcade-secondary {
+  background: #101d2a;
+  color: #ffe3aa;
+  border: 1px solid #d3904b;
+  padding: 8px 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.river-stage {
+  isolation: isolate;
+  position: relative;
+  min-height: clamp(200px, 40vw, 390px);
+  display: grid;
+  align-items: end;
+  margin: 12px;
+  border: 3px solid #a46139;
+  background: #130c1d;
+  box-shadow: 4px 4px #07050c;
+  animation: scene-cut .42s steps(6, end) both;
+}
+.river-stage::before {
+  background-image: linear-gradient(0deg, #050611bd, transparent 50%), url("daan-river.webp");
+}
+
+.river-stage figcaption {
+  justify-self: start;
+  padding: 8px 12px;
+  background: #120b1c;
+  border: 2px solid #e09952;
+  color: #ffe0a6;
+  font-weight: 900;
+  margin: 12px;
+}
+
+.courtroom-stage {
+  background: #241a2b url("courtroom.webp") center / cover no-repeat;
+  border-color: #825240;
+  image-rendering: pixelated;
+}
+
+.courtroom-stage .judge-bench {
+  background: linear-gradient(0deg, #301527c4, transparent 48%);
+  border-bottom: 6px solid #a06146;
+}
+
+.courtroom-stage img { image-rendering: pixelated; }
+.courtroom-stage .speaking-anim { animation: arcade-speaking .32s steps(3, end) infinite alternate; }
+
+@keyframes arcade-speaking { to { transform: translateY(-4px); } }
+@keyframes scene-cut { from { opacity: .25; transform: translateX(-7px); } }
+
+#case-chronicle {
+  width: min(94vw, 690px);
+  max-height: 86dvh;
+  background: #100d1a;
+  color: #ffe9c2;
+  border: 2px solid #e7a443;
+  padding: 0;
+  box-shadow: 6px 6px #050409;
+}
+
+#case-chronicle::backdrop { background: #05040ad9; }
+
+.chronicle-header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  background: #25162a;
+  border-bottom: 2px solid #e7a443;
+  z-index: 1;
+}
+.chronicle-header h2 { font-size: clamp(16px, 4vw, 24px); font-weight: 900; }
+.chronicle-list { padding: 12px; display: grid; gap: 8px; list-style: none; }
+.chronicle-list li { background: #1b1827; border-left: 4px solid #54848b; }
+.chronicle-list .chronicle-main { border-color: #f8b94b; background: #322036; }
+.chronicle-list summary { padding: 9px 12px; cursor: pointer; line-height: 1.45; }
+.chronicle-list summary > * { display: block; }
+.chronicle-stage { color: #84dbd4; font-size: .85rem; font-weight: 800; }
+.chronicle-stage time { color: #ffcf82; margin-left: .5em; }
+.chronicle-reason { padding: 0 12px 12px; }
+.chronicle-reason small { color: #eab476; }
+.ending-kind { margin: 8px 16px 0; text-align: center; color: #ffd88a; font-weight: 900; }
+
+@media (prefers-reduced-motion: reduce) {
+  .attract-cover *, .river-stage, .courtroom-stage .speaking-anim {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .cps2-bar { flex-wrap: wrap; gap: 6px; }
+  .cps2-bar .arcade-secondary { padding: 3px 7px; }
+}
