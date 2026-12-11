@@ -386,10 +386,18 @@
       40%, 80% { transform: translateX(12px); }
     }
   </style>
+  <link rel="stylesheet" href="assets/arcade.css">
 </head>
 <body>
 
 <div id="app-frame"></div>
+<dialog id="case-chronicle" aria-labelledby="chronicle-title">
+  <div class="chronicle-header">
+    <h2 id="chronicle-title">裁判檔案・歷審時間線</h2>
+    <form method="dialog"><button class="arcade-secondary" autofocus>關閉</button></form>
+  </div>
+  <ol class="chronicle-list"></ol>
+</dialog>
 <div id="flash-overlay"></div>
 <div id="decisive-text"><div id="decisive-inner" class="burst-badge burst-objection">異議あり！</div></div>
 
@@ -425,8 +433,17 @@
 </svg>
 
 <script type="module">
-const GH_RAW = "https://raw.githubusercontent.com/jemyre9714/giuhub.io-/main/";
+import { installCaseChronicle } from './assets/case-chronicle.js';
 
+installCaseChronicle();
+
+const COVER_CAST = [
+  ['lawyer_melon_point.png', '西瓜寮代理人'],
+  ['hanlin_boss.png', '漢臨公司'],
+  ['judge.png', '審判長'],
+  ['bailiff.png', '法警'],
+  ['lawyer_water_point.png', '水利局代理人']
+];
 // 內建精緻 SVG 角色頭像備援（確保無外部檔案時依然生動呈現）
 function makeFallbackSvgDataUrl(type) {
   const svgs = {
@@ -442,19 +459,19 @@ function makeFallbackSvgDataUrl(type) {
 }
 
 const CHAR_ASSETS = {
-  melon: { local: 'lawyer_melon.png', gh: GH_RAW + 'lawyer_melon.png', fb: makeFallbackSvgDataUrl('melon') },
-  melon_point: { local: 'lawyer_melon_point.png', gh: GH_RAW + 'lawyer_melon_point.png', fb: makeFallbackSvgDataUrl('melon_point') },
-  water: { local: 'lawyer_water.png', gh: GH_RAW + 'lawyer_water.png', fb: makeFallbackSvgDataUrl('water') },
-  water_point: { local: 'lawyer_water_point.png', gh: GH_RAW + 'lawyer_water_point.png', fb: makeFallbackSvgDataUrl('water_point') },
-  judge: { local: 'judge.png', gh: GH_RAW + 'judge.png', fb: makeFallbackSvgDataUrl('judge') },
-  judge_left: { local: 'judge_left.png', gh: GH_RAW + 'judge_left.png', fb: makeFallbackSvgDataUrl('judge_side') },
-  judge_right: { local: 'judge_right.png', gh: GH_RAW + 'judge_right.png', fb: makeFallbackSvgDataUrl('judge_side') },
-  bailiff: { local: 'bailiff.png', gh: GH_RAW + 'bailiff.png', fb: makeFallbackSvgDataUrl('bailiff') }
+  melon: { local: 'lawyer_melon.png', fb: makeFallbackSvgDataUrl('melon') },
+  melon_point: { local: 'lawyer_melon_point.png', fb: makeFallbackSvgDataUrl('melon_point') },
+  water: { local: 'lawyer_water.png', fb: makeFallbackSvgDataUrl('water') },
+  water_point: { local: 'lawyer_water_point.png', fb: makeFallbackSvgDataUrl('water_point') },
+  judge: { local: 'judge.png', fb: makeFallbackSvgDataUrl('judge') },
+  judge_left: { local: 'judge_left.png', fb: makeFallbackSvgDataUrl('judge_side') },
+  judge_right: { local: 'judge_right.png', fb: makeFallbackSvgDataUrl('judge_side') },
+  bailiff: { local: 'bailiff.png', fb: makeFallbackSvgDataUrl('bailiff') }
 };
 
 function renderAvatarTag(key, cls = '', alt = '') {
   const a = CHAR_ASSETS[key];
-  return `<img src="${a.fb}" data-local="${a.local}" data-gh="${a.gh}" class="${cls}" alt="${alt}">`;
+  return `<img src="${a.fb}" data-local="${a.local}" class="${cls}" alt="${alt}">`;
 }
 
 // Web Audio API 音效與「異議あり！／待った！」喊聲引擎
@@ -809,8 +826,8 @@ const STATUTES_DATA = [
 
 // 故事模式劇本
 const SCENES_STORY = [
-  { type: 'story', title: '第一章：案件起因', speaker: '旁白', text: '民國91年8月，經濟部水利署第三河川局辦理「大安溪河川區域內土石堆(一)標售計畫」，公開標售河床上的土石堆。西瓜寮開發股份有限公司以總價 7,760 萬元得標，並簽立土石標售契約，約定土石總數量為 85 萬 9,221 立方公尺。', btn: '下一頁' },
-  { type: 'story', title: '第二章：所有權爭議', speaker: '旁白', text: '西瓜寮繳清價金並清運 30 萬立方公尺後，水利局通知暫停清運剩餘的 55 萬 9,221 立方公尺（系爭土石）。訴外人「漢臨公司」主張該批土石為其所有，提起返還所有物訴訟（第1381號事件）勝訴確定，並聲請苗栗地院假執行將系爭土石全數載離。', btn: '下一頁' },
+  { type: 'story', title: '第一章：案件起因', backdrop: '大安溪河床・民國91年', speaker: '旁白', text: '民國91年8月，經濟部水利署第三河川局辦理「大安溪河川區域內土石堆(一)標售計畫」，公開標售河床上的土石堆。西瓜寮開發股份有限公司以總價 7,760 萬元得標，並簽立土石標售契約。估價單列 456,480 立方公尺供參考，由廠商至現場自行查估。', btn: '下一頁' },
+  { type: 'story', title: '第二章：所有權爭議', backdrop: '大安溪河床・剩餘土石', speaker: '旁白', text: '西瓜寮繳清價金並清運 30 萬立方公尺後，水利局通知暫停清運剩餘的 55 萬 9,221 立方公尺（系爭土石）。訴外人「漢臨公司」主張該批土石為其所有，提起返還所有物訴訟（第1381號事件）勝訴確定，並聲請苗栗地院假執行將系爭土石全數載離。', btn: '下一頁' },
   { type: 'story', title: '第三章：三度發回更審', speaker: '旁白', text: '西瓜寮未能取得系爭土石所有權，依民法第353條、第227條第1項及第226條第1項請求水利局負債務不履行損害賠償責任。案件歷經最高法院三次發回更審，來到臺灣高等法院臺中分院 107 年度重上更三字第 17 號民事第四庭審理！', btn: '進入審理' },
   {
     type: 'story_choice', title: '第四章：程序之門', speaker: '審判長',
@@ -1434,8 +1451,8 @@ class View {
     const muteLabel = sfx.muted ? '🔇 SFX OFF' : '🔊 SFX ON';
     return `
       <div class="cps2-bar">
-        <div class="text-cyan-400">CAPCOM CPS-2 // 107重上更三17</div>
-        <div class="hidden sm:block text-amber-300">CREDIT 01 / FREE PLAY</div>
+        <div class="text-cyan-400">西瓜寮裁判所</div>
+        ${m.role ? '<button class="arcade-secondary" onclick="window.openCaseChronicle()">歷審檔案</button>' : ''}
         <div class="flex items-center gap-2">
           ${m.role && m.role !== 'select' ? `<button onclick="window.openRecord()" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded border border-blue-300 cursor-pointer">📁 法庭紀錄</button>` : ''}
           <button onclick="window.toggleMute()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-600 cursor-pointer">${muteLabel}</button>
@@ -1884,38 +1901,20 @@ class View {
     // 1. 街機封面
     if (!m.role) {
       h += `
-        <div class="arcade-cover text-center">
+        <div class="arcade-cover attract-cover text-center">
           <div class="case-pill">臺灣高等法院臺中分院 107 年度重上更三字第 17 號</div>
           <h1 class="arcade-main-title">西瓜寮裁判所</h1>
-
-          <div class="max-w-3xl mx-auto grid grid-cols-3 items-end gap-2 sm:gap-6 my-4 px-2">
-            <div class="flex flex-col items-center">
-              ${renderAvatarTag('melon_point', 'w-28 h-28 sm:w-44 sm:h-44 object-contain drop-shadow-[0_0_20px_rgba(0,255,102,0.75)]', '上訴人西瓜寮代理人')}
-              <div class="wooden-bench"></div>
-              <div class="mt-2 px-3 py-1 bg-slate-950 border-2 border-emerald-400 text-emerald-300 text-xs sm:text-sm font-black -skew-x-6 shadow-lg">
-                上訴人・西瓜寮訴訟代理人
-              </div>
-            </div>
-
-            <div class="flex flex-col items-center justify-center pb-10">
-              <div class="vs-badge">VS</div>
-            </div>
-
-            <div class="flex flex-col items-center">
-              ${renderAvatarTag('water_point', 'w-28 h-28 sm:w-44 sm:h-44 object-contain drop-shadow-[0_0_20px_rgba(255,0,51,0.75)]', '被上訴人水利局代理人')}
-              <div class="wooden-bench"></div>
-              <div class="mt-2 px-3 py-1 bg-slate-950 border-2 border-rose-500 text-rose-300 text-xs sm:text-sm font-black -skew-x-6 shadow-lg">
-                被上訴人・水利局訴訟代理人
-              </div>
-            </div>
+          <p class="attract-subtitle">THE WEIGHT OF JUSTICE</p>
+          <div class="lineup">
+            ${COVER_CAST.map(([image, name], index) => `
+              <figure class="lineup-card" style="--slot:${index}">
+                <img src="${image}" alt="">
+                <figcaption>${name}</figcaption>
+              </figure>`).join('')}
           </div>
-
-          <div class="mt-6">
-            <button onclick="window.showRoleSelect()" class="press-start-btn">
-              <span class="text-white">▶</span>
-              <span>PRESS START</span>
-              <span class="text-white">◀</span>
-            </button>
+          <div class="attract-actions">
+            <button onclick="window.showRoleSelect()" class="press-start-btn">PRESS START</button>
+            <button type="button" onclick="window.openCaseChronicle()" class="arcade-secondary">查看歷審裁判</button>
           </div>
         </div>
       `;
@@ -2031,6 +2030,7 @@ class View {
     // 4. 終局宣判畫面
     if (s.type === 'end' || s.type === 'end_story') {
       h += this.renderCourt(m, '審判長');
+      h += `<p class="ending-kind">${s.type === 'end_story' ? '史實判決・108年9月24日' : '遊戲結局・依本局心證裁判'}</p>`;
       const isTie = Math.round(m.trustMelon) === Math.round(m.trustWater);
       const isMelonWin = m.trustMelon > m.trustWater;
 
@@ -2056,7 +2056,9 @@ class View {
 
     // 5. 一般章節（故事、尋問對決、審判長裁決、金額核算）
     if (s.type === 'story') {
-      h += this.renderCourt(m, s.speaker);
+      h += s.backdrop
+        ? `${this.renderTopBar(m)}<figure class="river-stage"><figcaption>${s.backdrop}</figcaption></figure>`
+        : this.renderCourt(m, s.speaker);
       h += this.renderDialoguePanel(s.speaker, s.text, 'gold');
       h += `<div class="mt-4 flex justify-center"><button id="btnNext" class="px-8 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base rounded-xl border-2 border-white shadow-lg cursor-pointer">${s.btn} →</button></div>`;
     } else if (s.type === 'story_choice') {
@@ -2170,17 +2172,10 @@ class Ctrl {
     this.upgradeAvatarImages();
   }
   upgradeAvatarImages() {
-    document.querySelectorAll('img[data-gh]').forEach(img => {
-      if (img.dataset.probed) return;
-      img.dataset.probed = '1';
-      const tester = new Image();
-      tester.onload = () => { img.src = img.dataset.gh; };
-      tester.onerror = () => {
-        const localTester = new Image();
-        localTester.onload = () => { img.src = img.dataset.local; };
-        localTester.src = img.dataset.local;
-      };
-      tester.src = img.dataset.gh;
+    this.v.r.querySelectorAll('img[data-local]').forEach(img => {
+      const fallback = img.src;
+      img.addEventListener('error', () => { img.src = fallback; }, { once: true });
+      img.src = img.dataset.local;
     });
   }
   bind() {
@@ -2296,6 +2291,7 @@ window.playVictory = (isMelonWin) => {
 };
 
 document.addEventListener('keydown', (e) => {
+  if (document.getElementById('case-chronicle').open) return;
   if (app.m.bag && app.m.recordTab === 'evidence') {
     const len = app.m.recordBag.length;
     if (e.key === 'ArrowRight') {
