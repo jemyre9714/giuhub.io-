@@ -43,7 +43,16 @@ export function fileArtwork(kind, cls = '') {
   return atlasCell('files', 3, FILE_ART[kind], cls);
 }
 
+const MEME_ART = {
+  j_over_my_dead_body: { x: 0, caption: 'over my dead body', theme: 'rally' },
+  j_vegetable_bugs: { x: 100, caption: '南北菜蟲一起串聯', theme: 'council' }
+};
+
 export function evidenceArtwork(id, cls = '') {
+  const meme = MEME_ART[id];
+  if (meme) {
+    return `<span class="atlas-cell atlas-memes meme-${meme.theme} ${cls}" style="--art-x:${meme.x}%;--art-y:50%" aria-hidden="true"><span class="meme-caption">${meme.caption}</span></span>`;
+  }
   const kind = COURT_FILES[id];
   if (kind) return fileArtwork(kind, cls);
   const item = NOVELTY_ART.indexOf(id);
