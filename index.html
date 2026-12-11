@@ -386,11 +386,18 @@
       40%, 80% { transform: translateX(12px); }
     }
   </style>
-  <link rel="stylesheet" href="assets/arcade.css?v=meme-evidence-1">
+  <link rel="stylesheet" href="assets/arcade.css?v=evidence-stage-1">
 </head>
 <body>
 
 <div id="app-frame"></div>
+<dialog id="evidence-cut-in" aria-labelledby="evidence-cut-in-title">
+  <p class="cut-in-label">出示證物</p>
+  <h2 id="evidence-cut-in-title"></h2>
+  <div class="cut-in-art"></div>
+  <div class="cut-in-source"></div>
+  <form method="dialog"><button class="arcade-secondary" autofocus>繼續審理</button></form>
+</dialog>
 <dialog id="case-chronicle" aria-labelledby="chronicle-title">
   <div class="chronicle-header">
     <h2 id="chronicle-title">裁判檔案・歷審時間線</h2>
@@ -435,7 +442,7 @@
 <script type="module">
 import { installCaseChronicle } from './assets/case-chronicle.js';
 import { rulingModes, rulingScenes } from './assets/ruling-events.js';
-import { advocatePortrait, courtStaffPortrait, evidenceArtwork, fileArtwork } from './assets/artwork.js?v=meme-evidence-1';
+import { advocatePortrait, courtStaffPortrait, evidenceArtwork, fileArtwork } from './assets/artwork.js?v=evidence-stage-1';
 
 installCaseChronicle();
 
@@ -575,6 +582,22 @@ class SoundFX {
   }
 }
 const sfx = new SoundFX();
+const ESCORT_DURATION = 2600;
+const COUNCIL_CLIP = 'https://www.youtube.com/watch?v=aDoekohfiZ0';
+
+function councilClipLink() {
+  return `<a class="arcade-secondary council-clip" href="${COUNCIL_CLIP}" target="_blank" rel="noopener noreferrer">聽王世堅原聲（YouTube）</a>`;
+}
+
+function showEvidenceCutIn(title, artwork, onContinue, source = '') {
+  const dialog = document.getElementById('evidence-cut-in');
+  if (dialog.open) return;
+  dialog.querySelector('h2').textContent = title;
+  dialog.querySelector('.cut-in-art').innerHTML = artwork;
+  dialog.querySelector('.cut-in-source').innerHTML = source;
+  dialog.addEventListener('close', onContinue, { once: true });
+  dialog.showModal();
+}
 
 // 全 22 項證物庫（含 8 項真實訴訟書證 + 14 項迷因娛樂證物）
 const ALL_EVIDENCE = {
@@ -1182,7 +1205,7 @@ class Model {
         this.trustChangeColor = 'var(--red)';
       }
 
-      if (this.lives <= 0 || (this.role === 'melon' && this.trustMelon <= 0) || (this.role === 'water' && this.trustWater <= 0)) {
+      if (ev.danger || this.lives <= 0 || (this.role === 'melon' && this.trustMelon <= 0) || (this.role === 'water' && this.trustWater <= 0)) {
         this.res = { ok: false, rev: 'GameOver' };
         setTimeout(() => {
           this.charPopup = null;
@@ -1192,7 +1215,7 @@ class Model {
             this.bailiffAnim = false;
             this.gameover = true;
             app.start();
-          }, 2200);
+          }, ESCORT_DURATION);
         }, 1900);
       } else {
         this.res = { ok: false, retry: true, fb: ev.joke };
@@ -1241,7 +1264,7 @@ class Model {
           this.bailiffAnim = false;
           this.gameover = true;
           app.start();
-        }, 2200);
+        }, ESCORT_DURATION);
       }
     }
     return this.res;
@@ -1468,6 +1491,7 @@ class View {
                   </div>
                   <h4 class="text-lg sm:text-xl font-black text-yellow-300 mb-1">${selectedEv.name}</h4>
                   <p class="text-xs sm:text-sm text-slate-200 leading-relaxed font-medium">${selectedEv.desc}</p>
+                  ${selectedEv.id === 'j_vegetable_bugs' ? councilClipLink() : ''}
                 </div>
               </div>
 
@@ -1755,9 +1779,8 @@ class View {
           <p class="attract-subtitle">THE WEIGHT OF JUSTICE</p>
           <div class="lineup">
             ${COVER_CAST.map((name, index) => `
-              <figure class="lineup-card" style="--slot:${index}">
+              <figure class="lineup-card" style="--slot:${index}" aria-label="${name}">
                 <div class="lineup-portrait" aria-hidden="true"></div>
-                <figcaption>${name}</figcaption>
               </figure>`).join('')}
           </div>
           <div class="attract-actions">
@@ -1860,14 +1883,11 @@ class View {
 
     if (m.bailiffAnim) {
       h += `
-        <div class="p-10 text-center bg-slate-950 min-h-[420px] flex flex-col items-center justify-center">
-          <div class="text-2xl sm:text-4xl font-black text-rose-500 animate-bounce mb-6">法警！將這位訴訟代理人帶離法庭！</div>
-          <div class="flex items-center gap-4">
-            ${renderAvatarTag('bailiff', 'w-24 h-24 object-contain', '法警')}
-            ${renderAvatarTag(m.role === 'water' ? 'water' : 'melon', 'w-24 h-24 object-contain rotate-12', '代理人')}
-            ${renderAvatarTag('bailiff', 'w-24 h-24 object-contain', '法警')}
-          </div>
-        </div>
+        <section class="escort-scene" aria-label="法警帶離法庭">
+          <div class="escort-frames escort-${m.role}" style="--escort-duration:${ESCORT_DURATION}ms" role="img"
+            aria-label="法警走近代理人，示意離席，兩人走向法庭出口"></div>
+          <p role="status">法警請訴訟代理人離席。</p>
+        </section>
       `;
       this.r.innerHTML = h;
       return;
@@ -2084,21 +2104,24 @@ window.presentRulingFile = (file) => {
   const m = activeRulingTestimony();
   if (!m?.rulingFiles || !m.cur.ruling.files[file]) return;
   const { ruling } = m.cur;
-  m.rulingFiles = false;
-  if (m.statementIdx === ruling.target && file === ruling.evidence) {
-    m.res = { ok: true };
-    m.rulingFeedback = `異議成立！${ruling.impact}`;
-    sfx.objection('melon');
-    m.triggerBurst('異議！', 'burst-objection');
-  } else {
-    m.lives--;
-    m.rulingFeedback = m.lives
-      ? '這份卷證無法推翻目前這一句。你可以再追問，或換一句出示。'
-      : '舉證機會用盡。重新詰問即可再挑戰本關。';
-    sfx.penalty();
-    app.shake();
-  }
-  app.start();
+  const [title, , art] = ruling.files[file];
+  showEvidenceCutIn(title, fileArtwork(art, 'cut-in-visual'), () => {
+    m.rulingFiles = false;
+    if (m.statementIdx === ruling.target && file === ruling.evidence) {
+      m.res = { ok: true };
+      m.rulingFeedback = `異議成立！${ruling.impact}`;
+      sfx.objection('melon');
+      m.triggerBurst('異議！', 'burst-objection');
+    } else {
+      m.lives--;
+      m.rulingFeedback = m.lives
+        ? '這份卷證無法推翻目前這一句。你可以再追問，或換一句出示。'
+        : '舉證機會用盡。重新詰問即可再挑戰本關。';
+      sfx.penalty();
+      app.shake();
+    }
+    app.start();
+  });
 };
 
 window.retryRuling = () => {
@@ -2117,10 +2140,16 @@ window.closeRecord = () => { sfx.blip(440); app.m.closeBag(); app.start(); };
 window.switchRecordTab = (tab) => { sfx.blip(540); app.m.recordTab = tab; app.start(); };
 window.selectEvidenceSlot = (idx) => { sfx.blip(640); app.m.selectedSlot = idx; app.start(); };
 window.presentSelectedEvidence = () => {
-  const id = app.m.recordBag[app.m.selectedSlot];
-  const r = app.m.pick(id);
-  if (r && !r.ok) app.shake();
-  app.start();
+  const m = app.m;
+  if (!m.bag || m.recordReadOnly || m.cur?.type !== 'trial') return;
+  const id = m.recordBag[m.selectedSlot];
+  const evidence = ALL_EVIDENCE[id];
+  if (!evidence) return;
+  showEvidenceCutIn(evidence.name, app.v.renderEvidenceVisual(evidence, 'cut-in-visual'), () => {
+    const result = m.pick(id);
+    if (result && !result.ok) app.shake();
+    app.start();
+  }, id === 'j_vegetable_bugs' ? councilClipLink() : '');
 };
 
 window.navStatement = (dir) => { app.m.navStatement(dir); app.start(); };
@@ -2176,7 +2205,7 @@ window.playVictory = (isMelonWin) => {
 };
 
 document.addEventListener('keydown', (e) => {
-  if (document.getElementById('case-chronicle').open) return;
+  if (document.getElementById('case-chronicle').open || document.getElementById('evidence-cut-in').open) return;
   if (app.m.bag && app.m.recordTab === 'evidence') {
     const len = app.m.recordBag.length;
     if (e.key === 'ArrowRight') {

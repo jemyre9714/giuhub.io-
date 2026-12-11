@@ -49,6 +49,7 @@ const MEME_ART = {
 };
 
 export function evidenceArtwork(id, cls = '') {
+  if (id === 'j_gun') return `<svg class="evidence-sidearm ${cls}" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-gun"/></svg>`;
   const meme = MEME_ART[id];
   if (meme) {
     return `<span class="atlas-cell atlas-memes meme-${meme.theme} ${cls}" style="--art-x:${meme.x}%;--art-y:50%" aria-hidden="true"><span class="meme-caption">${meme.caption}</span></span>`;
