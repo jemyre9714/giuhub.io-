@@ -385,6 +385,12 @@
       20%, 60% { transform: translateX(-12px); }
       40%, 80% { transform: translateX(12px); }
     }
+    #evidence-cut-in[data-council="true"] #evidence-cut-in-title {
+      color: #d2f89e;
+      font-size: clamp(22px, 6vw, 35px);
+      text-shadow: 2px 3px #5e150d;
+    }
+    #evidence-cut-in[data-council="true"] .meme-caption { display: none; }
   </style>
   <link rel="stylesheet" href="assets/arcade.css?v=evidence-stage-1">
 </head>
@@ -441,7 +447,7 @@
 
 <script type="module">
 import { installCaseChronicle } from './assets/case-chronicle.js';
-import { rulingModes, rulingScenes } from './assets/ruling-events.js';
+import { rulingModes, rulingScenes } from './assets/ruling-events.js?v=historical-hearings-1';
 import { advocatePortrait, courtStaffPortrait, evidenceArtwork, fileArtwork } from './assets/artwork.js?v=evidence-stage-1';
 
 installCaseChronicle();
@@ -589,12 +595,13 @@ function councilClipLink() {
   return `<a class="arcade-secondary council-clip" href="${COUNCIL_CLIP}" target="_blank" rel="noopener noreferrer">聽王世堅原聲（YouTube）</a>`;
 }
 
-function showEvidenceCutIn(title, artwork, onContinue, source = '') {
+function showEvidenceCutIn(title, artwork, onContinue, council = false) {
   const dialog = document.getElementById('evidence-cut-in');
   if (dialog.open) return;
+  dialog.dataset.council = String(council);
   dialog.querySelector('h2').textContent = title;
   dialog.querySelector('.cut-in-art').innerHTML = artwork;
-  dialog.querySelector('.cut-in-source').innerHTML = source;
+  dialog.querySelector('.cut-in-source').innerHTML = council ? councilClipLink() : '';
   dialog.addEventListener('close', onContinue, { once: true });
   dialog.showModal();
 }
@@ -1054,6 +1061,8 @@ class Model {
     this.bailiffAnim = false;
     this.statementIdx = 0;
     this.rulingFiles = false;
+    this.rulingSide = null;
+    this.rulingIndex = null;
     this.rulingFeedback = '';
     this.pressedSet = new Set();
     this.calcInput = { qty: '', price: '', cost: '' };
@@ -1408,7 +1417,7 @@ class View {
     ];
     const seat = (key, label, name = label, side) => {
       const active = name === speaker;
-      const pose = active && m.res?.type === 'strong' && key === m.role ? `${key}_point` : key;
+      const pose = active && m.res?.type === 'strong' && key === (m.rulingSide ?? m.role) ? `${key}_point` : key;
       return `<figure class="ink-court-panel ink-panel-${key} ${active ? 'ink-speaking' : ''}">
         <div class="court-seat-portrait">${renderAvatarTag(pose, '', label)}</div>
         <figcaption>${label}${side && m.deskItem?.side === side ? ` ${m.deskItem.icon}` : ''}</figcaption>
@@ -1417,7 +1426,7 @@ class View {
     return `
       ${this.renderTopBar(m)}
       <div class="p-3 sm:p-4">
-        <div class="courtroom-stage ink-court court-mode-${m.role} ${m.isDanger ? 'danger' : ''}">
+        <div class="courtroom-stage ink-court court-mode-${m.rulingSide ?? m.role} ${m.isDanger ? 'danger' : ''}">
           ${this.renderEffects(m)}
           <div class="court-bench-seats" role="group" aria-label="合議庭">
             ${bench.map(args => seat(...args)).join('')}
@@ -1719,31 +1728,39 @@ class View {
         ? '<figure class="river-stage"><figcaption>大安溪河床・民國91年</figcaption></figure>'
         : '';
       content = `${setting}<p>${ruling.context}</p>
-        <p>逐句查看模擬陳述，追問取得線索，並在有矛盾的那一句出示卷證。</p>
-        <button class="arcade-secondary" id="btnNext">開始詰問</button>`;
+        <div class="ruling-grid" role="group" aria-label="選擇本審級的代理人">
+          <button class="ruling-entry" onclick="window.selectRuling(${m.rulingIndex}, 'melon')">
+            ${advocatePortrait('melon', 'testimony-file-art')}<strong>扮演西瓜寮代理人</strong>
+          </button>
+          <button class="ruling-entry" onclick="window.selectRuling(${m.rulingIndex}, 'water')">
+            ${advocatePortrait('water', 'testimony-file-art')}<strong>扮演水利局代理人</strong>
+          </button>
+        </div>`;
+    } else if (scene.type === 'ruling_opening') {
+      content = `${this.renderCourt(m, scene.speaker)}</div>
+        ${this.renderDialoguePanel(scene.speaker, scene.statement, 'gold')}
+        <button class="arcade-secondary" id="btnNext">${scene.next}</button>`;
     } else if (scene.type === 'ruling_testimony') {
-      content = this.renderRulingTestimony(m, ruling);
+      content = `${this.renderCourt(m, m.res?.ok ? scene.player : scene.speaker)}</div>
+        ${this.renderRulingTestimony(m, ruling, scene.speaker)}`;
     } else {
       content = `<div class="ink-verdict">${inkPortrait(2, '', '審判長')}<div>
-        <p>史實裁判</p><h3>${ruling.result}</h3><p>${ruling.reason}</p>
+        <p>史實裁判・${ruling.number}</p><h3>${ruling.result}</h3><p>${ruling.reason}</p>
+        <button class="arcade-secondary" onclick="window.selectRuling(${m.rulingIndex})">重選本審級的代理人</button>
         <button class="arcade-secondary" onclick="window.showRoleSelect()">返回模式選單</button>
         </div></div>`;
     }
     return `<section class="ruling-play">${header}${content}</section>`;
   }
 
-  renderRulingTestimony(m, ruling) {
+  renderRulingTestimony(m, ruling, speaker) {
     const index = m.statementIdx;
     const [statement, clue] = ruling.statements[index];
     const resolved = m.res?.ok;
     const canAct = !resolved && m.lives > 0;
     return `
-      <div class="ink-testimony-stage">
-        ${inkPortrait(ruling.portrait, 'ink-testimony-portrait', ruling.speaker)}
-        <span class="ink-testimony-name">${ruling.speaker}・模擬陳述</span>
-      </div>
       <div class="testimony-sheet">
-        <div class="testimony-counter"><span>陳述 ${index + 1} / ${ruling.statements.length}</span><span>舉證機會 ${m.lives} / 5</span></div>
+        <div class="testimony-counter"><span>${speaker}・模擬陳述 ${index + 1} / ${ruling.statements.length}</span><span>舉證機會 ${m.lives} / 5</span></div>
         <p class="testimony-line">「${statement}」</p>
         ${m.pressedSet.has(index) ? `<p class="testimony-clue"><strong>追問線索</strong> ${clue}</p>` : ''}
         ${m.rulingFeedback ? `<p class="ruling-feedback" role="status">${m.rulingFeedback}</p>` : ''}
@@ -1851,7 +1868,7 @@ class View {
           </div>
 
           <section class="ruling-select">
-            <h3>判決事件</h3>
+            <h3>歷審訴訟・選擇審級</h3>
             <div class="ruling-grid">
               ${rulingModes.map((ruling, index) => `
                 <button class="ruling-entry" onclick="window.selectRuling(${index})">
@@ -2062,12 +2079,20 @@ window.selectRole = (role) => {
   app.start();
 };
 
-window.selectRuling = (caseIndex) => {
-  const scenes = rulingScenes(caseIndex);
+window.selectRuling = (caseIndex, side = null) => {
+  const scenes = rulingScenes(caseIndex, side);
   if (!scenes.length) return;
   startMode('ruling', scenes);
+  app.m.rulingIndex = caseIndex;
+  app.m.rulingSide = side;
   app.start();
 };
+
+function shiftRulingTrust(m, points) {
+  const direction = m.rulingSide === 'melon' ? 1 : -1;
+  m.trustMelon = Math.max(0, Math.min(100, m.trustMelon + points * direction));
+  m.trustWater = 100 - m.trustMelon;
+}
 
 function activeRulingTestimony() {
   const m = app.m;
@@ -2088,7 +2113,7 @@ window.pressRuling = () => {
   m.rulingFiles = false;
   m.pressedSet.add(m.statementIdx);
   m.rulingFeedback = '';
-  sfx.holdIt('melon');
+  sfx.holdIt(m.rulingSide);
   m.triggerBurst('追問！', 'burst-holdit');
   app.start();
 };
@@ -2108,12 +2133,14 @@ window.presentRulingFile = (file) => {
   showEvidenceCutIn(title, fileArtwork(art, 'cut-in-visual'), () => {
     m.rulingFiles = false;
     if (m.statementIdx === ruling.target && file === ruling.evidence) {
-      m.res = { ok: true };
+      m.res = { ok: true, type: 'strong' };
+      shiftRulingTrust(m, 25);
       m.rulingFeedback = `異議成立！${ruling.impact}`;
-      sfx.objection('melon');
+      sfx.objection(m.rulingSide);
       m.triggerBurst('異議！', 'burst-objection');
     } else {
       m.lives--;
+      shiftRulingTrust(m, -10);
       m.rulingFeedback = m.lives
         ? '這份卷證無法推翻目前這一句。你可以再追問，或換一句出示。'
         : '舉證機會用盡。重新詰問即可再挑戰本關。';
@@ -2128,6 +2155,8 @@ window.retryRuling = () => {
   const m = app.m;
   if (m.cur?.type !== 'ruling_testimony' || m.lives > 0) return;
   m.lives = 5;
+  m.trustMelon = 50;
+  m.trustWater = 50;
   m.statementIdx = 0;
   m.pressedSet.clear();
   m.rulingFeedback = '';
@@ -2145,11 +2174,13 @@ window.presentSelectedEvidence = () => {
   const id = m.recordBag[m.selectedSlot];
   const evidence = ALL_EVIDENCE[id];
   if (!evidence) return;
-  showEvidenceCutIn(evidence.name, app.v.renderEvidenceVisual(evidence, 'cut-in-visual'), () => {
+  const isCouncilMeme = id === 'j_vegetable_bugs';
+  const title = isCouncilMeme ? '南北菜蟲一起串聯' : evidence.name;
+  showEvidenceCutIn(title, app.v.renderEvidenceVisual(evidence, 'cut-in-visual'), () => {
     const result = m.pick(id);
     if (result && !result.ok) app.shake();
     app.start();
-  }, id === 'j_vegetable_bugs' ? councilClipLink() : '');
+  }, isCouncilMeme);
 };
 
 window.navStatement = (dir) => { app.m.navStatement(dir); app.start(); };

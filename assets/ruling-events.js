@@ -100,10 +100,133 @@ const events = [
   }
 ];
 
+const counsel = {
+  melon: '上訴人西瓜寮訴訟代理人',
+  water: '被上訴人水利局訴訟代理人'
+};
+
+// Condensed party positions and fictional cross-examination lines for each procedural stage.
+const hearings = [
+  {
+    firstOpponent: 'water',
+    melon: '我方已繳清價金，但剩餘土石因他人主張所有而無法取得。我方請求賠償。',
+    water: '我方依檢方處置公開標售並完成點交。應先釐清西瓜寮取得土石的法律效果。',
+    target: 2, evidence: 1,
+    statements: [
+      ['我方確實以7,760萬元得標。', '法院卷宗上有標售價額。'],
+      ['得標後我方繳清價金。', '付款和是否取得所有權仍須分開檢視。'],
+      ['估價單上的456,480立方公尺，是機關保證交付的數量。', '找估價單對數量欄所作的附註。']
+    ],
+    files: [['價金紀錄', '西瓜寮以7,760萬元得標。', 'money'], ['標售估價單附註', '數量僅供參考，廠商須到場自行查估。', 'book'], ['點交時序', '民國91年8月28日第三河川局將土石點交。', 'gravel']],
+    impact: '估價單附註載明數量供參考，不能把它當作機關保證交付的數量。'
+  },
+  {
+    firstOpponent: 'melon',
+    melon: '第三河川局輔助我方參加第1381號事件。前案判決對它有參加效力。',
+    water: '西瓜寮撤回前案上訴，使我方不能在第二審繼續防禦，應適用民訴法第63條但書。',
+    target: 0, evidence: 2,
+    statements: [
+      ['我方從來沒有參加第1381號事件。', '先查前案卷宗裡是哪一方提出參加書狀。'],
+      ['西瓜寮後來撤回前案上訴。', '是否撤回與撤回造成的影響是不同問題。'],
+      ['我方認為不能在二審繼續防禦。', '這是我方對撤回後果的主張。']
+    ],
+    files: [['前案撤回上訴狀', '西瓜寮在前案第二審撤回上訴。', 'folder'], ['民訴法第63條摘要', '本條規範參加效力與防禦受限的例外。', 'book'], ['前案參加書狀', '第三河川局曾聲明輔助西瓜寮參加第1381號事件。', 'envelope']],
+    impact: '第三河川局確實曾參加前案。還須分別討論它能否援用參加效力的例外。'
+  },
+  {
+    firstOpponent: 'water',
+    melon: '若主張撤回造成防禦受限，請指出到底是哪一項防禦方法無法使用。',
+    water: '我方主張西瓜寮撤回前案上訴，使既有的防禦方法不能在第二審獲得審理。',
+    target: 1, evidence: 0,
+    statements: [
+      ['我方主張應審查對造是否受前案參加效力拘束。', '這正是這次上訴的程序爭點。'],
+      ['在第1381號事件，漢臨公司的返還土石請求已經被駁回。', '核對前案主文。哪一方得請求返還？'],
+      ['我方本件請求的是損害賠償。', '這是與前案返還請求不同的訴訟標的。']
+    ],
+    files: [['第1381號判決摘要', '前案判命西瓜寮返還系爭土石給漢臨公司。', 'gavel'], ['本案起訴摘要', '西瓜寮請求第三河川局賠償。', 'submission'], ['民訴法第63條摘要', '參加人能否主張前案裁判不當，須視參加效力及但書要件。', 'book']],
+    impact: '第1381號判決的結果是命返還土石，不能以「返還請求被駁回」為攻防前提。'
+  },
+  {
+    firstOpponent: 'melon',
+    melon: '我方主張第三河川局不應憑撤回上訴就排除前案參加效力，請法院檢視相關卷證。',
+    water: '我方提出刑案扣押資料和相關證詞，請法院重新檢視我方原先的防禦及撤回的影響。',
+    target: 2, evidence: 1,
+    statements: [
+      ['卷內有民國91年7月16日履勘資料。', '履勘筆錄記載了到場調查的經過。'],
+      ['相關另案曾有人到庭作證。', '核對卷宗可以分清主持履勘和作證的人。'],
+      ['邵正興就是當天主持扣押的檢察官。', '到場檢察官與另案到庭作證的人是否同一人？']
+    ],
+    files: [['履勘筆錄附圖', '更一審審查民國91年7月16日履勘筆錄與附圖。', 'transcript'], ['卷宗人物紀錄', '現場檢察官為徐錫祥。邵正興是曾到庭作證的檢察事務官。', 'folder'], ['撤回上訴狀', '西瓜寮撤回前案第二審上訴。', 'envelope']],
+    impact: '判決把現場檢察官和後來作證的檢察事務官列為不同人。'
+  },
+  {
+    firstOpponent: 'water',
+    melon: '我方已付價金，但前案判命返還給第三人。請依出賣人的權利瑕疵擔保審查。',
+    water: '即使第三人就標的主張權利，也還須釐清請求依據、成立要件和損害。',
+    target: 0, evidence: 2,
+    statements: [
+      ['只要主張權利瑕疵擔保，法院就必須照所請金額全數判賠。', '請求依據、成立和金額是分別需要審查的事項。'],
+      ['出賣人的權利瑕疵擔保是本件爭點。', '要從民法第353條及相關規定著手。'],
+      ['西瓜寮已支付得標價金。', '支付價金是事實，但有無損害及數額仍須審查。']
+    ],
+    files: [['標售契約摘要', '西瓜寮以7,760萬元得標並繳清價金。', 'book'], ['前案判決摘要', '前案判命返還系爭土石。', 'gavel'], ['民法第353條與賠償要件', '買方得依債務不履行規定行使權利，仍須審查相應要件及損害。', 'scales']],
+    impact: '權利瑕疵擔保提供請求依據，法院仍須審查具體損害及數額。'
+  },
+  {
+    firstOpponent: 'melon',
+    melon: '尚未取得的土石應按起訴時市價核算，方能填補履行利益。',
+    water: '計價基準有爭議。我方主張應以得標總價與系爭數量比例核算。',
+    target: 1, evidence: 0,
+    statements: [
+      ['本件以總價7,760萬元得標。', '得標總價是一個已知金額。'],
+      ['西瓜寮已把系爭的559,221立方公尺全部載走。', '查卷宗對已清運與尚未清運的區分。'],
+      ['我方主張依得標價比例估算。', '這是計價立場。先釐清標的的實際數量。']
+    ],
+    files: [['土石清運紀錄', '已清運約30萬立方公尺，尚未清運的系爭數量為559,221立方公尺。', 'gravel'], ['得標價額', '總得標價7,760萬元。', 'money'], ['西瓜寮的估價主張', '西瓜寮主張採起訴時市價。', 'submission']],
+    impact: '系爭數量與已載走的約30萬立方公尺分屬不同部分。'
+  },
+  {
+    firstOpponent: 'water',
+    melon: '更二審所用的得標單價低於起訴時市價，我方爭執如何計算履行利益。',
+    water: '我方也提起上訴，爭執賠償與利息損害的基礎。',
+    target: 2, evidence: 2,
+    statements: [
+      ['我方不服更二審計價。', '西瓜寮確有不服部分。'],
+      ['更二審只准許部分金額。', '前一審主文與起訴請求金額不同。'],
+      ['本次只有我方上訴，第三河川局沒有上訴。', '核對最高法院案卷的雙方程序身分。']
+    ],
+    files: [['更二審主文摘要', '更二審判給50,505,690元及利息。', 'gavel'], ['得標單價紀錄', '更二審按得標價比例折算。', 'money'], ['最高法院兩造上訴紀錄', '西瓜寮與第三河川局均對更二審判決提起上訴。', 'folder']],
+    impact: '兩造均不服更二審。最高法院須分別審查對兩方不利的部分。'
+  },
+  {
+    firstOpponent: 'melon',
+    melon: '起訴時市價已有自認，應依每立方公尺275元核算損害。',
+    water: '即使以起訴時市價計算，也須扣除西瓜寮因未清運而免支出的費用。',
+    target: 0, evidence: 1,
+    statements: [
+      ['第三河川局從未在準備程序承認每立方公尺275元的市價。', '確認哪份程序紀錄寫下了第三河川局的答覆。'],
+      ['損害計算還須考慮免支出的清運費。', '那筆費用屬扣除項目。'],
+      ['本件系爭數量為559,221立方公尺。', '數量在卷內可查。']
+    ],
+    files: [['清運費資料', '每立方公尺清運費47.5元。', 'money'], ['準備程序筆錄', '更三審判決認第三河川局在準備程序已自認起訴時市價為每立方公尺275元。', 'transcript'], ['土石數量紀錄', '系爭土石559,221立方公尺。', 'gravel']],
+    impact: '準備程序筆錄記載了對起訴時市價的自認，不能說從未承認。'
+  }
+];
+
 export const rulingModes = rulings.map((ruling, index) => ({ ...ruling, ...events[index] }));
 
-export function rulingScenes(index) {
+export function rulingScenes(index, side) {
   const ruling = rulingModes[index];
-  if (!ruling) return [];
-  return ['ruling_brief', 'ruling_testimony', 'ruling_result'].map(type => ({ type, ruling }));
+  const hearing = hearings[index];
+  if (!ruling || !hearing) return [];
+  if (!side) return [{ type: 'ruling_brief', ruling }];
+  if (!Object.hasOwn(counsel, side)) return [];
+  const opponent = side === 'melon' ? 'water' : 'melon';
+  const testimony = opponent === hearing.firstOpponent ? ruling : { ...ruling, ...hearing };
+  return [
+    { type: 'ruling_opening', ruling, speaker: counsel[side], statement: hearing[side], next: '聽取對造陳述' },
+    { type: 'ruling_opening', ruling, speaker: counsel[opponent], statement: hearing[opponent], next: '開始詰問' },
+    { type: 'ruling_testimony', ruling: testimony, speaker: counsel[opponent], player: counsel[side] },
+    { type: 'ruling_result', ruling }
+  ];
 }
