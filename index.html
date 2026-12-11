@@ -3,7 +3,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>西瓜寮裁判所：THE WEIGHT OF JUSTICE</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -385,7 +385,37 @@
       20%, 60% { transform: translateX(-12px); }
       40%, 80% { transform: translateX(12px); }
     }
-  </style>
+  
+/* V2: preserve original arcade assets, quieter editorial courtroom styling */
+:root{--gold:#e8bd70;--red:#ff627b;--green:#58d6a2;--blue:#8dcfff}
+body{padding:clamp(8px,2vw,24px);background:#0b111c radial-gradient(ellipse at top,#253043 0%,#0b111c 58%);background-attachment:fixed}
+body::after{opacity:.16}
+#app-frame{max-width:1140px;border:1px solid #3e4b60;border-radius:18px;background:#101827;box-shadow:0 20px 70px #0009}
+.cps2-bar{padding:10px 14px;flex-wrap:wrap;gap:8px;font-size:11px;letter-spacing:.6px}
+.cps2-bar>div:last-child{flex-wrap:wrap}
+.arcade-cover{background:radial-gradient(ellipse at 50% 50%,#263349,#101827 70%);padding:36px 12px 48px}
+.arcade-main-title{letter-spacing:clamp(1px,1vw,6px);filter:drop-shadow(2px 4px 0 #0008)}
+.v2-status{padding:12px 16px;border-bottom:1px solid #38465b;background:#172131;display:grid;grid-template-columns:1fr auto;gap:8px;color:#e8edf6;font-size:13px}
+.v2-status small,.v2-summary span{color:#aab8cc;letter-spacing:1px;font-size:10px;font-weight:800}
+.v2-status strong{display:block;color:#f3d39b;font-size:15px}
+.v2-progress{height:5px;background:#303e53;border-radius:8px;overflow:hidden;grid-column:1/-1}
+.v2-progress i{display:block;height:100%;background:#e8bd70;border-radius:8px;transition:width .25s}
+.v2-btn{border:1px solid #66768b;background:#233145;color:#f6e6c7;padding:9px 14px;border-radius:8px;font-weight:800;cursor:pointer}
+.v2-btn:hover{background:#35465d}
+.v2-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.v2-hint,.v2-notes,.v2-summary{background:#172538;border:1px solid #455c75;padding:13px 16px;margin:12px 0;border-radius:10px;line-height:1.65;font-size:14px}
+.v2-hint summary,.v2-summary summary{cursor:pointer;color:#e8bd70;font-weight:700}
+.v2-hint p,.v2-notes p,.v2-summary p{margin:8px 0;color:#d2dfed}
+.v2-summary strong{display:block;font-size:30px;color:#e8bd70}
+.v2-summary details{border-top:1px solid #455c75;padding:8px 0}
+.v2-resume{text-align:center;padding:16px;background:#172131;color:#e8edf6}
+.v2-resume p{margin:6px 0 12px}
+button:focus-visible,summary:focus-visible,[role=button]:focus-visible{outline:3px solid #e8bd70;outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){.v2-status{padding:10px;grid-template-columns:1fr}.v2-status .v2-actions{grid-column:1}.cps2-bar button{min-height:36px}.arcade-cover{padding:24px 8px}.v2-btn{min-height:40px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+</style>
 </head>
 <body>
 
@@ -396,7 +426,7 @@
 <div id="victory-overlay">
   <div id="victory-title" class="text-5xl sm:text-7xl font-black italic text-yellow-400 mb-6" style="text-shadow: 6px 6px 0 #991b1b, 12px 12px 0 #000;">勝訴！</div>
   <div id="victory-sub" class="text-lg sm:text-2xl font-bold text-white max-w-2xl leading-relaxed mb-8">水利局應給付西瓜寮 1 億 2,722 萬 2,777 元</div>
-  <button onclick="location.reload()" class="px-8 py-3 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-lg rounded-lg border-2 border-white shadow-xl cursor-pointer">返回標題畫面</button>
+  <button onclick="window.returnTitle()" class="px-8 py-3 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-lg rounded-lg border-2 border-white shadow-xl cursor-pointer">返回標題畫面</button>
 </div>
 
 <!-- 向量圖示庫 -->
@@ -1183,7 +1213,7 @@ class Model {
 
   pressStatement() {
     const s = this.cur;
-    if (!s || !s.statements) return;
+    if (!s || !s.statements || this.res?.ok || this.res?.rev === "GameOver" || this.gameover || this.bailiffAnim) return;
     const st = s.statements[this.statementIdx];
     const key = `${this.i}_${this.statementIdx}`;
     const isFirstPress = !this.pressedSet.has(key);
@@ -1245,7 +1275,7 @@ class Model {
   pick(id) {
     const s = this.cur;
     const ev = ALL_EVIDENCE[id];
-    if (!ev) return;
+    if (!ev || s?.type !== "trial" || this.res?.ok || this.res?.rev === "GameOver" || this.gameover || this.bailiffAnim || this.recordReadOnly) return;
     this.trustChange = null;
     this.bag = false;
 
@@ -1334,7 +1364,7 @@ class Model {
         this.trustChange = '舉證失誤 -10%';
         this.trustChangeColor = 'var(--red)';
       }
-      if (this.lives <= 0) {
+      if (this.lives <= 0 || (this.role === "melon" ? this.trustMelon : this.trustWater) <= 0) {
         this.res = { ok: false, rev: 'GameOver' };
         this.bailiffAnim = true;
         setTimeout(() => {
@@ -1384,14 +1414,16 @@ class Model {
   }
 
   setCalcInput(type, val) {
-    this.calcInput[type] = val;
+    if (Object.hasOwn(this.calcInput, type)) this.calcInput[type] = String(val).replace(/[^0-9.,]/g, "").slice(0, 24);
   }
 
   submitCalc() {
     const ans = this.cur.answer;
-    const userQty = parseFloat(this.calcInput.qty.replace(/,/g, ''));
-    const userPrice = parseFloat(this.calcInput.price.replace(/,/g, ''));
-    const userCost = parseFloat(this.calcInput.cost.replace(/,/g, ''));
+    const numeric = value => /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(value.trim()) ? Number(value.replace(/,/g, "")) : NaN;
+    if (this.cur?.type !== "calc" || this.res) return;
+    const userQty = numeric(this.calcInput.qty);
+    const userPrice = numeric(this.calcInput.price);
+    const userCost = numeric(this.calcInput.cost);
     const isCorrect = userQty === ans.qty && userPrice === ans.price && userCost === ans.cost;
     sfx.gavel();
     if (isCorrect) {
@@ -1434,12 +1466,12 @@ class View {
     const muteLabel = sfx.muted ? '🔇 SFX OFF' : '🔊 SFX ON';
     return `
       <div class="cps2-bar">
-        <div class="text-cyan-400">CAPCOM CPS-2 // 107重上更三17</div>
+        <div class="text-cyan-400">西瓜寮裁判所 // 107重上更三17</div>
         <div class="hidden sm:block text-amber-300">CREDIT 01 / FREE PLAY</div>
         <div class="flex items-center gap-2">
           ${m.role && m.role !== 'select' ? `<button onclick="window.openRecord()" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded border border-blue-300 cursor-pointer">📁 法庭紀錄</button>` : ''}
           <button onclick="window.toggleMute()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-600 cursor-pointer">${muteLabel}</button>
-          <button onclick="location.reload()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-600 cursor-pointer">🏠 TITLE</button>
+          <button onclick="window.returnTitle()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-600 cursor-pointer">🏠 TITLE</button>
         </div>
       </div>
     `;
@@ -1872,7 +1904,7 @@ class View {
         </div>
         <div class="mt-4 flex justify-center gap-3">
           ${!m.res.ok ? `<button id="btnRetryCalc" class="px-6 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-lg cursor-pointer">重新填寫</button>` : ''}
-          <button id="btnNext" class="px-8 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-lg cursor-pointer">進入終局宣判 →</button>
+          ${m.res.ok ? `<button id="btnNext" class="px-8 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-lg cursor-pointer">進入終局宣判 →</button>` : ""}
         </div>
       `}
     `;
@@ -2004,7 +2036,7 @@ class View {
         <div class="p-10 text-center bg-slate-950 min-h-[420px] flex flex-col items-center justify-center">
           <div class="text-5xl sm:text-7xl font-black italic text-rose-500 mb-4" style="text-shadow: 4px 4px 0 #fff;">GAME OVER</div>
           <p class="text-base sm:text-xl font-bold text-slate-200 mb-6">合議庭心證崩盤，你已被法警請出法庭！</p>
-          <button onclick="location.reload()" class="px-8 py-3 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-xl border-2 border-white cursor-pointer">重新開始審理</button>
+          <button onclick="window.retryChapter()" class="px-8 py-3 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-xl border-2 border-white cursor-pointer">從本章檢查點重試</button>
         </div>
       `;
       this.r.innerHTML = h;
@@ -2033,10 +2065,14 @@ class View {
       h += this.renderCourt(m, '審判長');
       const isTie = Math.round(m.trustMelon) === Math.round(m.trustWater);
       const isMelonWin = m.trustMelon > m.trustWater;
+      h += `<section class="v2-summary"><span>審理結算 / SIMULATED OUTCOME</span><strong>${m.score} PT</strong><p>心證 ${m.trustMelon} : ${m.trustWater} ・錯誤 ${m.mistakes?.length || 0} 次</p><p>下方為遊戲模擬結果，非真實裁判之重新宣告。</p>${(m.mistakes || []).map(x => `<details><summary>${x.title}</summary><p>${x.feedback}</p></details>`).join("")}</section>`;
 
       if (s.type === 'end_story' || isMelonWin) {
         h += this.renderDialoguePanel('審判長（主文宣判）', '原判決關於駁回上訴人後開第二項之訴部分均廢棄。\n被上訴人水利局應給付上訴人西瓜寮新臺幣 1 億 2,722 萬 2,777 元，及自民國99年6月8日起至清償日止，按週年利率5%計算之利息！', 'green');
         h += `<div class="mt-4 flex justify-center"><button onclick="window.playVictory(true)" class="px-8 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-lg rounded-xl border-2 border-white shadow-xl cursor-pointer">🎉 觀看勝訴判決結果</button></div>`;
+      } else if (isTie && m.role !== 'judge') {
+        h += this.renderDialoguePanel('審判長', '雙方心證持平，本次模擬未分勝負。請重新挑戰，或返回主畫面。', 'gold');
+        h += `<button class="v2-btn" onclick="window.retryChapter()">重試本章</button> <button class="v2-btn" onclick="window.returnTitle()">返回標題</button>`;
       } else if (isTie) {
         h += this.renderDialoguePanel('審判長', '兩造攻防勢均力敵，心證 50% / 50%，請行使最終裁判權：', 'gold');
         h += `
@@ -2065,7 +2101,7 @@ class View {
       if (!m.res) {
         h += `<div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">`;
         s.opts.forEach((opt, idx) => {
-          h += `<button onclick="window.storyDecide(${opt.correct})" class="p-3.5 font-black text-sm sm:text-base rounded-xl border-2 border-white shadow cursor-pointer ${idx === 1 ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-white'}">${opt.label}</button>`;
+          h += `<button onclick="window.storyDecide(${opt.correct})" class="p-3.5 font-black text-sm sm:text-base rounded-xl border-2 border-white shadow cursor-pointer bg-slate-800 hover:bg-slate-700 text-white">${opt.label}</button>`;
         });
         h += `</div>`;
       } else {
@@ -2094,7 +2130,7 @@ class View {
           </div>
         `;
         h += this.renderDialoguePanel(s.speaker, `「${st.text}」`, m.role === 'melon' ? 'red' : 'green');
-        h += `<div class="mt-3 p-3 bg-blue-950/75 border border-sky-400 rounded-lg text-xs sm:text-sm text-sky-100 font-bold">💡 ${s.hint}</div>`;
+        h += `<details class="v2-hint" ${m.hintOpen ? "open" : ""} ontoggle="app.m.hintOpen=this.open"><summary>調閱爭點提示（選擇性）</summary><p>${s.hint}</p></details>`;
         h += `
           <div class="mt-4 grid grid-cols-2 gap-3">
             <button onclick="window.pressNow()" class="py-3.5 px-4 bg-gradient-to-b from-blue-600 to-blue-800 hover:from-blue-500 hover:to-blue-700 text-white font-black text-base sm:text-xl italic rounded-xl border-2 border-cyan-300 shadow-[0_5px_0_#1e3a8a] active:translate-y-1 cursor-pointer">
@@ -2133,11 +2169,12 @@ class View {
         h += `<div class="mt-4 flex justify-center"><button id="btnJudgeNext" class="px-8 py-3 bg-amber-400 text-slate-950 font-black rounded-xl cursor-pointer">合議庭評議裁決 →</button></div>`;
       } else {
         h += this.renderDialoguePanel('合議庭評議', s.question, 'gold');
+        if (m.judgeNotes?.length) h += `<div class="v2-notes"><strong>庭訊紀錄</strong>${m.judgeNotes.map(note => `<p>${note}</p>`).join("")}</div>`;
         if (!m.res) {
           h += `<div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
           s.options.forEach(opt => {
-            const cls = opt.type === 'd' ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : opt.type === 'p' ? 'bg-rose-700 hover:bg-rose-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-amber-300';
-            h += `<button onclick="window.judgeDecide('${opt.type}', ${opt.trustM}, ${opt.trustW}, '${opt.fb}')" class="p-3 rounded-xl border border-slate-500 font-black text-xs sm:text-sm text-left cursor-pointer ${cls}">${opt.label}</button>`;
+            const cls = 'bg-slate-800 hover:bg-slate-700 text-white';
+            h += `<button onclick="window.judgeDecideIndex(${s.options.indexOf(opt)})" ${m.judgeAsked?.includes(opt.type) ? "disabled" : ""} class="p-3 rounded-xl border border-slate-500 font-black text-xs sm:text-sm text-left cursor-pointer ${cls}">${opt.label}${m.judgeAsked?.includes(opt.type) ? "（已追問）" : ""}</button>`;
           });
           h += `</div>`;
         } else {
@@ -2159,6 +2196,7 @@ class View {
   }
 }
 
+const imageCache = new Map();
 class Ctrl {
   constructor(m, v) {
     this.m = m;
@@ -2173,14 +2211,12 @@ class Ctrl {
     document.querySelectorAll('img[data-gh]').forEach(img => {
       if (img.dataset.probed) return;
       img.dataset.probed = '1';
+      const src = img.dataset.local;
+      if (imageCache.has(src)) { const cached = imageCache.get(src); if (cached) img.src = cached; return; }
       const tester = new Image();
-      tester.onload = () => { img.src = img.dataset.gh; };
-      tester.onerror = () => {
-        const localTester = new Image();
-        localTester.onload = () => { img.src = img.dataset.local; };
-        localTester.src = img.dataset.local;
-      };
-      tester.src = img.dataset.gh;
+      tester.onload = () => { imageCache.set(src, src); img.src = src; };
+      tester.onerror = () => { const remote = new Image(); remote.onload = () => { imageCache.set(src, img.dataset.gh); img.src = img.dataset.gh; }; remote.onerror = () => imageCache.set(src, null); remote.src = img.dataset.gh; };
+      tester.src = src;
     });
   }
   bind() {
@@ -2236,6 +2272,7 @@ window.switchRecordTab = (tab) => { sfx.blip(540); app.m.recordTab = tab; app.st
 window.selectEvidenceSlot = (idx) => { sfx.blip(640); app.m.selectedSlot = idx; app.start(); };
 window.presentSelectedEvidence = () => {
   const id = app.m.recordBag[app.m.selectedSlot];
+  if (!app.m.bag || app.m.recordReadOnly || app.m.recordTab !== "evidence") return;
   const r = app.m.pick(id);
   if (r && !r.ok) app.shake();
   app.start();
@@ -2296,6 +2333,8 @@ window.playVictory = (isMelonWin) => {
 };
 
 document.addEventListener('keydown', (e) => {
+  if (e.target.matches?.('input, textarea, select, button, [contenteditable]')) return;
+  if (app.m.bag && e.key === 'Escape') { e.preventDefault(); window.closeRecord(); return; }
   if (app.m.bag && app.m.recordTab === 'evidence') {
     const len = app.m.recordBag.length;
     if (e.key === 'ArrowRight') {
@@ -2313,11 +2352,129 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
-  if (app.m.cur && app.m.cur.type === 'trial' && !app.m.res && !app.m.pressPopup && !app.m.charPopup) {
+  if (app.m.cur && app.m.cur.type === 'trial' && !app.m.bag && !app.m.res?.ok && app.m.res?.rev !== "GameOver" && !app.m.gameover && !app.m.bailiffAnim && !app.m.pressPopup && !app.m.charPopup) {
     if (e.key === 'ArrowRight') { app.m.navStatement(1); app.start(); }
     else if (e.key === 'ArrowLeft') { app.m.navStatement(-1); app.start(); }
   }
 });
+
+
+// V2: checkpoint, neutral questioning, progress and review. Original scenes remain unchanged.
+const SAVE_KEY = 'melon-court-v2';
+const rolesV2 = {story:SCENES_STORY, melon:[...SCENES_MELON,SCENE_CALC,SCENE_END], water:[...SCENES_WATER,SCENE_CALC,SCENE_END],judge:[...SCENES_JUDGE,SCENE_CALC,SCENE_END]};
+const roleLabels = {story:'劇情導覽',melon:'西瓜寮代理人',water:'水利局代理人',judge:'審判長'};
+let checkpoint = null, saveAvailable = true;
+const escapeText = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function snapshot(m) {
+  return {role:m.role,i:m.i,score:m.score,lives:m.lives,trustMelon:m.trustMelon,trustWater:m.trustWater,statementIdx:m.statementIdx,judgeStep:m.judgeStep,pressed:[...m.pressedSet],calcInput:{...m.calcInput},res:m.res,judgeAsked:m.judgeAsked||[],judgeNotes:m.judgeNotes||[],mistakes:m.mistakes||[],hintOpen:!!m.hintOpen};
+}
+function readSave() {
+  try { const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if (!s || s.version!==2 || !validSnapshot(s.current) || !validSnapshot(s.checkpoint) || s.current.role!==s.checkpoint.role || s.current.i!==s.checkpoint.i) return null; return s; } catch { return null; }
+}
+function validSnapshot(s) {
+  return !!s && Object.hasOwn(rolesV2,s.role) && Number.isInteger(s.i) && s.i>=0 && s.i<rolesV2[s.role].length && Number.isInteger(s.score) && s.score>=0 && Number.isInteger(s.lives) && s.lives>=0 && s.lives<=5 && Number.isFinite(s.trustMelon) && s.trustMelon>=0 && s.trustMelon<=100 && Number.isFinite(s.trustWater) && s.trustWater>=0 && s.trustWater<=100;
+}
+function restore(s) {
+  if (!validSnapshot(s)) return null;
+  const m=new Model();
+  m.role=s.role; m.scenes=[...rolesV2[s.role]];
+  for (const k of ['i','score','lives','trustMelon','trustWater']) m[k]=s[k];
+  m.statementIdx=Math.min(Math.max(0,Number(s.statementIdx)||0),Math.max(0,(m.cur.statements?.length||1)-1));
+  m.judgeStep=Math.min(2,Math.max(0,Number(s.judgeStep)||0));
+  m.pressedSet=new Set(Array.isArray(s.pressed)?s.pressed.filter(x=>typeof x==='string'&&/^\d+_\d+$/.test(x)):[]);
+  for (const k of ['qty','price','cost']) m.setCalcInput(k,s.calcInput?.[k]||'');
+  m.res=s.res&&typeof s.res==='object'?{ok:!!s.res.ok,retry:!!s.res.retry,type:s.res.type==='strong'?'strong':s.res.type==='weak'?'weak':undefined,rev:s.res.rev==='GameOver'?'GameOver':undefined,fb:escapeText(s.res.fb),line:escapeText(s.res.line)}:null;
+  m.judgeAsked=(Array.isArray(s.judgeAsked)?s.judgeAsked:[]).filter(x=>x==='ask_p'||x==='ask_d');
+  m.judgeNotes=(Array.isArray(s.judgeNotes)?s.judgeNotes:[]).map(escapeText);
+  m.mistakes=(Array.isArray(s.mistakes)?s.mistakes:[]).slice(-100).map(x=>({title:escapeText(x?.title),feedback:escapeText(x?.feedback)}));
+  m.hintOpen=!!s.hintOpen;
+  return m;
+}
+function persist(m) {
+  if (!Object.hasOwn(rolesV2,m.role)||!checkpoint||m.gameover||m.bailiffAnim||m.res?.rev==='GameOver') return;
+  try {localStorage.setItem(SAVE_KEY,JSON.stringify({version:2,current:snapshot(m),checkpoint}));saveAvailable=true;}catch{saveAvailable=false;}
+}
+const oldSelect=window.selectRole;
+window.selectRole=role=>{
+  if (!Object.hasOwn(rolesV2,role)) return;
+  app.m=new Model();checkpoint=null;
+  app.m.mistakes=[];app.m.judgeAsked=[];app.m.judgeNotes=[];
+  // Initial render runs before checkpoint exists; save once the original route is initialized.
+  oldSelect(role);
+  checkpoint=snapshot(app.m);app.start();
+};
+window.resumeCourt=()=>{
+  const saved=readSave();if(!saved)return;
+  const m=restore(saved.current);if(!m)return;
+  checkpoint=saved.checkpoint;app.m=m;app.start();
+};
+window.returnTitle=()=>{
+  persist(app.m);
+  document.getElementById('victory-overlay')?.classList.remove('show');
+  document.querySelectorAll('#victory-overlay .confetti').forEach(n=>n.remove());
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  app.m=new Model();checkpoint=null;app.start();
+};
+window.retryChapter=()=>{
+  const m=checkpoint&&restore(checkpoint);if(!m)return;
+  // Keep the review history, but restore chapter-start score and trust.
+  m.mistakes=[...(app.m.mistakes||[])]; app.m=m;app.start();
+};
+const originalNext=Model.prototype.next;
+Model.prototype.next=function(){
+  if(['trial','judge_trial','story_choice','calc'].includes(this.cur?.type)&&(!this.res||(this.cur.type==='trial'||this.cur.type==='calc')&&!this.res.ok))return;
+  const before=this.i; originalNext.call(this);
+  if(this.i!==before){this.judgeAsked=[];this.judgeNotes=[];this.hintOpen=false;checkpoint=snapshot(this);}
+};
+function logMistake(m,feedback) {
+  (m.mistakes??=[]).push({title:m.cur?.title||'審理',feedback:String(feedback||'請重新檢視卷證。')});
+}
+const origPick=Model.prototype.pick;
+Model.prototype.pick=function(id){
+  const r=origPick.call(this,id);
+  if(r&&!r.ok)logMistake(this,r.fb||ALL_EVIDENCE[id]?.joke||this.cur?.fbNg);
+  return r;
+};
+const origStory=Model.prototype.storyPick;
+Model.prototype.storyPick=function(correct){
+  if(this.res)return;
+  origStory.call(this,correct);if(correct)this.score+=10;else logMistake(this,this.res.fb);
+};
+const origCalc=Model.prototype.submitCalc;
+Model.prototype.submitCalc=function(){
+  if(this.res)return;origCalc.call(this);
+  if(this.res&&!this.res.ok)logMistake(this,'核算錯誤：請核對數量、市價、清運費及損益相抵計算。');
+};
+window.judgeDecideIndex=index=>{
+  const m=app.m,s=m.cur,option=s?.options?.[index];
+  if(!option||s.type!=='judge_trial'||m.judgeStep!==2||m.res)return;
+  if(option.type.startsWith('ask_')){
+    m.judgeAsked??=[];m.judgeNotes??=[];
+    if(m.judgeAsked.includes(option.type))return;
+    m.judgeAsked.push(option.type);
+    m.judgeNotes.push(option.fb.replace(/，?心證.*$/, '。').replace(/，?依法不得例外准許.*$/, '。'));
+    sfx.blip(540);app.start();return;
+  }
+  m.judgePick(option.type,option.trustM,option.trustW,option.fb);
+  if(option.type!=='d')logMistake(m,option.fb+'（與本案原劇本採用的判斷不同）');
+  app.start();
+};
+const originalStart=app.start.bind(app);
+app.start=function(){
+  originalStart();
+  const m=this.m,frame=document.getElementById('app-frame');
+  if(Object.hasOwn(rolesV2,m.role)){
+    persist(m);
+    const status=document.createElement('section'); status.className='v2-status';
+    const progress=Math.round((m.i+1)/m.scenes.length*100);
+    status.innerHTML='<div><small>'+roleLabels[m.role]+' / CHAPTER '+(m.i+1)+' OF '+m.scenes.length+'</small><strong>'+escapeText(m.cur?.title)+'</strong></div><div class="v2-actions"><span>'+m.score+' PT · '+(saveAvailable?'自動存檔':'存檔不可用')+'</span><button class="v2-btn" onclick="window.retryChapter()" '+(m.bailiffAnim||m.res?.rev==='GameOver'&&!m.gameover?'disabled':'')+'>重試本章</button></div><div class="v2-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+progress+'"><i style="width:'+progress+'%"></i></div>';
+    frame.querySelector('.cps2-bar')?.after(status);
+  }else if(!m.role){
+    const saved=readSave();
+    if(saved){const panel=document.createElement('div');panel.className='v2-resume';panel.innerHTML='<p>上次進度：'+roleLabels[saved.current.role]+' ・ 第 '+(saved.current.i+1)+' 章</p><button class="v2-btn" onclick="window.resumeCourt()">繼續審理 / CONTINUE</button>';frame.append(panel);}
+  }
+  frame.querySelectorAll('.role-card-pro').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}};});
+};
 
 app.start();
 </script>
