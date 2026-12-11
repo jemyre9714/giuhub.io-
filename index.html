@@ -447,8 +447,8 @@
 </svg>
 
 <script type="module">
-import { installCaseChronicle } from './assets/case-chronicle.js';
-import { rulingModes, rulingScenes } from './assets/ruling-events.js?v=historical-hearings-1';
+import { installCaseChronicle, partyNames } from './assets/case-chronicle.js?v=party-roles-1';
+import { rulingModes, rulingScenes, rulingCounsel } from './assets/ruling-events.js?v=party-roles-1';
 import { advocatePortrait, courtStaffPortrait, evidenceArtwork, fileArtwork } from './assets/artwork.js?v=evidence-voice-1';
 
 installCaseChronicle();
@@ -1419,10 +1419,16 @@ class View {
       ['judge', '審判長'],
       ['judge_right', '右陪席法官']
     ];
-    const counsel = [
-      ['melon', '西瓜寮代理人', '上訴人西瓜寮訴訟代理人', 'left'],
-      ['water', '水利局代理人', '被上訴人水利局訴訟代理人', 'right']
-    ];
+    const ruling = m.cur?.ruling;
+    const counsel = ruling
+      ? [['melon', 'left'], ['water', 'right']].map(([key, side]) => {
+          const label = rulingCounsel(ruling, key);
+          return [key, label, label, side];
+        })
+      : [
+          ['melon', '西瓜寮代理人', '上訴人西瓜寮訴訟代理人', 'left'],
+          ['water', '水利局代理人', '被上訴人水利局訴訟代理人', 'right']
+        ];
     const seat = (key, label, name = label, side) => {
       const active = name === speaker;
       const pose = active && m.res?.type === 'strong' && key === (m.rulingSide ?? m.role) ? `${key}_point` : key;
@@ -1737,10 +1743,10 @@ class View {
       content = `${setting}<p>${ruling.context}</p>
         <div class="ruling-grid" role="group" aria-label="選擇本審級的代理人">
           <button class="ruling-entry" onclick="window.selectRuling(${m.rulingIndex}, 'melon')">
-            ${advocatePortrait('melon', 'testimony-file-art')}<strong>扮演西瓜寮代理人</strong>
+            ${advocatePortrait('melon', 'testimony-file-art')}<strong>扮演${rulingCounsel(ruling, 'melon')}</strong><small>${partyNames.melon}</small>
           </button>
           <button class="ruling-entry" onclick="window.selectRuling(${m.rulingIndex}, 'water')">
-            ${advocatePortrait('water', 'testimony-file-art')}<strong>扮演水利局代理人</strong>
+            ${advocatePortrait('water', 'testimony-file-art')}<strong>扮演${rulingCounsel(ruling, 'water')}</strong><small>${partyNames.water}</small>
           </button>
         </div>`;
     } else if (scene.type === 'ruling_opening') {
