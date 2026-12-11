@@ -434,15 +434,16 @@
 
 <script type="module">
 import { installCaseChronicle } from './assets/case-chronicle.js';
+import { rulingModes, rulingScenes } from './assets/ruling-events.js';
 
 installCaseChronicle();
 
 const COVER_CAST = [
-  ['lawyer_melon_point.png', '西瓜寮代理人'],
-  ['hanlin_boss.png', '漢臨公司'],
-  ['judge.png', '審判長'],
-  ['bailiff.png', '法警'],
-  ['lawyer_water_point.png', '水利局代理人']
+  '西瓜寮代理人',
+  '漢臨公司',
+  '審判長',
+  '檢察事務官・邵正興',
+  '水利局代理人'
 ];
 // 內建精緻 SVG 角色頭像備援（確保無外部檔案時依然生動呈現）
 function makeFallbackSvgDataUrl(type) {
@@ -824,53 +825,6 @@ const STATUTES_DATA = [
   { code: '民法第 216 條之 1', title: '損益相抵原則', text: '基於同一原因事實受有損害並受有利益者，其請求之賠償金額，應扣除所受之利益（本案扣除原告免支出之土石清運費）。' }
 ];
 
-// 故事模式劇本
-const SCENES_STORY = [
-  { type: 'story', title: '第一章：案件起因', backdrop: '大安溪河床・民國91年', speaker: '旁白', text: '民國91年8月，經濟部水利署第三河川局辦理「大安溪河川區域內土石堆(一)標售計畫」，公開標售河床上的土石堆。西瓜寮開發股份有限公司以總價 7,760 萬元得標，並簽立土石標售契約。估價單列 456,480 立方公尺供參考，由廠商至現場自行查估。', btn: '下一頁' },
-  { type: 'story', title: '第二章：所有權爭議', backdrop: '大安溪河床・剩餘土石', speaker: '旁白', text: '西瓜寮繳清價金並清運 30 萬立方公尺後，水利局通知暫停清運剩餘的 55 萬 9,221 立方公尺（系爭土石）。訴外人「漢臨公司」主張該批土石為其所有，提起返還所有物訴訟（第1381號事件）勝訴確定，並聲請苗栗地院假執行將系爭土石全數載離。', btn: '下一頁' },
-  { type: 'story', title: '第三章：三度發回更審', speaker: '旁白', text: '西瓜寮未能取得系爭土石所有權，依民法第353條、第227條第1項及第226條第1項請求水利局負債務不履行損害賠償責任。案件歷經最高法院三次發回更審，來到臺灣高等法院臺中分院 107 年度重上更三字第 17 號民事第四庭審理！', btn: '進入審理' },
-  {
-    type: 'story_choice', title: '第四章：程序之門', speaker: '審判長',
-    text: '水利局直到108年2月19日更三審審理中，才首度提出「依招標須知第8條終止契約」抗辯。依民事訴訟法第447條，二審原則上不得提出新攻擊防禦方法。身為合議庭，應如何裁定？',
-    opts: [
-      { label: '准許提出（基於河防公益）', correct: false },
-      { label: '駁回主張（違反民訴法第447條）', correct: true }
-    ],
-    fbOk: '裁定正確！水利局於一審即委任專業律師，無顯失公平情形，且其主張與招標須知第8條要件不符，依民訴法第447條應予駁回。',
-    fbNg: '裁定有誤！此屬二審始提出之新攻擊防禦方法，且不符合但書例外，應予駁回。'
-  },
-  {
-    type: 'story_choice', title: '第五章：參加效力之拘束', speaker: '審判長',
-    text: '水利局抗辯第1381號判決是西瓜寮自行撤回二審上訴才確定的，依民訴法第63條第1項但書不受拘束。但卷宗顯示水利局在第一審即參加訴訟並領取判決書，本得獨立上訴卻未上訴。應如何認定？',
-    opts: [
-      { label: '不受拘束（防禦權受侵害）', correct: false },
-      { label: '應受拘束（參加效力及於水利局）', correct: true }
-    ],
-    fbOk: '認定正確！從參加人於第一審為參加者，本得獨立為其所輔助之當事人提起上訴；水利局捨此不為，自不得對西瓜寮主張前案裁判不當！',
-    fbNg: '認定有誤！依最高法院判例意旨，參加人既得獨立上訴而未上訴，仍應受前案確定判決參加效力之拘束。'
-  },
-  {
-    type: 'story_choice', title: '第六章：權利瑕疵擔保與損害計算基準', speaker: '審判長',
-    text: '第1381號判決已確定西瓜寮未善意取得所有權，水利局應負權利瑕疵擔保及給付不能賠償責任。請問計算賠償標的物價格時，應以何時之價格為準？',
-    opts: [
-      { label: '91年得標總價比例（每立方公尺90.31元）', correct: false },
-      { label: '99年5月27日起訴時市價（每立方公尺275元）', correct: true }
-    ],
-    fbOk: '判斷精準！依民法第213條第1項及第216條，債務不履行賠償係回復「應有狀態」，應以起訴時市價275元（且水利局已於準備程序自認）計算！',
-    fbNg: '判斷有誤！履行利益之損害賠償應回復應有狀態，標的物價格應以起訴時市價每立方公尺275元為準。'
-  },
-  {
-    type: 'calc', title: '第七章：損益相抵與金額之算',
-    facts: [
-      { label: '未取得之系爭土石數量', value: '559,221 立方公尺' },
-      { label: '99年5月27日起訴時市價（兩造自認）', value: '每立方公尺 275 元' },
-      { label: '苗栗縣府函覆挖方＋運費平均清運費', value: '每立方公尺 47.5 元' }
-    ],
-    answer: { qty: 559221, price: 275, cost: 47.5 }
-  },
-  { type: 'end_story', title: '第八章：終局宣判' }
-];
-
 // 西瓜寮訴訟代理人模式（附《逆轉裁判》多段尋問＋威懾系統）
 const SCENES_MELON = [
   { type: 'story', title: '第一章・開庭陳述', speaker: '審判長', text: '本院107年度重上更三字第17號請求損害賠償事件，現在開始言詞辯論。上訴人西瓜寮訴訟代理人請注意對造答辯漏洞，隨時進行尋問與指證！', btn: '進入尋問' },
@@ -1065,59 +1019,6 @@ const SCENES_WATER = [
   }
 ];
 
-// 審判長模式
-const SCENES_JUDGE = [
-  { type: 'story', title: '第一章・合議庭開庭', speaker: '審判長', text: '本庭為臺灣高等法院臺中分院民事第四庭。接下來兩造訴訟代理人將針對四大核心爭點進行言詞辯論，請審判長秉持自由心證與法律確信進行追問與裁決。', btn: '開始審理' },
-  {
-    type: 'judge_trial', title: '第二章・爭點一：二審終止契約抗辯（民訴法第447條）',
-    p_claim: '審判長，我方於108年2月19日準備書狀依招標須知第8條為終止契約之意思表示，事關河防與標售合法性，依民訴法第447條第1項第6款應准許提出！',
-    d_claim: '審判長，被上訴人在一審即委任專業律師，卻拖到更三審才突襲提出終止契約，且與招標須知第8條要件不符，依民訴法第447條應予駁回！',
-    question: '水利局於更三審始提出「依招標須知第8條終止契約」之新攻擊防禦方法，合議庭應如何裁量？',
-    options: [
-      { label: '准許提出（採信水利局公益抗辯）', type: 'p', trustM: -20, trustW: 20, fb: '你准許水利局在更三審提出終止契約主張，心證大幅偏向水利局。' },
-      { label: '依法駁回（違反民訴法第447條）', type: 'd', trustM: 20, trustW: -20, fb: '精準適用法條！水利局於原審即委任律師且與第8條要件不符，駁回其新攻擊防禦方法。' },
-      { label: '當庭追問水利局為何一審未提出', type: 'ask_p', trustM: 10, trustW: -10, fb: '水利局無法釋明為何原審未提出，心證微幅偏向西瓜寮。' },
-      { label: '當庭追問西瓜寮是否同意提出', type: 'ask_d', trustM: 5, trustW: -5, fb: '西瓜寮明確表示不同意，依法不得例外准許，心證微幅偏向西瓜寮。' }
-    ]
-  },
-  {
-    type: 'judge_trial', title: '第三章・爭點二：第1381號判決之參加效力（民訴法第63條）',
-    p_claim: '第1381號判決是西瓜寮於93年1月8日自行撤回上訴才確定的，害我方無法在二審防禦，依民訴法第63條第1項但書，我方不受該確定判決拘束！',
-    d_claim: '水利局於92年2月17日即在一審具狀參加訴訟，4月16日領取判決書，依法本得「獨立提起上訴」卻未上訴，自應受第1381號判決拘束！',
-    question: '從參加人於第一審參加訴訟並收受敗訴判決後未獨立上訴，嗣主當事人於二審撤回上訴，參加效力是否仍及於參加人？',
-    options: [
-      { label: '不受拘束（適用民訴法第63條但書）', type: 'p', trustM: -20, trustW: 20, fb: '你採信了水利局防禦權受損之主張，心證偏向水利局。' },
-      { label: '應受拘束（參加人本得獨立上訴）', type: 'd', trustM: 20, trustW: -20, fb: '符合最高法院判例與發回意旨！水利局捨獨立上訴不為，應受第1381號確定判決拘束。' },
-      { label: '追問水利局領取一審判決書日期', type: 'ask_p', trustM: 10, trustW: -10, fb: '經查送達證書確認水利局於92年4月16日即領取判決書，心證偏向西瓜寮。' },
-      { label: '追問西瓜寮為何撤回二審上訴', type: 'ask_d', trustM: 5, trustW: -5, fb: '西瓜寮說明係盱衡訴訟風險與假執行已載離之綜合考量，心證微幅偏向西瓜寮。' }
-    ]
-  },
-  {
-    type: 'judge_trial', title: '第四章・爭點三：權利瑕疵擔保與善意受讓抗辯',
-    p_claim: '我方已於91年8月28日將土石交付西瓜寮管領，其已善意受讓取得所有權；且另案第328號判決亦認定30萬立方公尺非漢臨公司所有！',
-    d_claim: '第328號判決標的是「已載運之30萬立方公尺」，本件「未載運之55萬9,221立方公尺」已由第1381號判決確定為漢臨公司所有，水利局應負權利瑕疵擔保責任！',
-    question: '關於系爭55萬9,221立方公尺土石之所有權歸屬與權利瑕疵擔保責任，合議庭如何認定？',
-    options: [
-      { label: '西瓜寮已善意取得所有權，無給付不能', type: 'p', trustM: -20, trustW: 20, fb: '你認定買受人已善意受讓取得所有權，心證偏向水利局。' },
-      { label: '水利局受1381號判決拘束，應負瑕疵擔保責任', type: 'd', trustM: 20, trustW: -20, fb: '認定正確！出賣人權利瑕疵擔保為法定無過失責任，致給付不能應負損害賠償。' },
-      { label: '追問兩案訴訟標的範圍差異', type: 'ask_p', trustM: 10, trustW: -10, fb: '確認第328號案與本案系爭55萬9,221立方公尺標的完全不同，心證偏向西瓜寮。' },
-      { label: '追問權利瑕疵擔保是否需買受人善意', type: 'ask_d', trustM: 5, trustW: -5, fb: '依民法第349條、第353條，權利瑕疵擔保為法定無過失責任，不以買受人善意為限。' }
-    ]
-  },
-  {
-    type: 'judge_trial', title: '第五章・爭點四：市價自認之拘束力（民訴法第279條）',
-    p_claim: '我方雖曾於101年1月5日準備程序表示不爭執每立方公尺275元，但依中區物價資料庫原料價僅80至110.6元，我方要撤銷先前的自認！',
-    d_claim: '水利局所提資料庫及公式數據前後不一，無從證明與事實不符，且我方不同意撤銷自認，依民訴法第279條第3項應以每立方公尺275元計算！',
-    question: '水利局請求撤銷其對「起訴時市價每立方公尺275元」之訴訟上自認，是否合法？',
-    options: [
-      { label: '准許撤銷自認，改按原料價格計算', type: 'p', trustM: -20, trustW: 20, fb: '你准許水利局撤銷自認，心證大幅偏向水利局。' },
-      { label: '不准撤銷自認，仍以每立方公尺275元計算', type: 'd', trustM: 20, trustW: -20, fb: '精準適用民訴法第279條第3項！水利局未能證明與事實不符且未經他造同意，自認仍生拘束力。' },
-      { label: '追問水利局所提三種替代價格為何不一', type: 'ask_p', trustM: 10, trustW: -10, fb: '水利局提出80元、110.6元、151元等不同數字無法自圓其說，心證偏向西瓜寮。' },
-      { label: '確認苗栗縣府99年4月19日公告資料', type: 'ask_d', trustM: 5, trustW: -5, fb: '中港溪土石販售第四次公告資料佐證275元符合當時行情，心證偏向西瓜寮。' }
-    ]
-  }
-];
-
 const SCENE_CALC = {
   type: 'calc',
   title: '第六章・損益相抵與賠償金額核算',
@@ -1148,7 +1049,6 @@ class Model {
     this.pressPopup = null;
     this.gameover = false;
     this.bailiffAnim = false;
-    this.judgeStep = 0;
     this.statementIdx = 0;
     this.pressedSet = new Set();
     this.calcInput = { qty: '', price: '', cost: '' };
@@ -1371,35 +1271,6 @@ class Model {
     }
   }
 
-  judgeNextStep() {
-    if (this.judgeStep < 2) {
-      this.judgeStep++;
-      sfx.blip(540);
-    }
-  }
-
-  judgePick(optionType, trustM, trustW, fb) {
-    this.trustMelon = Math.max(5, Math.min(95, this.trustMelon + trustM));
-    this.trustWater = Math.max(5, Math.min(95, this.trustWater + trustW));
-    this.trustChange = trustM > 0 ? `西瓜寮 +${trustM}%` : `水利局 +${trustW}%`;
-    this.trustChangeColor = trustM > 0 ? 'var(--green)' : 'var(--red)';
-    this.score += trustM > 0 ? 10 : 0;
-    this.res = { ok: trustM > 0, fb };
-    sfx.gavel();
-  }
-
-  storyPick(isCorrect) {
-    const s = this.cur;
-    sfx.gavel();
-    if (isCorrect) {
-      this.trustMelon = Math.min(95, this.trustMelon + 15);
-      this.trustWater = Math.max(5, this.trustWater - 15);
-      this.res = { ok: true, fb: s.fbOk };
-    } else {
-      this.res = { ok: false, fb: s.fbNg };
-    }
-  }
-
   setCalcInput(type, val) {
     this.calcInput[type] = val;
   }
@@ -1433,7 +1304,6 @@ class Model {
       this.gameover = false;
       this.bailiffShock = false;
       this.isDanger = false;
-      this.judgeStep = 0;
       this.statementIdx = 0;
       this.calcInput = { qty: '', price: '', cost: '' };
       this.trustChange = null;
@@ -1895,6 +1765,37 @@ class View {
     `;
   }
 
+  renderRuling(m, scene) {
+    const { ruling } = scene;
+    const header = `
+      <header>
+        <span>${ruling.stage}・${ruling.court}</span>
+        <h2>${ruling.title}</h2>
+        <p>${ruling.number}・民國 ${ruling.date}</p>
+      </header>`;
+    let content;
+    if (scene.type === 'ruling_brief') {
+      const setting = ruling.river
+        ? '<figure class="river-stage"><figcaption>大安溪河床・民國91年</figcaption></figure>'
+        : '';
+      content = `${setting}<p>${ruling.context}</p><button class="arcade-secondary" id="btnNext">開始挑戰</button>`;
+    } else if (scene.type === 'ruling_question') {
+      content = `<p>第 ${m.i} 題，共 2 題</p><h3>${scene.question}</h3>`;
+      if (m.res) {
+        content += `<p class="ruling-feedback" role="status"><strong>${m.res.ok ? '答對了' : '本題答錯'}</strong> ${scene.explanation}</p>
+          <button class="arcade-secondary" id="btnNext">${m.i === 2 ? '查看裁判' : '下一題'}</button>`;
+      } else {
+        content += `<div class="ruling-grid">${scene.options.map((option, index) =>
+          `<button class="ruling-entry" onclick="window.answerRuling(${index})">${option}</button>`).join('')}</div>`;
+      }
+    } else {
+      content = `<h3>${ruling.result}</h3><p>${ruling.reason}</p>
+        <p>本關答對 <strong>${m.score} / 2</strong> 題</p>
+        <button class="arcade-secondary" onclick="window.showRoleSelect()">返回模式選單</button>`;
+    }
+    return `<section class="ruling-play">${header}${content}</section>`;
+  }
+
   render(m) {
     let h = this.renderHeader(m);
 
@@ -1906,9 +1807,9 @@ class View {
           <h1 class="arcade-main-title">西瓜寮裁判所</h1>
           <p class="attract-subtitle">THE WEIGHT OF JUSTICE</p>
           <div class="lineup">
-            ${COVER_CAST.map(([image, name], index) => `
+            ${COVER_CAST.map((name, index) => `
               <figure class="lineup-card" style="--slot:${index}">
-                <img src="${image}" alt="">
+                <div class="lineup-portrait" aria-hidden="true"></div>
                 <figcaption>${name}</figcaption>
               </figure>`).join('')}
           </div>
@@ -1926,28 +1827,16 @@ class View {
     if (m.role === 'select') {
       const roles = [
         {
-          id: 'story', code: 'MODE 01', badge: '劇情導覽', stars: '★☆☆☆☆',
-          title: '📖 案件故事模式', desc: '依序閱覽大安溪砂石標售始末與合議庭心證轉折。',
-          border: 'border-slate-300 hover:border-white', accent: 'text-white', melPct: 50,
-          visual: `<svg class="w-20 h-20" viewBox="0 0 16 16"><use href="#i-book"/></svg>`
-        },
-        {
-          id: 'melon', code: 'MODE 02', badge: '逆轉攻防', stars: '★★★★☆',
+          id: 'melon', code: 'MODE 01', badge: '逆轉攻防', stars: '★★★★☆',
           title: '上訴人・西瓜寮代理人', desc: '從20%逆風開局，透過尋問威懾與提出書證贏得1.27億判賠！',
           border: 'border-emerald-500/80 hover:border-emerald-400', accent: 'text-emerald-400', melPct: 20,
           visual: renderAvatarTag('melon_point', 'w-24 h-24 object-contain', '西瓜寮代理人')
         },
         {
-          id: 'water', code: 'MODE 03', badge: '國庫防禦', stars: '★★★★★',
+          id: 'water', code: 'MODE 02', badge: '國庫防禦', stars: '★★★★★',
           title: '被上訴人・水利局代理人', desc: '運用契約終止權、撤回上訴抗辯與另案判決力守國庫防線！',
           border: 'border-rose-500/80 hover:border-rose-400', accent: 'text-rose-400', melPct: 60,
           visual: renderAvatarTag('water_point', 'w-24 h-24 object-contain', '水利局代理人')
-        },
-        {
-          id: 'judge', code: 'MODE 04', badge: '自由心證', stars: '★★★☆☆',
-          title: '審判長・承審法官', desc: '聆聽兩造言詞辯論、當庭追問爭點並作出終局裁決！',
-          border: 'border-amber-400/80 hover:border-amber-300', accent: 'text-amber-300', melPct: 50,
-          visual: renderAvatarTag('judge', 'w-24 h-24 object-contain', '審判長')
         }
       ];
 
@@ -1956,14 +1845,14 @@ class View {
           <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
             <div>
               <div class="text-xs font-black text-cyan-400 tracking-widest">CHARACTER & SCENARIO SELECT</div>
-              <h2 class="text-xl sm:text-3xl font-black text-yellow-300">選擇審理視角與扮演角色</h2>
+              <h2 class="text-xl sm:text-3xl font-black text-yellow-300">選擇代理人或判決事件</h2>
             </div>
             <button onclick="window.openRecord(true)" class="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-lg border-2 border-white shadow cursor-pointer">
               📁 預覽全部 22 項證物
             </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             ${roles.map(r => `
               <div onclick="window.selectRole('${r.id}')" class="role-card-pro ${r.border} flex flex-col justify-between">
                 <div>
@@ -1990,6 +1879,18 @@ class View {
               </div>
             `).join('')}
           </div>
+
+          <section class="ruling-select">
+            <h3>判決事件</h3>
+            <div class="ruling-grid">
+              ${rulingModes.map((ruling, index) => `
+                <button class="ruling-entry" onclick="window.selectRuling(${index})">
+                  <span>${ruling.stage}・民國 ${ruling.date}</span>
+                  <strong>${ruling.title}</strong>
+                  <small>${ruling.number}</small>
+                </button>`).join('')}
+            </div>
+          </section>
         </div>
       `;
       if (m.bag) h += this.renderCourtRecordModal(m);
@@ -2027,14 +1928,21 @@ class View {
 
     const s = m.cur;
 
+    if (m.role === 'ruling') {
+      h += this.renderRuling(m, s);
+      if (m.bag) h += this.renderCourtRecordModal(m);
+      this.r.innerHTML = h;
+      return;
+    }
+
     // 4. 終局宣判畫面
-    if (s.type === 'end' || s.type === 'end_story') {
+    if (s.type === 'end') {
       h += this.renderCourt(m, '審判長');
-      h += `<p class="ending-kind">${s.type === 'end_story' ? '史實判決・108年9月24日' : '遊戲結局・依本局心證裁判'}</p>`;
+      h += `<p class="ending-kind">遊戲結局・依本局心證裁判</p>`;
       const isTie = Math.round(m.trustMelon) === Math.round(m.trustWater);
       const isMelonWin = m.trustMelon > m.trustWater;
 
-      if (s.type === 'end_story' || isMelonWin) {
+      if (isMelonWin) {
         h += this.renderDialoguePanel('審判長（主文宣判）', '原判決關於駁回上訴人後開第二項之訴部分均廢棄。\n被上訴人水利局應給付上訴人西瓜寮新臺幣 1 億 2,722 萬 2,777 元，及自民國99年6月8日起至清償日止，按週年利率5%計算之利息！', 'green');
         h += `<div class="mt-4 flex justify-center"><button onclick="window.playVictory(true)" class="px-8 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-lg rounded-xl border-2 border-white shadow-xl cursor-pointer">🎉 觀看勝訴判決結果</button></div>`;
       } else if (isTie) {
@@ -2054,26 +1962,11 @@ class View {
       return;
     }
 
-    // 5. 一般章節（故事、尋問對決、審判長裁決、金額核算）
+    // 代理人模式的開庭陳述、尋問與金額核算
     if (s.type === 'story') {
-      h += s.backdrop
-        ? `${this.renderTopBar(m)}<figure class="river-stage"><figcaption>${s.backdrop}</figcaption></figure>`
-        : this.renderCourt(m, s.speaker);
-      h += this.renderDialoguePanel(s.speaker, s.text, 'gold');
-      h += `<div class="mt-4 flex justify-center"><button id="btnNext" class="px-8 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base rounded-xl border-2 border-white shadow-lg cursor-pointer">${s.btn} →</button></div>`;
-    } else if (s.type === 'story_choice') {
       h += this.renderCourt(m, s.speaker);
       h += this.renderDialoguePanel(s.speaker, s.text, 'gold');
-      if (!m.res) {
-        h += `<div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">`;
-        s.opts.forEach((opt, idx) => {
-          h += `<button onclick="window.storyDecide(${opt.correct})" class="p-3.5 font-black text-sm sm:text-base rounded-xl border-2 border-white shadow cursor-pointer ${idx === 1 ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-white'}">${opt.label}</button>`;
-        });
-        h += `</div>`;
-      } else {
-        h += `<div class="mt-4 p-4 rounded-xl border-2 font-bold text-sm sm:text-base ${m.res.ok ? 'bg-emerald-950/70 border-emerald-400 text-emerald-100' : 'bg-rose-950/70 border-rose-500 text-rose-100'}">${m.res.fb}</div>`;
-        h += `<div class="mt-4 flex justify-center"><button id="btnNext" class="px-8 py-2.5 bg-amber-400 text-slate-950 font-black rounded-xl cursor-pointer">繼續審理 →</button></div>`;
-      }
+      h += `<div class="mt-4 flex justify-center"><button id="btnNext" class="px-8 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base rounded-xl border-2 border-white shadow-lg cursor-pointer">${s.btn} →</button></div>`;
     } else if (s.type === 'trial') {
       const st = s.statements[m.statementIdx];
       const activeSpk = !m.res || m.res.type !== 'strong'
@@ -2124,29 +2017,6 @@ class View {
           h += `<div class="mt-4 flex justify-center"><button id="btnRetry" class="px-8 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-xl border-2 border-white cursor-pointer">重新開啟法庭紀錄</button></div>`;
         }
       }
-    } else if (s.type === 'judge_trial') {
-      const spk = m.judgeStep === 0 ? '被上訴人水利局訴訟代理人' : m.judgeStep === 1 ? '上訴人西瓜寮訴訟代理人' : '審判長';
-      h += this.renderCourt(m, spk);
-      if (m.judgeStep === 0) {
-        h += this.renderDialoguePanel('被上訴人（水利局）主張', `「${s.p_claim}」`, 'red');
-        h += `<div class="mt-4 flex justify-center"><button id="btnJudgeNext" class="px-8 py-3 bg-amber-400 text-slate-950 font-black rounded-xl cursor-pointer">聽取上訴人抗辯 →</button></div>`;
-      } else if (m.judgeStep === 1) {
-        h += this.renderDialoguePanel('上訴人（西瓜寮）抗辯', `「${s.d_claim}」`, 'green');
-        h += `<div class="mt-4 flex justify-center"><button id="btnJudgeNext" class="px-8 py-3 bg-amber-400 text-slate-950 font-black rounded-xl cursor-pointer">合議庭評議裁決 →</button></div>`;
-      } else {
-        h += this.renderDialoguePanel('合議庭評議', s.question, 'gold');
-        if (!m.res) {
-          h += `<div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
-          s.options.forEach(opt => {
-            const cls = opt.type === 'd' ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : opt.type === 'p' ? 'bg-rose-700 hover:bg-rose-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-amber-300';
-            h += `<button onclick="window.judgeDecide('${opt.type}', ${opt.trustM}, ${opt.trustW}, '${opt.fb}')" class="p-3 rounded-xl border border-slate-500 font-black text-xs sm:text-sm text-left cursor-pointer ${cls}">${opt.label}</button>`;
-          });
-          h += `</div>`;
-        } else {
-          h += `<div class="mt-4 p-4 rounded-xl border-2 font-bold text-sm ${m.res.ok ? 'bg-emerald-950/75 border-emerald-400 text-emerald-100' : 'bg-amber-950/75 border-amber-400 text-amber-100'}">${m.res.fb}</div>`;
-          h += `<div class="mt-4 flex justify-center"><button id="btnNext" class="px-8 py-2.5 bg-amber-400 text-slate-950 font-black rounded-xl cursor-pointer">下一章 →</button></div>`;
-        }
-      }
     } else if (s.type === 'calc') {
       h += this.renderCourt(m, '審判長');
       h += this.renderCalc(m, s);
@@ -2182,8 +2052,6 @@ class Ctrl {
     const m = this.m;
     const nBtn = document.getElementById('btnNext');
     if (nBtn) nBtn.onclick = () => { m.next(); this.start(); };
-    const jNext = document.getElementById('btnJudgeNext');
-    if (jNext) jNext.onclick = () => { m.judgeNextStep(); this.start(); };
     const oBtn = document.getElementById('btnObj');
     if (oBtn) oBtn.onclick = () => { sfx.objection(m.role); m.open(false); this.start(); };
     const rBtn = document.getElementById('btnRetry');
@@ -2206,21 +2074,41 @@ class Ctrl {
 const app = new Ctrl(new Model(), new View(document.getElementById('app-frame')));
 window.app = app;
 
-window.showRoleSelect = () => { sfx.gavel(); app.m.role = 'select'; app.start(); };
-window.selectRole = (role) => {
+function startMode(role, scenes) {
   sfx.gavel();
+  app.m = new Model();
   app.m.role = role;
-  app.m.i = 0;
-  app.m.statementIdx = 0;
-  app.m.pressedSet.clear();
-  if (role === 'melon') { app.m.trustMelon = 20; app.m.trustWater = 80; }
-  else if (role === 'water') { app.m.trustMelon = 60; app.m.trustWater = 40; }
-  else { app.m.trustMelon = 50; app.m.trustWater = 50; }
+  app.m.scenes = scenes;
+}
 
-  if (role === 'story') app.m.scenes = [...SCENES_STORY];
-  else if (role === 'melon') app.m.scenes = [...SCENES_MELON, SCENE_CALC, SCENE_END];
-  else if (role === 'water') app.m.scenes = [...SCENES_WATER, SCENE_CALC, SCENE_END];
-  else if (role === 'judge') app.m.scenes = [...SCENES_JUDGE, SCENE_CALC, SCENE_END];
+window.showRoleSelect = () => {
+  startMode('select', []);
+  app.start();
+};
+
+window.selectRole = (role) => {
+  if (role !== 'melon' && role !== 'water') return;
+  const scenes = role === 'melon' ? SCENES_MELON : SCENES_WATER;
+  startMode(role, [...scenes, SCENE_CALC, SCENE_END]);
+  app.m.trustMelon = role === 'melon' ? 20 : 60;
+  app.m.trustWater = 100 - app.m.trustMelon;
+  app.start();
+};
+
+window.selectRuling = (caseIndex) => {
+  const scenes = rulingScenes(caseIndex);
+  if (!scenes.length) return;
+  startMode('ruling', scenes);
+  app.start();
+};
+
+window.answerRuling = (answer) => {
+  const m = app.m;
+  if (m.cur?.type !== 'ruling_question' || m.res || !m.cur.options[answer]) return;
+  const ok = answer === m.cur.answer;
+  m.res = { ok };
+  if (ok) m.score++;
+  sfx[ok ? 'gavel' : 'penalty']();
   app.start();
 };
 
@@ -2247,8 +2135,6 @@ window.objectFromPress = () => {
   app.start();
 };
 
-window.judgeDecide = (type, trustM, trustW, fb) => { app.m.judgePick(type, trustM, trustW, fb); app.start(); };
-window.storyDecide = (isCorrect) => { app.m.storyPick(isCorrect); app.start(); };
 window.closePopup = () => { app.m.closeCharPopup(); };
 
 window.updateInput = (type, val) => {
