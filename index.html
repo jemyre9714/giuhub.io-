@@ -392,7 +392,7 @@
     }
     #evidence-cut-in[data-council="true"] .meme-caption { display: none; }
   </style>
-  <link rel="stylesheet" href="assets/arcade.css?v=evidence-stage-1">
+  <link rel="stylesheet" href="assets/arcade.css?v=evidence-voice-1">
 </head>
 <body>
 
@@ -401,7 +401,8 @@
   <p class="cut-in-label">出示證物</p>
   <h2 id="evidence-cut-in-title"></h2>
   <div class="cut-in-art"></div>
-  <div class="cut-in-source"></div>
+  <div class="cut-in-source" role="status"></div>
+  <audio id="council-voice" preload="none" src="assets/council-evidence.mp3"></audio>
   <form method="dialog"><button class="arcade-secondary" autofocus>繼續審理</button></form>
 </dialog>
 <dialog id="case-chronicle" aria-labelledby="chronicle-title">
@@ -448,7 +449,7 @@
 <script type="module">
 import { installCaseChronicle } from './assets/case-chronicle.js';
 import { rulingModes, rulingScenes } from './assets/ruling-events.js?v=historical-hearings-1';
-import { advocatePortrait, courtStaffPortrait, evidenceArtwork, fileArtwork } from './assets/artwork.js?v=evidence-stage-1';
+import { advocatePortrait, courtStaffPortrait, evidenceArtwork, fileArtwork } from './assets/artwork.js?v=evidence-voice-1';
 
 installCaseChronicle();
 
@@ -589,10 +590,16 @@ class SoundFX {
 }
 const sfx = new SoundFX();
 const ESCORT_DURATION = 2600;
-const COUNCIL_CLIP = 'https://www.youtube.com/watch?v=aDoekohfiZ0';
-
-function councilClipLink() {
-  return `<a class="arcade-secondary council-clip" href="${COUNCIL_CLIP}" target="_blank" rel="noopener noreferrer">聽王世堅原聲（YouTube）</a>`;
+// Short public soundboard clip: https://www.myinstants.com/en/instant/nan-bei-cai-chong-69487/
+function playCouncilVoice(dialog) {
+  const councilVoice = document.getElementById('council-voice');
+  councilVoice.volume = 0.8;
+  councilVoice.currentTime = 0;
+  councilVoice.play().catch(() => {
+    if (dialog.open && dialog.dataset.council === 'true') {
+      dialog.querySelector('.cut-in-source').textContent = '原聲暫時無法播放。';
+    }
+  });
 }
 
 function showEvidenceCutIn(title, artwork, onContinue, council = false) {
@@ -601,9 +608,10 @@ function showEvidenceCutIn(title, artwork, onContinue, council = false) {
   dialog.dataset.council = String(council);
   dialog.querySelector('h2').textContent = title;
   dialog.querySelector('.cut-in-art').innerHTML = artwork;
-  dialog.querySelector('.cut-in-source').innerHTML = council ? councilClipLink() : '';
+  dialog.querySelector('.cut-in-source').textContent = '';
   dialog.addEventListener('close', onContinue, { once: true });
   dialog.showModal();
+  if (council) playCouncilVoice(dialog);
 }
 
 // 全 22 項證物庫（含 8 項真實訴訟書證 + 14 項迷因娛樂證物）
@@ -1333,7 +1341,7 @@ class View {
   }
 
   renderHeader(m) {
-    const muteLabel = sfx.muted ? '🔇 音效關閉' : '🔊 音效開啟';
+    const muteLabel = sfx.muted ? '🔇 操作音效關閉' : '🔊 操作音效開啟';
     return `
       <div class="cps2-bar">
         <div class="text-cyan-400">西瓜寮裁判所</div>
@@ -1500,7 +1508,6 @@ class View {
                   </div>
                   <h4 class="text-lg sm:text-xl font-black text-yellow-300 mb-1">${selectedEv.name}</h4>
                   <p class="text-xs sm:text-sm text-slate-200 leading-relaxed font-medium">${selectedEv.desc}</p>
-                  ${selectedEv.id === 'j_vegetable_bugs' ? councilClipLink() : ''}
                 </div>
               </div>
 
