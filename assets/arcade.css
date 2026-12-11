@@ -262,48 +262,91 @@
 
 .ink-court {
   display: grid;
-  place-items: center;
-  min-height: 245px;
-  height: clamp(245px, 44vw, 365px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3.7fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: clamp(5px, 2vw, 16px) 4px;
+  align-items: end;
+  padding: clamp(5px, 2vw, 16px);
+  min-height: 0;
+  height: auto;
   border: 2px solid #a85736;
 }
 
-.ink-court-cast {
-  display: flex;
+.court-bench-seats {
+  grid-area: 1 / 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.24fr) minmax(0, 1fr);
+  gap: clamp(3px, 1vw, 10px);
   align-items: end;
-  justify-content: center;
-  gap: clamp(5px, 3vw, 28px);
-  width: 100%;
-  padding: 12px;
+  justify-self: center;
+  width: min(100%, 395px);
+  padding-bottom: 4px;
+  border-bottom: 5px solid #63371f;
 }
 
+.court-bailiff-seat {
+  grid-area: 1 / 3;
+  justify-self: end;
+  width: min(100%, 76px);
+}
+
+.court-counsel-seats {
+  grid-area: 2 / 1 / 3 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  width: min(92%, 760px);
+  justify-self: center;
+}
+
+.court-counsel-seats .ink-court-panel { width: min(70%, 162px); }
+.ink-panel-water { justify-self: end; }
+
 .ink-court-panel {
-  width: clamp(76px, 22vw, 155px);
+  min-width: 0;
   margin: 0;
   border: 1px solid #925037;
   background: #100910;
   overflow: hidden;
-  opacity: .85;
+  opacity: .88;
 }
 
-.ink-court-panel:nth-child(2) { align-self: start; }
-.ink-court-panel .ink-portrait { width: 100%; aspect-ratio: 3 / 5; display: block; }
+.court-seat-portrait {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.2;
+}
+
+.ink-panel-judge .court-seat-portrait { aspect-ratio: 1.05; }
+.court-counsel-seats .court-seat-portrait { aspect-ratio: 1.42; }
+.court-seat-portrait .ink-portrait,
+.court-seat-portrait .atlas-cell {
+  position: absolute;
+  width: 100%;
+  height: auto;
+  inset: 0 auto auto 0;
+}
+.court-seat-portrait .ink-portrait {
+  aspect-ratio: 3 / 5;
+  transform: translateY(-9%);
+}
+.court-seat-portrait .atlas-cell { transform: translateY(-4%); }
+
 .ink-court-panel figcaption {
-  padding: 4px 1px;
+  min-height: 1.7em;
+  padding: 3px 1px;
+  background: #210f14;
+  border-top: 1px solid #75442d;
   color: #ffe1b3;
   text-align: center;
-  font-size: clamp(10px, 2vw, 14px);
+  font-size: clamp(9px, 1.65vw, 14px);
+  line-height: 1.14;
   font-weight: 900;
+  overflow-wrap: anywhere;
 }
 
-.ink-court-panel.ink-speaking {
-  opacity: 1;
-  border-color: #ffbe6c;
-  box-shadow: 0 0 20px #d6533c7d;
-}
-.ink-speaking .ink-portrait, .ink-testimony-portrait { animation: ink-reveal .38s steps(5, end) both; }
-
-.ink-bailiff { position: absolute; left: 6px; bottom: 6px; width: 58px; z-index: 3; }
+.ink-court-panel.ink-speaking { opacity: 1; }
+.ink-testimony-portrait { animation: ink-reveal .38s steps(5, end) both; }
 
 .ruling-play {
   background-image: linear-gradient(90deg, #0e080feb, #201019db), url("ink-court.webp");
@@ -345,7 +388,7 @@
 .ink-verdict > div { flex: 1 1 230px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ink-speaking .ink-portrait, .ink-testimony-portrait { animation: none; }
+  .ink-testimony-portrait { animation: none; }
 }
 
 .atlas-cell {
@@ -355,17 +398,18 @@
   background: #160c13 var(--atlas-image) var(--art-x) var(--art-y) / var(--atlas-size) no-repeat;
 }
 .atlas-advocates { --atlas-image: url("advocate-portraits.webp"); --atlas-size: 200% 200%; }
+.atlas-court-staff { --atlas-image: url("court-staff.webp"); --atlas-size: 300% 100%; }
 .atlas-files { --atlas-image: url("file-props.webp"); --atlas-size: 300% 300%; }
 .atlas-novelties { --atlas-image: url("novelty-props.webp"); --atlas-size: 400% 400%; }
 
-.ink-court-panel .atlas-advocates { display: block; width: 100%; }
 .ink-panel-melon, .advocate-card-melon { --advocate-light: #83d995; }
 .ink-panel-water, .advocate-card-water { --advocate-light: #ff7c92; }
 .ink-court-panel.ink-speaking {
   border-color: var(--advocate-light, #ffbe6c);
   box-shadow: 0 0 17px var(--advocate-light, #ec7d4844);
 }
-.ink-speaking .atlas-advocates { animation: ink-reveal .38s steps(5, end) both; }
+.ink-speaking .court-seat-portrait { animation: court-seat-reveal .28s steps(4, end) both; }
+@keyframes court-seat-reveal { from { filter: brightness(.7); } }
 .court-mode-melon { box-shadow: inset 0 -22px 48px #163d29c4; }
 .court-mode-water { box-shadow: inset 0 -22px 48px #5f153fc4; }
 
@@ -401,6 +445,6 @@
   margin: 0 auto 8px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ink-speaking .atlas-advocates { animation: none; }
+  .ink-speaking .court-seat-portrait { animation: none; }
   .advocate-card-art { transition: none; }
 }

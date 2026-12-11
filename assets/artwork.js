@@ -15,6 +15,8 @@ const NOVELTY_ART = [
   'j_earbuds', 'j_leaf'
 ];
 
+const COURT_STAFF = ['judge_left', 'judge_right', 'bailiff'];
+
 const ADVOCATES = { melon: 0, melon_point: 1, water: 2, water_point: 3 };
 
 function atlasCell(sheet, size, index, cls, label = '') {
@@ -22,6 +24,14 @@ function atlasCell(sheet, size, index, cls, label = '') {
   const y = Math.floor(index / size) * 100 / (size - 1);
   const description = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
   return `<span class="atlas-cell atlas-${sheet} ${cls}" style="--art-x:${x}%;--art-y:${y}%" ${description}></span>`;
+}
+
+export function courtStaffPortrait(key, cls = '', label = '') {
+  const index = COURT_STAFF.indexOf(key);
+  if (index === -1) return '';
+  const x = index * 50;
+  const description = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
+  return `<span class="atlas-cell atlas-court-staff ${cls}" style="--art-x:${x}%;--art-y:50%" ${description}></span>`;
 }
 
 export function advocatePortrait(key, cls = '', label = '') {
