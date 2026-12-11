@@ -435,6 +435,7 @@
 <script type="module">
 import { installCaseChronicle } from './assets/case-chronicle.js';
 import { rulingModes, rulingScenes } from './assets/ruling-events.js';
+import { advocatePortrait, evidenceArtwork, fileArtwork } from './assets/artwork.js';
 
 installCaseChronicle();
 
@@ -470,14 +471,14 @@ const CHAR_ASSETS = {
   bailiff: { local: 'bailiff.png', fb: makeFallbackSvgDataUrl('bailiff') }
 };
 
-const INK_PORTRAITS = { melon: 0, melon_point: 0, judge: 2, water: 4, water_point: 4 };
-
 function inkPortrait(slot, cls = '', label = '') {
   return `<span class="ink-portrait ${cls}" style="--portrait:${slot}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}></span>`;
 }
 
 function renderAvatarTag(key, cls = '', alt = '') {
-  if (Object.hasOwn(INK_PORTRAITS, key)) return inkPortrait(INK_PORTRAITS[key], cls, alt);
+  const advocate = advocatePortrait(key, cls, alt);
+  if (advocate) return advocate;
+  if (key === 'judge') return inkPortrait(2, cls, alt);
   const a = CHAR_ASSETS[key];
   return `<img src="${a.fb}" data-local="${a.local}" class="${cls}" alt="${alt}">`;
 }
@@ -1401,21 +1402,24 @@ class View {
 
   renderCourt(m, activeSpeaker) {
     const stageCast = [
-      [0, '西瓜寮代理人', '上訴人西瓜寮訴訟代理人'],
-      [2, '審判長', '審判長'],
-      [4, '水利局代理人', '被上訴人水利局訴訟代理人']
+      ['melon', '西瓜寮代理人', '上訴人西瓜寮訴訟代理人'],
+      ['judge', '審判長', '審判長'],
+      ['water', '水利局代理人', '被上訴人水利局訴訟代理人']
     ];
     return `
       ${this.renderTopBar(m)}
       <div class="p-3 sm:p-4">
-        <div class="courtroom-stage ink-court ${m.isDanger ? 'danger' : ''}">
+        <div class="courtroom-stage ink-court court-mode-${m.role} ${m.isDanger ? 'danger' : ''}">
           ${this.renderEffects(m)}
           <div class="ink-court-cast">
-            ${stageCast.map(([slot, name, speaker], index) => `
-              <figure class="ink-court-panel ${speaker === activeSpeaker ? 'ink-speaking' : ''}">
-                ${inkPortrait(slot, '', name)}
+            ${stageCast.map(([key, name, speaker], index) => {
+              const active = speaker === activeSpeaker;
+              const pose = active && m.res?.type === 'strong' && key === m.role ? `${key}_point` : key;
+              return `<figure class="ink-court-panel ink-panel-${key} ${active ? 'ink-speaking' : ''}">
+                ${renderAvatarTag(pose, '', name)}
                 <figcaption>${name}${(index === 0 && m.deskItem?.side === 'left') || (index === 2 && m.deskItem?.side === 'right') ? ` ${m.deskItem.icon}` : ''}</figcaption>
-              </figure>`).join('')}
+              </figure>`;
+            }).join('')}
           </div>
           ${m.bailiffShock ? renderAvatarTag('bailiff', 'ink-bailiff bailiff-shock', '法警') : ''}
         </div>
@@ -1443,59 +1447,9 @@ class View {
     `;
   }
 
-  renderEvidenceVisual(ev, sizeClass = 'w-24 h-24') {
-    if (ev.id === 'j_vegetable_bugs') {
-      return `
-        <svg class="${sizeClass} rounded-lg border border-emerald-400/60 shadow-inner" viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="councilBg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#1e293b"/>
-              <stop offset="100%" stop-color="#0f172a"/>
-            </linearGradient>
-          </defs>
-          <rect width="240" height="160" fill="url(#councilBg)"/>
-          <rect x="0" y="112" width="240" height="48" fill="#5c3416"/>
-          <rect x="0" y="112" width="240" height="5" fill="#92400e"/>
-          <rect x="8" y="8" width="44" height="16" rx="4" fill="#dc2626"/>
-          <text x="30" y="19" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">LIVE</text>
-          <text x="230" y="20" text-anchor="end" fill="#38bdf8" font-size="10" font-weight="900">議會質詢實況</text>
-          <!-- 激動揮拳人像 -->
-          <path d="M84 114 L92 68 L148 68 L156 114 Z" fill="#111827"/>
-          <polygon points="116,68 124,68 122,94 118,94" fill="#ef4444"/>
-          <circle cx="120" cy="48" r="19" fill="#fed7aa"/>
-          <path d="M99 44 Q103 24 120 24 Q138 24 141 46 Q133 34 120 34 Q107 34 99 44 Z" fill="#0f172a"/>
-          <path d="M111 43 L117 46 M129 43 L123 46" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
-          <ellipse cx="120" cy="57" rx="6" ry="5" fill="#991b1b"/>
-          <rect x="74" y="42" width="14" height="32" rx="6" fill="#111827" transform="rotate(-18 74 42)"/>
-          <circle cx="75" cy="38" r="7" fill="#fed7aa"/>
-          <!-- 經典綠底紅框字幕 -->
-          <rect x="10" y="120" width="220" height="32" rx="6" fill="#7f1d1d" stroke="#fde047" stroke-width="2"/>
-          <text x="120" y="142" text-anchor="middle" fill="#4ade80" font-size="20" font-weight="900" letter-spacing="1">南北菜蟲一起串聯</text>
-        </svg>
-      `;
-    }
-    if (ev.id === 'j_over_my_dead_body') {
-      return `
-        <svg class="${sizeClass} rounded-lg border border-rose-400/60 shadow-inner" viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg">
-          <rect width="240" height="160" fill="#1e1b4b"/>
-          <rect x="12" y="10" width="216" height="22" rx="3" fill="#facc15"/>
-          <text x="120" y="25" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="900">誓死捍衛立場・現場直擊</text>
-          <!-- 西裝指證人像 -->
-          <path d="M74 156 L84 86 L156 86 L166 156 Z" fill="#0f172a"/>
-          <polygon points="115,86 125,86 123,124 117,124" fill="#3b82f6"/>
-          <circle cx="120" cy="62" r="21" fill="#fed7aa"/>
-          <path d="M97 58 Q102 34 120 34 Q138 34 143 58 Q134 45 120 45 Q106 45 97 58 Z" fill="#111827"/>
-          <path d="M110 56 L117 59 M130 56 L123 59" stroke="#0f172a" stroke-width="2.4"/>
-          <ellipse cx="120" cy="72" rx="6" ry="4" fill="#991b1b"/>
-          <rect x="52" y="88" width="38" height="13" rx="5" fill="#0f172a"/>
-          <circle cx="48" cy="94" r="7" fill="#fed7aa"/>
-          <!-- 紅白粗體英文宣言 -->
-          <rect x="12" y="116" width="216" height="32" rx="6" fill="#991b1b" stroke="#fff" stroke-width="2"/>
-          <text x="120" y="137" text-anchor="middle" fill="#fff" font-size="18" font-weight="900" font-style="italic">over my dead body</text>
-        </svg>
-      `;
-    }
-    return `<svg class="${sizeClass}" viewBox="0 0 16 16"><use href="#${ev.icon}"/></svg>`;
+  renderEvidenceVisual(ev, sizeClass = '') {
+    return evidenceArtwork(ev.id, sizeClass) ||
+      `<svg class="${sizeClass}" viewBox="0 0 16 16" aria-hidden="true"><use href="#${ev.icon}"/></svg>`;
   }
 
   renderCourtRecordModal(m) {
@@ -1505,7 +1459,7 @@ class View {
 
     return `
       <div class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-        <div class="w-full max-w-4xl bg-gradient-to-b from-slate-900 to-slate-950 border-4 border-amber-400 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+        <div class="art-court-record w-full max-w-4xl bg-gradient-to-b from-slate-900 to-slate-950 border-4 border-amber-400 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
           <div class="bg-slate-950 border-b-2 border-amber-400/50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="px-2.5 py-0.5 bg-amber-400 text-slate-950 font-black text-xs rounded">COURT RECORD</span>
@@ -1521,7 +1475,7 @@ class View {
           <div class="p-4 overflow-y-auto space-y-4">
             ${m.recordTab === 'evidence' ? `
               <div class="flex flex-col sm:flex-row gap-4 items-center bg-slate-950/90 border-2 border-slate-700 rounded-xl p-4">
-                <div class="w-40 h-28 sm:w-48 sm:h-32 shrink-0 flex items-center justify-center bg-slate-900 border-2 border-yellow-500/60 rounded-xl p-1.5 shadow-inner overflow-hidden">
+                <div class="evidence-preview shrink-0 flex items-center justify-center bg-slate-900 border-2 border-yellow-500/60 rounded-xl p-1.5 shadow-inner overflow-hidden">
                   ${this.renderEvidenceVisual(selectedEv, 'w-full h-full')}
                 </div>
                 <div class="flex-1 text-left">
@@ -1541,8 +1495,8 @@ class View {
                   return `
                     <button onclick="window.selectEvidenceSlot(${idx})" class="p-2 rounded-lg border-2 text-center transition cursor-pointer relative flex flex-col items-center justify-between ${active ? 'bg-blue-950/90 border-amber-400 shadow-[0_0_12px_rgba(250,204,21,0.5)]' : 'bg-slate-900/90 border-slate-700 hover:border-slate-500'}">
                       <span class="absolute top-1 right-1 w-2 h-2 rounded-full ${ev.joke ? 'bg-rose-500' : 'bg-sky-400'}"></span>
-                      <div class="w-10 h-10 flex items-center justify-center mb-1 overflow-hidden">
-                        ${this.renderEvidenceVisual(ev, 'w-9 h-9')}
+                      <div class="evidence-thumbnail flex items-center justify-center mb-1 overflow-hidden">
+                        ${this.renderEvidenceVisual(ev, 'w-full h-full')}
                       </div>
                       <div class="text-[11px] font-bold text-slate-100 leading-tight line-clamp-2">${ev.name}</div>
                     </button>
@@ -1796,8 +1750,8 @@ class View {
             </button>
           </div>
           ${m.rulingFiles ? `<section class="testimony-files" aria-label="本關卷證"><h3>針對第 ${index + 1} 句出示</h3>
-            <div class="ruling-grid">${ruling.files.map(([title, description], file) => `
-              <article class="testimony-file"><strong>${title}</strong><p>${description}</p>
+            <div class="ruling-grid">${ruling.files.map(([title, description, art], file) => `
+              <article class="testimony-file">${fileArtwork(art, 'testimony-file-art')}<strong>${title}</strong><p>${description}</p>
               <button class="arcade-secondary" onclick="window.presentRulingFile(${file})" aria-label="出示${title}">出示此卷證</button></article>`).join('')}</div></section>` : ''}
         ` : resolved
           ? '<button class="arcade-secondary" id="btnNext">查看史實裁判</button>'
@@ -1840,13 +1794,13 @@ class View {
           id: 'melon', code: 'MODE 01', badge: '逆轉攻防', stars: '★★★★☆',
           title: '上訴人・西瓜寮代理人', desc: '從20%逆風開局，透過尋問威懾與提出書證贏得1.27億判賠！',
           border: 'border-emerald-500/80 hover:border-emerald-400', accent: 'text-emerald-400', melPct: 20,
-          visual: renderAvatarTag('melon_point', 'w-24 h-24 object-contain', '西瓜寮代理人')
+          visual: renderAvatarTag('melon', 'advocate-card-art', '西瓜寮代理人')
         },
         {
           id: 'water', code: 'MODE 02', badge: '國庫防禦', stars: '★★★★★',
           title: '被上訴人・水利局代理人', desc: '運用契約終止權、撤回上訴抗辯與另案判決力守國庫防線！',
           border: 'border-rose-500/80 hover:border-rose-400', accent: 'text-rose-400', melPct: 60,
-          visual: renderAvatarTag('water_point', 'w-24 h-24 object-contain', '水利局代理人')
+          visual: renderAvatarTag('water', 'advocate-card-art', '水利局代理人')
         }
       ];
 
@@ -1864,13 +1818,13 @@ class View {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             ${roles.map(r => `
-              <div onclick="window.selectRole('${r.id}')" class="role-card-pro ${r.border} flex flex-col justify-between">
+              <div onclick="window.selectRole('${r.id}')" class="role-card-pro advocate-card-${r.id} ${r.border} flex flex-col justify-between">
                 <div>
                   <div class="flex items-center justify-between text-[11px] font-black mb-2">
                     <span class="text-slate-400">${r.code}</span>
                     <span class="px-2 py-0.5 rounded bg-slate-800 ${r.accent}">${r.badge}</span>
                   </div>
-                  <div class="h-28 bg-slate-950/90 rounded-lg border border-slate-800 flex items-center justify-center mb-3 overflow-hidden">
+                  <div class="advocate-card-window">
                     ${r.visual}
                   </div>
                   <h3 class="text-base sm:text-lg font-black ${r.accent} mb-1">${r.title}</h3>

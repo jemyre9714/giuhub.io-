@@ -347,3 +347,60 @@
 @media (prefers-reduced-motion: reduce) {
   .ink-speaking .ink-portrait, .ink-testimony-portrait { animation: none; }
 }
+
+.atlas-cell {
+  display: inline-block;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+  background: #160c13 var(--atlas-image) var(--art-x) var(--art-y) / var(--atlas-size) no-repeat;
+}
+.atlas-advocates { --atlas-image: url("advocate-portraits.webp"); --atlas-size: 200% 200%; }
+.atlas-files { --atlas-image: url("file-props.webp"); --atlas-size: 300% 300%; }
+.atlas-novelties { --atlas-image: url("novelty-props.webp"); --atlas-size: 400% 400%; }
+
+.ink-court-panel .atlas-advocates { display: block; width: 100%; }
+.ink-panel-melon, .advocate-card-melon { --advocate-light: #83d995; }
+.ink-panel-water, .advocate-card-water { --advocate-light: #ff7c92; }
+.ink-court-panel.ink-speaking {
+  border-color: var(--advocate-light, #ffbe6c);
+  box-shadow: 0 0 17px var(--advocate-light, #ec7d4844);
+}
+.ink-speaking .atlas-advocates { animation: ink-reveal .38s steps(5, end) both; }
+.court-mode-melon { box-shadow: inset 0 -22px 48px #163d29c4; }
+.court-mode-water { box-shadow: inset 0 -22px 48px #5f153fc4; }
+
+.advocate-card-window {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  min-height: 160px;
+  margin-bottom: 12px;
+  border: 1px solid var(--advocate-light);
+  background: radial-gradient(ellipse at bottom, var(--advocate-light), #170b13 75%);
+}
+.advocate-card-art {
+  width: min(100%, 215px);
+  transition: transform .28s ease;
+}
+.role-card-pro:hover .advocate-card-art { transform: scale(1.08); }
+.art-court-record {
+  background: linear-gradient(145deg, #30131d 0%, #120d15 72%);
+}
+.evidence-preview { width: clamp(112px, 24vw, 172px); aspect-ratio: 1; }
+.evidence-thumbnail { width: clamp(38px, 7vw, 58px); aspect-ratio: 1; }
+.evidence-preview, .evidence-thumbnail, .testimony-file-art {
+  border: 1px solid #9a6148;
+  box-shadow: 0 3px 12px #080609ac;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.testimony-file-art {
+  display: block;
+  width: min(100%, 112px);
+  margin: 0 auto 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-speaking .atlas-advocates { animation: none; }
+  .advocate-card-art { transition: none; }
+}
