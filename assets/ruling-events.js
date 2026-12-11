@@ -1,4 +1,4 @@
-import { rulings } from './case-chronicle.js';
+import { rulings } from './case-chronicle.js?v=party-roles-1';
 
 // The statements are fictional submissions for play. Evidence entries paraphrase the rulings.
 const events = [
@@ -100,10 +100,11 @@ const events = [
   }
 ];
 
-const counsel = {
-  melon: '上訴人西瓜寮訴訟代理人',
-  water: '被上訴人水利局訴訟代理人'
-};
+const shortNames = { melon: '西瓜寮', water: '第三河川局' };
+
+export function rulingCounsel(ruling, side) {
+  return `${ruling.positions[side]}・${shortNames[side]}代理人`;
+}
 
 // Condensed party positions and fictional cross-examination lines for each procedural stage.
 const hearings = [
@@ -220,13 +221,13 @@ export function rulingScenes(index, side) {
   const hearing = hearings[index];
   if (!ruling || !hearing) return [];
   if (!side) return [{ type: 'ruling_brief', ruling }];
-  if (!Object.hasOwn(counsel, side)) return [];
+  if (!Object.hasOwn(shortNames, side)) return [];
   const opponent = side === 'melon' ? 'water' : 'melon';
   const testimony = opponent === hearing.firstOpponent ? ruling : { ...ruling, ...hearing };
   return [
-    { type: 'ruling_opening', ruling, speaker: counsel[side], statement: hearing[side], next: '聽取對造陳述' },
-    { type: 'ruling_opening', ruling, speaker: counsel[opponent], statement: hearing[opponent], next: '開始詰問' },
-    { type: 'ruling_testimony', ruling: testimony, speaker: counsel[opponent], player: counsel[side] },
+    { type: 'ruling_opening', ruling, speaker: rulingCounsel(ruling, side), statement: hearing[side], next: '聽取對造陳述' },
+    { type: 'ruling_opening', ruling, speaker: rulingCounsel(ruling, opponent), statement: hearing[opponent], next: '開始詰問' },
+    { type: 'ruling_testimony', ruling: testimony, speaker: rulingCounsel(ruling, opponent), player: rulingCounsel(ruling, side) },
     { type: 'ruling_result', ruling }
   ];
 }
