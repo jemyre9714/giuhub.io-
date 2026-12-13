@@ -458,7 +458,17 @@
 }
 @media(prefers-reduced-motion:reduce){.route,.route .portrait,.route .enter{transition:none}}
 </style>
-</head>
+<style>
+.docket{padding:clamp(14px,3vw,32px);background:linear-gradient(#150f1aea,#110b15fc),url('assets/ink-court.webp') center/cover;color:#ffecd3}
+.dockrow{display:flex;justify-content:space-between;align-items:center;margin:12px 0;gap:6px}.dockrow h2,.dockrow h3{font:900 clamp(18px,2.5vw,26px) serif}
+.dockets{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.dockets button,.fullcase,.summation button{background:linear-gradient(115deg,#392231,#1e1b2b);border:1px solid #83514b;border-left:4px solid #c48750;padding:12px 16px;color:#ffe5bd;text-align:left;cursor:pointer;font-size:14px}
+.docket strong{display:block;font:900 21px serif;margin:5px 0;color:white}.docket small,.summation small{color:#ffd37a;font-weight:800}
+.fullcase{width:100%;background:linear-gradient(100deg,#701e2bee,#280d1c88),url('assets/daan-river.webp') center/cover;padding:20px}
+.dockets button:hover,.fullcase:hover,.summation button:hover{border-color:#ffce62;filter:brightness(1.25)}
+.summation{padding:12px;background:#130f1f;color:white}.summation button{display:block;width:100%;margin:6px 0}
+@media(max-width:620px){.dockets{grid-template-columns:1fr}.docket strong{font-size:18px}}
+</style></head>
 <body>
 
 <div id="app-frame"></div>
@@ -1822,7 +1832,8 @@ class View {
     const header = `
       <header>
         <span>${ruling.stage}・${ruling.court}</span>
-        <h2>${ruling.title}</h2>
+        <h2>${hearingsGuide[m.rulingIndex][0]}</h2>
+        ${m.rulingSide?`<button class="arcade-secondary" onclick="chooseHearing('${m.rulingSide}')">‹ 選案</button>　我方：${rulingCounsel(ruling,m.rulingSide)}`:''}
         <p>${ruling.number}・民國 ${ruling.date}</p>
       </header>`;
     let content;
@@ -1850,7 +1861,8 @@ class View {
       const resultStage = window.useCourt3D === false ? inkPortrait(2, '', '審判長') : '';
       content = `${resultStage ? '' : this.renderCourt(m,'審判長')+'</div>'}<div class="ink-verdict" ${resultStage?'':'style="display:block"'}>${resultStage}<div>
         <p>史實裁判・${ruling.number}</p><h3>${ruling.result}</h3><p>${ruling.reason}</p>
-        <button class="arcade-secondary" onclick="window.selectRuling(${m.rulingIndex})">重選本審級的代理人</button>
+        ${m.rulingIndex<7?`<button class="arcade-secondary" onclick="selectRuling(${m.rulingIndex+1},'${m.rulingSide}')">下一審　→　${hearingsGuide[m.rulingIndex+1][0]}</button>`:''}
+        <button class="arcade-secondary" onclick="selectRuling(${m.rulingIndex},'${m.rulingSide==='melon'?'water':'melon'}')">換邊挑戰</button>
         <button class="arcade-secondary" onclick="window.showRoleSelect()">返回模式選單</button>
         </div></div>`;
     }
@@ -1882,7 +1894,7 @@ class View {
               <article class="testimony-file">${fileArtwork(art, 'testimony-file-art')}<strong>${title}</strong><p>${description}</p>
               <button class="arcade-secondary" onclick="window.presentRulingFile(${file})" aria-label="出示${title}">出示此卷證</button></article>`).join('')}</div></section>` : ''}
         ` : resolved
-          ? '<button class="arcade-secondary" id="btnNext">查看史實裁判</button>'
+          ? closing(m)
           : '<button class="arcade-secondary" onclick="window.retryRuling()">重新詰問</button>'}
         <button class="arcade-secondary" onclick="window.showRoleSelect()">返回模式選單</button>
       </div>`;
@@ -1920,6 +1932,7 @@ class View {
     }
 
     // 2. 角色與模式選擇畫面
+    if(m.role==='docket'){this.r.innerHTML=docket(m.rulingSide);return}
     if (m.role === 'select') {
       h += `<section class="mode-stage">
         <header class="mode-heading"><div><small>THE WEIGHT OF JUSTICE</small><h2>選擇模式</h2></div></header>
@@ -1928,14 +1941,14 @@ class View {
             ['melon','上訴人','西瓜寮','找出對造陳述的矛盾，提出書證扭轉心證。','★★★★☆',20],
             ['water','被上訴人','第三河川局','從契約及前案判決切入，反駁求償主張。','★★★★★',40]
           ].map(([id,side,name,desc,stars,trust],i)=>`
-            <button type="button" class="route ${id}" onclick="window.selectRole('${id}')">
+            <button type="button" class="route ${id}" onclick="window.chooseHearing('${id}')">
               <span class="tag">MODE 0${i+1}</span>
               <span class="portrait" aria-hidden="true"></span>
               <span class="info">
-                <span class="side">${side}　／　訴訟代理人</span>
+                <span class="side">訴訟代理人　／　全八審級</span>
                 <strong>${name}</strong>
                 <span class="detail">${desc}</span>
-                <span class="meta"><span class="stars" aria-label="難度 ${i+4} 星">${stars}</span><span>我方初始心證 ${trust}%</span><span class="enter">開庭 →</span></span>
+                <span class="meta"><span class="stars" aria-label="難度 ${i+4} 星">${stars}</span><span>主線初始心證 ${trust}%</span><span class="enter">選擇審級 →</span></span>
               </span>
             </button>`).join('')}
           <button class="route river" onclick="window.beginInspection()">
@@ -2151,6 +2164,43 @@ window.showRoleSelect = () => {
   app.start();
 };
 
+const hearingsGuide=[
+ ['查扣與交付','查扣當日，買受人就取得土石了嗎？','對照七月查扣與八月點交，兩個時間不同。','檢察官查扣時就已交給得標人。','先查八月十四日之前，買受人是否已經得標。'],
+ ['前案的撤回','前案上訴是怎麼結束的？','西瓜寮撤回上訴，前案一審判決確定。','第三河川局撤回了西瓜寮的上訴。','先分清參加人與提起上訴的當事人。'],
+ ['失去的防禦機會','撤回上訴，足以排除參加效力嗎？','還要查明哪些防禦方法因而無法提出。','只要撤回，就當然排除參加效力。','回到這次發回要求調查的具體事項。'],
+ ['參加效力的界線','應從哪裡檢驗第三河川局的抗辯？','查閱前案程序，核對參加人受阻的防禦方法。','只看本件標售總價即可確定參加效力。','標售價格與前案程序是兩個爭點。'],
+ ['所有權的缺口','賣方主張沒有過失，足以結束審查嗎？','仍要審查權利瑕疵擔保及買受人的損害。','賣方沒有過失，必然不用再查。','核對本次發回對權利瑕疵擔保的說明。'],
+ ['兩種計價基準','本次更二審採用哪一種估價方法？','按得標總價與未取得數量的比例計算。','採用起訴時市價扣除清運費。','留意這是更二審，尚未進入更三審。'],
+ ['兩造都上訴','最高法院此時已決定最終金額嗎？','仍需審查市價、利息損害等爭點。','最高法院已直接判給一億多元。','留意廢棄發回與自行判決的差別。'],
+ ['清運費的去留','計算剩餘土石損害時，哪筆費用要扣除？','因未清運而免支出的清運費。','已運走三十萬立方公尺的全部價金。','先分清已載走與尚未載走的土石。']
+];
+function clearedCase(side,i){try{return localStorage.getItem('daan:'+side+':'+i)==='1'}catch{return false}}
+window.chooseHearing=side=>{
+ if(!['melon','water'].includes(side))return;
+ startMode('docket',[]);app.m.rulingSide=side;app.start()
+};
+function docket(side){
+ const name=side==='melon'?'西瓜寮':'第三河川局';
+ return `<section class="docket"><div class="dockrow"><h2>${name}　／　選擇審級</h2><button class="arcade-secondary" onclick="showRoleSelect()">返回</button></div>
+ <button class="fullcase" onclick="selectRole('${side}')"><small>完整主線　／　107 年度重上更三字第 17 號</small><strong>大安溪土石求償案　→</strong>法庭攻防　·　損害試算　·　終局宣判</button>
+ <div class="dockrow"><h3>歷審攻防</h3><span>本方完成　${rulingModes.filter((_,i)=>clearedCase(side,i)).length} / 8</span></div>
+ <div class="dockets">${rulingModes.map((r,i)=>`<button onclick="selectRuling(${i},'${side}')"><small>0${i+1}　${r.stage}　／　${r.positions[side]} ${clearedCase(side,i)?'✓':''}</small><strong>${hearingsGuide[i][0]}</strong>${r.number}</button>`).join('')}</div></section>`
+}
+window.sumUp=answer=>{
+ const m=app.m;
+ if(m.cur?.type!=='ruling_testimony'||!m.res?.ok||m.closedCase)return;
+ if(answer===m.correctChoice){
+ m.closedCase=true;try{localStorage.setItem('daan:'+m.rulingSide+':'+m.rulingIndex,'1')}catch{}
+ m.rulingFeedback='比對完成。'+hearingsGuide[m.rulingIndex][2];sfx.blip(840)
+ }else{m.rulingFeedback=hearingsGuide[m.rulingIndex][4];sfx.blip(240)}
+ app.start()
+};
+function closing(m){
+ if(m.closedCase)return '<button class="arcade-secondary" id="btnNext">查看史實裁判</button>';
+ const [,question,a,b]=hearingsGuide[m.rulingIndex];
+ return `<div class="summation"><small>審判長　／　卷證確認</small><h3>${question}</h3>${[0,1].map(i=>`<button onclick="sumUp(${i})">${m.correctChoice===i?a:b}</button>`).join('')}</div>`
+}
+
 window.selectRole = (role) => {
   if (role !== 'melon' && role !== 'water') return;
   const scenes = role === 'melon' ? SCENES_MELON : SCENES_WATER;
@@ -2164,8 +2214,10 @@ window.selectRuling = (caseIndex, side = null) => {
   const scenes = rulingScenes(caseIndex, side);
   if (!scenes.length) return;
   startMode('ruling', scenes);
+  app.m.correctChoice = Math.random()<.5?0:1;
   app.m.rulingIndex = caseIndex;
   app.m.rulingSide = side;
+  app.m.trustMelon=app.m.trustWater=50;
   app.start();
 };
 
@@ -2223,7 +2275,7 @@ window.presentRulingFile = (file) => {
       m.lives--;
       shiftRulingTrust(m, -10);
       m.rulingFeedback = m.lives
-        ? '這份卷證無法推翻目前這一句。你可以再追問，或換一句出示。'
+        ? (m.statementIdx===ruling.target?'這句有矛盾，請換一份卷證。':'這句並非矛盾所在。')+ruling.statements[m.statementIdx][1]
         : '舉證機會用盡。重新詰問即可再挑戰本關。';
       sfx.penalty();
       app.shake();
