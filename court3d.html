@@ -104,17 +104,15 @@ let idx=j*W+l,F=d+(e-d)*S+(h-d)*R;if(F<=depth[idx])continue;if(v[i+3]<0){let mix
 }}
 ctx.putImageData(im,0,0)
 }
-let presets=[[.23,.46,0,2.65,0,19],[0,.11,0,2.75,-3.52,8.6],[1.01,.12,-4.16,1.81,.58,2.85],[-1.01,.12,4.16,1.81,.58,2.85],[0,.085,0,2.78,-3.52,3.15],[.18,.1,5.17,2.66,-2.52,2.96]],now=[...presets[0]],goal=[...now],drag;
+let presets=[[.23,.46,0,2.65,0,19],[0,.11,0,2.75,-3.52,8.6],[1.01,.12,-4.16,1.81,.58,2.85],[-1.01,.12,4.16,1.81,.58,2.85],[0,.085,0,2.78,-3.52,3.15],[.18,.1,5.17,2.66,-2.52,2.96],[0,.17,0,2.38,-1.5,12.15]],now=[...presets[6]],goal=[...now],drag;
 function select(i){goal=[...presets[i]];document.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j))}
-;['全景','合議庭','西瓜寮','第三河川局','審判長','法警','＋','－'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>i<6?select(i):zoom(i===6?.82:1.22);document.querySelector('nav').append(b)})
+;['全景','合議庭','西瓜寮','第三河川局','審判長','法警','開庭','＋','－'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>i<7?select(i):zoom(i===7?.82:1.22);document.querySelector('nav').append(b)})
 function zoom(k){goal[5]=Math.min(26,Math.max(1.55,goal[5]*k))}
 c.onpointerdown=e=>{drag=e;c.setPointerCapture(e.pointerId)}
 c.onpointermove=e=>{if(drag){goal[0]=Math.max(-1.38,Math.min(1.38,goal[0]-(e.clientX-drag.clientX)*.006));goal[1]=Math.max(.08,Math.min(1.22,goal[1]+(e.clientY-drag.clientY)*.005));drag=e}}
-c.onpointerup=c.onpointercancel=()=>drag=null;c.ondblclick=()=>select(0);c.onwheel=e=>zoom(Math.exp(e.deltaY*.001))
+c.onpointerup=c.onpointercancel=()=>drag=null;c.ondblclick=()=>select(6);c.onwheel=e=>zoom(Math.exp(e.deltaY*.001))
 function resize(){let d=Math.min(devicePixelRatio,g?2:1.25);c.width=innerWidth*d;c.height=innerHeight*d;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';if(g)g.viewport(0,0,c.width,c.height)}
-onresize=resize;resize();select(0);
-try{let saved=JSON.parse(sessionStorage.getItem('trialInk3'));if(Array.isArray(saved)&&saved.length===5&&saved.every(Number.isFinite)){now=goal=saved;document.querySelectorAll("button").forEach((b,j)=>b.classList.toggle("on",presets[j]?.join()===saved.join()))}}catch{}
+onresize=resize;resize();select(6);
 if(location.hash==="#cast"){select(2);now=[...goal]}
-addEventListener('pagehide',()=>{try{sessionStorage.setItem('trialInk3',JSON.stringify(goal))}catch{}});
-let previous;function draw(){let key=goal.join()+c.width+","+c.height;if(previous===key){requestAnimationFrame(draw);return}if(now.every((n,i)=>Math.abs(n-goal[i])<.001)){previous=key;now=[...goal]}now=now.map((n,i)=>n+(goal[i]-n)*.14);let [a,b,x,y,z,w]=now,k=Math.min(c.width/w,c.height/(w*.91));v.length=fixed;sprites(a,now);if(!g)cpu(a,b,x,y,z,k);else{g.bufferSubData(g.ARRAY_BUFFER,fixed*4,new Float32Array(v.slice(fixed)));g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniform3f(g.getUniformLocation(P,'center'),x,y,z);g.uniform4f(g.getUniformLocation(P,'cam'),a,b,2*k/c.width,2*k/c.height);g.drawArrays(g.TRIANGLES,0,v.length/6)}requestAnimationFrame(draw)}draw()
+let framing=location.hash==="#cast"?.91:.49,previous;function draw(){let key=goal.join()+c.width+","+c.height;let ratio=goal[3]===presets[6][3]?.49:.91;framing+=(ratio-framing)*.14;if(previous===key){requestAnimationFrame(draw);return}if(Math.abs(framing-ratio)<.001&&now.every((n,i)=>Math.abs(n-goal[i])<.001)){previous=key;now=[...goal]}now=now.map((n,i)=>n+(goal[i]-n)*.14);let [a,b,x,y,z,w]=now,k=Math.min(c.width/w,c.height/(w*framing));v.length=fixed;sprites(a,now);if(!g)cpu(a,b,x,y,z,k);else{g.bufferSubData(g.ARRAY_BUFFER,fixed*4,new Float32Array(v.slice(fixed)));g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniform3f(g.getUniformLocation(P,'center'),x,y,z);g.uniform4f(g.getUniformLocation(P,'cam'),a,b,2*k/c.width,2*k/c.height);g.drawArrays(g.TRIANGLES,0,v.length/6)}requestAnimationFrame(draw)}draw()
 }start().catch(e=>{document.querySelector("header").style.display="block";document.querySelector("header").textContent="場景載入失敗，請重新整理";console.error(e)})</script></html>
