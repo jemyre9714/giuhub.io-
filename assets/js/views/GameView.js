@@ -3,7 +3,7 @@ import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
 import { advocatePortrait, courtStaffPortrait, evidenceArtwork, fileArtwork } from './Artwork.js';
 import { sfx, playCouncilVoice } from '../services/Audio.js';
-import { ESCORT_DURATION } from '../models/GameModel.js?v=39';
+import { ESCORT_DURATION } from '../models/GameModel.js?v=40';
 import { front, hearingsGuide } from '../models/Cases.js';
 import { ALL_EVIDENCE, STATUTES_DATA, galleryRoles, outtakes } from '../models/Evidence.js?v=39';
 export const settings = {
