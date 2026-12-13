@@ -39,22 +39,6 @@ footer{padding:0 4% 5px;justify-content:space-between}#tip{bottom:120px}#panel.m
 #panel[data-view=inspect] h2:before{content:"◎  "}
 #actions{row-gap:5px}#panel:not(.wide) #actions button{padding:7px 12px}
 @media(max-width:700px){#panel:not(.wide) #actions button{padding:5px 8px;font-size:13px}#panel p{line-height:1.55}}
-@media(max-width:700px),(max-height:540px){
-#actions button,footer button,#menu button,#more{min-width:44px;min-height:44px!important;touch-action:manipulation}
-#panel{overscroll-behavior:contain}
-#panel p{font-size:15px;line-height:1.55}
-#panel:not(.wide) #actions button,footer button{font-size:14px;padding:6px 10px}
-#menu{max-height:calc(100% - 65px);overflow:auto;z-index:6}
-#mission{bottom:57px}
-}
-@media(orientation:landscape) and (max-height:540px){
-#mission{bottom:5px;max-width:44%;left:1%}
-footer{justify-content:flex-end;padding:4px;gap:2px}
-#panel:not(.wide){left:auto;width:49%;max-height:100%;padding:12px}
-#panel.wide{max-height:94%;left:4%;right:4%;padding:12px}
-#panel.map #actions{grid-template-columns:repeat(3,minmax(0,1fr))}
-#panel.map #actions button:not(:last-child){min-height:72px!important}
-}
 </style>
 <main><canvas tabindex="0" aria-label="拖曳環視，點人詢問或點物件搜證。空白鍵掃描，方向鍵移動"></canvas>
 <header><div><em id="chapter"></em><b></b></div><button id="more" aria-label="選單">☰</button></header>
