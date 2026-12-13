@@ -1370,9 +1370,9 @@ class View {
     return `
       <div class="cps2-bar">
         <div class="text-cyan-400">西瓜寮裁判所</div>
-        ${m.role ? '<button class="arcade-secondary" onclick="window.openCaseChronicle()">歷審檔案</button>' : ''}
+        ${['melon','water','ruling'].includes(m.role) ? '<button class="arcade-secondary" onclick="window.openCaseChronicle()">歷審檔案</button>' : ''}
         <div class="flex items-center gap-2">
-          ${m.role && m.role !== 'select' ? `<button onclick="window.openRecord()" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded border border-blue-300 cursor-pointer">📁 法庭紀錄</button>` : ''}
+          ${['melon','water','ruling'].includes(m.role) ? `<button onclick="window.openRecord()" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded border border-blue-300 cursor-pointer">📁 法庭紀錄</button>` : ''}
           <button onclick="window.toggleMute()" aria-pressed="${!sfx.muted}" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-600 cursor-pointer">${muteLabel}</button>
           <button onclick="location.reload()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-600 cursor-pointer">🏠 TITLE</button>
         </div>
@@ -1862,12 +1862,38 @@ class View {
           </div>
           <div class="attract-actions">
             <button onclick="window.showRoleSelect()" class="press-start-btn">PRESS START</button>
-            <button type="button" onclick="location.href='./court3d.html'" class="arcade-secondary">預覽 3D 法庭</button>
-            <button type="button" onclick="window.openCaseChronicle()" class="arcade-secondary">查看歷審裁判</button>
           </div>
         </div>
       `;
       this.r.innerHTML = h;
+      return;
+    }
+
+    if (m.role === 'inspect') {
+      const {seen, active, answer} = m.inspection;
+      const sites = [
+        [15,53,'土石堆','91年8月14日，西瓜寮以7,760萬元標得大安溪河床土石。估價單列456,480立方公尺，並註明數量僅供參考。'],
+        [51,77,'清運道路','91年8月28日，第三河川局點交土石供西瓜寮管領清運。已運離約30萬立方公尺，該部分另涉第328號事件。'],
+        [83,48,'未清運土石','尚未清運的559,221立方公尺，經第1381號判決命西瓜寮返還漢臨公司。這部分是本件求償的標的。']
+      ];
+      const done = answer===2;
+      this.r.innerHTML = h + `<section class="p-4 sm:p-6 text-left">
+        <div class="flex items-center justify-between gap-2"><h2 class="text-xl font-black text-amber-200">大安溪河床・勘驗模式</h2>
+        <button class="arcade-secondary" onclick="window.showRoleSelect()">返回選單</button></div>
+        <p class="my-2 text-sm text-slate-300">點選三處標記，核對本案求償的土石。已勘驗 ${seen.size} / 3</p>
+        <div style="position:relative;max-width:800px;margin:auto">
+          <img src="./assets/daan-river.webp" alt="大安溪河床遊戲示意圖" style="width:100%;display:block">
+          ${sites.map(([x,y,name],i)=>`<button aria-label="勘驗${name}" aria-pressed="${active===i}" onclick="window.inspectSite(${i})" style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:2px solid #ffe2a3;font-weight:900;box-shadow:0 0 0 5px #ffbf4838;background:${active===i?'#a32933':seen.has(i)?'#146050':'#201221ed'};color:white">${seen.has(i)?'✓ ':''}${i+1}</button>`).join('')}
+        </div>
+        <p class="text-xs text-slate-400 my-2">遊戲示意圖，標記位置為玩法設計。資料摘自臺中地院99年度重訴字第288號、臺中高分院107年度重上更三字第17號判決。</p>
+        <div aria-live="polite" class="p-3 bg-slate-900 rounded-lg text-sm leading-relaxed">
+          ${active===null?'請從任一標記開始。':`<strong class="text-amber-300">${sites[active][2]}</strong><p>${sites[active][3]}</p>`}
+        </div>
+        ${seen.size===3?`<h3 class="mt-4 mb-2 font-bold">哪一筆數量是本案請求損害賠償的標的？</h3>
+        <div class="flex flex-wrap gap-2">${['456,480','300,000','559,221'].map((n,i)=>`<button class="arcade-secondary" onclick="window.inspectAnswer(${i})" ${done?'disabled':''}>${n} 立方公尺</button>`).join('')}</div>
+        <p role="status" class="my-3 text-amber-200">${answer===null?'': ['這是估價單的參考數量。再看第三處標記。','這是已清運的部分。請再核對剩餘數量。','勘驗完成！本案求償涉及尚未清運的559,221立方公尺土石。'][answer]}</p>
+        ${done?'<button class="arcade-secondary" onclick="window.beginInspection()">重新勘驗</button>':''}`:''}
+      </section>`;
       return;
     }
 
@@ -1892,12 +1918,9 @@ class View {
         <div class="p-4 sm:p-6">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
             <div>
-              <div class="text-xs font-black text-cyan-400 tracking-widest">CHARACTER & SCENARIO SELECT</div>
-              <h2 class="text-xl sm:text-3xl font-black text-yellow-300">選擇代理人或判決事件</h2>
+              <div class="text-xs font-black text-cyan-400 tracking-widest">MODE SELECT</div>
+              <h2 class="text-xl sm:text-3xl font-black text-yellow-300">選擇模式</h2>
             </div>
-            <button onclick="window.openRecord(true)" class="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-lg border-2 border-white shadow cursor-pointer">
-              📁 預覽全部 22 項證物
-            </button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1928,17 +1951,11 @@ class View {
             `).join('')}
           </div>
 
-          <section class="ruling-select">
-            <h3>歷審訴訟・選擇審級</h3>
-            <div class="ruling-grid">
-              ${rulingModes.map((ruling, index) => `
-                <button class="ruling-entry" onclick="window.selectRuling(${index})">
-                  <span>${ruling.stage}・民國 ${ruling.date}</span>
-                  <strong>${ruling.title}</strong>
-                  <small>${ruling.number}</small>
-                </button>`).join('')}
-            </div>
-          </section>
+          <button onclick="window.beginInspection()" class="w-full mt-4 text-left p-5 rounded-xl border border-amber-500 hover:border-amber-200" style="background:linear-gradient(90deg,#160c19 5%,#160c1970),url('./assets/daan-river.webp') center 53% / cover">
+            <span class="text-xs text-amber-300 font-black tracking-widest">MODE 03</span>
+            <strong class="block text-xl text-amber-100">勘驗模式</strong>
+            <span class="text-sm text-white">前往大安溪河床，查驗現場與卷證。</span>
+          </button>
         </div>
       `;
       if (m.bag) h += this.renderCourtRecordModal(m);
@@ -2140,6 +2157,24 @@ function startMode(role, scenes) {
   app.m.scenes = scenes;
 }
 
+window.beginInspection = () => {
+  startMode('inspect', []);
+  app.m.inspection = { seen:new Set(), active:null, answer:null };
+  app.start();
+};
+window.inspectSite = i => {
+  const state=app.m.inspection;
+  if(app.m.role!=='inspect'||![0,1,2].includes(i))return;
+  state.active=i;
+  state.seen.add(i);
+  app.start();
+};
+window.inspectAnswer = i => {
+  const state=app.m.inspection;
+  if(app.m.role!=='inspect'||state.seen.size!==3||state.answer===2||![0,1,2].includes(i))return;
+  state.answer=i;
+  app.start();
+};
 window.showRoleSelect = () => {
   startMode('select', []);
   app.start();
