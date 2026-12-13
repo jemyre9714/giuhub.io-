@@ -901,9 +901,9 @@ const ALL_EVIDENCE = {
     name: '焦糖大桶爆米花',
     category: '吃瓜看戲道具',
     origin: '影城販賣部',
-    desc: '適合在旁聽席看兩造律師激烈攻防時享用的零食，當事人自己拿出來就太不嚴肅了。',
+    desc: '剛爆好的奶油爆米花，紙袋一動，全庭都聽得見。',
     icon: 'i-popcorn',
-    joke: '審判長：你是當事人訴訟代理人，不是來旁聽席看電影的！',
+    joke: '審判長：你是當事人訴訟代理人，請把爆米花留到散庭後！',
     effect: 'desk_item',
     isFood: true,
     foodIcon: '🍿'
@@ -1561,7 +1561,7 @@ class View {
           ${three?'<button class="arcade-secondary" onclick="window.steadyCourt=!window.steadyCourt;window.redrawCourt()">'+(window.steadyCourt?'啟用自動跟拍':'固定中景')+'</button>':''}
           <button class="arcade-secondary" onclick="window.useCourt3D=${!three};window.redrawCourt()">切換至 ${three?'2D':'3D'} 法庭</button>
         </div>
-        ${three?`<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=31&front=${m.caseNo<0?1:0}&view=${view}&mood=${moods}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>`:''}
+        ${three?`<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=32&front=${m.caseNo<0?1:0}&view=${view}&mood=${moods}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>`:''}
         ${three && cue ? `<div role="status" class="court-cue ${cue.cool?'cool':''}">${cue.text}</div>` : ''}
         <div ${three?'style="display:none!important"':''} class="courtroom-stage ink-court court-mode-${m.rulingSide ?? m.role} ${m.isDanger ? 'danger' : ''}">
           ${this.renderEffects(m)}
@@ -2124,7 +2124,7 @@ class View {
           <div class="mt-4 p-4 rounded-xl border-2 text-sm sm:text-base font-bold ${m.res.ok ? 'bg-emerald-950/75 border-emerald-400 text-emerald-100' : 'bg-rose-950/75 border-rose-500 text-rose-100'}">
             <div class="font-black text-base mb-1">${m.res.ok ? '✔ 決定性反擊！動搖合議庭心證！' : '✘ 舉證不足或無關證物！'}</div>
             ${m.res.fb || ''}
-            <small style="display:block;margin-top:10px;color:#ffda94">${!m.res.ok?'陪席法官「你想反駁的，是陳述裡的哪一句？」':m.i%2?'書記官「慢一點，讓我把剛才那句記完整。」':'法警「旁聽席請保持安靜，讓代理人說完。」'}</small>
+            <small style="display:block;margin-top:10px;color:#ffda94">${!m.res.ok?'陪席法官「你想反駁的，是陳述裡的哪一句？」':m.i%2?'書記官「慢一點，讓我把剛才那句記完整。」':'法警「請保持安靜，讓代理人說完。」'}</small>
           </div>
         `;
         if (m.res.ok) {
@@ -2406,22 +2406,20 @@ const galleryRoles=[
 ['書記官','兩位一起說，我的筆可沒辦法一分為二。請依序發言。'],
 ['通譯','請每說完一句就停一下，讓我把意思完整傳達。'],
 ['鑑定人','我帶了圖。先看比例尺，再談距離，免得差一個零。'],
-['現場證人','先讓我想一下……親眼看到的和聽來的，我得分清楚。'],
-['旁聽女子','剛才兩邊說的是同一份文件嗎？我得翻回前一頁。'],
-['旁聽男子','噓，等一下聽聽對方怎麼答。']];
+['現場證人','先讓我想一下……親眼看到的和聽來的，我得分清楚。']];
 const outtakes={
 j_vegetable_bugs:[1,'等一下，這句是要逐字翻，還是連拍桌的節奏也要？',0,'節奏就免了。我剛才差點跟著打出四個驚嘆號。'],
-j_over_my_dead_body:[1,'這句是「除非我死」，語氣非常堅決。',5,'我英文不好，氣勢倒是聽懂了。'],
+j_over_my_dead_body:[1,'這句是「除非我死」，語氣非常堅決。',3,'我英文不好，氣勢倒是聽懂了。'],
 j_bicycle_robe:[3,'這台車我會騎。可是那件龍袍……會捲進輪子吧？',0,'那就先把龍袍留在衣架上。'],
-j_ferris_wheel:[2,'圖上這個大圓，我還以為是測量範圍。',4,'再看仔細一點，每隔幾格還有一個車廂。'],
-j_730_clock:[0,'七點半？那時候我連第一杯咖啡都還沒喝完。',5,'我倒是醒了。被那個嗡嗡聲吵醒的。'],
-j_gun:[4,'這張劇照怎麼跑到卷宗裡了？',0,'道具組的信封又送錯了。'],
-j_badge:[5,'好亮！我還以為有人在拍照。',0,'代理人，麻煩把徽章稍微轉個角度。'],
-j_wig:[4,'那一捲一捲的……審判長看見了嗎？',5,'看見了。他已經摸了三次頭。'],
+j_ferris_wheel:[2,'圖上這個大圓，我還以為是測量範圍。',0,'再看仔細一點，每隔幾格還有一個車廂。'],
+j_730_clock:[0,'七點半？那時候我連第一杯咖啡都還沒喝完。',3,'我倒是醒了。被那個嗡嗡聲吵醒的。'],
+j_gun:[1,'這張劇照怎麼跑到卷宗裡了？',0,'道具組的信封又送錯了。'],
+j_badge:[3,'好亮！我還以為有人在拍照。',0,'代理人，麻煩把徽章稍微轉個角度。'],
+j_wig:[1,'那一捲一捲的……審判長看見了嗎？',3,'看見了。他已經摸了三次頭。'],
 j_pineapple:[3,'這顆熟了，隔兩排都聞得到。',1,'「旺來」這個雙關，我得多解釋兩句。'],
 j_chicken:[0,'誰把點心單夾在附件裡？',3,'我只寫了不要辣，沒想到也會送上來。'],
-j_pokeball:[5,'球滾到我腳邊了，誰的？',4,'先別碰，我怕裡面又跑出一位證人。'],
-j_popcorn:[4,'我只拿了一顆，怎麼全庭都在看我？',5,'因為剛好全庭都安靜了。'],
+j_pokeball:[3,'球滾到我腳邊了，誰的？',1,'先別碰，我怕裡面又跑出一位證人。'],
+j_popcorn:[3,'我只拿了一顆，怎麼全庭都在看我？',0,'因為剛好全庭都安靜了。'],
 j_earbuds:[1,'我的耳機有聲音了……等等，怎麼是卡拉 OK？',0,'誰把麥克風接到隔壁去了？'],
 j_leaf:[2,'這片葉子倒是保留得很完整。',3,'走廊那盆樹，好像剛好缺了這一片。']};
 window.openGallery=function(id){
@@ -2431,7 +2429,7 @@ window.openGallery=function(id){
  d.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;color:#edbb75"><b>${a?'庭間花絮 · '+ALL_EVIDENCE[id].name:'庭內人物 · 模擬對話'}</b><button onclick="this.closest('dialog').close()">返回</button></div>
  <div style="margin:12px 0;background:radial-gradient(#82332c,#130d18);border-bottom:2px solid #d7a460"><div style="height:min(32vh,265px);aspect-ratio:1;margin:auto;background:url(assets/gallery.webp) ${k%3*50}% ${k<3?0:100}% / 300% 200%"></div></div>
  <p><b style="color:#7fe2df">${galleryRoles[k][0]}</b>　${line||galleryRoles[k][1]}</p>
- <div style="display:grid;grid-template-columns:${a?'1fr':'repeat(3,1fr)'};gap:5px">${a?'<button data-next>'+(i?'回到辯論':'聽下一句 ›')+'</button>':galleryRoles.map(([name],j)=>'<button data-person="'+j+'" aria-pressed="'+(j===i)+'">'+name+'</button>').join('')}</div>
+ <div style="display:grid;grid-template-columns:${a?'1fr':'repeat(2,1fr)'};gap:5px">${a?'<button data-next>'+(i?'回到辯論':'聽下一句 ›')+'</button>':galleryRoles.map(([name],j)=>'<button data-person="'+j+'" aria-pressed="'+(j===i)+'">'+name+'</button>').join('')}</div>
  <small style="color:#c0af99">遊戲演出，非本案證詞或到庭紀錄。</small>`;
  d.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>show(+b.dataset.person));
  if(a)d.querySelector('[data-next]').onclick=()=>i?d.close():show(2,a[3]);
