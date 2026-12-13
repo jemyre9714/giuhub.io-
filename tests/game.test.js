@@ -31,11 +31,23 @@ for (const role of ['melon','water']) {
         m.open();
         if(id==='j_gun'){
           assert.equal(m.pick(id).rev,'GameOver');
+          assert(m.bailiffShock);
+          assert.equal(m.reaction.lines[0].actor,5);
+          assert.match(m.reaction.lines[0].speaker,/驚恐/);
+          m.advanceReaction();
           assert(m.bailiffAnim);
           continue;
         }
         assert.equal(outtakes[id].length,4);
         assert(m.pick(id).entertainment);
+        assert.equal(m.reaction.lines[0].actor,id==='j_earbuds'?3:2);
+        assert(!m.reaction.lines[0].text.includes('undefined'));
+        for(const i of [0,2]){
+          m.advanceReaction();
+          assert.equal(m.reaction.lines[m.reaction.index].actor,9+outtakes[id][i]);
+        }
+        m.advanceReaction();
+        assert(!m.reaction);
         assert.equal(m.lives,4);
         assert.equal(m[role==='water'?'trustWater':'trustMelon'],id==='j_wig'?15:35);
         assert.equal(m.pick(id),undefined);
@@ -87,7 +99,10 @@ test('娛樂證物重複出示，心證或耐性歸零都會退庭',()=>{
   for(const [trust,lives] of [[20,5],[90,2]]){
     const m=Object.assign(new GameModel(),{role:'melon',trustMelon:trust,lives});
     m.open();assert(m.pick('j_67').entertainment);
+    while(m.reaction)m.advanceReaction();
     m.open();assert.equal(m.pick('j_67').rev,'GameOver');
+    assert(m.reaction.reason);
+    m.advanceReaction();
     assert(m.bailiffAnim);
   }
 });

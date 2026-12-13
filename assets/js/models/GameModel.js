@@ -1,4 +1,4 @@
-import { ALL_EVIDENCE, recordIds } from './Evidence.js?v=39';
+import { ALL_EVIDENCE, recordIds, galleryRoles, outtakes } from './Evidence.js?v=39';
 export const ESCORT_DURATION = 2600;
 export class GameModel {
   constructor(emit = () => {}) {
@@ -40,6 +40,7 @@ export class GameModel {
     return this.scenes[this.i];
   }
   open(readOnly = false) {
+    if (this.reaction || this.bailiffAnim || this.gameover) return;
     this.bag = true;
     this.recordReadOnly = readOnly;
     this.switchRecordTab('evidence');
@@ -150,7 +151,7 @@ export class GameModel {
     }
   }
   pick(id) {
-    if(this.bailiffAnim || this.gameover || this.recordReadOnly || !this.bag) return;
+    if(this.reaction || this.bailiffAnim || this.gameover || this.recordReadOnly || !this.bag) return;
     const s = this.cur;
     const ev = this.evidence(id);
     if (!ev || !this.recordBag.includes(id)) return;
@@ -227,9 +228,48 @@ export class GameModel {
     return this.res;
   }
 
+  beginReaction(ev, reason = '') {
+    const replies = {
+      j_67:'六、七？書記官，先別翻卷。他又在比手勢了。',
+      j_melon:'傳西瓜寮到庭，誰把西瓜切好了？',
+      j_tea:'代理人，請回答甜度跟本案有什麼關係。',
+      j_truck:'車子先停在桌上。你要證明的是哪一趟清運？',
+      j_sand:'先別倒！上回書記官清鍵盤清了一下午。',
+      j_duck:'請證人回答……代理人，別再捏那隻鴨子了。',
+      j_stamp:'印章先放下。本庭還沒宣判！',
+      j_noodle:'聲請休庭三分鐘？你是不是已經加熱水了？',
+      j_calc:'算式呢？只讓我看結果，難道要我問計算機？',
+      j_rain:'本庭問的是當天的天候，你現在撐傘做什麼？'
+    };
+    const [speaker, text] = (typeof ev.joke === 'string' ? ev.joke : '審判長：'+replies[ev.id]).split(/：(.*)/s);
+    const actor = ev.danger ? 5 : ev.id === 'j_earbuds' ? 3 : 2;
+    const lines = [{speaker, text, actor}];
+    if (!reason) {
+      const pairs = outtakes[ev.id];
+      for (const i of [0,2]) {
+        const k = pairs[i];
+        lines.push({speaker:galleryRoles[k][0], text:pairs[i+1], actor:9+k});
+      }
+    }
+    this.reaction = {id:ev.id, lines, index:0, reason};
+    this.bailiffShock = actor === 5;
+    this.effect = ev.effect || 'shake';
+    if (reason) return this.res = {ok:false, rev:'GameOver', reason};
+    return {entertainment:true};
+  }
+  advanceReaction() {
+    const r = this.reaction;
+    if (!r) return;
+    this.effect = null;
+    this.bailiffShock = false;
+    if (++r.index < r.lines.length) return;
+    this.reaction = null;
+    if (r.reason) this.dismiss(r.reason);
+  }
+
   presentNovelty(ev) {
     this.emit('sound','penalty');
-    if (ev.danger) return this.dismiss('出示法警的手槍，審判長命令立即退庭');
+    if (ev.danger) return this.beginReaction(ev,'出示法警的手槍，審判長命令立即退庭');
     const cost = ev.fatal ? 35 : 15;
     const mine = this.role === 'water' ? 'trustWater' : 'trustMelon';
     const other = mine === 'trustWater' ? 'trustMelon' : 'trustWater';
@@ -238,8 +278,8 @@ export class GameModel {
     this[other] = Math.min(100,this[other]+cost);
     this.trustChange = '心證受損 −'+cost+'%';
     this.trustChangeColor = 'var(--red)';
-    if(this.lives<=0 || !this[mine])return this.dismiss(this.lives<=0?'合議庭耐性已耗盡':'我方心證已歸零');
-    return {entertainment:true};
+    if(this.lives<=0 || !this[mine])return this.beginReaction(ev,this.lives<=0?'合議庭耐性已耗盡':'我方心證已歸零');
+    return this.beginReaction(ev);
   }
 
   closeCharPopup() {
