@@ -6,12 +6,23 @@
 #pad{position:absolute;bottom:7px;left:8px;display:flex;gap:3px}#pad button{touch-action:none;user-select:none;background:#130e20bb;width:43px}#cap{position:absolute;inset:auto 0 0;text-align:center;background:#100c18e8;padding:9px;border-top:2px solid #d34551}#cap:empty,[hidden]{display:none!important}
 #tools{background:#251927}#tools span{margin-right:auto;color:#ffe0a1}article{padding:11px 16px;background:linear-gradient(115deg,#421b2a,#191422);border-left:4px solid #f3ad55;min-height:90px}strong{color:var(--gold);display:block;font-size:17px}small{display:block;color:#cbbcc5;padding:6px 12px}#actions button{border-left:3px solid #f05a65}#film{background:#8c233e;color:white}
 @media(max-width:600px){body{font-size:13px}button{padding:5px 7px}header,nav,#tools,#actions{padding:4px;gap:3px}#tools span{width:100%}#tools button{flex:1}#labels button{font-size:12px;padding:3px 5px}main{height:42vh;min-height:260px}}
+
+header{border-bottom:1px solid #bc8745;background:linear-gradient(105deg,#541729,#191220 66%);font-family:serif}
+nav{background:#110e19;padding:0;gap:1px}nav button{border:0;border-bottom:2px solid #604452;background:#211929}
+nav button.on{background:linear-gradient(120deg,#742335,#321928);border-color:#ffc758;color:#ffe9b6}
+#labels button{font-family:serif;letter-spacing:.05em;background:linear-gradient(110deg,#4f1224,#15111f);border:1px solid #b78247;padding:5px 14px;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+#labels .doc{background:#181320e6;font-size:12px}
+#gate{z-index:1}#tools{border-top:1px solid #c58d54}
+#back{position:absolute;right:10px;top:10px;background:#170f1de0;border-color:#cda264}
+article strong{font-family:serif;font-size:19px;letter-spacing:.04em}
+main:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 45px #180b2544}
+@media(max-width:500px){#labels button{font-size:12px;padding:4px 10px}#back{font-size:12px;min-height:30px}}
 </style>
 <header><b>大安溪　／　現場勘驗</b><button id="exit">返回選單</button></header>
-<nav></nav><main><canvas tabindex="0" aria-label="拖曳轉向，方向鍵走動，點選人物或卷證"></canvas><button id="gate" style="position:absolute;top:5px;left:50%;transform:translateX(-50%);background:#231425cc;color:#ffda86;white-space:nowrap;font-size:13px;min-height:30px;padding:3px 8px"></button><div id="labels"></div><div id="pad"><button data-k="a">◀</button><button data-k="w">▲</button><button data-k="s">▼</button><button data-k="d">▶</button></div><div id="cap"></div></main>
+<nav></nav><main><canvas tabindex="0" aria-label="拖曳轉向，方向鍵走動，點選人物或卷證"></canvas><button id="gate" style="position:absolute;top:5px;left:50%;transform:translateX(-50%);background:#231425cc;color:#ffda86;white-space:nowrap;font-size:13px;min-height:30px;padding:3px 8px"></button><div id="labels"></div><div id="pad"><button data-k="a">◀</button><button data-k="w">▲</button><button data-k="s">▼</button><button data-k="d">▶</button></div><button id="back" hidden>返回現場</button><div id="cap"></div></main>
 <div id="tools"><span></span><button id="reset">定位</button><button id="film">▶ 事件重現</button><button id="book">卷證手冊</button><button id="quiz">整理推理</button></div>
 <article aria-live="polite"></article><div id="actions"></div>
-<small>模型、動作、場景與文件位置為示意。詢問採判決摘要，非本人原話或肖像。依臺中高分院 102 年重上更（一）字第 25 號第 12–15、18 頁及 107 年重上更三字第 17 號不爭執事項整理。</small>
+<small>角色表情、動作、場景與文件位置為示意。詢問採判決摘要，非本人原話或肖像。依臺中高分院 102 年重上更（一）字第 25 號第 12–15、18 頁及 107 年重上更三字第 17 號不爭執事項整理。</small>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),pi=Math.PI,{sin,cos,min,max}=Math,clamp=(x,a=0,b=1)=>min(b,max(a,x));
 const sites=['漢臨砂石場','第三河川局','清運便道'];
@@ -62,7 +73,59 @@ function shape(x,y,z,w,h,d,col,n=4,top=1,lean=0,forward=0){
  if(y+h/2<1.49)face(b,tint(col,1.24));if(y-h/2>1.45)face(a,tint(col,.55))
 }
 function shadow(x,z,r){face(Array.from({length:12},(_,i)=>world(x+r*cos(i*pi/6),.01,z+r*.46*sin(i*pi/6))),'#180f2299')}
+const art=['field-cast','field-team','field-emotes','daan-river'].map(name=>{let img=new Image();img.src='assets/'+name+'.webp';return img});
+let focusAt=0,reaction=false;
+function figure(id,x,y,h,close=false){
+ const pose=close&&reaction&&art[2].naturalWidth;
+ const img=art[pose?2:id<2?0:1],cols=pose?3:id<2?2:4;
+ if(!img.naturalWidth)return;
+ const w=img.naturalWidth/cols,k=img.naturalHeight/(pose?2:1);
+ let col=pose?id%3:id<2?1-id:id-2,row=pose?Math.floor(id/3):0;
+ let width=h*w/k;
+ g.save();g.translate(x,y);
+ if(!pose&&id<2)g.scale(-1,1);
+ g.drawImage(img,col*w+1,row*k+1,w-2,k-(pose?6:2),-width/2,0,width,h);
+ g.restore()
+}
 function human(id,x,z,turn,gesture=0){
+ if(id===6){
+ const [u,v,d]=project([x,1.15,z]),size=F/d;
+ faces.push([d,null,()=>{
+ g.save();g.translate(u,v);g.rotate(-.075);
+ g.fillStyle='#ae6937';g.fillRect(-size*.54,-size*.74,size*1.08,size*1.45);
+ g.fillStyle='#ffe4ae';g.fillRect(-size*.47,-size*.68,size*.94,size*1.31);
+ g.fillStyle='#511f21';g.textAlign='center';g.font='bold '+size*.134+'px serif';g.fillText('扣押物品目錄',0,-size*.35);
+ g.font='bold '+size*.27+'px serif';g.fillStyle='#a32129';g.fillText(stage?'參 堆':'兩 堆',0,size*.18);g.restore()}]);return
+ }
+ if(!art[id<2?0:1].naturalWidth)return fallback(id,x,z,turn,gesture);
+ if(who===id&&film<0)return;
+ const [u,v,d]=project([x,0,z]);if(d<.2)return;
+ shadow(x,z,.59);
+ const h=F*(2.19+.012*sin(T*2+id))/d;
+ faces.push([d-.04,null,()=>figure(id,u,v-h,h)])
+}
+function closeShot(){
+ let p=clamp((T-focusAt)*3.5);p=1-(1-p)**3;
+ g.fillStyle='rgba(15,6,26,'+(.63*p)+')';g.fillRect(0,0,W,H);
+ const side=who%2?1:-1;
+ let x=W/2+(W>570&&W>H*1.48?side*min(W*.17,H*.29):0);
+ let grad=g.createLinearGradient(0,0,W,0);
+ grad.addColorStop(0,'#4e102100');grad.addColorStop(.5,reaction?'#b02a3f99':'#b5643288');grad.addColorStop(1,'#4e102100');
+ g.fillStyle=grad;g.fillRect(0,0,W,H);
+ const pose=reaction&&art[2].naturalWidth;
+ const h=pose?min(H*.99,W*.94):min(H*2.34,W*2.05);
+ let [u,,d]=project([side*1.24,0,0]);if(!Number.isFinite(u)||d<=0)u=x;
+ let height=pose?h:min(h,F*2.19/max(.5,d))*(1-p)+h*p;
+ let y=pose?H-h+1:H*.045+(1-p)*H*.17;
+ figure(who,clamp(u,-W,W*2)*(1-p)+x*p,y,height,true);
+ if(W>570&&W>H*1.48){
+ const left=side===1?W*.065:W*.935;
+ g.textAlign=side===1?'left':'right';g.fillStyle='#ffd68d';g.font='bold 15px system-ui';g.fillText(reaction?'追 問   /   02':'詢 問   /   01',left,H*.46);
+ g.font='bold '+min(40,W*.04)+'px serif';g.fillStyle='#fff1d6';g.fillText(cast[who][0],left,H*.58);
+ g.font='15px system-ui';g.fillText(cast[who][1],left,H*.67)
+ }
+}
+function fallback(id,x,z,turn,gesture=0){
  ox=x;oz=z;rot=turn;
  const coat=['#334265','#92332d','#325963','#65536c','#dd7527','#552632','#242337'][id],ink='#211b29',skin=id===1||id===4?'#c9885c':'#edb486',hair=id===2?'#949191':ink;
  shadow(0,0,.56);
@@ -124,7 +187,7 @@ if(office){
  for(let s of [-1,1])for(let k=-1;k<5;k++)shape(s*5,2,k*2,.22,4,2,'#754335');
  for(let x of [-2.6,0,2.6]){shape(x,.46,-1.1,2.38,.92,.68,'#723633');shape(x,.96,-1.1,2.56,.1,.88,'#c88754');shape(x,1.18,-1.1,.75,.4,.09,'#282230')}
  }else{
- for(let i=-6;i<=6;i++)shape(i*4,2,-16+cos(i)*1.5,10,5+sin(i*5)*3,7,i%2?'#554356':'#794956',6,.08);
+ if(!art[3].naturalWidth)for(let i=-6;i<=6;i++)shape(i*4,2,-16+cos(i)*1.5,10,5+sin(i*5)*3,7,i%2?'#554356':'#794956',6,.08);
  for(let s of [-1,1]){
  for(let j=0;j<5;j++)shape(s*(4.6+sin(j)*1.6),.66,-3-j,4,1.6+cos(j)*.55,3.6,j%2?'#987460':'#765d56',7,.16);
  for(let j=-3;j<6;j++){shape(s*4.4,.52,j*1.5,.11,1.04,.11,'#875338');shape(s*4.4,.8,j*1.5,.05,.05,1.51,'#f6c575')}
@@ -164,6 +227,10 @@ if(office){
 const nav=$('nav'),actions=$('#actions'),bar=$('#tools span');
 function button(root,title,fn){let b=document.createElement('button');b.textContent=title;b.onclick=fn;root.append(b);return b}
 function say(a,b,options=[]){
+ const close=who>=0&&film<0;
+ $('#back').hidden=!close;$('#back').onclick=guide;
+ $('#gate').hidden=$('#pad').hidden=$('#labels').hidden=close||film>=0;
+ if(close)keys={};
  $('article').innerHTML='<strong>'+a+'</strong>'+b;actions.replaceChildren();for(let [k,fn] of options)button(actions,k,fn);
  bar.textContent='卷證 '+found.size+'/8　詢問 '+asked.size+'/12';
  $('#quiz').disabled=found.size!==8||asked.size!==12;
@@ -171,7 +238,7 @@ function say(a,b,options=[]){
  [...nav.children].forEach((b,j)=>{b.className=j===site?'on':'';b.textContent=(j+1)+'　'+sites[j]+([0,1].every(k=>asked.has(j*4+k*2+1))?' ✓':'')})
 }
 function talk(i,q=-1){
- who=i;let [name,job,a,b,key,d,e]=cast[i];
+ if(who!==i)focusAt=T;reaction=q===1;who=i;let [name,job,a,b,key,d,e]=cast[i];
  if(q>=0)asked.add(i*2+q);
  if(q===1&&i>=4)found.add(i===4?7:6);
  const ready=asked.has(i*2)&&found.has(key);
@@ -200,9 +267,9 @@ const key=e=>({ArrowLeft:'a',ArrowRight:'d',ArrowUp:'w',ArrowDown:'s'}[e.key]||e
 window.onkeydown=e=>{if(['a','w','s','d'].includes(key(e))){e.preventDefault();keys[key(e)]=1}if(e.key==='Escape')move(site)};
 window.onkeyup=e=>keys[key(e)]=0;window.onblur=()=>keys={};
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,yaw,e.clientY]};
-c.onpointermove=e=>{if(drag&&film<0)yaw=clamp(drag[1]+(drag[0]-e.clientX)*.004,-.95,.95)};
+c.onpointermove=e=>{if(drag&&film<0&&who<0)yaw=clamp(drag[1]+(drag[0]-e.clientX)*.004,-.95,.95)};
 c.onpointercancel=()=>drag=null;
-c.onpointerup=e=>{if(drag&&film<0&&Math.hypot(e.clientX-drag[0],e.clientY-drag[2])<6){
+c.onpointerup=e=>{if(drag&&film<0&&who<0&&Math.hypot(e.clientX-drag[0],e.clientY-drag[2])<6){
  const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  let j=targets.findIndex(([a,b,w,h])=>Math.abs(x-a)<w&&Math.abs(y-b)<h);
  if(j>=0)labels[j].click()
@@ -212,7 +279,7 @@ function draw(ms){
  if(ms-prev<30){requestAnimationFrame(draw);return}const dt=min(.05,(ms-prev)/1000);prev=ms;T=ms/1000;
  W=c.clientWidth;H=c.clientHeight;let ratio=min(1.5,devicePixelRatio||1);
  if(c.width!==Math.round(W*ratio)||c.height!==Math.round(H*ratio)){c.width=Math.round(W*ratio);c.height=Math.round(H*ratio)}
- g.setTransform(ratio,0,0,ratio,0,0);F=min(W*.85,H*1.29);
+ g.setTransform(ratio,0,0,ratio,0,0);F=min(W*.89,H*1.53);
  let t=-1;
  if(film>=0){
  t=(ms-film)/4000;let k=Math.floor(t);
@@ -221,7 +288,7 @@ function draw(ms){
  Z=6.15-.42*t/films[site].length;X=.45*sin(t*1.7);yaw=-X/Z;
  if(stage!==k){stage=k;$('#cap').innerHTML='<strong>'+films[site][k][0]+'</strong>'+films[site][k][1]}
  }
- }else{
+ }else if(who<0){
  let a=((keys.d||0)-(keys.a||0))*dt*2.65,b=((keys.w||0)-(keys.s||0))*dt*2.65;
  X=clamp(X+a*cos(yaw)+b*sin(yaw),-3.6,3.6);Z=clamp(Z+a*sin(yaw)-b*cos(yaw),2.65,7.6);
  if(Z<=2.66&&Math.abs(X)<.8&&b>0)move((site+1)%3);
@@ -230,13 +297,19 @@ function draw(ms){
  let colors=site===1?['#271625','#c08254','#694133','#281828']:['#642c52','#ffb36e','#967460','#302034'];
  [0,.385,.39,1].forEach((v,i)=>sky.addColorStop(v,colors[i]));g.fillStyle=sky;g.fillRect(0,0,W,H);
  if(site!==1){g.fillStyle='#ffe1a0';g.beginPath();g.arc(W*.72-yaw*F,H*.19,H*.093,0,2*pi);g.fill()}
+ if(site!==1&&art[3].naturalWidth){
+ let width=max(W*1.4,H*1.84);
+ g.drawImage(art[3],(W-width)/2-yaw*width*.12-X*.009*width,0,width,H);
+ let shade=g.createLinearGradient(0,H*.48,0,H);shade.addColorStop(0,'#210d2200');shade.addColorStop(1,'#150b20ac');g.fillStyle=shade;g.fillRect(0,0,W,H)
+ }
  faces=[];set(t);faces.sort((a,b)=>b[0]-a[0]);
- for(let [,p,col] of faces){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=col;g.fill();g.strokeStyle='#20142555';g.lineWidth=.65;g.stroke()}
- if(t<0){
+ for(let [,p,col] of faces){if(!p){col();continue}g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=col;g.fill();g.strokeStyle='#20142555';g.lineWidth=.65;g.stroke()}
+ if(t<0&&who>=0&&art[who<2?0:1].naturalWidth)closeShot();
+ if(t<0&&who<0){
  targets=[];labels.forEach((b,j)=>{
  let doc=j>=2,x=(j%2?1:-1)*(doc?2.25:1.24),z=doc?1.27:0;
- let [u,v,d]=project([x,doc?.34:2.25,z]),[,mid]=project([x,doc?.68:1,z]);
- targets.push([u,mid,F*(doc?.46:.45)/d,F*(doc?.39:1)/d]);
+ let [u,v,d]=project([x,doc?.34:2.52,z]),[,mid]=project([x,doc?.68:1.1,z]);
+ targets.push([u,mid,F*(doc?.46:.45)/d,F*(doc?.39:1.1)/d]);
  b.hidden=d<.25||u<0||u>W;b.style.left=clamp(u,b.offsetWidth/2+3,W-b.offsetWidth/2-3)+'px';b.style.top=clamp(v,19,H-22)+'px'
  })}
  requestAnimationFrame(draw)
