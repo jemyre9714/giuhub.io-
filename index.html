@@ -393,6 +393,27 @@
     #evidence-cut-in[data-council="true"] .meme-caption { display: none; }
   </style>
   <link rel="stylesheet" href="assets/arcade.css?v=sidearm-art-1">
+  <style>
+    .court-cue {
+      color:#ff9689; text-align:center; font:italic 900 clamp(17px,2vw,23px)/1.55 system-ui;
+      letter-spacing:.1em; pointer-events:none; overflow:hidden;
+      animation:cue-out 1.35s ease-out forwards;
+    }
+    .court-cue.cool {color:#89daff}
+    @keyframes cue-out {
+      0%,72% {opacity:1}
+      100% {opacity:0}
+    }
+    #app-frame:has(iframe[title^="立體法庭"]) :is(#btnObj,button[onclick*="pressNow"],button[onclick*="objectFromPress"],button[onclick*="pressRuling"],.testimony-object) {
+      --accent:#ff9d91;
+      min-height:44px;padding:8px 4px;border:0;border-bottom:1px solid color-mix(in srgb,var(--accent) 48%,transparent);
+      border-radius:3px;box-shadow:none;background:linear-gradient(transparent,#af39411f);
+      color:var(--accent);font-size:clamp(13px,2vw,17px);text-shadow:none;
+    }
+    #app-frame:has(iframe[title^="立體法庭"]) :is(button[onclick*="pressNow"],button[onclick*="pressRuling"]) {
+      --accent:#8ddcff;background:linear-gradient(transparent,#369adc1f);
+    }
+  </style>
 </head>
 <body>
 
@@ -1169,6 +1190,10 @@ class Model {
   }
 
   triggerBurst(text, cls) {
+    if (window.useCourt3D !== false) {
+      this.courtCue = {text, cool:cls==='burst-holdit'};
+      return;
+    }
     const flash = document.getElementById('flash-overlay');
     const wrap = document.getElementById('decisive-text');
     const inner = document.getElementById('decisive-inner');
@@ -1414,6 +1439,8 @@ class View {
 
   renderCourt(m, activeSpeaker) {
     const three = window.useCourt3D !== false;
+    const cue = m.courtCue;
+    m.courtCue = null;
     const player = (m.rulingSide ?? m.role) === 'water' ? 1 : 0;
     const opponent = 1-player;
     const pressed = m.pressedSet?.has(m.cur?.ruling ? m.statementIdx : m.i+'_'+m.statementIdx);
@@ -1458,6 +1485,7 @@ class View {
           <button class="arcade-secondary" onclick="window.useCourt3D=${!three};window.redrawCourt()">切換至 ${three?'2D':'3D'} 法庭</button>
         </div>
         ${three?`<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=18&view=${view}&mood=${moods}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>`:''}
+        ${three && cue ? `<div role="status" class="court-cue ${cue.cool?'cool':''}">${cue.text}</div>` : ''}
         <div ${three?'style="display:none!important"':''} class="courtroom-stage ink-court court-mode-${m.rulingSide ?? m.role} ${m.isDanger ? 'danger' : ''}">
           ${this.renderEffects(m)}
           <div class="court-bench-seats" role="group" aria-label="合議庭">
