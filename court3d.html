@@ -118,7 +118,7 @@ ctx.putImageData(im,0,0)
 }
 let presets=[[.23,.46,0,2.65,0,19],[0,.11,0,2.75,-3.52,8.6],[1.08,.085,-4.16,1.88,.58,2.55],[-1.08,.085,4.16,1.88,.58,2.55],[0,.085,0,2.8,-3.52,2.82],[.18,.1,5.17,2.64,-2.52,2.7],[0,.17,0,2.38,-1.5,12.15],[0,.06,0,3.12,-3.3,5.4]],now=[...presets[6]],goal=[...now],drag;
 function select(i){goal=[...presets[i]];document.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j))}
-;['全景','合議庭','西瓜寮','第三河川局','審判長','法警','開庭','主持','＋','－'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>i<8?select(i):zoom(i===8?.82:1.22);document.querySelector('nav').append(b)})
+;['全景','合議庭',...(opts.get('front')==='1'?['漢臨企業','西瓜寮']:['西瓜寮','第三河川局']),'審判長','法警','開庭','主持','＋','－'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>i<8?select(i):zoom(i===8?.82:1.22);document.querySelector('nav').append(b)})
 function zoom(k){goal[5]=Math.min(26,Math.max(1.55,goal[5]*k))}
 c.onpointerdown=e=>{drag=e;c.setPointerCapture(e.pointerId)}
 c.onpointermove=e=>{if(drag){goal[0]=Math.max(-1.38,Math.min(1.38,goal[0]-(e.clientX-drag.clientX)*.006));goal[1]=Math.max(.08,Math.min(.82,goal[1]+(e.clientY-drag.clientY)*.005));drag=e}}
