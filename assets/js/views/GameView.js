@@ -559,7 +559,28 @@ export class GameView {
         <button class="arcade-secondary" data-action="showRoleSelect">返回模式選單</button>
       </div>`;
   }
+  renderReaction(m) {
+    const {id, lines, index, reason} = m.reaction;
+    const {speaker, text, actor} = lines[index];
+    const ev = m.evidence(id);
+    const guest = actor >= 9;
+    const tile = guest ? actor - 9 : actor;
+    const camera = actor === 5 ? 'view=5&mood=2345' : actor === 3 ? 'view=1&left=1&mood=234' : guest ? 'guest='+actor : 'view=4&mood=234';
+    const scene = settings.useCourt3D !== false
+      ? `<iframe title="${speaker}發言" src="./court3d.html?v=40&front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`
+      : `<div class="speaking-anim" style="height:100%;aspect-ratio:1;margin:auto;background:url(assets/${guest?'gallery':'reactions'}.webp) ${tile%3*50}% ${tile<3?0:100}% / 300% 200%"></div>`;
+    return `<section style="max-width:960px;margin:auto;padding:12px;background:#100e19;color:#ffd691">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div style="width:52px;height:52px;overflow:hidden">${this.renderEvidenceVisual(ev,'w-full h-full')}</div><b>${ev.name}</b><small style="margin-left:auto">${reason?'命令退庭':m.trustChange}</small></div>
+      <div style="position:relative;overflow:hidden;height:min(45dvh,460px);border:1px solid #ac7246;background:radial-gradient(#82332c,#130d18)">${scene}${m.effect==='gun'?'':this.renderEffects(m)}</div>
+      ${this.renderDialoguePanel(speaker,text,reason?'red':'gold')}
+      <div style="margin-top:12px;text-align:right">${reason ? '法警即將帶離法庭' : `<button class="arcade-secondary" style="min-height:48px" data-action="advanceReaction">${index+1<lines.length?'聽下一句 ›':'回到辯論'}</button>`}</div>
+    </section>`;
+  }
   render(m) {
+    if (m.reaction) {
+      this.r.innerHTML = this.renderReaction(m);
+      return;
+    }
     let h = this.renderHeader(m);
 
     // 1. 街機封面

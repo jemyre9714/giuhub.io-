@@ -2,9 +2,9 @@ import { markCleared } from '../services/Progress.js';
 import { fileArtwork } from '../views/Artwork.js';
 import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
-import { GameModel } from '../models/GameModel.js?v=39';
+import { GameModel } from '../models/GameModel.js?v=40';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=39';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=40';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -246,6 +246,25 @@ const selectEvidenceSlot = idx => {
   const next = document.querySelector('.recordItems');
   if (next) next.scrollTop = offset;
 };
+const playReaction = m => {
+  const reaction = m.reaction;
+  app.start();
+  if (!reaction) return;
+  app.v.r.scrollIntoView({block:'start'});
+  if (m.effect === 'shake') app.shake();
+  if (!reaction.reason) return;
+  const finish = () => {
+    if (app.m !== m || m.reaction !== reaction) return;
+    m.advanceReaction();
+    app.start();
+  };
+  const frame = app.v.r.querySelector('iframe');
+  const timer = setTimeout(finish, frame ? 8500 : 3200);
+  frame?.addEventListener('load', () => {
+    clearTimeout(timer);
+    setTimeout(finish, 3200);
+  }, {once:true});
+};
 const presentSelectedEvidence = () => {
   const m = app.m;
   if (!m.bag || m.recordReadOnly || m.cur?.type !== 'trial') return;
@@ -254,7 +273,7 @@ const presentSelectedEvidence = () => {
   if (!evidence) return;
   if (evidence.danger) {
     m.pick(id);
-    app.start();
+    playReaction(m);
     return;
   }
   const isCouncilMeme = id === 'j_vegetable_bugs';
@@ -262,9 +281,8 @@ const presentSelectedEvidence = () => {
   showEvidenceCutIn(title, app.v.renderEvidenceVisual(evidence, 'cut-in-visual'), () => {
     if (m !== app.m) return;
     const result = m.pick(id);
-    if (result?.entertainment) {
-      app.start();
-      openGallery(id);
+    if (m.reaction) {
+      playReaction(m);
       return;
     }
     if (result && !result.ok) app.shake();
@@ -307,6 +325,7 @@ const updateInput = (type, val) => {
   }
 };
 document.addEventListener('keydown', e => {
+  if (app.m.reaction || app.m.bailiffAnim) return;
   if (document.getElementById('gallery31').open || document.getElementById('case-chronicle').open || document.getElementById('evidence-cut-in').open) return;
   if (app.m.role === 'select' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
     const cards = [...document.querySelectorAll('.routes .route')];
@@ -369,6 +388,12 @@ const actions = {
   openGallery,
   switchRecordTab,
   selectEvidenceSlot,
+  advanceReaction() {
+    if (!app.m.reaction || app.m.reaction.reason) return;
+    app.m.advanceReaction();
+    app.start();
+    app.v.r.scrollIntoView({block:'start'});
+  },
   presentSelectedEvidence,
   navStatement,
   jumpStatement,
