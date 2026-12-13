@@ -106,3 +106,33 @@ test('娛樂證物重複出示，心證或耐性歸零都會退庭',()=>{
     assert(m.bailiffAnim);
   }
 });
+
+import {GameView,settings} from '../assets/js/views/GameView.js';
+test('娛樂證物逐句跟拍，退庭前顯示法警驚慌特寫',()=>{
+  const view=new GameView({});
+  const original=settings.useCourt3D;
+  try {
+    for(const three of [true,false])for(const id of funIds){
+      const m=Object.assign(new GameModel(),{role:'melon',trustMelon:50});
+      settings.useCourt3D=three;
+      m.open();
+      m.pick(id);
+      while(m.reaction){
+        const {actor,text}=m.reaction.lines[m.reaction.index];
+        view.render(m);
+        const html=view.r.innerHTML;
+        assert(html.includes(text));
+        assert.equal(html.includes('data-action="advanceReaction"'),id!=='j_gun');
+        if(three){
+          const camera=createCourtModel(html.match(/court3d\.html(.*?)"/)[1],'');
+          if(actor===5){
+            assert(camera.mood.includes('5'));
+            assert.equal(camera.goal[2],5.17);
+          } else if(actor>=9) assert.equal(camera.guest,actor);
+          else assert.equal(camera.goal[2],actor===3?-2.8:0);
+        } else assert(html.includes(actor>=9?'gallery.webp':'reactions.webp'));
+        m.advanceReaction();
+      }
+    }
+  } finally {settings.useCourt3D=original}
+});
