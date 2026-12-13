@@ -1,0 +1,100 @@
+.shortLabel{display:none}
+.courtReading,.courtActions{display:contents}
+@media(max-width:760px),(max-width:1024px) and (max-height:550px){
+  :root{--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);--left:env(safe-area-inset-left,0px);--right:env(safe-area-inset-right,0px);--play:calc(100dvh - var(--top) - var(--bottom));-webkit-text-size-adjust:100%}
+  body{padding:var(--top) var(--right) var(--bottom) var(--left);min-height:100dvh;background-attachment:scroll}
+  body:after{display:none}
+  #app-frame{border:none;border-radius:0;box-shadow:none;overflow-wrap:anywhere}
+  #app-frame button,dialog button{touch-action:manipulation;min-height:44px}
+  button:active{filter:brightness(1.3)}
+  input,select{font-size:16px!important}
+  .shortLabel{display:inline}.longLabel{display:none}
+  .cps2-bar{gap:4px;padding:2px 5px;flex-wrap:nowrap;letter-spacing:0}
+  .cps2-bar>div:last-child{gap:4px}
+  .cps2-bar button{padding:3px 7px;min-width:44px;font-size:13px;white-space:nowrap}
+  .cps2-bar:has(>button)>div:first-child{display:none}
+  .mode-stage{padding:12px 9px}
+  .mode-stage footer{display:block;margin:10px 0}
+  .mode-stage footer button{width:100%}
+  .route.river .enter{position:static;align-self:flex-end;margin:0 8px 8px}
+  .route.river .info{padding:5px 12px}
+  .docket .dockrow{flex-wrap:wrap;gap:6px}
+  .docket .dockets button{min-width:0;white-space:normal}
+  #app-frame>iframe[title="大安溪現場勘驗"]{height:var(--play)!important}
+  #app-frame.inSession{height:var(--play);display:flex;flex-direction:column;overflow:hidden}
+  .inSession>.cps2-bar,.inSession>.trust-bar-wrap{flex:none}
+  .caseStrip{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.4;padding:2px 6px;max-height:16dvh;overflow:auto;flex:none}
+  .caseStrip button{flex:none;font-size:13px;padding:3px 7px}
+  .trust-bar-wrap{padding:3px 9px}
+  .courtTools{padding:2px 0;justify-content:center!important}
+  .courtTools>span{width:100%;text-align:center;font-size:12px}
+  .inSession .courtTools>span{display:none}
+  .courtTools button{font-size:13px;letter-spacing:0;padding:2px 4px;flex:1;white-space:nowrap}
+  .courtWrap{padding:0 6px}
+  .inSession .courtWrap{flex:1;min-height:0;display:grid;grid-template-rows:auto clamp(155px,33dvh,350px) minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);position:relative}
+  .inSession .courtWrap>iframe{height:100%!important;min-width:0;grid-row:2}
+  .inSession .courtroom-stage{grid-row:2;height:100%;min-height:0;overflow:auto}
+  .inSession .court-cue{position:absolute;top:51px;right:12px;z-index:3;font-size:15px;text-shadow:1px 1px 3px black}
+  .courtReading{display:block;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:4px 0 10px;grid-row:3;scrollbar-width:thin}
+  .courtReading>.mt-3{margin-top:4px}
+  .sentenceBar{padding:0 3px;gap:2px}
+  .sentenceBar>button{font-size:14px;padding:4px 8px}
+  .sentenceBar>div>div{display:none}
+  .speechBox{padding:12px 10px 9px;border-width:2px;margin:16px 0 7px}
+  .speechBox>span{font-size:13px;max-width:94%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  .speechBox>div{font-size:16px;line-height:1.6;margin-top:4px}
+  .courtReading>.text-xs{font-size:14px;line-height:1.5;padding:8px}
+  .courtActions{display:block;grid-row:4;min-width:0;padding:5px 0 7px;border-top:1px solid #886237;background:#0c1120}
+  .courtActions>div{display:flex;flex-wrap:nowrap;gap:7px;margin:0}
+  #app-frame .courtWrap .courtActions button{flex:1;width:100%;margin:0;padding:6px 4px;min-height:49px;font-size:16px;line-height:1.3;border-radius:6px}
+  #app-frame .courtActions button[onclick*="pressNow"]{background:#153752}
+  #app-frame .courtActions #btnObj{background:#631f33}
+  .fixed:has(>.art-court-record){padding:var(--top) var(--right) var(--bottom) var(--left);z-index:80}
+  #app-frame .art-court-record{height:var(--play);max-height:var(--play);max-width:none;border-radius:0;border-width:1px}
+  .art-court-record>div:first-child{padding:4px 6px;flex:none}
+  .art-court-record>div:first-child>div:first-child{display:none}
+  .art-court-record>div:first-child>div:last-child{width:100%;gap:4px}
+  .art-court-record>div:first-child button{flex:auto;padding:3px;font-size:14px;white-space:nowrap}
+  .art-court-record>div:nth-child(2){display:flex;flex-direction:column;flex:1;min-height:0;gap:8px;padding:7px;overscroll-behavior:contain}
+  .art-court-record>div:nth-child(2)>div{margin:0}
+  .art-court-record div:has(>.evidence-preview){flex-direction:row;gap:9px;padding:7px;flex:none;max-height:34dvh;overflow:auto;align-items:flex-start}
+  .art-court-record .evidence-preview{width:26%;max-width:120px;padding:2px}
+  .art-court-record h4{font-size:16px;line-height:1.35}
+  .art-court-record p{font-size:14px;line-height:1.45}
+  .art-court-record .fileList{flex:1;min-height:80px;max-height:none;align-content:start;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));overscroll-behavior:contain}
+  .fileList button{padding:5px}
+  .fileList button>div:last-child{font-size:13px;line-height:1.35}
+  .fileList .evidence-thumbnail{width:54px}
+  .art-court-record button[onclick*="presentSelected"]{font-size:15px;line-height:1.4;width:100%;padding:9px 4px;box-shadow:none}
+  #gallery31[open],#evidence-cut-in[open]{max-height:var(--play);overflow:auto;overscroll-behavior:contain}
+}
+@media(max-width:760px) and (max-height:700px) and (orientation:portrait){
+  .inSession .courtWrap{grid-template-rows:auto max(130px,27dvh) minmax(0,1fr) auto}
+}
+@media(orientation:landscape) and (max-height:550px) and (max-width:1024px){
+  #app-frame.inSession{display:grid;grid-template-columns:46% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .inSession>.cps2-bar{grid-column:1;grid-row:1}
+  .inSession>.trust-bar-wrap{grid-column:2;grid-row:1;align-self:center}
+  .inSession .courtWrap{grid-column:1/-1;grid-row:2;grid-template-columns:46% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:8px}
+  .inSession .courtWrap>iframe,.inSession .courtroom-stage{grid-column:1;grid-row:2/4}
+  .courtTools{grid-column:1;grid-row:1;gap:3px!important}
+  .courtTools button{font-size:12px;padding:1px}
+  .courtReading{grid-column:2;grid-row:1/3}
+  .courtActions{grid-column:2;grid-row:3}
+  .inSession .court-cue{right:56%}
+  .art-court-record>div:nth-child(2):has(.fileList){display:grid;grid-template-columns:44% minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .art-court-record div:has(>.evidence-preview){grid-column:1;grid-row:1;max-height:none}
+  .art-court-record .fileList{grid-column:2;grid-row:1/3}
+  .art-court-record div:has(>button[onclick*="presentSelected"]){grid-column:1;grid-row:2}
+  #evidence-cut-in .cut-in-art{width:34dvh;margin:4px auto}
+}
+@media(orientation:landscape) and (max-height:550px) and (max-width:1024px){
+  #app-frame.inSession:has(.caseStrip){grid-template-rows:auto auto minmax(0,1fr)}
+  .inSession .caseStrip{display:flex;grid-column:1/-1;grid-row:2;max-height:48px}
+  .inSession .caseStrip~.courtWrap{grid-row:3}
+}
+@media(orientation:landscape) and (max-width:690px){
+  .inSession .cps2-bar{gap:1px;padding:2px}
+  .inSession .cps2-bar button{padding:2px;font-size:12px}
+  .inSession .courtTools button{font-size:11px}
+}
