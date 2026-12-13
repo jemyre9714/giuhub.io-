@@ -434,7 +434,7 @@
 #field .badgeArt{width:clamp(54px,11vw,86px);border:1px solid #dfa865;transform:rotate(-4deg)}
 #field strong{color:var(--hot);display:block;font-size:17px}
 #field p{font-size:14px;line-height:1.65}
-#field .inventory{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}
+#field .inventory{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px}
 #field .inventory button{background:#292236;color:#ffdfab;font-size:13px;padding:7px 2px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 #field .inventory .atlas-cell{width:42px}
 #field .inventory button:hover{background:#573049}
@@ -444,6 +444,17 @@
 @keyframes findCard{from{transform:translateX(-22px);opacity:.25}}
 @media(max-width:600px){#field .inventory{grid-template-columns:1fr 1fr}#field .bar{gap:5px;font-size:13px}#field .bar button{padding:4px 8px}}
 @media(prefers-reduced-motion:reduce){#field .acquired{animation:none}}
+#field .person{position:absolute;bottom:5%;height:60%;aspect-ratio:1/2;width:auto;padding:0;border:0;transform:translateX(-50%) perspective(750px) rotateY(-9deg);background: url('assets/field-cast.webp') left center / 200% 100% no-repeat;filter:drop-shadow(3px 5px 3px #150916aa);transition:transform .3s;transform-origin:bottom}
+#field .person[data-person="1"]{background-position:right center;transform:translateX(-50%) perspective(750px) rotateY(9deg)}
+#field .person:after{content:"";position:absolute;inset:97% 4% -4%;background:radial-gradient(ellipse,#160e19bb,transparent 70%);transform:skew(-42deg);z-index:-1}
+#field .person span{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:#250f20;border-bottom:2px solid #ff5263;color:#ffe4ad;white-space:nowrap;padding:5px 10px;font-size:14px}
+#field .person:is(:hover,:focus-visible,[aria-pressed=true]){transform:translateX(-50%) perspective(750px) translateZ(66px);filter:drop-shadow(0 0 6px #ffad48)}
+#field .topics{display:flex;flex-wrap:wrap;gap:5px;background:#160e1f}
+#field .topics button{flex:auto;padding:6px 10px;background:#50213b;color:white;font-size:14px}
+#field .topics button:hover{background:#8a3048}
+#field .spot[data-id="4"],#field .spot[data-id="5"]{background:linear-gradient(125deg,#fff0bf,#ba8952);border:3px solid #562e22;width:42px;height:48px;box-shadow:0 3px 7px #14091d;rotate:-6deg}
+#field .spot[data-id="4"]:before,#field .spot[data-id="5"]:before{content:"卷";font:bold 20px serif;color:#771f24}
+@media(prefers-reduced-motion:reduce){#field .person{transition:none}}
 </style>
 <style>
 .mode-stage{--cream:#ffe8b8;position:relative;padding:clamp(14px,3vw,34px);background:linear-gradient(125deg,#0a0913ef,#270f1bda),url('assets/ink-court.webp') center/cover;color:var(--cream)}
@@ -1949,12 +1960,14 @@ class View {
         <button onclick="window.showRoleSelect()">返回選單</button></div>
         <div class="lens"><div class="panorama">
           ${clues.map(([x,y,label],i)=>`<button class="spot" data-id="${i}" style="left:${x}%;top:${y}%" aria-label="調查${label}"><span>${label}</span></button>`).join('')}
+          ${people.map(([x,name],i)=>`<button class="person" data-person="${i}" style="left:${x}%"><span>詢問 · ${name}</span></button>`).join('')}
           <div class="aim" style="left:50%;top:50%" aria-hidden="true">＋</div>
         </div></div>
+        <div class="topics"></div>
         <div class="note" role="status"></div>
         <div class="bar"><b>卷證手冊　<span class="count"></span></b><button class="go"></button></div>
         <div class="inventory"></div>
-        <p class="source">場景及物件位置為遊戲示意。卷證為判決摘要，依臺中地院99年度重訴字第288號、臺中高分院107年度重上更三字第17號整理。</p>
+        <p class="source">人物造型、訪談及場景均為遊戲重現，非本人肖像或逐字證詞。扣押經過依臺中高分院102年度重上更（一）字第25號判決第13–15頁整理。卷證為判決摘要，依臺中地院99年度重訴字第288號、臺中高分院107年度重上更三字第17號整理。</p>
       </section>`;
       mountField(this.r.querySelector('#field'),m.inspection);
       return;
@@ -1982,7 +1995,7 @@ class View {
           <button class="route river" onclick="window.beginInspection()">
             <span class="tag">MODE 03</span>
             <span class="info"><span class="side">大安溪河床　／　現場調查</span>
-            <strong>勘驗模式</strong><span class="detail">搜索四處線索，還原土石清運經過。</span></span>
+            <strong>勘驗模式</strong><span class="detail">詢問在場人員，追查第三堆土石。</span></span>
             <span class="enter">進入現場 →</span>
           </button>
         </div>
@@ -2190,9 +2203,17 @@ const clues=[
  [26,32,'河防設施','標售估價單','book','估價單記載 456,480 立方公尺，附註數量僅供參考，廠商須自行查估。'],
  [49,78,'河床便道','點交紀錄','transcript','民國 91 年 8 月 28 日，第三河川局將土石點交西瓜寮管領清運。點交日期和實際載走的數量要分開核對。'],
  [81,42,'挖土機','第328號事件','folder','漢臨公司就已運離的 30 萬立方公尺另案請求返還，遭駁回確定。'],
- [13,53,'土石堆','第1381號判決','gavel','尚未清運的 559,221 立方公尺，前案判命西瓜寮返還漢臨公司。這部分涉及本件損害賠償請求。']
+ [13,53,'土石堆','第1381號判決','gavel','尚未清運的 559,221 立方公尺，前案判命西瓜寮返還漢臨公司。這部分涉及本件損害賠償請求。'],
+ [9,78,'現場卷夾','履勘現場筆錄','transcript','91 年 7 月 16 日上午 11 時，筆錄原列編號五、六兩堆土石。找邵正興追問範圍。'],
+ [90,72,'簽名文件','扣押物品目錄表','folder','數量由「兩」改為「參」，備考列土石堆兩堆、場區內砂石成品壹堆。找賴昶勳核對簽名。']
+];
+const people=[
+ [32,'賴昶勳','漢臨企業在場人員',5,'漢臨當時有誰在場？','91 年 7 月 16 日上午 11 時 35 分，檢察官訊問漢臨企業有限公司在場人員賴昶勳。漢臨是本件訴外人。','目錄上有誰的簽名？','扣押物品目錄表有賴昶勳的簽名。再對照現場照片，砂石場門口前方路面左側的土石堆上有扣押公告牌。'],
+ [66,'邵正興','檢察事務官',4,'當天由誰執行扣押？','檢察官徐錫祥到場執行扣押。檢察事務官邵正興後來於另案作證，說明現場經過。','兩堆怎麼變成三堆？','更一審比對筆錄及目錄後認定，原列五、六兩堆，後來追加漢臨砂石場門口前方路面左側河川區域的土石，即另案附圖 A。']
 ];
 const deductions=[
+ ['上午 11 時原本只列編號五、六，這出自哪份紀錄？',4,'履勘筆錄記下最初的兩堆。'],
+ ['哪張文件有賴昶勳簽名，且數量由「兩」改為「參」？',5,'追加範圍涉及場外左側的土石。'],
  ['哪份資料說明公告上的數量只能作為參考？',0,'估價單的附註限定了數量的用途。'],
  ['哪份紀錄能確認第三河川局將土石交給西瓜寮管領的日期？',1,'點交發生在民國 91 年 8 月 28 日。'],
  ['先排除已經載走的 30 萬立方公尺。這部分是哪一件返還訴訟？',2,'第328號事件處理已運離部分。'],
@@ -2200,7 +2221,7 @@ const deductions=[
 ];
 window.beginInspection=()=>{
  startMode('inspect',[]);
- app.m.inspection={seen:new Set(),round:-1,active:-1};
+ app.m.inspection={asked:new Set(),seen:new Set(),round:-1,active:-1};
  app.start();
 };
 function mountField(root,state){
@@ -2208,6 +2229,29 @@ function mountField(root,state){
  const lens=$('.lens'), scene=$('.panorama'), aim=$('.aim');
  const note=$('.note'), inventory=$('.inventory'), go=$('.go');
  let pan=.48,zoom=1,drag=null,moved=false,timer;
+ const actors=scene.querySelectorAll('.person'), topics=$('.topics');
+ function closeTalk(){
+   topics.innerHTML='';
+   actors.forEach(a=>a.setAttribute('aria-pressed','false'));
+ }
+ function talk(i,q=-1){
+   closeTalk();
+   const [x,name,job,key,first,answer,next,detail]=people[i];
+   zoom=1;$('.zoom').textContent='放大';
+   pan=Math.max(0,Math.min(1,(scene.offsetWidth*x/100-lens.clientWidth/2)/(range()||1)));place();
+   aim.style.left=x+'%';aim.style.top='17%';
+   actors[i].setAttribute('aria-pressed','true');
+   if(q>=0)state.asked.add(i*2+q);
+   const ready=state.seen.has(key)&&state.asked.has(i*2);
+   topics.innerHTML=[first,next].map((label,j)=>'<button data-q="'+j+'" '+(j&&!ready?'disabled':'')+'>'+(state.asked.has(i*2+j)?'✓ ':'')+(j&&!ready?(state.asked.has(i*2)?'先找「'+clues[key][2]+'」':'先詢問基本經過'):label)+'</button>').join('')+'<button data-q="2">結束詢問</button>';
+   topics.onclick=e=>{
+     const b=e.target.closest('button[data-q]');if(!b||b.disabled)return;
+     const k=Number(b.dataset.q);
+     if(k===2){closeTalk();message('現場搜索','點選人物或物件，掃描可定位下一項。');return}
+     talk(i,k)
+   };
+   refresh();message(job+' · '+name+'｜判決摘要',q===0?answer:q===1?detail:'選擇問題。找到相關卷證後可追問。');
+ }
  const range=()=>Math.max(0,scene.offsetWidth*zoom-lens.clientWidth);
  function place(){scene.style.transform='translateX('+(-pan*range())+'px) scale('+zoom+')'}
  const observer=new ResizeObserver(()=>{if(!root.isConnected)observer.disconnect();else place()});
@@ -2231,6 +2275,9 @@ function mountField(root,state){
  lens.onpointerleave=lens.onpointerup=lens.onpointercancel=()=>drag=null;
  lens.onclick=e=>{
   if(moved&&e.detail)return;
+  const actor=e.target.closest('.person');
+  if(actor?.dataset.person!=null){talk(Number(actor.dataset.person));return}
+  closeTalk();
   const item=e.target.closest('.spot');
    if(item)inspect(Number(item.dataset.id));
   else if(state.round<0)message('再看仔細一點','這裡沒有新的線索。試著查看土石、機具、便道和河防設施。')
@@ -2240,34 +2287,37 @@ function mountField(root,state){
  $('.search').onclick=()=>{
    const i=clues.findIndex((_,j)=>!state.seen.has(j));
    if(i>=0)center(i);
+   else if(state.asked.size<4)talk(state.asked.has(1)?1:0);
    scene.classList.add('scan');clearTimeout(timer);timer=setTimeout(()=>scene.classList.remove('scan'),3000);
  };
  function message(title,text,i=-1){
   note.innerHTML=(i>=0?fileArtwork(clues[i][4],'badgeArt acquired'):'')+'<div><strong>'+title+'</strong><p>'+text+'</p></div>'
  }
  function refresh(){
-   $('.count').textContent=state.seen.size+' / 4';
-   inventory.innerHTML=[2,0,3,1].map(i=>state.seen.has(i)?
+   $('.count').textContent=state.seen.size+' / 6　詢問 '+state.asked.size+' / 4';
+   actors.forEach((a,i)=>a.firstElementChild.textContent=(state.asked.has(i*2+1)?'✓ ':state.asked.has(i*2)&&state.seen.has(people[i][3])?'追問 · ':'詢問 · ')+people[i][1]);
+   inventory.innerHTML=[2,4,0,3,5,1].map(i=>state.seen.has(i)?
     '<button data-id="'+i+'" aria-pressed="'+(state.active===i)+'">'+fileArtwork(clues[i][4])+'<span>'+clues[i][3]+'</span></button>':'<button disabled>尚未取得</button>').join('');
-   go.disabled=state.seen.size<4;
-   go.textContent=state.round===4?'重新勘驗':state.round>=0?'回到現場':'整理線索';
+   go.disabled=state.seen.size<clues.length||state.asked.size<4;
+   go.textContent=state.round===deductions.length?'重新勘驗':state.round>=0?'回到現場':'整理線索';
  }
  function inspect(i){
+   closeTalk();
    const fresh=!state.seen.has(i);
    state.seen.add(i);state.active=i;
    const el=scene.querySelectorAll('.spot')[i];el.classList.add('found');el.firstElementChild.textContent='✓ '+clues[i][2];
    center(i);refresh();sfx.blip(fresh?880:520);
-   message((fresh?'取得卷證　':'卷證回顧　')+clues[i][3],clues[i][5]+(fresh&&state.seen.size===4?'　線索齊全，請按「整理線索」。':''),i)
+   message((fresh?'取得卷證　':'卷證回顧　')+clues[i][3],clues[i][5]+(fresh&&!go.disabled?'　線索齊全，請按「整理線索」。':''),i)
  }
  function question(feedback=''){
    refresh();
-   if(state.round===4){message('勘驗完成','本件求償涉及尚未清運的 559,221 立方公尺。已運走的 30 萬立方公尺另案處理。可返回選單進入兩造攻防。',3);return}
-   message('卷證推理　'+(state.round+1)+' / 4',feedback+deductions[state.round][0]+'　點選下方卷證作答。')
+   if(state.round===deductions.length){message('勘驗完成','本件求償涉及尚未清運的 559,221 立方公尺。已運走的 30 萬立方公尺另案處理。可返回選單進入兩造攻防。',3);return}
+   message('卷證推理　'+(state.round+1)+' / '+deductions.length,feedback+deductions[state.round][0]+'　點選下方卷證作答。')
  }
  inventory.onclick=e=>{
    const el=e.target.closest('button[data-id]');if(!el)return;
    const i=Number(el.dataset.id);
-   if(state.round<0||state.round===4){inspect(i);return}
+   if(state.round<0||state.round===deductions.length){inspect(i);return}
    state.active=i;
    const [,key,why]=deductions[state.round];
    if(i===key){state.round++;sfx.blip(880);question('正確！'+why+'　')}
@@ -2275,14 +2325,14 @@ function mountField(root,state){
    if(!e.detail)inventory.querySelector?.('button[data-id="'+i+'"]')?.focus();
  };
  go.onclick=()=>{
-   if(state.round===4){observer.disconnect();window.beginInspection();return}
-   const entering=state.round<0;
+   if(state.round===deductions.length){observer.disconnect();window.beginInspection();return}
+   closeTalk();const entering=state.round<0;
    state.round=entering?0:-1;state.active=-1;
    lens.hidden=entering;lens.style.display=entering?'none':'';
    $('.zoom').hidden=$('.search').hidden=entering;
    if(entering)question();else{refresh();message('現場複查','點選物件或下方卷證閱讀摘要。')}
  };
- refresh();message('大安溪河床','移動準星或直接點選物件。放大後可左右拖曳，按「掃描」短暫顯示線索。');
+ refresh();message('大安溪河床','左右拖曳找人詢問，點選物件蒐集六份卷證。完成四次問答後整理線索。按「掃描」定位下一處。');
 }
 window.showRoleSelect = () => {
   startMode('select', []);
