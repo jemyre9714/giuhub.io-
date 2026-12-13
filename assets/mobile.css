@@ -38,7 +38,7 @@
   .courtReading{display:block;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:4px 0 10px;grid-row:3;scrollbar-width:thin}
   .courtReading>.mt-3{margin-top:4px}
   .sentenceBar{padding:0 3px;gap:2px}
-  .sentenceBar>button{font-size:14px;padding:4px 8px}
+  .sentenceBar>button{font-size:14px;white-space:nowrap;padding:4px 5px}
   .sentenceBar>div>div{display:none}
   .speechBox{padding:12px 10px 9px;border-width:2px;margin:16px 0 7px}
   .speechBox>span{font-size:13px;max-width:94%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
@@ -47,8 +47,8 @@
   .courtActions{display:block;grid-row:4;min-width:0;padding:5px 0 7px;border-top:1px solid #886237;background:#0c1120}
   .courtActions>div{display:flex;flex-wrap:nowrap;gap:7px;margin:0}
   #app-frame .courtWrap .courtActions button{flex:1;width:100%;margin:0;padding:6px 4px;min-height:49px;font-size:16px;line-height:1.3;border-radius:6px}
-  #app-frame .courtActions button[onclick*="pressNow"]{background:#153752}
-  #app-frame .courtActions #btnObj{background:#631f33}
+  #app-frame .courtWrap .courtActions button[onclick*="pressNow"]{background:#153752!important;color:#a6e5ff!important}
+  #app-frame .courtWrap .courtActions #btnObj{background:#631f33!important;color:#ffe2b1!important}
   .fixed:has(>.art-court-record){padding:var(--top) var(--right) var(--bottom) var(--left);z-index:80}
   #app-frame .art-court-record{height:var(--play);max-height:var(--play);max-width:none;border-radius:0;border-width:1px}
   .art-court-record>div:first-child{padding:4px 6px;flex:none}
@@ -61,10 +61,10 @@
   .art-court-record .evidence-preview{width:26%;max-width:120px;padding:2px}
   .art-court-record h4{font-size:16px;line-height:1.35}
   .art-court-record p{font-size:14px;line-height:1.45}
-  .art-court-record .fileList{flex:1;min-height:80px;max-height:none;align-content:start;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));overscroll-behavior:contain}
-  .fileList button{padding:5px}
-  .fileList button>div:last-child{font-size:13px;line-height:1.35}
-  .fileList .evidence-thumbnail{width:54px}
+  .art-court-record .fileList{flex:1;min-height:80px;max-height:none;align-content:start;grid-auto-rows:max-content;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));overscroll-behavior:contain}
+  .fileList button{padding:5px;min-width:0;min-height:106px!important;gap:4px}
+  .fileList button>div:last-child{display:block;overflow:visible;white-space:normal;max-width:100%;font-size:13px;line-height:1.35}
+  .fileList .evidence-thumbnail{width:50px;flex:none;margin:0}
   .art-court-record button[onclick*="presentSelected"]{font-size:15px;line-height:1.4;width:100%;padding:9px 4px;box-shadow:none}
   #gallery31[open],#evidence-cut-in[open]{max-height:var(--play);overflow:auto;overscroll-behavior:contain}
 }
