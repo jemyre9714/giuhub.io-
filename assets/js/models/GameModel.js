@@ -1,4 +1,4 @@
-import { ALL_EVIDENCE, recordIds } from './Evidence.js';
+import { ALL_EVIDENCE, recordIds } from './Evidence.js?v=39';
 export const ESCORT_DURATION = 2600;
 export class GameModel {
   constructor(emit = () => {}) {
@@ -150,13 +150,12 @@ export class GameModel {
     }
   }
   pick(id) {
+    if(this.bailiffAnim || this.gameover || this.recordReadOnly || !this.bag) return;
     const s = this.cur;
     const ev = this.evidence(id);
     if (!ev || !this.recordBag.includes(id)) return;
     this.closeBag();
-    if (ev.joke) return {
-      entertainment: true
-    };
+    if (ev.joke) return this.presentNovelty(ev);
     this.trustChange = null;
     if (s.ans && s.ans.includes(id)) {
       this.score += 10;
@@ -211,21 +210,38 @@ export class GameModel {
         this.trustChange = '舉證失誤 -10%';
         this.trustChangeColor = 'var(--red)';
       }
-      if (this.lives <= 0) {
-        this.res = {
-          ok: false,
-          rev: 'GameOver'
-        };
-        this.bailiffAnim = true;
-        setTimeout(() => {
-          this.bailiffAnim = false;
-          this.gameover = true;
-          this.emit('change');
-        }, ESCORT_DURATION);
-      }
+      if (this.lives <= 0) return this.dismiss('合議庭耐性已耗盡');
     }
     return this.res;
   }
+
+  dismiss(reason) {
+    this.res = {ok:false, rev:'GameOver', reason};
+    this.charPopup = this.pressPopup = null;
+    this.bailiffAnim = true;
+    setTimeout(() => {
+      this.bailiffAnim = false;
+      this.gameover = true;
+      this.emit('change');
+    }, ESCORT_DURATION);
+    return this.res;
+  }
+
+  presentNovelty(ev) {
+    this.emit('sound','penalty');
+    if (ev.danger) return this.dismiss('出示法警的手槍，審判長命令立即退庭');
+    const cost = ev.fatal ? 35 : 15;
+    const mine = this.role === 'water' ? 'trustWater' : 'trustMelon';
+    const other = mine === 'trustWater' ? 'trustMelon' : 'trustWater';
+    this.lives--;
+    this[mine] = Math.max(0,this[mine]-cost);
+    this[other] = Math.min(100,this[other]+cost);
+    this.trustChange = '心證受損 −'+cost+'%';
+    this.trustChangeColor = 'var(--red)';
+    if(this.lives<=0 || !this[mine])return this.dismiss(this.lives<=0?'合議庭耐性已耗盡':'我方心證已歸零');
+    return {entertainment:true};
+  }
+
   closeCharPopup() {
     this.charPopup = null;
     if (!this.res || this.res.rev !== 'GameOver') {

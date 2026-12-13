@@ -26,13 +26,19 @@ for (const role of ['melon','water']) {
       assert.equal(ids.length,new Set(ids).size);
       assert.deepEqual(ids.slice(-24),funIds);
       assert(funIds.includes('j_67'));
-      const score=()=>[model.i,model.lives,model.score,model.trustMelon,model.trustWater];
-      const before=score();
       for(const id of funIds){
-        model.open();
+        const m=Object.assign(new GameModel(),model,{trustMelon:50,trustWater:50});
+        m.open();
+        if(id==='j_gun'){
+          assert.equal(m.pick(id).rev,'GameOver');
+          assert(m.bailiffAnim);
+          continue;
+        }
         assert.equal(outtakes[id].length,4);
-        assert.equal(model.pick(id).entertainment,true);
-        assert.deepEqual(score(),before);
+        assert(m.pick(id).entertainment);
+        assert.equal(m.lives,4);
+        assert.equal(m[role==='water'?'trustWater':'trustMelon'],id==='j_wig'?15:35);
+        assert.equal(m.pick(id),undefined);
       }
       for(const trial of trials){
         model.i=model.scenes.indexOf(trial);
@@ -75,4 +81,13 @@ test('核算答案',()=>{
   for(const [key,value] of Object.entries(SCENE_CALC.answer))model.setCalcInput(key,String(value));
   model.submitCalc();
   assert(model.res.ok);
+});
+
+test('娛樂證物重複出示，心證或耐性歸零都會退庭',()=>{
+  for(const [trust,lives] of [[20,5],[90,2]]){
+    const m=Object.assign(new GameModel(),{role:'melon',trustMelon:trust,lives});
+    m.open();assert(m.pick('j_67').entertainment);
+    m.open();assert.equal(m.pick('j_67').rev,'GameOver');
+    assert(m.bailiffAnim);
+  }
 });

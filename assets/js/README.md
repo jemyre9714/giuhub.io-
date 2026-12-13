@@ -11,7 +11,7 @@
 ## 修改位置
 
 - 主線與返還案各自保留角色及卷證。修改各審級兩造時先對照 Rulings 和 Cases。兩個代理人的內部識別碼會依案件對應不同身分。
-- 新增娛樂證物時，在 Evidence 補齊圖格和插話。GameModel.pick 在計分前就返回娛樂結果，GameController 負責安排插話及回到法庭。
+- 新增娛樂證物時，在 Evidence 補齊圖格和插話。GameModel 判斷退庭與心證扣減。GameController 在威懾與異議時另行抽選插話。
 - 新增按鈕時，在 GameView 加上 data-action 和必要的 data-arg0、data-arg1，並在 GameController 的 actions 註冊對應函式。遊戲內部透過模組匯入，不依賴全域 app。勘驗頁保留 parent.showRoleSelect 供返回選單。
 - 3D 法庭可調整 CourtModel 的預設鏡位。CourtView 同時保留 WebGL 和軟體繪圖。勘驗場景的角色、卷證和進度放在 InvestigationModel。
 - 音效和進度儲存分別由 services/Audio.js 與 services/Progress.js 管理。assets 目錄下舊版的三個 JS 路徑保留給尚未更新的頁面。
