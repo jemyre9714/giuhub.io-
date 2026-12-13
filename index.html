@@ -1413,6 +1413,7 @@ class View {
   }
 
   renderCourt(m, activeSpeaker) {
+    const three = window.useCourt3D !== false;
     const speaker = m.charPopup?.speaker ?? activeSpeaker;
     const bench = [
       ['judge_left', '左陪席法官'],
@@ -1440,7 +1441,12 @@ class View {
     return `
       ${this.renderTopBar(m)}
       <div class="p-3 sm:p-4">
-        <div class="courtroom-stage ink-court court-mode-${m.rulingSide ?? m.role} ${m.isDanger ? 'danger' : ''}">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#ffd691;font-size:13px">
+          <span>${counsel.map(row=>row[1]).join('　／　')}</span>
+          <button class="arcade-secondary" onclick="window.useCourt3D=${!three};window.redrawCourt()">切換至 ${three?'2D':'3D'} 法庭</button>
+        </div>
+        ${three?'<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html" style="display:block;width:100%;height:clamp(265px,43vh,480px);border:1px solid #ac7246"></iframe>':''}
+        <div ${three?'style="display:none!important"':''} class="courtroom-stage ink-court court-mode-${m.rulingSide ?? m.role} ${m.isDanger ? 'danger' : ''}">
           ${this.renderEffects(m)}
           <div class="court-bench-seats" role="group" aria-label="合議庭">
             ${bench.map(args => seat(...args)).join('')}
@@ -1815,6 +1821,7 @@ class View {
           </div>
           <div class="attract-actions">
             <button onclick="window.showRoleSelect()" class="press-start-btn">PRESS START</button>
+            <button type="button" onclick="location.href='./court3d.html'" class="arcade-secondary">預覽 3D 法庭</button>
             <button type="button" onclick="window.openCaseChronicle()" class="arcade-secondary">查看歷審裁判</button>
           </div>
         </div>
@@ -2028,6 +2035,7 @@ class View {
   }
 }
 
+window.redrawCourt = () => app.start();
 class Ctrl {
   constructor(m, v) {
     this.m = m;

@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>西瓜寮裁判所 • 立體法庭</title>
+<style>
+body{margin:0;color:#ffe5b2;background:radial-gradient(ellipse at center,#552035,#140f1c 72%);font:14px system-ui;overflow:hidden}
+canvas{display:block;touch-action:none;cursor:grab}header,footer{text-shadow:0 2px 4px black;position:absolute;left:0;right:0;text-align:center;pointer-events:none}header{top:3%}footer{bottom:3%}b{font: bold clamp(19px,3vh,32px) serif;letter-spacing:.23em}small{display:block;letter-spacing:.28em;color:#dd9e71;margin:6px}button{pointer-events:auto;background:#251825df;border:1px solid #a97651;color:inherit;padding:10px clamp(5px,1.5vw,24px);margin:2px;cursor:pointer;font-weight:bold}button:hover,.on{background:#fac77d;color:#291222}#tip{color:#d6bab7;margin-top:7px;font-size:12px}
+@media(max-height:550px){header,#tip{display:none}footer{bottom:0}button{padding:6px 5px;font-size:12px}canvas{position:relative;bottom:12px}}</style><canvas></canvas><header><b>西瓜寮裁判所</b><small>THE WEIGHT OF JUSTICE</small></header><footer><nav></nav><div id="tip">拖曳轉動視角　／　滾輪縮放　／　雙擊重設</div></footer>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('webgl',{antialias:true,alpha:true});
+const P=g&&g.createProgram(),v=[],sin=Math.sin,cos=Math.cos;
+function shader(type,body){let s=g.createShader(type);g.shaderSource(s,body);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));g.attachShader(P,s)}
+if(g){shader(g.VERTEX_SHADER,`attribute vec3 p,col; uniform vec3 center;uniform vec4 cam;varying vec3 rgb;
+void main(){vec3 a=p-center;float u=cam.x,t=cam.y;float d=a.z*cos(u)+a.x*sin(u);
+gl_Position=vec4((a.x*cos(u)-a.z*sin(u))*cam.z,(a.y*cos(t)-d*sin(t))*cam.w,-(a.y*sin(t)+d*cos(t))*.04,1.);
+rgb=col;}`);
+shader(g.FRAGMENT_SHADER,'precision mediump float;varying vec3 rgb;void main(){gl_FragColor=vec4(rgb,1.);}');
+g.linkProgram(P);g.useProgram(P);g.enable(g.DEPTH_TEST);
+}
+let ox=0,oz=0,r=0;
+function point(x,y,z){return [ox+x*cos(r)+z*sin(r),y,oz+z*cos(r)-x*sin(r)]}
+function face(q,h,k){let n=parseInt(h,16);for(let i of [0,1,2,0,2,3])v.push(...q[i],(n>>16)*k/255,(n>>8&255)*k/255,(n&255)*k/255)}
+function B(x,y,z,w,h,l,color,angle=0){
+let q=[];for(let i=0;i<8;i++){let a=(i&1?.5:-.5)*w,b=(i&4?.5:-.5)*l;q.push(point(x+a*cos(angle)+b*sin(angle),y+(i&2?.5:-.5)*h,z+b*cos(angle)-a*sin(angle)))}
+;['0132','4576','0264','1375','0154','2376'].forEach((s,i)=>face([...s].map(j=>q[j]),color,[.55,.89,.75,.61,.44,1.12][i]))}
+const gold='e9a455',oak='8d422e',dark='411d26',red='aa2437',ink='20192a',paper='ffe2b0',skin='e8a175';
+function post(x,z,h){B(x,h/2,z,.44,h,.44,oak);for(let y of [.16,.45,h-.5,h-.18])B(x,y,z,.59,.17,.59,y<.2||y>h-.3?dark:gold);B(x,h/2,z+.225,.09,h-.95,.03,dark)}
+B(0,-.32,0,14.4,.57,11.4,dark);B(0,-.21,0,14.48,.055,11.48,gold);
+for(let i=0;i<28;i++)B(i*.5-6.75,0,0,.493,.06,11,['773c36','844138','733635','804038'][i%4]);
+B(0,.05,1.4,3.6,.04,8.2,'922136');
+for(let s of [-1,1])for(let x of [1.52,1.68])B(x*s,.077,1.4,.04,.01,8.2,gold);
+B(0,3,-5.55,14,.6*10,.25,dark);
+for(let i=-6;i<=6;i++){B(i,3,-5.39,.96,5.8,.1,'633035');B(i,3,-5.32,.81,5.55,.06,'51222b')}
+for(let y of [.3,2.1,5.75,6])B(0,y,-5.3,14.3,.18,.38,oak);
+for(let x of [-6.7,-4.3,-2.2,2.2,4.3,6.7])post(x,-5.07,6);
+for(let s of [-1,1]){
+ for(let x of [3.25,5.5]){B(s*x,3.89,-5.2,1.47,3.04,.19,gold);B(s*x,3.89,-5.08,1.31,2.9,.1,'ffb361');for(let j of [-.35,0,.35])B(s*x+j,3.89,-5,.06,2.9,.08,dark);for(let y of [2.95,4.6,5])B(s*x,y,-5,1.35,.07,.08,dark)}
+ B(6.9*s,.78,0,.23,1.5,11,dark);B(6.9*s,1.55,0,.34,.1,11,gold);
+ for(let z of [-4,-2,0,2,4])post(6.88*s,z,1.65);
+ for(let i=0;i<7;i++)B(s*(1.12+i*.136),4,-5.01,.15,3.7,.18,i%2?red:'73162b')
+}
+B(0,4.26,-5.13,2.35,3,.2,'281829');
+function rod(x,y,X,Y,z,w,col){let a=Math.atan2(Y-y,X-x),dx=sin(a)*w/2,dy=cos(a)*w/2;face([[x-dx,y+dy,z],[X-dx,Y+dy,z],[X+dx,Y-dy,z],[x+dx,y-dy,z]],col,1)}
+for(let i=0;i<48;i++){let a=i*Math.PI/24,b=a+Math.PI/24;rod(cos(a),4.35+sin(a),cos(b),4.35+sin(b),-4.85,.035,gold)}
+rod(0,3.78,0,5,-4.8,.09,gold);rod(-.74,4.62,.74,4.62,-4.8,.07,gold);
+for(let s of [-1,1]){let x=.54*s;for(let j of [-1,1])rod(x,4.62,x+j*.27,4.11,-4.8,.027,gold);B(x,4.08,-4.8,.58,.08,.09,gold);B(x,4,-4.8,.39,.09,.08,gold)}
+B(0,3.76,-4.8,.7,.09,.1,gold);
+function person(x,y,z,coat,hair,kind){
+for(let s of [-1,1]){B(x+s*.165,y+.38,z,.27,.76,.32,ink);B(x+s*.165,y+.1,z+.08,.29,.18,.51,'130f1d');B(x+s*.38,y+1.12,z,.21,.63,.42,coat);B(x+s*.38,y+.9,z+.19,.19,.22,.21,skin)}
+B(x,y+1.05,z,.63,.88,.45,coat);B(x,y+1.37,z+.23,.24,.25,.04,paper);B(x,y+1.23,z+.26,.1,.38,.04,red);
+B(x,y+1.75,z,.53,.57,.54,skin);B(x,y+2.03,z-.04,.61,.19,.63,hair);B(x,y+1.81,z-.22,.57,.37,.22,hair);
+for(let s of [-1,1]){B(x+s*.26,y+1.89,z,.08,.29,.48,hair);B(x+s*.13,y+1.78,z+.28,.11,.06,.03,ink);B(x+s*.13,y+1.85,z+.28,.16,.035,.03,hair)}
+B(x,y+1.59,z+.28,.17,.03,.04,dark)
+if(kind===1){B(x,y+1.57,z+.25,.57,.12,.14,hair);B(x,y+1.49,z+.21,.43,.17,.18,hair)}
+if(kind===2){B(x,y+2.12,z,.71,.2,.68,coat);B(x,y+2,z+.28,.62,.07,.49,ink);B(x,y+2.12,z+.35,.14,.14,.04,gold);B(x+.2,y+1.34,z+.24,.1,.14,.03,gold)}
+if(kind===3)B(x,y+1.59,z-.28,.64,.9,.27,hair)
+}
+function desk(x,y,z,w){
+B(x,y+.57,z,w,1.14,.88,dark);B(x,y+1.16,z,w+.18,.14,1.1,oak);
+for(let h of [.14,1.06])B(x,y+h,z,w+.06,.045,.98,gold);
+let n=Math.round(w/1.7);for(let i=0;i<n;i++){let u=x+w*((i+.5)/n-.5);B(u,y+.59,z+.45,w/n-.12,.76,.08,oak);B(u,y+.59,z+.5,w/n-.24,.64,.045,'54212a');B(u,y+.59,z+.54,.19,.19,.05,gold)}
+B(x,y+1.25,z,.75,.04,.53,paper,.13);B(x+.65,y+1.39,z,.035,.32,.035,ink);B(x+.65,y+1.56,z,.08,.09,.22,ink)}
+B(0,.37,-3.68,12,.73,3.42,dark);B(0,.75,-3.68,12,.11,3.42,oak);
+for(let i=0;i<3;i++)B(0,.13+i*.12,-1.2-i*.31,4.4,.22+i*.24,.34,oak);
+desk(0,.81,-2.56,8.6);
+for(let i of [-1,0,1]){let x=i*2.8;B(x,2.04,-4.15,1.36,i?2.17:2.7,.25,oak);B(x,2.04,-4,1.16,i?1.97:2.5,.14,'841f35');person(x,i?.94:1.13,-3.52,ink,i?'423038':'e5d7bd',i?0:1)}
+person(5.17,.81,-2.52,'32446a',ink,2)
+for(let s of [-1,1]){
+ox=s*3.46;oz=.88;r=-s*1.18;desk(0,.04,0,3.38);person(0,.04,-.83,s<0?'33416a':'514356',s<0?'66253d':'a8a1a1',s<0?3:0);
+for(let i=0;i<4;i++)B(-1,1.31+i*.105,0,.65,.1,.59,i%2?paper:'ab3730',.08*i)
+ox=oz=r=0;
+for(let z of [3.86,5]){B(s*4,.49,z,4.47,.21,.71,oak);B(s*4,.97,z+.28,4.5,.75,.15,dark);B(s*4,1.36,z+.28,4.54,.09,.19,oak);for(let x of [2,6])B(s*x,.25,z,.19,.5,.54,dark)}
+for(let i=0;i<=14;i++)B(s*(1.7+.34*i),.58,3,.085,1.11,.09,oak);
+B(s*4.08,1.16,3,5,.14,.21,gold);for(let x of [1.68,6.48])post(s*x,3,1.4)
+}
+if(g){g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array(v),g.STATIC_DRAW);
+for(let [i,name] of ['p','col'].entries()){let a=g.getAttribLocation(P,name);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,3,g.FLOAT,false,24,i*12)}
+}
+function cpu(a,b,x,y,z,k){
+let W=c.width,H=c.height,ctx=c.getContext('2d'),im=ctx.createImageData(W,H),depth=new Float32Array(W*H).fill(-100);
+function vertex(i){let X=v[i]-x,Y=v[i+1]-y,Z=v[i+2]-z,D=X*sin(a)+Z*cos(a);return [W/2+k*(X*cos(a)-Z*sin(a)),H/2-k*(Y*cos(b)-D*sin(b)),Y*sin(b)+D*cos(b)]}
+for(let i=0;i<v.length;i+=18){
+let [u,t,d]=vertex(i),[m,n,e]=vertex(i+6),[p,q,h]=vertex(i+12),A=m-u,B=n-t,C=p-u,D=q-t,L=A*D-B*C;if(Math.abs(L)<.001)continue;
+let end=Math.min(W,Math.ceil(Math.max(u,m,p))),bottom=Math.min(H,Math.ceil(Math.max(t,n,q)));
+for(let j=Math.max(0,Math.floor(Math.min(t,n,q)));j<bottom;j++)for(let l=Math.max(0,Math.floor(Math.min(u,m,p)));l<end;l++){
+let U=l+.5-u,T=j+.5-t,S=(U*D-T*C)/L,R=(A*T-B*U)/L;if(S<0||R<0||S+R>1)continue;
+let idx=j*W+l,F=d+(e-d)*S+(h-d)*R;if(F<=depth[idx])continue;depth[idx]=F;for(let channel=0;channel<3;channel++)im.data[4*idx+channel]=255*v[i+3+channel];im.data[4*idx+3]=255
+}}
+ctx.putImageData(im,0,0)
+}
+let presets=[[.23,.46,0,2.65,0,19],[0,.2,0,2.83,-3.7,14],[.98,.31,-3.72,1.32,.75,7],[-.98,.31,3.72,1.32,.75,7]],now=[...presets[0]],goal=[...now],drag;
+function select(i){goal=[...presets[i]];document.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j))}
+;['全景','合議庭','西瓜寮','第三河川局','＋','－'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>i<4?select(i):zoom(i===4?.82:1.22);document.querySelector('nav').append(b)})
+function zoom(k){goal[5]=Math.min(26,Math.max(4,goal[5]*k))}
+c.onpointerdown=e=>{drag=e;c.setPointerCapture(e.pointerId)}
+c.onpointermove=e=>{if(drag){goal[0]=Math.max(-1.38,Math.min(1.38,goal[0]-(e.clientX-drag.clientX)*.006));goal[1]=Math.max(.08,Math.min(1.22,goal[1]+(e.clientY-drag.clientY)*.005));drag=e}}
+c.onpointerup=c.onpointercancel=()=>drag=null;c.ondblclick=()=>select(0);c.onwheel=e=>zoom(Math.exp(e.deltaY*.001))
+function resize(){let d=Math.min(devicePixelRatio,g?2:1.25);c.width=innerWidth*d;c.height=innerHeight*d;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';if(g)g.viewport(0,0,c.width,c.height)}
+onresize=resize;resize();select(0);
+try{let saved=JSON.parse(sessionStorage.getItem('courtView'));if(Array.isArray(saved)&&saved.length===5&&saved.every(Number.isFinite))now=goal=saved}catch{}
+addEventListener('pagehide',()=>{try{sessionStorage.setItem('courtView',JSON.stringify(goal))}catch{}});
+let previous;function draw(){let key=goal.join()+c.width+","+c.height;if(previous===key){requestAnimationFrame(draw);return}if(now.every((n,i)=>Math.abs(n-goal[i])<.001)){previous=key;now=[...goal]}now=now.map((n,i)=>n+(goal[i]-n)*.14);let [a,b,x,y,z,w]=now,k=Math.min(c.width/w,c.height/(w*.91));if(!g)cpu(a,b,x,y,z,k);else{g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniform3f(g.getUniformLocation(P,'center'),x,y,z);g.uniform4f(g.getUniformLocation(P,'cam'),a,b,2*k/c.width,2*k/c.height);g.drawArrays(g.TRIANGLES,0,v.length/6)}requestAnimationFrame(draw)}draw()
+</script></html>
