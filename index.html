@@ -491,6 +491,14 @@
   <form method="dialog"><button class="arcade-secondary" autofocus>繼續審理</button></form>
 </dialog>
 <style>
+.sixSeven{container-type:inline-size;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(from 15deg,#47102b 0 11deg,#230e20 11deg 22deg);overflow:hidden}
+.sixSeven b{font:italic 1000 69cqi/1 Impact,system-ui;color:#ffda60;text-shadow:0 4cqi #ab290e,0 6cqi #100917;transform:translateY(-9%)}
+.sixSeven b+b{color:#69fff2;text-shadow:0 4cqi #166484,0 6cqi #100917;transform:translateY(9%)}
+@media(prefers-reduced-motion:no-preference){
+.cut-in-art .sixSeven b{animation:sixBeat .42s ease-in-out infinite alternate}
+.cut-in-art .sixSeven b+b{animation-direction:alternate-reverse}
+@keyframes sixBeat{from{transform:translateY(-18%) rotate(-7deg)}to{transform:translateY(14%) rotate(6deg)}}
+}
 #gallery31{margin:auto;background:#100f19;color:#fff2da;border:1px solid #cb9259;padding:16px;width:min(94vw,540px);max-height:92dvh;overflow:auto;box-shadow:0 20px 70px #000}
 #gallery31::backdrop{background:#05040ae6}
 #gallery31 button{padding:7px 10px;border:1px solid #8a6249;background:#291821;color:#ffd89b;font-size:14px}
@@ -711,7 +719,7 @@ function showEvidenceCutIn(title, artwork, onContinue, council = false) {
   if (council) playCouncilVoice(dialog);
 }
 
-// 全 22 項證物庫（含 8 項真實訴訟書證 + 14 項迷因娛樂證物）
+// 主線卷證與共用娛樂道具
 const ALL_EVIDENCE = {
   e_prep: {
     id: 'e_prep',
@@ -778,7 +786,7 @@ const ALL_EVIDENCE = {
     icon: 'i-book'
   },
 
-  // 14 項迷因與娛樂證物
+  // 迷因與娛樂證物
   j_vegetable_bugs: {
     id: 'j_vegetable_bugs',
     name: '南北菜蟲一起串聯梗圖',
@@ -929,6 +937,27 @@ const ALL_EVIDENCE = {
     effect: 'tumbleweed'
   }
 };
+
+const bonusProps=[
+ ['melon','西瓜寮的西瓜','有人把「請西瓜寮出庭」聽成了「請西瓜出庭」。',0,'請問這一片能代表整顆西瓜嗎？',3,'它說可以。剩下七片都在休息室。'],
+ ['tea','全糖去冰的珍奶','杯身貼著「微糖」，吸管旁又寫了「全糖」。',2,'我試喝三次了，甜度確實有落差。',0,'你再鑑定一次，這杯就沒了。'],
+ ['truck','掌心砂石車','清運車隊準時抵達，停在書記官的鉛筆盒裡。',3,'車是到了，司機還在樓下。',0,'那麻煩他上來，把迴紋針載走。'],
+ ['sand','再給我一分鐘','每當代理人說「最後補充一句」，沙漏就會自己翻面。',0,'這是今天第幾次最後一句？',2,'我數到第六次，就改用碼表了。'],
+ ['duck','黃金尖叫鴨','捏一下就會叫。據說牠只在有人說「我沒意見」時出聲。',3,'我沒意見。……嘎！',1,'我先確認一下，剛才那聲算誰的意見？'],
+ ['stamp','已讀不回章','蓋得越用力，對方沉默得越久。',0,'請問你收到以後，有回覆嗎？',3,'有啊，我按了一個讚。'],
+ ['noodle','先吃麵再說','一碗熱騰騰的牛肉麵，附帶一張寫著「請儘速處理」的便條。',1,'對方請求延長十分鐘。',0,'麵條表示反對，再等就糊了。'],
+ ['calc','無限加班計算機','按一次等號，紙條就會多印出一公尺。',2,'我找到差額了，就在紙條最末端。',0,'最末端？法警剛說它已經到一樓了。'],
+ ['rain','局部地區有雨','一把剛好只夠遮住卷宗的傘。',3,'氣象說只有局部地區有雨。',0,'原來局部地區就是我的座位。'],
+ ['67','67 · SIX SEVEN','兩手掌心朝上，輪流一高一低。別問是多少，跟著喊就對了。',1,'SIX！SEVEN！……兩隻手也要一起翻譯嗎？',0,'我才剛打完「六十七」，整個合議庭的手都開始上下晃了。']
+];
+bonusProps.forEach(([key,name,desc],tile)=>{
+ const id='j_'+key;
+ ALL_EVIDENCE[id]={id,name,desc,tile,category:'迷因道具',origin:'庭間花絮',joke:true};
+});
+const funIds=['j_67',...Object.keys(ALL_EVIDENCE).filter(id=>id!=='j_67'&&ALL_EVIDENCE[id].joke)];
+function recordIds(deck=ALL_EVIDENCE){
+ return [...Object.keys(deck||ALL_EVIDENCE).filter(id=>!funIds.includes(id)),...funIds];
+}
 
 // 六法全書相關法條（供法庭紀錄第二分頁查閱）
 const STATUTES_DATA = [
@@ -1155,7 +1184,7 @@ class Model {
     this.bag = false;
     this.recordReadOnly = false;
     this.recordTab = 'evidence';
-    this.recordBag = Object.keys(this.deck||ALL_EVIDENCE).filter(id=>!(this.deck||ALL_EVIDENCE)[id].joke);
+    this.recordBag = recordIds(this.deck);
     this.selectedSlot = 0;
     this.res = null;
     this.role = null;
@@ -1189,7 +1218,7 @@ class Model {
     this.bag = true;
     this.recordReadOnly = readOnly;
     this.recordTab = 'evidence';
-    this.recordBag = Object.keys(this.deck||ALL_EVIDENCE).filter(id=>!(this.deck||ALL_EVIDENCE)[id].joke);
+    this.recordBag = recordIds(this.deck);
     this.selectedSlot = 0;
     this.charPopup = null;
     this.pressPopup = null;
@@ -1600,6 +1629,8 @@ class View {
   }
 
   renderEvidenceVisual(ev, sizeClass = '') {
+    if(ev.id==='j_67')return `<span class="sixSeven ${sizeClass}" role="img" aria-label="Six Seven"><b>6</b><b>7</b></span>`;
+    if(Number.isInteger(ev.tile))return `<span class="${sizeClass}" style="display:block;background:url(assets/extra-props.webp) ${ev.tile%3*50}% ${Math.floor(ev.tile/3)*50}% / 300% 300%" role="img" aria-label="${ev.name}"></span>`;
     if(ev.art)return fileArtwork(ev.art,sizeClass);
     return evidenceArtwork(ev.id, sizeClass) ||
       `<svg class="${sizeClass}" viewBox="0 0 16 16" aria-hidden="true"><use href="#${ev.icon}"/></svg>`;
@@ -1608,7 +1639,7 @@ class View {
   renderCourtRecordModal(m) {
     const bagIds = m.recordBag;
     const selectedId = bagIds[m.selectedSlot] || bagIds[0];
-    const catalog=m.recordTab==="fun"?ALL_EVIDENCE:(m.deck||ALL_EVIDENCE); const selectedEv = catalog[selectedId];
+    const catalog={...ALL_EVIDENCE,...m.deck}; const selectedEv = catalog[selectedId];
 
     return `
       <div class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
@@ -1616,11 +1647,10 @@ class View {
           <div class="bg-slate-950 border-b-2 border-amber-400/50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="px-2.5 py-0.5 bg-amber-400 text-slate-950 font-black text-xs rounded">COURT RECORD</span>
-              <h3 class="text-base sm:text-lg font-black text-white">${m.recordTab==='fun'?'娛樂證物 · 不扣分、不入卷':'法庭紀錄檔案櫃'}</h3>
+              <h3 class="text-base sm:text-lg font-black text-white">法庭紀錄檔案櫃</h3>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="window.switchRecordTab('evidence')" class="px-3 py-1 text-xs sm:text-sm font-black rounded cursor-pointer ${m.recordTab === 'evidence' ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">卷證</button>
-              <button onclick="window.switchRecordTab('fun')" class="px-2 py-1 text-xs font-black rounded ${m.recordTab==='fun'?'bg-rose-500 text-white':'bg-slate-800 text-amber-300'}">娛樂證物</button>
+              <button onclick="window.switchRecordTab('evidence')" class="px-3 py-1 text-xs sm:text-sm font-black rounded cursor-pointer ${m.recordTab === 'evidence' ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">證物一覽</button>
               <button onclick="window.switchRecordTab('statutes')" class="px-3 py-1 text-xs sm:text-sm font-black rounded cursor-pointer ${m.recordTab === 'statutes' ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">法條</button>
               <button onclick="window.closeRecord()" class="px-3 py-1 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-black rounded cursor-pointer">✕ 關閉</button>
             </div>
@@ -1634,7 +1664,7 @@ class View {
                 </div>
                 <div class="flex-1 text-left">
                   <div class="flex flex-wrap items-center gap-2 mb-1">
-                    <span class="px-2 py-0.5 text-xs font-black rounded ${selectedEv.joke ? 'bg-rose-600 text-white' : 'bg-blue-600 text-white'}">${selectedEv.category}</span>
+                    <span class="px-2 py-0.5 text-xs font-black rounded ${selectedEv.joke ? 'bg-rose-600 text-white' : 'bg-blue-600 text-white'}">${selectedEv.joke?'娛樂・不扣分':selectedEv.category}</span>
                     <span class="text-xs text-slate-400 font-bold">${selectedEv.origin}</span>
                   </div>
                   <h4 class="text-lg sm:text-xl font-black text-yellow-300 mb-1">${selectedEv.name}</h4>
@@ -1642,7 +1672,7 @@ class View {
                 </div>
               </div>
 
-              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 max-h-56 overflow-y-auto p-1">
+              <div class="recordItems grid grid-cols-3 sm:grid-cols-6 gap-2 max-h-56 overflow-y-auto p-1">
                 ${bagIds.map((id, idx) => {
                   const ev = catalog[id];
                   const active = idx === m.selectedSlot;
@@ -2260,7 +2290,7 @@ function fullTrial(n,role){
  scenes.splice(3,0,story('參加人・第三河川局代理人',first?'我方以參加人身分輔助被告西瓜寮。請一併核對標售及現場點交的時序。':'就法庭提示的第1381號卷宗，我方沒有意見。','核對參加紀錄'),
  trial('參加程序',[[first?'參加書狀直到本案一審宣判後才提出。':'九月一日告知訴訟，當天第三河川局就已具狀參加。','請核對具狀參加的日期。','請分清告知、參加及宣判的日期。'],['本案原告是漢臨企業，被告是西瓜寮開發。','兩造身分沒有爭議，應核對參加書狀。']],[[first?'參加書狀摘要':'告知與參加紀錄',fact+(first?'一審於92年4月2日宣判。':''),'submission']],0,fact))
  }
- startMode(role,scenes);Object.assign(app.m,{caseData:r,caseNo:n,caseNames:names,deck,recordBag:ids});
+ startMode(role,scenes);Object.assign(app.m,{caseData:r,caseNo:n,caseNames:names,deck,recordBag:recordIds(deck)});
  app.start()
 }
 window.fullTrial=fullTrial;
@@ -2408,6 +2438,7 @@ const galleryRoles=[
 ['鑑定人','我帶了圖。先看比例尺，再談距離，免得差一個零。'],
 ['現場證人','先讓我想一下……親眼看到的和聽來的，我得分清楚。']];
 const outtakes={
+...Object.fromEntries(bonusProps.map(([key,name,desc,...lines])=>['j_'+key,lines])),
 j_vegetable_bugs:[1,'等一下，這句是要逐字翻，還是連拍桌的節奏也要？',0,'節奏就免了。我剛才差點跟著打出四個驚嘆號。'],
 j_over_my_dead_body:[1,'這句是「除非我死」，語氣非常堅決。',3,'我英文不好，氣勢倒是聽懂了。'],
 j_bicycle_robe:[3,'這台車我會騎。可是那件龍袍……會捲進輪子吧？',0,'那就先把龍袍留在衣架上。'],
@@ -2437,14 +2468,19 @@ window.openGallery=function(id){
  show(0,a?.[1]);d.showModal();
 };
 window.switchRecordTab = (tab) => { sfx.blip(540); const m=app.m;m.recordTab=tab;m.selectedSlot=0;
-const book=tab==='fun'?ALL_EVIDENCE:(m.deck||ALL_EVIDENCE);
-m.recordBag=Object.keys(book).filter(id=>!!book[id].joke===(tab==='fun')); app.start(); };
-window.selectEvidenceSlot = (idx) => { sfx.blip(640); app.m.selectedSlot = idx; app.start(); };
+m.recordBag=recordIds(m.deck);app.start(); };
+window.selectEvidenceSlot = (idx) => {
+  const list=document.querySelector('.recordItems');
+  const offset=list?.scrollTop||0;
+  sfx.blip(640);app.m.selectedSlot=idx;app.start();
+  const next=document.querySelector('.recordItems');
+  if(next)next.scrollTop=offset;
+};
 window.presentSelectedEvidence = () => {
   const m = app.m;
   if (!m.bag || m.recordReadOnly || m.cur?.type !== 'trial') return;
   const id = m.recordBag[m.selectedSlot];
-  const evidence = (m.recordTab==="fun"?ALL_EVIDENCE:(m.deck||ALL_EVIDENCE))[id];
+  const evidence = ({...ALL_EVIDENCE,...m.deck})[id];
   if (!evidence) return;
   const isCouncilMeme = id === 'j_vegetable_bugs';
   const title = isCouncilMeme ? '南北菜蟲一起串聯' : evidence.name;
