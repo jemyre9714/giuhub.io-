@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {GameModel} from '../assets/js/models/GameModel.js';
+import {SCENES_MELON,SCENES_WATER,SCENE_CALC,buildCase} from '../assets/js/models/Cases.js';
+import {funIds,outtakes} from '../assets/js/models/Evidence.js';
+import {createInvestigation} from '../assets/js/models/InvestigationModel.js';
+import {createCourtModel} from '../assets/js/models/CourtModel.js';
+
+for (const role of ['melon','water']) {
+  for (let n=-3; n<8; n++) {
+    test(role+' / '+(n===-3?'主線':'案件 '+n),()=>{
+      const model=new GameModel();
+      model.role=role;
+      if(n===-3 || n===7) model.scenes=role==='melon'?SCENES_MELON:SCENES_WATER;
+      else Object.assign(model,buildCase(n,role));
+      if(n===-2 || n===-1){
+        assert.match(model.caseNames.melon,/原告.*漢臨/);
+        assert.match(model.caseNames.water,/被告.*西瓜寮/);
+        assert(model.scenes.some(scene=>scene.speaker?.includes('參加人')));
+      }
+      const trials=model.scenes.filter(scene=>scene.type==='trial');
+      assert(trials.length>0);
+      model.i=model.scenes.indexOf(trials[0]);
+      model.open();
+      const ids=model.recordBag;
+      assert.equal(ids.length,new Set(ids).size);
+      assert.deepEqual(ids.slice(-24),funIds);
+      assert(funIds.includes('j_67'));
+      const score=()=>[model.i,model.lives,model.score,model.trustMelon,model.trustWater];
+      const before=score();
+      for(const id of funIds){
+        model.open();
+        assert.equal(outtakes[id].length,4);
+        assert.equal(model.pick(id).entertainment,true);
+        assert.deepEqual(score(),before);
+      }
+      for(const trial of trials){
+        model.i=model.scenes.indexOf(trial);
+        model.open();
+        const id=trial.ans[0];
+        assert(model.recordBag.includes(id));
+        assert(!model.evidence(id).joke);
+        assert.equal(model.pick(id).ok,true);
+      }
+    });
+  }
+}
+
+test('勘驗三處現場、十二次詢問及八件卷證',()=>{
+  const field=createInvestigation();
+  assert(!field.complete());
+  for(let i=0;i<6;i++){
+    field.question(i,0);
+    assert(field.collect(i));
+    assert(!field.collect(i));
+    field.question(i,1);
+  }
+  assert(field.complete());
+  assert.equal(field.pending(),undefined);
+});
+test('主持與審判長鏡位一致，拖曳不改寫預設值',()=>{
+  for(const front of [0,1]){
+    const camera=createCourtModel('?front='+front+'&view=7','');
+    const initial=[...camera.goal];
+    camera.zoom(0.5);
+    camera.rotate(52,28);
+    camera.select(4);
+    assert.deepEqual(camera.goal,initial);
+    assert.equal(camera.guestView,8+front);
+  }
+});
+test('核算答案',()=>{
+  const model=new GameModel();
+  model.scenes=[SCENE_CALC];
+  for(const [key,value] of Object.entries(SCENE_CALC.answer))model.setCalcInput(key,String(value));
+  model.submitCalc();
+  assert(model.res.ok);
+});

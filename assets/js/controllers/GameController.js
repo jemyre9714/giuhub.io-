@@ -1,0 +1,402 @@
+import { markCleared } from '../services/Progress.js';
+import { fileArtwork } from '../views/Artwork.js';
+import { rulingScenes } from '../models/RulingEvents.js';
+import { installCaseChronicle } from '../views/ChronicleView.js';
+import { GameModel } from '../models/GameModel.js';
+import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
+import { GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js';
+import { sfx } from '../services/Audio.js';
+const openCaseChronicle = installCaseChronicle();
+function handleEffect(kind, value, detail) {
+  if (this !== app.m) return;
+  if (kind === 'change') app.start();
+  if (kind === 'sound') sfx[value](detail);
+  if (kind === 'burst') {
+    if (settings.useCourt3D) this.courtCue = {
+      text: value,
+      cool: detail === 'burst-holdit'
+    };else showBurst(value, detail);
+  }
+}
+class GameController {
+  constructor(m, v) {
+    this.m = m;
+    this.v = v;
+  }
+  start() {
+    const m = this.m;
+    if (m.cur?.type === 'end' || m.cur?.type === 'actual') {
+      markCleared(m.role, m.cur.type === 'end' ? 7 : m.caseNo);
+    }
+    this.v.render(m);
+    m.courtCue = null;
+    this.bind();
+    this.upgradeAvatarImages();
+  }
+  upgradeAvatarImages() {
+    this.v.r.querySelectorAll('img[data-local]').forEach(img => {
+      const fallback = img.src;
+      img.addEventListener('error', () => {
+        img.src = fallback;
+      }, {
+        once: true
+      });
+      img.src = img.dataset.local;
+    });
+  }
+  bind() {
+    const m = this.m;
+    const nBtn = document.getElementById('btnNext');
+    if (nBtn) nBtn.onclick = () => {
+      m.next();
+      this.start();
+    };
+    const oBtn = document.getElementById('btnObj');
+    if (oBtn) oBtn.onclick = () => {
+      sfx.objection(m.role);
+      m.open(false);
+      this.start();
+    };
+    const rBtn = document.getElementById('btnRetry');
+    if (rBtn) rBtn.onclick = () => {
+      m.res = null;
+      m.open(false);
+      this.start();
+    };
+    const sBtn = document.getElementById('btnSubmitCalc');
+    if (sBtn) sBtn.onclick = () => {
+      m.submitCalc();
+      this.start();
+    };
+    const rcBtn = document.getElementById('btnRetryCalc');
+    if (rcBtn) rcBtn.onclick = () => {
+      m.res = null;
+      this.start();
+    };
+  }
+  shake() {
+    const frame = document.getElementById('app-frame');
+    if (frame) {
+      frame.classList.remove('shake');
+      void frame.offsetWidth;
+      frame.classList.add('shake');
+    }
+  }
+}
+const app = new GameController(new GameModel(handleEffect), new GameView(document.getElementById('app-frame')));
+function startMode(role, scenes) {
+  sfx.gavel();
+  app.m = new GameModel(handleEffect);
+  app.m.role = role;
+  app.m.scenes = scenes;
+}
+const beginInspection = () => {
+  startMode('inspect', []);
+  app.start();
+};
+const showRoleSelect = () => {
+  startMode('select', []);
+  app.start();
+};
+const openReturn = () => {
+  startMode('returnPicker', []);
+  app.start();
+};
+function fullTrial(n, role) {
+  if (n === 7) return selectRole(role);
+  const {
+    scenes,
+    ...session
+  } = buildCase(n, role);
+  startMode(role, scenes);
+  Object.assign(app.m, session);
+  app.start();
+}
+const chooseHearing = side => {
+  if (!['melon', 'water'].includes(side)) return;
+  startMode('docket', []);
+  app.m.rulingSide = side;
+  app.start();
+};
+const sumUp = answer => {
+  const m = app.m;
+  if (m.cur?.type !== 'ruling_testimony' || !m.res?.ok || m.closedCase) return;
+  if (answer === m.correctChoice) {
+    m.closedCase = true;
+    markCleared(m.rulingSide, m.rulingIndex, 'daan');
+    m.rulingFeedback = '比對完成。' + hearingsGuide[m.rulingIndex][2];
+    sfx.blip(840);
+  } else {
+    m.rulingFeedback = hearingsGuide[m.rulingIndex][4];
+    sfx.blip(240);
+  }
+  app.start();
+};
+const selectRole = role => {
+  if (role !== 'melon' && role !== 'water') return;
+  const scenes = role === 'melon' ? SCENES_MELON : SCENES_WATER;
+  startMode(role, [...scenes, SCENE_CALC, SCENE_END]);
+  app.m.trustMelon = role === 'melon' ? 20 : 60;
+  app.m.trustWater = 100 - app.m.trustMelon;
+  app.start();
+};
+const selectRuling = (caseIndex, side = null) => {
+  if (side) return fullTrial(caseIndex, side);
+  const scenes = rulingScenes(caseIndex, side);
+  if (!scenes.length) return;
+  startMode('ruling', scenes);
+  app.m.correctChoice = Math.random() < .5 ? 0 : 1;
+  app.m.rulingIndex = caseIndex;
+  app.m.rulingSide = side;
+  app.m.trustMelon = app.m.trustWater = 50;
+  app.start();
+};
+function activeRulingTestimony() {
+  const m = app.m;
+  return m.cur?.type === 'ruling_testimony' && !m.res && m.lives > 0 ? m : null;
+}
+const moveRuling = direction => {
+  const m = activeRulingTestimony();
+  if (!m || m.rulingFiles) return;
+  m.navStatement(direction);
+  m.rulingFeedback = '';
+  app.start();
+};
+const pressRuling = () => {
+  const m = activeRulingTestimony();
+  if (!m) return;
+  m.rulingFiles = false;
+  m.pressedSet.add(m.statementIdx);
+  m.rulingFeedback = '';
+  sfx.holdIt(m.rulingSide);
+  m.triggerBurst('追問！', 'burst-holdit');
+  app.start();
+};
+const toggleRulingFiles = () => {
+  const m = activeRulingTestimony();
+  if (!m) return;
+  m.rulingFiles = !m.rulingFiles;
+  app.start();
+};
+const presentRulingFile = file => {
+  const m = activeRulingTestimony();
+  if (!m?.rulingFiles || !m.cur.ruling.files[file]) return;
+  const {
+    ruling
+  } = m.cur;
+  const [title,, art] = ruling.files[file];
+  showEvidenceCutIn(title, fileArtwork(art, 'cut-in-visual'), () => {
+    if (m !== app.m) return;
+    m.evaluateRuling(file);
+    if (!m.res?.ok) app.shake();
+    app.start();
+  });
+};
+const retryRuling = () => {
+  const m = app.m;
+  if (m.cur?.type !== 'ruling_testimony' || m.lives > 0) return;
+  m.lives = 5;
+  m.trustMelon = 50;
+  m.trustWater = 50;
+  m.statementIdx = 0;
+  m.pressedSet.clear();
+  m.rulingFeedback = '';
+  app.start();
+};
+const toggleMute = () => {
+  sfx.toggleMute();
+  app.start();
+};
+const openRecord = (readOnly = true) => {
+  sfx.blip(580);
+  app.m.open(readOnly);
+  app.start();
+};
+const closeRecord = () => {
+  sfx.blip(440);
+  app.m.closeBag();
+  app.start();
+};
+const switchRecordTab = tab => {
+  sfx.blip(540);
+  const m = app.m;
+  m.switchRecordTab(tab);
+  app.start();
+};
+const selectEvidenceSlot = idx => {
+  const list = document.querySelector('.recordItems');
+  const offset = list?.scrollTop || 0;
+  sfx.blip(640);
+  app.m.selectedSlot = idx;
+  app.start();
+  const next = document.querySelector('.recordItems');
+  if (next) next.scrollTop = offset;
+};
+const presentSelectedEvidence = () => {
+  const m = app.m;
+  if (!m.bag || m.recordReadOnly || m.cur?.type !== 'trial') return;
+  const id = m.recordBag[m.selectedSlot];
+  const evidence = m.evidence(id);
+  if (!evidence) return;
+  const isCouncilMeme = id === 'j_vegetable_bugs';
+  const title = isCouncilMeme ? '南北菜蟲一起串聯' : evidence.name;
+  showEvidenceCutIn(title, app.v.renderEvidenceVisual(evidence, 'cut-in-visual'), () => {
+    if (m !== app.m) return;
+    const result = m.pick(id);
+    if (result?.entertainment) {
+      app.start();
+      openGallery(id);
+      return;
+    }
+    if (result && !result.ok) app.shake();
+    app.start();
+  }, isCouncilMeme);
+};
+const navStatement = dir => {
+  app.m.navStatement(dir);
+  app.start();
+};
+const jumpStatement = idx => {
+  app.m.jumpStatement(idx);
+  app.start();
+};
+const pressNow = () => {
+  app.m.pressStatement();
+  app.start();
+};
+const advancePress = () => {
+  app.m.advancePressPopup();
+  app.start();
+};
+const objectFromPress = () => {
+  app.m.pressPopup = null;
+  sfx.objection(app.m.role);
+  app.m.open(false);
+  app.start();
+};
+const closePopup = () => {
+  app.m.closeCharPopup();
+};
+const updateInput = (type, val) => {
+  app.m.setCalcInput(type, val);
+  const btn = document.getElementById('btnSubmitCalc');
+  if (btn) {
+    const ok = app.m.calcInput.qty && app.m.calcInput.price && app.m.calcInput.cost;
+    if (ok) btn.removeAttribute('disabled');else btn.setAttribute('disabled', 'true');
+  }
+};
+document.addEventListener('keydown', e => {
+  if (document.getElementById('gallery31').open || document.getElementById('case-chronicle').open || document.getElementById('evidence-cut-in').open) return;
+  if (app.m.role === 'select' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+    const cards = [...document.querySelectorAll('.routes .route')];
+    const index = cards.indexOf(document.activeElement);
+    e.preventDefault();
+    cards[index < 0 ? 0 : (index + (['ArrowLeft', 'ArrowUp'].includes(e.key) ? cards.length - 1 : 1)) % cards.length].focus();
+    return;
+  }
+  if (app.m.bag && app.m.recordTab !== 'statutes') {
+    const len = app.m.recordBag.length;
+    if (e.key === 'ArrowRight') {
+      app.m.selectedSlot = (app.m.selectedSlot + 1) % len;
+      sfx.blip(640);
+      app.start();
+    } else if (e.key === 'ArrowLeft') {
+      app.m.selectedSlot = (app.m.selectedSlot - 1 + len) % len;
+      sfx.blip(640);
+      app.start();
+    } else if (e.key === 'Enter' && !app.m.recordReadOnly) {
+      presentSelectedEvidence();
+    } else if (e.key === 'Escape') {
+      closeRecord();
+    }
+    return;
+  }
+  if (app.m.cur?.type === 'ruling_testimony') {
+    if (e.key === 'Escape' && app.m.rulingFiles) toggleRulingFiles();else if (e.key === 'ArrowRight') moveRuling(1);else if (e.key === 'ArrowLeft') moveRuling(-1);
+    return;
+  }
+  if (app.m.cur && app.m.cur.type === 'trial' && !app.m.res && !app.m.pressPopup && !app.m.charPopup) {
+    if (e.key === 'ArrowRight') {
+      app.m.navStatement(1);
+      app.start();
+    } else if (e.key === 'ArrowLeft') {
+      app.m.navStatement(-1);
+      app.start();
+    }
+  }
+});
+
+// The investigation iframe uses this single bridge to return to the menu.
+window.showRoleSelect = showRoleSelect;
+const actions = {
+  beginInspection,
+  showRoleSelect,
+  openReturn,
+  chooseHearing,
+  fullTrial,
+  sumUp,
+  selectRole,
+  selectRuling,
+  moveRuling,
+  pressRuling,
+  toggleRulingFiles,
+  presentRulingFile,
+  retryRuling,
+  toggleMute,
+  openRecord,
+  closeRecord,
+  openGallery,
+  switchRecordTab,
+  selectEvidenceSlot,
+  presentSelectedEvidence,
+  navStatement,
+  jumpStatement,
+  pressNow,
+  advancePress,
+  objectFromPress,
+  closePopup,
+  playVictory(win) {
+    sfx.gavel();
+    playVictory(win);
+  },
+  openCaseChronicle,
+  closeGallery() {
+    document.getElementById('gallery31').close();
+  },
+  caseList() {
+    app.m.caseNo < 0 ? openReturn() : chooseHearing(app.m.role);
+  },
+  toggleCamera() {
+    settings.steadyCourt = !settings.steadyCourt;
+    app.start();
+  },
+  toggleDimension() {
+    settings.useCourt3D = !settings.useCourt3D;
+    app.start();
+  },
+  title() {
+    location.reload();
+  },
+  ignore() {}
+};
+function parseArg(value) {
+  if (value === 'true' || value === 'false') return value === 'true';
+  return /^-?\d+$/.test(value) ? Number(value) : value;
+}
+document.addEventListener('click', event => {
+  const control = event.target.closest('[data-action]');
+  if (!control) return;
+  const {
+    action,
+    arg0,
+    arg1
+  } = control.dataset;
+  if (Object.hasOwn(actions, action)) actions[action](...[arg0, arg1].filter(v => v !== undefined).map(parseArg));
+});
+document.addEventListener('input', ({
+  target
+}) => {
+  if (target.dataset.input) updateInput(target.dataset.input, target.value);
+});
+app.start();
+export { app, actions };
