@@ -3,9 +3,9 @@ import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
 import { advocatePortrait, courtStaffPortrait, evidenceArtwork, fileArtwork } from './Artwork.js';
 import { sfx, playCouncilVoice } from '../services/Audio.js';
-import { ESCORT_DURATION } from '../models/GameModel.js';
+import { ESCORT_DURATION } from '../models/GameModel.js?v=39';
 import { front, hearingsGuide } from '../models/Cases.js';
-import { ALL_EVIDENCE, STATUTES_DATA, galleryRoles, outtakes } from '../models/Evidence.js';
+import { ALL_EVIDENCE, STATUTES_DATA, galleryRoles, outtakes } from '../models/Evidence.js?v=39';
 export const settings = {
   useCourt3D: true,
   steadyCourt: false
@@ -276,7 +276,7 @@ export class GameView {
                 </div>
                 <div class="flex-1 text-left">
                   <div class="flex flex-wrap items-center gap-2 mb-1">
-                    <span class="px-2 py-0.5 text-xs font-black rounded ${selectedEv.joke ? 'bg-rose-600 text-white' : 'bg-blue-600 text-white'}">${selectedEv.joke ? '娛樂・不扣分' : selectedEv.category}</span>
+                    <span class="px-2 py-0.5 text-xs font-black rounded ${selectedEv.joke ? 'bg-rose-600 text-white' : 'bg-blue-600 text-white'}">${selectedEv.joke ? (selectedEv.danger ? '出示即退庭' : '耐性 −1 ★　心證 −'+(selectedEv.fatal?35:15)+'%') : selectedEv.category}</span>
                     <span class="text-xs text-slate-400 font-bold">${selectedEv.origin}</span>
                   </div>
                   <h4 class="text-lg sm:text-xl font-black text-yellow-300 mb-1">${selectedEv.name}</h4>
@@ -303,7 +303,7 @@ export class GameView {
               ${!m.recordReadOnly ? `
                 <div class="pt-1 flex justify-center">
                   <button data-action="presentSelectedEvidence" class="w-full sm:w-auto px-8 py-3 bg-gradient-to-r from-rose-600 via-red-600 to-rose-600 hover:from-rose-500 hover:to-rose-500 text-white font-black text-base sm:text-lg rounded-xl border-2 border-yellow-300 shadow-[0_6px_0_#7f1d1d] active:translate-y-1 cursor-pointer">
-                    ${selectedEv.joke ? '播放花絮' : '指證！提出'}「${selectedEv.name}」
+                    ${selectedEv.joke ? '出示' : '指證！提出'}「${selectedEv.name}」
                   </button>
                 </div>
               ` : ''}
@@ -635,7 +635,7 @@ export class GameView {
       h += `
         <div class="p-10 text-center bg-slate-950 min-h-[420px] flex flex-col items-center justify-center">
           <div class="text-5xl sm:text-7xl font-black italic text-rose-500 mb-4" style="text-shadow: 4px 4px 0 #fff;">GAME OVER</div>
-          <p class="text-base sm:text-xl font-bold text-slate-200 mb-6">合議庭心證崩盤，你已被法警請出法庭！</p>
+          <p class="text-base sm:text-xl font-bold text-slate-200 mb-6">${m.res?.reason || "合議庭心證崩盤"}，你已被法警請出法庭！</p>
           <button data-action="title" class="px-8 py-3 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-xl border-2 border-white cursor-pointer">重新開始審理</button>
         </div>
       `;
@@ -647,7 +647,7 @@ export class GameView {
         <section class="escort-scene" aria-label="法警帶離法庭">
           <div class="escort-frames escort-${m.role}" style="--escort-duration:${ESCORT_DURATION}ms" role="img"
             aria-label="法警走近代理人，示意離席，兩人走向法庭出口"></div>
-          <p role="status">法警請訴訟代理人離席。</p>
+          <p role="status">${m.res?.reason}。法警：「請跟我離開法庭。」</p>
         </section>
       `;
       this.r.innerHTML = h;
@@ -752,7 +752,6 @@ export class GameView {
           <div class="mt-4 p-4 rounded-xl border-2 text-sm sm:text-base font-bold ${m.res.ok ? 'bg-emerald-950/75 border-emerald-400 text-emerald-100' : 'bg-rose-950/75 border-rose-500 text-rose-100'}">
             <div class="font-black text-base mb-1">${m.res.ok ? '✔ 決定性反擊！動搖合議庭心證！' : '✘ 舉證不足或無關證物！'}</div>
             ${m.res.fb || ''}
-            <small style="display:block;margin-top:10px;color:#ffda94">${!m.res.ok ? '陪席法官「你想反駁的，是陳述裡的哪一句？」' : m.i % 2 ? '書記官「慢一點，讓我把剛才那句記完整。」' : '法警「請保持安靜，讓代理人說完。」'}</small>
           </div>
         `;
         if (m.res.ok) {
@@ -838,3 +837,11 @@ export function playVictory(isMelonWin) {
   }
 }
 ;
+export function showAside(line) {
+  const el=document.createElement('div');
+  el.setAttribute('role','status');
+  el.style.cssText='position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;z-index:9998;pointer-events:none;background:#100e1af5;color:#ffdc93;padding:9px 15px;border-left:3px solid #ffc456;font:bold 15px/1.5 system-ui;box-shadow:0 3px 16px #0009';
+  el.textContent=line;
+  document.getElementById('app-frame').append(el);
+  setTimeout(()=>el.remove(),2400);
+}

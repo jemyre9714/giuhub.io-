@@ -2,10 +2,21 @@ import { markCleared } from '../services/Progress.js';
 import { fileArtwork } from '../views/Artwork.js';
 import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
-import { GameModel } from '../models/GameModel.js';
+import { GameModel } from '../models/GameModel.js?v=39';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=39';
 import { sfx } from '../services/Audio.js';
+const asides = {
+  press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
+  object:['審判長「異議的理由？請指出卷證。」','書記官「請報一下附件編號。」','陪席法官「是哪一句和書證不符？」','法警「請保持安靜，讓代理人說完。」']
+};
+let previousLine;
+function interject(kind){
+  if(Math.random()>=0.4)return;
+  const choices=asides[kind].filter(line=>line!==previousLine);
+  previousLine=choices[Math.floor(Math.random()*choices.length)];
+  showAside(previousLine);
+}
 const openCaseChronicle = installCaseChronicle();
 function handleEffect(kind, value, detail) {
   if (this !== app.m) return;
@@ -56,6 +67,7 @@ class GameController {
       sfx.objection(m.role);
       m.open(false);
       this.start();
+  interject('object');
     };
     const rBtn = document.getElementById('btnRetry');
     if (rBtn) rBtn.onclick = () => {
@@ -171,12 +183,14 @@ const pressRuling = () => {
   sfx.holdIt(m.rulingSide);
   m.triggerBurst('追問！', 'burst-holdit');
   app.start();
+  interject('press');
 };
 const toggleRulingFiles = () => {
   const m = activeRulingTestimony();
   if (!m) return;
   m.rulingFiles = !m.rulingFiles;
   app.start();
+  if(m.rulingFiles)interject('object');
 };
 const presentRulingFile = file => {
   const m = activeRulingTestimony();
@@ -238,6 +252,11 @@ const presentSelectedEvidence = () => {
   const id = m.recordBag[m.selectedSlot];
   const evidence = m.evidence(id);
   if (!evidence) return;
+  if (evidence.danger) {
+    m.pick(id);
+    app.start();
+    return;
+  }
   const isCouncilMeme = id === 'j_vegetable_bugs';
   const title = isCouncilMeme ? '南北菜蟲一起串聯' : evidence.name;
   showEvidenceCutIn(title, app.v.renderEvidenceVisual(evidence, 'cut-in-visual'), () => {
@@ -263,6 +282,7 @@ const jumpStatement = idx => {
 const pressNow = () => {
   app.m.pressStatement();
   app.start();
+  interject('press');
 };
 const advancePress = () => {
   app.m.advancePressPopup();
@@ -273,6 +293,7 @@ const objectFromPress = () => {
   sfx.objection(app.m.role);
   app.m.open(false);
   app.start();
+  interject('object');
 };
 const closePopup = () => {
   app.m.closeCharPopup();
