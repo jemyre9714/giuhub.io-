@@ -1095,11 +1095,11 @@ const SCENES_WATER = [
         text: '本件系爭55萬9,221立方公尺土石既然確定是漢臨公司所有，水利局就必須全額賠償我們的履行利益損失！',
         pressQ: '同樣是同一批大安溪標售土石，為什麼你們已載運的30萬立方公尺在另案獲判勝訴，未載運的55萬多立方公尺卻會敗訴？',
         pressA: '因為……已載運的30萬立方公尺在第328號事件被認定非漢臨公司所有，但未載運部分在1381號事件敗訴了！',
-        contradictionHint: '【破綻】若非西瓜寮自己拖延未及時清運、又在二審撤回上訴，本可如《第328號確定判決書》般獲得勝訴確定！立即指證！'
+        contradictionHint: '【破綻】若非西瓜寮自己拖延未及時清運、又在二審撤回上訴，是否影響損害發生？兩案結果不能直接互推。立即指證！'
       },
       {
         text: '兩案訴訟標的範圍不同，不能拿第328號判決來否定我們本件的損害賠償請求權！',
-        pressQ: '第328號事件經過二、三審最高法院94年度台上字第674號駁回漢臨公司上訴確定，可見只要積極上訴到底根本不會敗訴！',
+        pressQ: '第328號事件經過二、三審最高法院94年度台上字第674號駁回漢臨公司上訴確定，可見兩案標的不同，能否據此推論前案上訴的結果？',
         pressA: '唔……這……',
         contradictionHint: '【破綻】出示《第328號確定判決書》，論證前案敗訴實係上訴人未及時清運與撤回上訴所致！'
       }
@@ -1133,7 +1133,7 @@ class Model {
     this.bag = false;
     this.recordReadOnly = false;
     this.recordTab = 'evidence';
-    this.recordBag = Object.keys(ALL_EVIDENCE);
+    this.recordBag = Object.keys(this.deck||ALL_EVIDENCE);
     this.selectedSlot = 0;
     this.res = null;
     this.role = null;
@@ -1167,7 +1167,7 @@ class Model {
     this.bag = true;
     this.recordReadOnly = readOnly;
     this.recordTab = 'evidence';
-    this.recordBag = Object.keys(ALL_EVIDENCE);
+    this.recordBag = Object.keys(this.deck||ALL_EVIDENCE);
     this.selectedSlot = 0;
     this.charPopup = null;
     this.pressPopup = null;
@@ -1221,7 +1221,7 @@ class Model {
     this.pressPopup = {
       step: 0,
       statementIdx: this.statementIdx,
-      mySpeaker: this.role === 'melon' ? '上訴人西瓜寮訴訟代理人' : '被上訴人水利局訴訟代理人',
+      mySpeaker: this.caseNames?.[this.role] || (this.role === 'melon' ? '上訴人西瓜寮訴訟代理人' : '被上訴人水利局訴訟代理人'),
       myAvatar: this.role === 'melon' ? 'melon_point' : 'water_point',
       myColor: this.role === 'melon' ? 'var(--green)' : 'var(--red)',
       pressQ: st.pressQ,
@@ -1263,7 +1263,7 @@ class Model {
 
   pick(id) {
     const s = this.cur;
-    const ev = ALL_EVIDENCE[id];
+    const ev = (this.deck||ALL_EVIDENCE)[id];
     if (!ev) return;
     this.trustChange = null;
     this.bag = false;
@@ -1330,13 +1330,13 @@ class Model {
         this.trustWater = Math.max(5, this.trustWater - 20);
         this.trustChange = '心證逆轉 +20%';
         this.trustChangeColor = 'var(--green)';
-        this.charPopup = { speaker: '上訴人西瓜寮訴訟代理人', text: s.success, avatarKey: 'melon_point', color: 'var(--green)' };
+        this.charPopup = { speaker: this.caseNames?.melon || '上訴人西瓜寮訴訟代理人', text: s.success, avatarKey: 'melon_point', color: 'var(--green)' };
       } else if (this.role === 'water') {
         this.trustWater = Math.min(95, this.trustWater + 20);
         this.trustMelon = Math.max(5, this.trustMelon - 20);
         this.trustChange = '心證逆轉 +20%';
         this.trustChangeColor = 'var(--red)';
-        this.charPopup = { speaker: '被上訴人水利局訴訟代理人', text: s.success, avatarKey: 'water_point', color: 'var(--red)' };
+        this.charPopup = { speaker: this.caseNames?.water || '被上訴人水利局訴訟代理人', text: s.success, avatarKey: 'water_point', color: 'var(--red)' };
       }
     } else {
       this.lives--;
@@ -1448,7 +1448,7 @@ class View {
         ${m.trustChange ? `<div class="trust-float" style="color:${m.trustChangeColor};">${m.trustChange}</div>` : ''}
         <div class="flex items-center justify-between gap-3">
           <div class="text-left leading-tight shrink-0">
-            <div class="text-xs sm:text-sm font-black text-emerald-400">西瓜寮 ${Math.round(melPct)}%</div>
+            <div class="text-xs sm:text-sm font-black text-emerald-400">${m.caseNo<0?'漢臨企業':'西瓜寮'} ${Math.round(melPct)}%</div>
             ${m.role === 'melon' || m.role === 'water' ? `<div class="text-xs tracking-wider" title="合議庭耐性">${badges}</div>` : ''}
           </div>
           <div class="flex-1 relative h-7 flex items-center">
@@ -1459,7 +1459,7 @@ class View {
             <div class="absolute left-1/2 -top-1 text-2xl transition-transform duration-500" style="transform:translateX(-50%) rotate(${rotate}deg);">⚖️</div>
           </div>
           <div class="text-right leading-tight shrink-0">
-            <div class="text-xs sm:text-sm font-black text-rose-400">水利局 ${Math.round(watPct)}%</div>
+            <div class="text-xs sm:text-sm font-black text-rose-400">${m.caseNo<0?'西瓜寮':'第三河川局'} ${Math.round(watPct)}%</div>
             <div class="text-[10px] text-slate-400 font-bold">心證天秤</div>
           </div>
         </div>
@@ -1499,7 +1499,7 @@ class View {
     const opponent = 1-player;
     const pressed = m.pressedSet?.has(m.cur?.ruling ? m.statementIdx : m.i+'_'+m.statementIdx);
     const failed = m.res?.ok === false || (!m.res && m.cur?.type==='ruling_testimony' && m.rulingFeedback);
-    const speaking = /西瓜寮/.test(activeSpeaker)?2:/水利局|第三河川局/.test(activeSpeaker)?3:6;
+    const speaking = m.caseNames && activeSpeaker===m.caseNames.melon?2:m.caseNames && activeSpeaker===m.caseNames.water?3:/西瓜寮/.test(activeSpeaker)?2:/水利局|第三河川局/.test(activeSpeaker)?3:6;
     const novelty = m.effect || (failed && !m.cur?.ruling && !m.res?.type);
     const view = window.steadyCourt ? 6 : m.bailiffShock ? 5 :
       m.charPopup?.avatarKey==='judge_left' ? 1 : novelty ? 4 :
@@ -1513,7 +1513,7 @@ class View {
       ['judge_right', '右陪席法官']
     ];
     const ruling = m.cur?.ruling;
-    const counsel = ruling
+    const counsel = m.caseNames ? Object.entries(m.caseNames).map(([k,v])=>[k,v,v,k==="melon"?"left":"right"]) : ruling
       ? [['melon', 'left'], ['water', 'right']].map(([key, side]) => {
           const label = rulingCounsel(ruling, key);
           return [key, label, label, side];
@@ -1538,7 +1538,7 @@ class View {
           ${three?'<button class="arcade-secondary" onclick="window.steadyCourt=!window.steadyCourt;window.redrawCourt()">'+(window.steadyCourt?'啟用自動跟拍':'固定中景')+'</button>':''}
           <button class="arcade-secondary" onclick="window.useCourt3D=${!three};window.redrawCourt()">切換至 ${three?'2D':'3D'} 法庭</button>
         </div>
-        ${three?`<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=18&view=${view}&mood=${moods}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>`:''}
+        ${three?`<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=29&front=${m.caseNo<0?1:0}&view=${view}&mood=${moods}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>`:''}
         ${three && cue ? `<div role="status" class="court-cue ${cue.cool?'cool':''}">${cue.text}</div>` : ''}
         <div ${three?'style="display:none!important"':''} class="courtroom-stage ink-court court-mode-${m.rulingSide ?? m.role} ${m.isDanger ? 'danger' : ''}">
           ${this.renderEffects(m)}
@@ -1577,6 +1577,7 @@ class View {
   }
 
   renderEvidenceVisual(ev, sizeClass = '') {
+    if(ev.art)return fileArtwork(ev.art,sizeClass);
     return evidenceArtwork(ev.id, sizeClass) ||
       `<svg class="${sizeClass}" viewBox="0 0 16 16" aria-hidden="true"><use href="#${ev.icon}"/></svg>`;
   }
@@ -1584,7 +1585,7 @@ class View {
   renderCourtRecordModal(m) {
     const bagIds = m.recordBag;
     const selectedId = bagIds[m.selectedSlot] || bagIds[0];
-    const selectedEv = ALL_EVIDENCE[selectedId];
+    const selectedEv = (m.deck||ALL_EVIDENCE)[selectedId];
 
     return `
       <div class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
@@ -1619,7 +1620,7 @@ class View {
 
               <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 max-h-56 overflow-y-auto p-1">
                 ${bagIds.map((id, idx) => {
-                  const ev = ALL_EVIDENCE[id];
+                  const ev = (m.deck||ALL_EVIDENCE)[id];
                   const active = idx === m.selectedSlot;
                   return `
                     <button onclick="window.selectEvidenceSlot(${idx})" class="p-2 rounded-lg border-2 text-center transition cursor-pointer relative flex flex-col items-center justify-between ${active ? 'bg-blue-950/90 border-amber-400 shadow-[0_0_12px_rgba(250,204,21,0.5)]' : 'bg-slate-900/90 border-slate-700 hover:border-slate-500'}">
@@ -1938,17 +1939,17 @@ class View {
         <header class="mode-heading"><div><small>THE WEIGHT OF JUSTICE</small><h2>選擇模式</h2></div></header>
         <div class="routes">
           ${[
-            ['melon','上訴人','西瓜寮','找出對造陳述的矛盾，提出書證扭轉心證。','★★★★☆',20],
-            ['water','被上訴人','第三河川局','從契約及前案判決切入，反駁求償主張。','★★★★★',40]
+            ['melon','原告方','漢臨 → 西瓜寮','找出對造陳述的矛盾，提出書證扭轉心證。','★★★★☆',20],
+            ['water','被告方','西瓜寮 → 第三河川局','從契約及前案判決切入，反駁求償主張。','★★★★★',40]
           ].map(([id,side,name,desc,stars,trust],i)=>`
             <button type="button" class="route ${id}" onclick="window.chooseHearing('${id}')">
               <span class="tag">MODE 0${i+1}</span>
               <span class="portrait" aria-hidden="true"></span>
               <span class="info">
-                <span class="side">訴訟代理人　／　全八審級</span>
+                <span class="side">${side}代理人　／　依案件切換</span>
                 <strong>${name}</strong>
                 <span class="detail">${desc}</span>
-                <span class="meta"><span class="stars" aria-label="難度 ${i+4} 星">${stars}</span><span>主線初始心證 ${trust}%</span><span class="enter">選擇審級 →</span></span>
+                <span class="meta"><span class="stars" aria-label="難度 ${i+4} 星">${stars}</span><span>返還案及求償案</span><span class="enter">選擇審級 →</span></span>
               </span>
             </button>`).join('')}
           <button class="route river" onclick="window.beginInspection()">
@@ -1999,7 +2000,17 @@ class View {
     }
 
     // 4. 終局宣判畫面
+    if(m.caseData){
+      h+=`<div class="p-2 text-amber-200"><button class="arcade-secondary" onclick="chooseHearing('${m.role}')">‹ 選案</button>　${m.caseData.number}　／　我方：${m.caseNames[m.role]}　${s.type==='trial'?s.title:''}</div>`;
+      if(s.type==='actual'){
+        const n=m.caseNo,other=m.role==='melon'?'water':'melon';
+        try{localStorage.setItem('long:'+m.role+':'+n,'1')}catch{}
+        h+=this.renderCourt(m,'審判長')+'</div>'+this.renderDialoguePanel('史實裁判',m.caseData.result+'　'+m.caseData.reason,'gold')+`<div class="p-4">${n===-1?'<p>以下進入另一件訴訟，原告換為西瓜寮，被告為第三河川局。</p>':''}<button class="arcade-secondary" onclick="fullTrial(${n+1},'${m.role}')">${n===-1?'進入求償案':n===-2?'另一返還案':'下一審'}</button><button class="arcade-secondary" onclick="fullTrial(${n},'${other}')">換邊</button></div>`;
+        if(m.bag)h+=this.renderCourtRecordModal(m);this.r.innerHTML=h;return
+      }
+    }
     if (s.type === 'end') {
+      try{localStorage.setItem('long:'+m.role+':7','1')}catch{}
       h += this.renderCourt(m, '審判長');
       h += `<p class="ending-kind">遊戲結局・依本局心證裁判</p>`;
       const isTie = Math.round(m.trustMelon) === Math.round(m.trustWater);
@@ -2034,7 +2045,7 @@ class View {
       const st = s.statements[m.statementIdx];
       const activeSpk = !m.res || m.res.type !== 'strong'
         ? s.speaker
-        : (m.role === 'melon' ? '上訴人西瓜寮訴訟代理人' : '被上訴人水利局訴訟代理人');
+        : m.caseNames?.[m.role] || (m.role === 'melon' ? '上訴人西瓜寮訴訟代理人' : '被上訴人水利局訴訟代理人');
       h += this.renderCourt(m, activeSpk);
 
       if (window.useCourt3D !== false && m.pressPopup) {
@@ -2164,6 +2175,58 @@ window.showRoleSelect = () => {
   app.start();
 };
 
+const front=[
+ {number:'91年度重訴字第1381號',stage:'返還所有物',title:'未運走的 559,221 立方公尺',result:'判命西瓜寮返還系爭土石予漢臨，並准假執行。',reason:'法院認定漢臨所有，西瓜寮未善意取得。第三河川局輔助西瓜寮參加訴訟。後經假執行點交漢臨，西瓜寮撤回上訴而確定。',claim:'我方請求返還仍在現場的土石。',defense:'我方經標售得標，請審查是否善意取得。'},
+ {number:'92年度重訴字第328號',stage:'返還所有物',title:'已載離的 30 萬立方公尺',result:'漢臨的返還請求遭駁回。',reason:'法院認定已載走的三十萬立方公尺不屬漢臨。漢臨上訴後，經93年度重上字第97號及94年度台上字第674號裁判駁回確定。',claim:'我方對已載運的三十萬立方公尺另行請求返還。',defense:'請分開審查已載離的土石是否屬於漢臨。'}
+];
+const issues=[
+ ['起訴範圍','這一案請求返還的，只有已清運的三十萬立方公尺。','起訴範圍摘要','第1381號請求返還尚未載離的559,221立方公尺。','請指出起訴標的是已清運還是留在現場的部分。'],
+ ['另案標的','這一案的標的是仍留在原地的559,221立方公尺。','另案起訴範圍','第328號請求返還已載運的30萬立方公尺。','已載離部分和留在現場的部分能混在一起嗎？'],
+ ['返還案與求償案','漢臨也是這次求償的原告。','起訴當事人','第288號原告為西瓜寮，被告為第三河川局。','請分清返還所有物與損害賠償兩件訴訟。'],
+ ['前案參加','第三河川局在返還案是漢臨一方的參加人。','參加書狀','第三河川局參加第1381號事件，輔助的是西瓜寮。','參加書狀是在輔助哪一方？'],
+ ['審查範圍','前案撤回的是漢臨的上訴。','前案程序紀錄','西瓜寮撤回對第1381號判決的上訴。','請確認第1381號案提起上訴的當事人。'],
+ ['扣押位置','追加扣押的是大門前路面右側的土石。','現場簡圖與照片','更一審比對照片與簡圖，追加扣押的位置在門口前方道路左側。','請指出簡圖 A 點在門口哪一側。'],
+ ['權利瑕疵','前案從來沒有判命買方返還土石。','返還裁判','第1381號判決命西瓜寮返還未運走的部分予漢臨。','第三人對標的主張權利的結果如何？'],
+ ['計價範圍','標售總量就是559,221立方公尺。','清運數量對照','標得859,221立方公尺，其中30萬已載離。','請區別得標總數與剩餘數量。'],
+ ['前審裁判','更二審完全駁回求償，一元都沒有判給。','更二審主文','更二審改判給付50,505,690元及利息。','前一審到底是全部駁回或部分准許？']
+];
+function fullTrial(n,role){
+ if(n===7)return selectRole(role);
+ const early=n<0,r=early?front[n+2]:rulingModes[n],other=role==='melon'?'water':'melon';
+ const names=early?{melon:'原告・漢臨企業代理人',water:'被告・西瓜寮代理人'}:{melon:rulingCounsel(r,'melon'),water:rulingCounsel(r,'water')};
+ const from=early?'更三審判決第 4–5 頁回溯摘要':r.number;
+ const rows=early?null:rulingScenes(n,role);
+ const [topic,wrong,label,truth,question]=issues[n+2];
+ const docs=[[label,truth,'folder'],['標售紀錄','西瓜寮於91年8月14日得標，價金7,760萬元。','money'],['點交經過','91年8月28日第三河川局現場點交西瓜寮。','transcript']];
+ const ids=[],deck={};
+ function trial(title,lines,files,ans,success){
+ const keys=files.map(([name,desc,art])=>{let id='case'+ids.length;ids.push(id);deck[id]={id,name,desc,art,category:'卷證摘要',origin:from};return id});
+ return {type:'trial',title,speaker:names[other],statements:lines.map(([text,hint,q])=>({text,pressQ:q||'請說明這句話的依據。',pressA:hint,contradictionHint:'核對卷證：'+hint})),ans:[keys[ans]],success,fbOk:success,fbNg:'請重新比對。'+title+'：'+lines[0][1],hint:'逐句威懾，從法庭紀錄找出足以推翻陳述的書證。'}
+ }
+ const story=(speaker,text,btn)=>({type:'story',speaker,text,btn,title:r.number});
+ const scenes=[story('審判長',r.number+'，'+(early?'返還所有物':'損害賠償')+'事件。'+names.melon+'、'+names.water+'到庭。'+(n===-2?'第三河川局輔助被告參加訴訟。':'')+'本庭模擬攻防，裁判另依判決記載。'+(early?'前案依更三審判決第4至5頁回溯重建。':'')+'','開始辯論')];
+ if(early){
+ scenes.push(story(names.melon,r.claim,'聽取答辯'),story(names.water,r.defense,'進入尋問'));
+ const a=role==='melon';
+ scenes.push(trial('標售與點交',[[a?'得標那天就已點交完畢。':'西瓜寮並未經過公開標售得標。',a?'請分開核對八月十四日和二十八日。':'請確認標售紀錄的得標人。','標售與點交各發生在哪一天？'],['本件涉及大安溪土石。','應查具體交易經過。']],docs.slice(1),a?1:0,a?docs[2][1]:docs[1][1]))
+ }else{
+ scenes.push(...rows.slice(0,2).map(x=>story(x.speaker,x.statement,x.next)));
+ const t=rows[2].ruling;
+ scenes.push(trial(r.title,t.statements,t.files,t.evidence,t.impact))
+ }
+ scenes.push(story('審判長','接著釐清「'+topic+'」。請雙方核對本件與前案的卷證。','繼續尋問'),
+ trial(topic,[[wrong,question,question],['本案涉及西瓜寮得標的土石。','請聚焦在「'+topic+'」。']], [docs[0]],0,truth),{type:'actual',speaker:'審判長',title:r.number});
+ if(early){
+ const first=n===-2;
+ const line=first?'第三河川局就是這件返還案的共同被告。':'這一案是西瓜寮請求漢臨返還三十萬立方公尺。';
+ const fact=first?'第三河川局為輔助西瓜寮的參加人。返還義務的被請求人是西瓜寮。':'原告是漢臨，請求西瓜寮返還已載走的三十萬立方公尺。';
+ scenes.splice(3,0,trial('兩造與程序身分',[[line,'區分原告、被告及參加人的身分。','起訴狀的請求是對誰提出？'],['兩家公司都參與本案。','卷首的程序身分才是重點。']],[[first?'參加書狀摘要':'起訴當事人摘要',fact,'submission']],0,fact))
+ }
+ startMode(role,scenes);Object.assign(app.m,{caseData:r,caseNo:n,caseNames:names,deck,recordBag:ids});
+ app.start()
+}
+window.fullTrial=fullTrial;
+
 const hearingsGuide=[
  ['查扣與交付','查扣當日，買受人就取得土石了嗎？','對照七月查扣與八月點交，兩個時間不同。','檢察官查扣時就已交給得標人。','先查八月十四日之前，買受人是否已經得標。'],
  ['前案的撤回','前案上訴是怎麼結束的？','西瓜寮撤回上訴，前案一審判決確定。','第三河川局撤回了西瓜寮的上訴。','先分清參加人與提起上訴的當事人。'],
@@ -2174,17 +2237,20 @@ const hearingsGuide=[
  ['兩造都上訴','最高法院此時已決定最終金額嗎？','仍需審查市價、利息損害等爭點。','最高法院已直接判給一億多元。','留意廢棄發回與自行判決的差別。'],
  ['清運費的去留','計算剩餘土石損害時，哪筆費用要扣除？','因未清運而免支出的清運費。','已運走三十萬立方公尺的全部價金。','先分清已載走與尚未載走的土石。']
 ];
-function clearedCase(side,i){try{return localStorage.getItem('daan:'+side+':'+i)==='1'}catch{return false}}
+function clearedCase(side,i){try{return localStorage.getItem('long:'+side+':'+i)==='1'}catch{return false}}
 window.chooseHearing=side=>{
  if(!['melon','water'].includes(side))return;
  startMode('docket',[]);app.m.rulingSide=side;app.start()
 };
 function docket(side){
  const name=side==='melon'?'西瓜寮':'第三河川局';
- return `<section class="docket"><div class="dockrow"><h2>${name}　／　選擇審級</h2><button class="arcade-secondary" onclick="showRoleSelect()">返回</button></div>
- <button class="fullcase" onclick="selectRole('${side}')"><small>完整主線　／　107 年度重上更三字第 17 號</small><strong>大安溪土石求償案　→</strong>法庭攻防　·　損害試算　·　終局宣判</button>
+ return `<section class="docket"><div class="dockrow"><h2>${side==='melon'?'原告方':'被告方'}　／　選擇案件</h2><button class="arcade-secondary" onclick="showRoleSelect()">返回</button></div>
+ <h3>前案　漢臨企業告西瓜寮開發　／　返還所有物</h3>
+ <div class="dockets">${front.map((r,i)=>`<button onclick="fullTrial(${i-2},'${side}')"><small>臺中地院　／　我方：${side==='melon'?'原告漢臨企業':'被告西瓜寮'}</small><strong>${r.title}</strong>${r.number}</button>`).join('')}</div>
+ <h3 style="margin:20px 0 8px">後案　西瓜寮開發告第三河川局　／　損害賠償</h3>
+ <button class="fullcase"  onclick="selectRole('${side}')"><small>完整主線　／　107 年度重上更三字第 17 號</small><strong>大安溪土石求償案　→</strong>法庭攻防　·　損害試算　·　終局宣判</button>
  <div class="dockrow"><h3>歷審攻防</h3><span>本方完成　${rulingModes.filter((_,i)=>clearedCase(side,i)).length} / 8</span></div>
- <div class="dockets">${rulingModes.map((r,i)=>`<button onclick="selectRuling(${i},'${side}')"><small>0${i+1}　${r.stage}　／　${r.positions[side]} ${clearedCase(side,i)?'✓':''}</small><strong>${hearingsGuide[i][0]}</strong>${r.number}</button>`).join('')}</div></section>`
+ <div class="dockets">${rulingModes.map((r,i)=>`<button onclick="fullTrial(${i},'${side}')"><small>0${i+1}　${r.stage}　／　${r.positions[side]} ${clearedCase(side,i)?'✓':''}</small><strong>${hearingsGuide[i][0]}</strong>${r.number}</button>`).join('')}</div></section>`
 }
 window.sumUp=answer=>{
  const m=app.m;
@@ -2211,6 +2277,7 @@ window.selectRole = (role) => {
 };
 
 window.selectRuling = (caseIndex, side = null) => {
+  if(side)return fullTrial(caseIndex,side);
   const scenes = rulingScenes(caseIndex, side);
   if (!scenes.length) return;
   startMode('ruling', scenes);
@@ -2305,7 +2372,7 @@ window.presentSelectedEvidence = () => {
   const m = app.m;
   if (!m.bag || m.recordReadOnly || m.cur?.type !== 'trial') return;
   const id = m.recordBag[m.selectedSlot];
-  const evidence = ALL_EVIDENCE[id];
+  const evidence = (m.deck||ALL_EVIDENCE)[id];
   if (!evidence) return;
   const isCouncilMeme = id === 'j_vegetable_bugs';
   const title = isCouncilMeme ? '南北菜蟲一起串聯' : evidence.name;
