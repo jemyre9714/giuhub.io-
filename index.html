@@ -1414,6 +1414,14 @@ class View {
 
   renderCourt(m, activeSpeaker) {
     const three = window.useCourt3D !== false;
+    const player = (m.rulingSide ?? m.role) === 'water' ? 1 : 0;
+    const opponent = 1-player;
+    const pressed = m.pressedSet?.has(m.cur?.ruling ? m.statementIdx : m.i+'_'+m.statementIdx);
+    const failed = m.res?.ok === false || (!m.res && m.cur?.type==='ruling_testimony' && m.rulingFeedback);
+    const speaking = /西瓜寮/.test(activeSpeaker)?2:/水利局|第三河川局/.test(activeSpeaker)?3:6;
+    const novelty = m.effect || (failed && !m.cur?.ruling && !m.res?.type);
+    const view = window.steadyCourt ? 6 : m.bailiffShock ? 5 : novelty ? 4 : failed || m.res?.ok || m.pressPopup?.step===0 ? player+2 : m.cur?.type==='calc'?1:speaking;
+    const moods = m.bailiffShock?'2345':novelty?'234':failed?player+'4':m.res?.ok?opponent+'3':pressed?opponent+'4':'';
     const speaker = m.charPopup?.speaker ?? activeSpeaker;
     const bench = [
       ['judge_left', '左陪席法官'],
@@ -1443,9 +1451,10 @@ class View {
       <div class="p-3 sm:p-4">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#ffd691;font-size:13px">
           <span>${counsel.map(row=>row[1]).join('　／　')}</span>
+          ${three?'<button class="arcade-secondary" onclick="window.steadyCourt=!window.steadyCourt;window.redrawCourt()">'+(window.steadyCourt?'啟用自動跟拍':'固定中景')+'</button>':''}
           <button class="arcade-secondary" onclick="window.useCourt3D=${!three};window.redrawCourt()">切換至 ${three?'2D':'3D'} 法庭</button>
         </div>
-        ${three?'<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html" style="display:block;width:100%;height:clamp(265px,43vh,480px);border:1px solid #ac7246"></iframe>':''}
+        ${three?`<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=17&view=${view}&mood=${moods}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>`:''}
         <div ${three?'style="display:none!important"':''} class="courtroom-stage ink-court court-mode-${m.rulingSide ?? m.role} ${m.isDanger ? 'danger' : ''}">
           ${this.renderEffects(m)}
           <div class="court-bench-seats" role="group" aria-label="合議庭">
