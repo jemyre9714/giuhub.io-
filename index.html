@@ -1420,7 +1420,10 @@ class View {
     const failed = m.res?.ok === false || (!m.res && m.cur?.type==='ruling_testimony' && m.rulingFeedback);
     const speaking = /西瓜寮/.test(activeSpeaker)?2:/水利局|第三河川局/.test(activeSpeaker)?3:6;
     const novelty = m.effect || (failed && !m.cur?.ruling && !m.res?.type);
-    const view = window.steadyCourt ? 6 : m.bailiffShock ? 5 : novelty ? 4 : failed || m.res?.ok || m.pressPopup?.step===0 ? player+2 : m.cur?.type==='calc'?1:speaking;
+    const view = window.steadyCourt ? 6 : m.bailiffShock ? 5 :
+      m.charPopup?.avatarKey==='judge_left' ? 1 : novelty ? 4 :
+      activeSpeaker==='審判長' ? 7 :
+      failed || m.res?.ok || m.pressPopup?.step===0 ? player+2 : speaking;
     const moods = m.bailiffShock?'2345':novelty?'234':failed?player+'4':m.res?.ok?opponent+'3':pressed?opponent+'4':'';
     const speaker = m.charPopup?.speaker ?? activeSpeaker;
     const bench = [
@@ -1454,7 +1457,7 @@ class View {
           ${three?'<button class="arcade-secondary" onclick="window.steadyCourt=!window.steadyCourt;window.redrawCourt()">'+(window.steadyCourt?'啟用自動跟拍':'固定中景')+'</button>':''}
           <button class="arcade-secondary" onclick="window.useCourt3D=${!three};window.redrawCourt()">切換至 ${three?'2D':'3D'} 法庭</button>
         </div>
-        ${three?`<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=17&view=${view}&mood=${moods}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>`:''}
+        ${three?`<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=18&view=${view}&mood=${moods}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>`:''}
         <div ${three?'style="display:none!important"':''} class="courtroom-stage ink-court court-mode-${m.rulingSide ?? m.role} ${m.isDanger ? 'danger' : ''}">
           ${this.renderEffects(m)}
           <div class="court-bench-seats" role="group" aria-label="合議庭">
@@ -1772,7 +1775,8 @@ class View {
       content = `${this.renderCourt(m, m.res?.ok ? scene.player : scene.speaker)}</div>
         ${this.renderRulingTestimony(m, ruling, scene.speaker)}`;
     } else {
-      content = `<div class="ink-verdict">${inkPortrait(2, '', '審判長')}<div>
+      const resultStage = window.useCourt3D === false ? inkPortrait(2, '', '審判長') : '';
+      content = `${resultStage ? '' : this.renderCourt(m,'審判長')+'</div>'}<div class="ink-verdict" ${resultStage?'':'style="display:block"'}>${resultStage}<div>
         <p>史實裁判・${ruling.number}</p><h3>${ruling.result}</h3><p>${ruling.reason}</p>
         <button class="arcade-secondary" onclick="window.selectRuling(${m.rulingIndex})">重選本審級的代理人</button>
         <button class="arcade-secondary" onclick="window.showRoleSelect()">返回模式選單</button>
@@ -1987,7 +1991,18 @@ class View {
         : (m.role === 'melon' ? '上訴人西瓜寮訴訟代理人' : '被上訴人水利局訴訟代理人');
       h += this.renderCourt(m, activeSpk);
 
-      if (!m.res || m.res.type !== 'strong') {
+      if (window.useCourt3D !== false && m.pressPopup) {
+        const p = m.pressPopup;
+        h += this.renderDialoguePanel(p.step ? p.oppSpeaker : p.mySpeaker, p.step ? p.pressA : p.pressQ, 'blue');
+        if (p.step) h += `<p class="mt-3 text-amber-200">${p.contradictionHint}</p>`;
+        h += `<div class="mt-3 flex flex-wrap gap-2 justify-end">
+          <button class="arcade-secondary" onclick="window.advancePress()">${p.step?'返回證言':'聽取對造辯解 ▶'}</button>
+          ${p.step?'<button class="arcade-secondary" onclick="window.objectFromPress()">立即異議指證</button>':''}
+        </div>`;
+      } else if (window.useCourt3D !== false && m.charPopup && !m.res?.ok) {
+        h += this.renderDialoguePanel(m.charPopup.speaker, m.charPopup.text);
+        if (m.res?.retry) h += '<button id="btnRetry" class="arcade-secondary mt-3">重新開啟法庭紀錄</button>';
+      } else if (!m.res || m.res.type !== 'strong') {
         // 證言進度指示器與前後切換列
         h += `
           <div class="mt-3 flex items-center justify-between bg-slate-900/90 border border-slate-700 rounded-lg px-3 py-1.5">
@@ -2017,7 +2032,7 @@ class View {
         h += this.renderDialoguePanel(activeSpk, `「${m.res.line}」`, m.role === 'melon' ? 'green' : 'red');
       }
 
-      if (m.res) {
+      if (m.res && !(window.useCourt3D !== false && m.charPopup && !m.res.ok)) {
         h += `
           <div class="mt-4 p-4 rounded-xl border-2 text-sm sm:text-base font-bold ${m.res.ok ? 'bg-emerald-950/75 border-emerald-400 text-emerald-100' : 'bg-rose-950/75 border-rose-500 text-rose-100'}">
             <div class="font-black text-base mb-1">${m.res.ok ? '✔ 決定性反擊！動搖合議庭心證！' : '✘ 舉證不足或無關證物！'}</div>
@@ -2037,8 +2052,10 @@ class View {
 
     h += `</div>`;
     if (m.bag) h += this.renderCourtRecordModal(m);
-    if (m.pressPopup) h += this.renderPressModal(m);
-    if (m.charPopup) h += this.renderCharPopup(m);
+    if (window.useCourt3D === false) {
+      if (m.pressPopup) h += this.renderPressModal(m);
+      if (m.charPopup) h += this.renderCharPopup(m);
+    }
 
     this.r.innerHTML = h;
   }
