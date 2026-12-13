@@ -1,15 +1,14 @@
 <!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>西瓜寮裁判所 • 立體法庭</title>
 <style>
 body{margin:0;color:#ffe5b2;background:radial-gradient(ellipse at center,#552035,#140f1c 72%);font:14px system-ui;overflow:hidden}
-canvas{display:block;touch-action:none;cursor:grab}header,footer{text-shadow:0 2px 4px black;position:absolute;left:0;right:0;text-align:center;pointer-events:none}header{top:3%}footer{bottom:3%}b{font: bold clamp(19px,3vh,32px) serif;letter-spacing:.23em}small{display:block;letter-spacing:.28em;color:#dd9e71;margin:6px}button{pointer-events:auto;background:#251825df;border:1px solid #a97651;color:inherit;padding:10px clamp(5px,1.5vw,24px);margin:2px;cursor:pointer;font-weight:bold}button:hover,.on{background:#fac77d;color:#291222}#tip{color:#d6bab7;margin-top:7px;font-size:12px}
-@media(max-height:550px){header,#tip{display:none}footer{bottom:0}button{padding:6px 3px;font-size:11px;margin:1px}canvas{position:relative;bottom:12px}}</style><canvas></canvas><header><b>西瓜寮裁判所</b><small>THE WEIGHT OF JUSTICE</small></header><footer><nav></nav><div id="tip">拖曳轉動視角　／　滾輪縮放　／　雙擊重設</div></footer>
+canvas{display:block;touch-action:none;cursor:grab}header,footer{text-shadow:0 2px 4px black;position:absolute;left:0;right:0;text-align:center;pointer-events:none}header{top:3%}footer{bottom:3%}b{font: bold clamp(19px,3vh,32px) serif;letter-spacing:.23em}small{display:block;letter-spacing:.28em;color:#dd9e71;margin:6px}button{pointer-events:auto;background:#251825df;border:1px solid #a97651;color:inherit;padding:10px clamp(5px,1.5vw,24px);margin:2px;cursor:pointer;font-weight:bold}button{transform:skew(-9deg);border:1px solid #efbb80;box-shadow:3px 3px #100818}button:hover,.on{background:#bb163d;color:#fff;border-color:#ffda9b}#tip{color:#d6bab7;margin-top:7px;font-size:12px}
+@media(max-height:550px){header,#tip{display:none}footer{bottom:0}button{padding:6px 3px;font-size:11px;margin:1px}canvas{position:relative;bottom:12px}}</style><canvas></canvas><header><b>西瓜寮裁判所</b><small>THE WEIGHT OF JUSTICE　◆　TRIAL</small></header><footer><nav></nav><div id="tip">拖曳轉動視角　／　滾輪縮放　／　雙擊重設</div></footer>
 <script>
 async function start(){
 let atlas=document.createElement('canvas');atlas.width=1500;atlas.height=1000;
 let brush=atlas.getContext('2d');
-let [a1,a2,a3]=await Promise.all(['advocate-portraits','manga-lineup','court-staff'].map(async name=>{let img=new Image();img.src='assets/'+name+'.webp';await img.decode();return img}));
-brush.drawImage(a1,0,0,500,500,0,0,500,500);brush.drawImage(a1,0,500,500,500,500,0,500,500);
-brush.drawImage(a2,660,60,330,330,1000,0,500,500);brush.drawImage(a3,0,500,1500,500);
+let art=new Image();art.src='assets/tribunal.webp';await art.decode();
+brush.drawImage(art,0,0,1500,1000);
 let pixels=brush.getImageData(0,0,1500,1000).data;
 
 const c=document.querySelector('canvas'),g=c.getContext('webgl',{antialias:true,alpha:true});
@@ -19,7 +18,7 @@ if(g){shader(g.VERTEX_SHADER,`attribute vec3 p,col; uniform vec3 center;uniform 
 void main(){vec3 a=p-center;float u=cam.x,t=cam.y;float d=a.z*cos(u)+a.x*sin(u);
 gl_Position=vec4((a.x*cos(u)-a.z*sin(u))*cam.z,(a.y*cos(t)-d*sin(t))*cam.w,-(a.y*sin(t)+d*cos(t))*.04,1.);
 rgb=col;}`);
-shader(g.FRAGMENT_SHADER,'precision highp float;uniform sampler2D sheet;varying vec3 rgb;void main(){gl_FragColor=rgb.x<0.?vec4(texture2D(sheet,vec2(-rgb.x-1.,rgb.y)).rgb*rgb.z,1.):vec4(rgb,1.);}');
+shader(g.FRAGMENT_SHADER,'precision highp float;uniform sampler2D sheet;varying vec3 rgb;void main(){if(rgb.x<0.){vec4 tex=texture2D(sheet,vec2(-rgb.x-1.,rgb.y));if(tex.a<0.48)discard;gl_FragColor=vec4(tex.rgb*rgb.z,1.);}else gl_FragColor=vec4(rgb,1.);}');
 g.linkProgram(P);g.useProgram(P);
 g.bindTexture(g.TEXTURE_2D,g.createTexture());
 g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,atlas);
@@ -55,56 +54,21 @@ for(let i=0;i<48;i++){let a=i*Math.PI/24,b=a+Math.PI/24;rod(cos(a),4.35+sin(a),c
 rod(0,3.78,0,5,-4.8,.09,gold);rod(-.74,4.62,.74,4.62,-4.8,.07,gold);
 for(let s of [-1,1]){let x=.54*s;for(let j of [-1,1])rod(x,4.62,x+j*.27,4.11,-4.8,.027,gold);B(x,4.08,-4.8,.58,.08,.09,gold);B(x,4,-4.8,.39,.09,.08,gold)}
 B(0,3.76,-4.8,.7,.09,.1,gold);
-const profiles=[
-[[24,119,141],[38,85,164],[66,68,181],[94,74,181],[115,91,164],[131,112,150]],
-[[3,103,132],[18,79,151],[43,65,169],[77,71,169],[95,87,157],[107,96,127]],
-[[20,106,155],[42,75,186],[86,53,199],[125,55,196],[158,79,188],[174,107,160]],
-[[17,95,142],[40,74,168],[72,63,181],[108,78,169],[122,95,157],[131,114,150]],
-[[16,97,147],[36,76,170],[66,64,178],[100,70,170],[124,88,160],[131,110,146]],
-[[4,98,145],[22,75,164],[57,57,180],[79,65,172],[104,77,166],[123,94,152],[129,110,148]]]
+const cast=[];
 function person(x,y,z,id){
-const chief=id===2,cap=id===5,law=id<2,scale=chief?1.16:1,coat=['241931','48343d','261729','231722','211723','1f203e'][id],hair=['340b1b','645452','bc9981','25151e','21151a','181526'][id];
-const loc=(a,b,d)=>point(x+a*scale,y+b*scale,z+d*scale)
-function shell(rows,color,uv,segments=24){
- let last;
- for(let [cx,h,cz,w,l,ty,left,right] of rows){
- let ring=[];
- for(let i=0;i<=segments;i++){
- let a=(i/segments-.5)*2*Math.PI,t=sin(a),f=cos(a),u=(left+right)/2+(right-left)*t/2;
- let nose=[138,101,137,130,132,131][id],height=[86,55,91,80,80,78][id];
- let relief=uv==='head'&&f>0?.09*Math.exp(-(((u-nose)/10)**2+((ty-height)/14)**2)):0;
- let tex=chief&&uv==="body"?4:id;let pos=loc(cx+w*t,h,cz+l*f+relief);
- ring.push([pos,[-1-(tex%3+u/240)/3,(Math.floor(tex/3)+ty/240)/2,.7+.33*f+.12*t]])
- if(i&&last){
- let q=[last[i-1],last[i],ring[i],ring[i-1]]
- if(uv&&cos(a-Math.PI/segments)>0){for(let j of [0,1,2,0,2,3])v.push(...q[j][0],...q[j][1])}
- else face(q.map(p=>p[0]),color,.48+.28*Math.max(0,t)+.35*Math.max(0,f)+.25*(i%3===0))
- }
- }
- last=ring
+let anchor=point(x,y,z);
+cast.push([anchor,id]);
+if(id===5)desk(x,.81,z+.48,1.55);
+}
+function sprites(a,focus){
+for(let [[x,y,z],id] of cast){
+if(focus&&focus[5]<4&&presets.slice(2).some(p=>p[2]===goal[2]&&p[3]===goal[3])&&Math.hypot(x-goal[2],z-goal[3])>2)continue;
+ const size=[1.55,1.55,1.66,1.39,1.39,1.47][id],base=id<2?1.04:id===5?1.89:1.91;
+ for(let j of [0,1,2,0,2,3]){
+ let u=+(j===1||j===2),h=+(j>=2),offset=(u-.5)*size;
+ v.push(x+offset*cos(a),base+h*size,z-offset*sin(a),-1-(id%3+.006+.988*u)/3,(Math.floor(id/3)+.976-h*.974)/2,1.04)
  }
 }
-for(let s of [-1,1]){
- shell([[s*.15,0,0,.13,.14],[s*.15,.78,0,.16,.17]],ink)
- shell([[s*.39,1.55,0,.045,.05],[s*.44,1.44,0,.147,.18],[s*.5,1.12,.04,.126,.14],[s*.48,.84,.19,.098,.1]],coat)
- shell([[s*.48,.86,.19,.092,.09],[s*.48,.71,.21,.082,.075],[s*.48,.67,.22,.02,.02]],'bc7555')
-}
-let collar=[151,128,147,149,147,145][id],bottom=[90,91,92,92,91,91][id];
-shell([[0,1.81,0,.165,.165,bottom,99,151],[0,1.59,0,.18,.16,collar,94,151],[0,1.53,0,.36,.201,collar+13,62,187],[0,1.445,0,.51,.238,collar+27,21,215],[0,1.31,0,.49,.25,Math.min(232,collar+51),3,237],[0,1.17,0,.428,.23,239,4,236],[0,.72,0,.36,.21,239,5,235]],coat,'body')
-let prof=profiles[id],top=prof[0][0],end=prof.at(-1)[0],center=[128,117,129,124,122,119][id];
-let head=prof.map(([ty,L,R])=>{let f=(ty-top)/(end-top);return [((L+R)/2-center)*.003,2.25-f*.56,.03*f,(R-L)*.00245*(chief?.84:1),.26*Math.sin(Math.PI*(.06+.86*f))**.57,ty,L,R]})
-head.splice(3,0,head[2].map((n,i)=>(n+head[3][i])/2))
-shell(head,hair,'head',40)
-for(let s of [-1,1]){
- let count=chief||id===0?12:6
- for(let i=0;i<count;i++){
- let t=i/count,dx=s*(.13+t*.065),length=(chief?.62:id===0?.99:id===3?.47:.28)*(.83+.22*sin(i*7.4)),d=-.19+.27*t;
- shell([[s*.05,2.22,-.03,.02,.02],[dx,2.13,d,.063,.064],[dx+s*(.023+.019*cos(i)),2.01,d,.042,.045],[dx+s*(.05+.026*sin(i)),2.03-length*.5,d-.048,.036,.044],[dx+s*(.044+.08*sin(i*4)),2.01-length*.72,d-.08,.03,.033],[dx+s*(.08+.055*cos(i)),2.02-length,d-.11,.003,.003]],i%4?hair:['822035','aa8c78','ffdbaf','59362a','50352a','241c21'][id],null,8)
- }
- if(id===3)shell([[s*.2,1.85,.09,.01,.01],[s*.2,1.82,.09,.029,.028],[s*.2,1.79,.09,.005,.005]],gold)
-}
-if(chief)for(let i=-9;i<=9;i++){let a=i/9,h=1.27+.22*a*a,d=.26-.085*a*a; shell([[a*.372,h+.03,d,.005,.008],[a*.372,h,d,.027,.021],[a*.372,h-.026,d,.008,.006]],gold,null,8)}
-if(cap)shell([[0,2.052,.146,.22,.204],[0,2.07,.145,.23,.21],[0,2.09,.07,.21,.13]],ink)
 }
 function desk(x,y,z,w){
 B(x,y+.57,z,w,1.14,.88,dark);B(x,y+1.16,z,w+.18,.14,1.1,oak);
@@ -124,6 +88,7 @@ for(let z of [3.86,5]){B(s*4,.49,z,4.47,.21,.71,oak);B(s*4,.97,z+.28,4.5,.75,.15
 for(let i=0;i<=14;i++)B(s*(1.7+.34*i),.58,3,.085,1.11,.09,oak);
 B(s*4.08,1.16,3,5,.14,.21,gold);for(let x of [1.68,6.48])post(s*x,3,1.4)
 }
+const fixed=v.length;sprites(0);
 if(g){g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array(v),g.STATIC_DRAW);
 for(let [i,name] of ['p','col'].entries()){let a=g.getAttribLocation(P,name);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,3,g.FLOAT,false,24,i*12)}
 }
@@ -135,11 +100,11 @@ let [u,t,d]=vertex(i),[m,n,e]=vertex(i+6),[p,q,h]=vertex(i+12),A=m-u,B=n-t,C=p-u
 let end=Math.min(W,Math.ceil(Math.max(u,m,p))),bottom=Math.min(H,Math.ceil(Math.max(t,n,q)));
 for(let j=Math.max(0,Math.floor(Math.min(t,n,q)));j<bottom;j++)for(let l=Math.max(0,Math.floor(Math.min(u,m,p)));l<end;l++){
 let U=l+.5-u,T=j+.5-t,S=(U*D-T*C)/L,R=(A*T-B*U)/L;if(S<0||R<0||S+R>1)continue;
-let idx=j*W+l,F=d+(e-d)*S+(h-d)*R;if(F<=depth[idx])continue;depth[idx]=F;if(v[i+3]<0){let mix=n=>v[i+n]*(1-S-R)+v[i+n+6]*S+v[i+n+12]*R;let o=4*(Math.floor((-mix(3)-1)*1500)+1500*Math.floor(mix(4)*1000));for(let j=0;j<3;j++)im.data[4*idx+j]=pixels[o+j]*mix(5)}else for(let channel=0;channel<3;channel++)im.data[4*idx+channel]=255*v[i+3+channel];im.data[4*idx+3]=255
+let idx=j*W+l,F=d+(e-d)*S+(h-d)*R;if(F<=depth[idx])continue;if(v[i+3]<0){let mix=n=>v[i+n]*(1-S-R)+v[i+n+6]*S+v[i+n+12]*R;let o=4*(Math.floor((-mix(3)-1)*1500)+1500*Math.floor(mix(4)*1000));if(pixels[o+3]<122)continue;for(let j=0;j<3;j++)im.data[4*idx+j]=pixels[o+j]*mix(5)}else for(let channel=0;channel<3;channel++)im.data[4*idx+channel]=255*v[i+3+channel];depth[idx]=F;im.data[4*idx+3]=255
 }}
 ctx.putImageData(im,0,0)
 }
-let presets=[[.23,.46,0,2.65,0,19],[0,.11,0,2.75,-3.52,8.4],[1.01,.12,-4.16,1.76,.58,2.2],[-1.01,.12,4.16,1.76,.58,2.2],[0,.085,0,3.18,-3.52,2.35],[.18,.1,5.17,2.65,-2.52,2.25]],now=[...presets[0]],goal=[...now],drag;
+let presets=[[.23,.46,0,2.65,0,19],[0,.11,0,2.75,-3.52,8.6],[1.01,.12,-4.16,1.81,.58,2.85],[-1.01,.12,4.16,1.81,.58,2.85],[0,.085,0,2.78,-3.52,3.15],[.18,.1,5.17,2.66,-2.52,2.96]],now=[...presets[0]],goal=[...now],drag;
 function select(i){goal=[...presets[i]];document.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j))}
 ;['全景','合議庭','西瓜寮','第三河川局','審判長','法警','＋','－'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>i<6?select(i):zoom(i===6?.82:1.22);document.querySelector('nav').append(b)})
 function zoom(k){goal[5]=Math.min(26,Math.max(1.55,goal[5]*k))}
@@ -148,8 +113,8 @@ c.onpointermove=e=>{if(drag){goal[0]=Math.max(-1.38,Math.min(1.38,goal[0]-(e.cli
 c.onpointerup=c.onpointercancel=()=>drag=null;c.ondblclick=()=>select(0);c.onwheel=e=>zoom(Math.exp(e.deltaY*.001))
 function resize(){let d=Math.min(devicePixelRatio,g?2:1.25);c.width=innerWidth*d;c.height=innerHeight*d;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';if(g)g.viewport(0,0,c.width,c.height)}
 onresize=resize;resize();select(0);
-try{let saved=JSON.parse(sessionStorage.getItem('courtCastV2'));if(Array.isArray(saved)&&saved.length===5&&saved.every(Number.isFinite)){now=goal=saved;document.querySelectorAll("button").forEach((b,j)=>b.classList.toggle("on",presets[j]?.join()===saved.join()))}}catch{}
+try{let saved=JSON.parse(sessionStorage.getItem('trialInk3'));if(Array.isArray(saved)&&saved.length===5&&saved.every(Number.isFinite)){now=goal=saved;document.querySelectorAll("button").forEach((b,j)=>b.classList.toggle("on",presets[j]?.join()===saved.join()))}}catch{}
 if(location.hash==="#cast"){select(2);now=[...goal]}
-addEventListener('pagehide',()=>{try{sessionStorage.setItem('courtCastV2',JSON.stringify(goal))}catch{}});
-let previous;function draw(){let key=goal.join()+c.width+","+c.height;if(previous===key){requestAnimationFrame(draw);return}if(now.every((n,i)=>Math.abs(n-goal[i])<.001)){previous=key;now=[...goal]}now=now.map((n,i)=>n+(goal[i]-n)*.14);let [a,b,x,y,z,w]=now,k=Math.min(c.width/w,c.height/(w*.91));if(!g)cpu(a,b,x,y,z,k);else{g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniform3f(g.getUniformLocation(P,'center'),x,y,z);g.uniform4f(g.getUniformLocation(P,'cam'),a,b,2*k/c.width,2*k/c.height);g.drawArrays(g.TRIANGLES,0,v.length/6)}requestAnimationFrame(draw)}draw()
+addEventListener('pagehide',()=>{try{sessionStorage.setItem('trialInk3',JSON.stringify(goal))}catch{}});
+let previous;function draw(){let key=goal.join()+c.width+","+c.height;if(previous===key){requestAnimationFrame(draw);return}if(now.every((n,i)=>Math.abs(n-goal[i])<.001)){previous=key;now=[...goal]}now=now.map((n,i)=>n+(goal[i]-n)*.14);let [a,b,x,y,z,w]=now,k=Math.min(c.width/w,c.height/(w*.91));v.length=fixed;sprites(a,now);if(!g)cpu(a,b,x,y,z,k);else{g.bufferSubData(g.ARRAY_BUFFER,fixed*4,new Float32Array(v.slice(fixed)));g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniform3f(g.getUniformLocation(P,'center'),x,y,z);g.uniform4f(g.getUniformLocation(P,'cam'),a,b,2*k/c.width,2*k/c.height);g.drawArrays(g.TRIANGLES,0,v.length/6)}requestAnimationFrame(draw)}draw()
 }start().catch(e=>{document.querySelector("header").style.display="block";document.querySelector("header").textContent="場景載入失敗，請重新整理";console.error(e)})</script></html>
