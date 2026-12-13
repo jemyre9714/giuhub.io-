@@ -1,0 +1,245 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大安溪｜勘驗手冊</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100f19;color:#fff1d7;font:15px/1.55 system-ui,sans-serif;--gold:#ffce70}button{font:inherit;font-weight:700;color:inherit;cursor:pointer;background:#302435;border:1px solid #684453;padding:7px 12px;min-height:40px;touch-action:manipulation}button:hover,button:focus-visible,button.on{background:var(--gold);color:#231728}button:disabled{opacity:.48;cursor:default}header,nav,#tools,#actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding:6px 10px}header{background:linear-gradient(110deg,#802434,#281524);letter-spacing:.12em}header b{margin-right:auto}nav button,#actions button{flex:auto}main{position:relative;overflow:hidden;background:#211524;height:clamp(284px,51vh,530px)}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#labels button{position:absolute;transform:translate(-50%,-50%);background:#1a1023e8;border:0;border-bottom:2px solid #fa5d6c;font-size:14px;padding:4px 9px;min-height:32px;white-space:nowrap;box-shadow:0 2px 6px #0009}#labels .doc{border-color:var(--gold);color:var(--gold)}#labels button:hover{background:#a22640;color:white}
+#pad{position:absolute;bottom:7px;left:8px;display:flex;gap:3px}#pad button{touch-action:none;user-select:none;background:#130e20bb;width:43px}#cap{position:absolute;inset:auto 0 0;text-align:center;background:#100c18e8;padding:9px;border-top:2px solid #d34551}#cap:empty,[hidden]{display:none!important}
+#tools{background:#251927}#tools span{margin-right:auto;color:#ffe0a1}article{padding:11px 16px;background:linear-gradient(115deg,#421b2a,#191422);border-left:4px solid #f3ad55;min-height:90px}strong{color:var(--gold);display:block;font-size:17px}small{display:block;color:#cbbcc5;padding:6px 12px}#actions button{border-left:3px solid #f05a65}#film{background:#8c233e;color:white}
+@media(max-width:600px){body{font-size:13px}button{padding:5px 7px}header,nav,#tools,#actions{padding:4px;gap:3px}#tools span{width:100%}#tools button{flex:1}#labels button{font-size:12px;padding:3px 5px}main{height:42vh;min-height:260px}}
+</style>
+<header><b>大安溪　／　現場勘驗</b><button id="exit">返回選單</button></header>
+<nav></nav><main><canvas tabindex="0" aria-label="拖曳轉向，方向鍵走動，點選人物或卷證"></canvas><button id="gate" style="position:absolute;top:5px;left:50%;transform:translateX(-50%);background:#231425cc;color:#ffda86;white-space:nowrap;font-size:13px;min-height:30px;padding:3px 8px"></button><div id="labels"></div><div id="pad"><button data-k="a">◀</button><button data-k="w">▲</button><button data-k="s">▼</button><button data-k="d">▶</button></div><div id="cap"></div></main>
+<div id="tools"><span></span><button id="reset">定位</button><button id="film">▶ 事件重現</button><button id="book">卷證手冊</button><button id="quiz">整理推理</button></div>
+<article aria-live="polite"></article><div id="actions"></div>
+<small>模型、動作、場景與文件位置為示意。詢問採判決摘要，非本人原話或肖像。依臺中高分院 102 年重上更（一）字第 25 號第 12–15、18 頁及 107 年重上更三字第 17 號不爭執事項整理。</small>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),pi=Math.PI,{sin,cos,min,max}=Math,clamp=(x,a=0,b=1)=>min(b,max(a,x));
+const sites=['漢臨砂石場','第三河川局','清運便道'];
+const files=[
+ ['履勘現場筆錄','91.07.16 上午 11 時，原列編號五、六兩堆。','哪份紀錄先列出五、六兩堆？'],
+ ['扣押物品目錄','數量由「兩」改「參」，有漢臨在場人員賴昶勳簽名。','哪份文件改過堆數，並留有賴昶勳的簽名？'],
+ ['具領保管單','林勢雄具領。門口前方路面左右各一堆，場區內砂石成品一堆。','哪份資料能查到林勢雄具領的範圍？'],
+ ['標售契約','案號 N910801。91.08.14 西瓜寮以 7,760 萬元得標，8 月 20 日簽約，標得 859,221 立方公尺。','哪份文件能確認西瓜寮得標後約定的總量？'],
+ ['會勘紀錄','91.08.28 第三河川局點交西瓜寮，依木樁位置設圍籬。8 月 30 日核定作業計畫。','如何核對 8 月 28 日現場點交的經過？'],
+ ['暫停清運函','91.09.03 第三河川局以水三管字第09102011830號函通知暫停。已運 30 萬，尚餘 559,221 立方公尺。','哪份函文使後續清運暫停？'],
+ ['第1381號判決','未運走的 559,221 立方公尺判命返還漢臨。苗栗地院執行處於 92.10.01 點交漢臨接管。','尚未運離的土石，哪件裁判判命返還漢臨？'],
+ ['第328號事件','漢臨就已運走的 30 萬立方公尺另訴請求返還，遭駁回確定。','已運走的 30 萬立方公尺屬於哪一案？']];
+const cast=[
+ ['邵正興','檢察事務官','誰執行扣押？','當日由檢察官徐錫祥執行扣押。邵正興在另案說明現場經過。',0,'第三堆在哪裡？','更一審認定，製作履勘筆錄後追加的是門口前方路面左側河川區域土石，另案附圖標記 A。'],
+ ['賴昶勳','漢臨企業在場人員','當天何時接受訊問？','91 年 7 月 16 日上午 11 時 35 分，檢察官訊問賴昶勳。漢臨是本件訴外人。',1,'目錄與現場相符嗎？','更一審將簽名、目錄和照片互相比對。照片顯示左側土石堆揭示扣押公告牌。'],
+ ['林勢雄','第三河川局具領人員','由誰接管？','依更一審認定，扣押後現場發還水利署方面，由林勢雄具領保管。',2,'具領能證明所有權嗎？','保管單記載接管範圍。所有權歸屬仍須分別查閱後續返還訴訟。'],
+ ['承辦人','第三河川局・合成角色','何時公告標售？','民國 91 年 8 月 7 日公開標售計畫。',3,'得標就能運走嗎？','得標、簽約、現場點交和核定作業計畫分屬不同日期。到便道查看會勘紀錄。'],
+ ['清運領班','西瓜寮開發・合成角色','何時開始作業？','8 月 28 日現場點交，30 日作業計畫核定後開始清運。',4,'載走的部分也判返還嗎？','清運完成的 30 萬立方公尺另案處理。取得第328號事件摘要。'],
+ ['公司代表','漢臨企業・合成角色','漢臨主張什麼？','漢臨主張土石為其所有，於 91 年 12 月 18 日起訴請求返還剩餘土石。',5,'誰通知停運？後來誰接管？','停運通知來自第三河川局。漢臨另循訴訟及假執行程序取得剩餘土石。取得第1381號判決摘要。']];
+const films=[
+ [['91.07.16','檢察官徐錫祥先扣押編號五、六兩堆。'],['追加扣押','門口左側土石納入，目錄由兩堆改為三堆。'],['發還保管','水利署方面由林勢雄具領三堆。保管與所有權須分開查明。']],
+ [['91.08.07','第三河川局公開標售 N910801。'],['91.08.14','西瓜寮開發以 7,760 萬元得標。'],['91.08.20','雙方簽立契約，標得 859,221 立方公尺。']],
+ [['91.08.28','第三河川局現場點交西瓜寮，依木樁範圍設置圍籬。'],['91.08.30','作業計畫核定後開始清運，陸續運離 30 萬立方公尺。'],['91.09.03','第三河川局函令暫停，剩餘 559,221 立方公尺。'],['91.12.18','漢臨起訴主張所有權，第1381號判決後來命西瓜寮返還剩餘土石。'],['92.10.01','漢臨聲請假執行，苗栗地院執行處點交漢臨接管，後由漢臨載離。']]];
+let site=0,X=0,Z=6,yaw=0,W,H,F,T=0,film=-1,stage=-1,who=-1,found=new Set,asked=new Set,keys={},labels=[],faces=[],targets=[],drag=null,round=0;
+function project([x,y,z]){
+ let a=x-X,b=Z-z,d=b*cos(yaw)+a*sin(yaw);
+ return [W/2+F*(a*cos(yaw)-b*sin(yaw))/d,H*.39+F*(1.48-y)/d,d]
+}
+function face(points,color){
+ const p=points.map(project);if(p.some(v=>v[2]<.08))return;
+ faces.push([p.reduce((a,v)=>a+v[2],0)/p.length,p,color])
+}
+const shades=new Map;
+function tint(col,k){
+ const key=col+k;if(!shades.has(key))shades.set(key,'#'+col.slice(1).match(/../g).map(v=>Math.round(min(255,parseInt(v,16)*k)).toString(16).padStart(2,'0')).join(''));return shades.get(key)
+}
+let ox=0,oz=0,rot=0;
+function world(x,y,z){return [ox+x*cos(rot)+z*sin(rot),y,oz+z*cos(rot)-x*sin(rot)]}
+function shape(x,y,z,w,h,d,col,n=4,top=1,lean=0,forward=0){
+ let a=[],b=[];
+ for(let i=0;i<n;i++){let t=(i+.5)*2*pi/n,u=w*cos(t)*(n===4?.7071:.5),v=d*sin(t)*(n===4?.7071:.5);
+ a.push(world(x+u,y-h/2,z+v));b.push(world(x+u*top+lean,y+h/2,z+v*top+forward))}
+ for(let i=0;i<n;i++){let j=(i+1)%n;
+ let angle=(i+1)*2*pi/n+0;
+ let nx=cos(angle-rot),nz=sin(angle-rot),m=a[i];
+ if((X-m[0])*nx+(Z-m[2])*nz+Math.abs(top-1)*w+Math.abs(lean)+Math.abs(forward)<0)continue;
+ face([a[i],a[j],b[j],b[i]],tint(col,[.93,.69,.58,1.05,1.1,.94,.78,.74][Math.floor(i*8/n)]))}
+ if(y+h/2<1.49)face(b,tint(col,1.24));if(y-h/2>1.45)face(a,tint(col,.55))
+}
+function shadow(x,z,r){face(Array.from({length:12},(_,i)=>world(x+r*cos(i*pi/6),.01,z+r*.46*sin(i*pi/6))),'#180f2299')}
+function human(id,x,z,turn,gesture=0){
+ ox=x;oz=z;rot=turn;
+ const coat=['#334265','#92332d','#325963','#65536c','#dd7527','#552632','#242337'][id],ink='#211b29',skin=id===1||id===4?'#c9885c':'#edb486',hair=id===2?'#949191':ink;
+ shadow(0,0,.56);
+ let breath=.009*sin(T*2.5+id),y=1.65+breath;
+ for(let s of [-1,1]){
+ shape(s*.15,.07,.044,.19,.14,.34,ink,6);
+ shape(s*.15,.48,0,.17,.84,.21,'#343141',6,1.37,-s*.05);
+ }
+ shape(0,.94,0,.52,.26,.34,coat,6,.91);
+ shape(0,1.21+breath,0,.47,.46,.34,coat,6,1.43);
+ shape(0,1.3+breath,.185,.04,.29,.02,'#fff1cc',4,5);
+ shape(0,1.275+breath,.208,.059,.24,.026,id===4?'#272733':'#9e2336',4,.68);
+ shape(0,1.46+breath,0,.18,.19,.19,skin,6);
+ shape(0,y,.025,.297,.34,.296,skin,8,1.17);
+ shape(0,y+.165,-.012,.39,.15,.36,hair,8,.7,-.044);
+ for(let s of [-1,1]){
+ shape(s*.157,y+.06,0,.05,.16,.21,hair,4,1.5);
+ shape(s*.07,y+.008,.175,.091,id===1?.063:.023,.025,id===1?'#201a28':'#fff2d3');
+ shape(s*.068,y+.01,.19,.032,.028,.01,ink);
+ shape(s*.079,y+.048,.18,.095,.019,.022,ink,4,1,s*.024);
+ shape(s*.196,1.25+breath,.17,.052,.29,.025,id===4?'#ffe469':tint(coat,1.38),4,1.8,s*.035);
+ let lift=s*gesture>0?Math.abs(gesture):0;
+ shape(s*.354,1.23+breath,0,.185,.41,.225,coat,6,1.25,-s*.058);
+ shape(s*(.36+.105*lift),.895+.125*lift,.078,.139,.31-.21*lift,.16,coat,6,1.26,-s*.014-.205*lift*s,-.08);
+ shape(s*(.37+.24*lift),.72+.26*lift,.115,.129,.174,.145,skin,6);
+ }
+ shape(0,y-.037,.185,.043,.068,.06,skin,4,.4);
+ shape(0,y-.093,.172,.089,.012,.016,'#693431');
+ if(id===4){shape(0,y+.185,0,.405,.15,.39,'#ffb51d',8,.62);shape(0,y+.118,.035,.45,.04,.46,'#ffb51d',8)}
+ else for(let i=-2;i<=2;i++)shape(i*.061,y+.207,-.01,.106,.122-.014*Math.abs(i),.28,hair,4,.14,-.055,-.052);
+ ox=oz=rot=0
+}
+function truck(x,z,col){
+ ox=x;oz=z;
+ shape(0,.54,0,3.55,.28,1.38,'#292532');
+ shape(1.15,1.17,0,1.12,1.22,1.43,col);
+ shape(1.18,1.42,0,1.09,.51,1.46,'#3f6073');
+ shape(-.6,1.09,0,2.26,.77,1.46,'#b27437');
+ shape(-.62,1.53,0,2.16,.38,1.4,'#786659',7,.51);
+ for(let i=-1;i<=1;i++)shape(-.58+i*.87,1.05,.746,.071,.79,.04,'#edb950');
+ for(let a of [-1.19,-.48,1.22])for(let s of [-1,1]){
+ for(let r of [.36,.16])face(Array.from({length:12},(_,i)=>world(a+r*cos(i*pi/6),.36+r*sin(i*pi/6),s*(r===.36?.76:.79))),r===.36?'#201e28':'#b5a995')}
+ ox=oz=0
+}
+function set(t){
+ const office=site===1;
+ for(let i=0;i<42;i++){
+ let x=3.96*sin(i*72.78),z=3.95*cos(i*15.34);
+ if(!office)shape(x,.015,z,.09+.05*sin(i),.032,.072,i%2?'#8d6753':'#ab8160',5,.53)
+}
+if(office){
+ for(let x=-4;x<=4;x++)for(let z=-2;z<=5;z++)shape(x,.004,z,.012,.005,1,'#4c3335');
+ for(let x of [-2.6,0,2.6])for(let k=0;k<6;k++)shape(x+.52+.095*k,1.25,-1.2,.087,.52+.04*cos(k),.32,k%2?'#c69650':'#49717c');
+
+ for(let k=-3;k<=3;k++){
+ shape(k*2,2,-4,1.97,4,.15,'#653a32');shape(k*2,2.27,-3.87,1.64,2,.1,k%2?'#c9794c':'#344557');
+ for(let j=0;j<4;j++)shape(k*2,1.34+j*.58,-3.75,1.76,.062,.22,'#402638')
+ }
+ for(let s of [-1,1])for(let k=-1;k<5;k++)shape(s*5,2,k*2,.22,4,2,'#754335');
+ for(let x of [-2.6,0,2.6]){shape(x,.46,-1.1,2.38,.92,.68,'#723633');shape(x,.96,-1.1,2.56,.1,.88,'#c88754');shape(x,1.18,-1.1,.75,.4,.09,'#282230')}
+ }else{
+ for(let i=-6;i<=6;i++)shape(i*4,2,-16+cos(i)*1.5,10,5+sin(i*5)*3,7,i%2?'#554356':'#794956',6,.08);
+ for(let s of [-1,1]){
+ for(let j=0;j<5;j++)shape(s*(4.6+sin(j)*1.6),.66,-3-j,4,1.6+cos(j)*.55,3.6,j%2?'#987460':'#765d56',7,.16);
+ for(let j=-3;j<6;j++){shape(s*4.4,.52,j*1.5,.11,1.04,.11,'#875338');shape(s*4.4,.8,j*1.5,.05,.05,1.51,'#f6c575')}
+ }
+ if(!site){
+ shape(0,1.36,-7,6,2.72,2.5,'#875347');shape(0,2.91,-7,6.6,.55,3,'#423447',4,.74);
+ shape(0,1.2,-5.7,3.8,2.4,.04,'#302332');
+ for(let x of [-2.47,2.47])shape(x,1.76,-5.66,.82,.74,.03,'#ffd78d');
+ for(let x of [-2.5,2.5]){for(let l=0;l<3;l++)shape(x,1.36+l*.11,-1.599,.61,.034,.025,'#74282f');shape(x,.84,-1.65,.07,1.7,.1,'#47313a');shape(x,1.46,-1.65,1,.56,.07,t>=1&&x<0?'#e12e35':'#eed2a0')}
+ }else{
+ for(let j=-4;j<6;j++)shape(0,.01,j*1.7,.11,.02,.86,'#ffda86');
+ if(t<0)truck(-.55,-2.55,'#44727a');
+ else{let x=t<1?-3:t<2?-3+3*(1-(2-t)**2):t<4?0:min(5,(t-4)*6);
+ truck(x,.18,t>=4?'#9c3041':'#448088');
+ if(t>=2&&t<3)shape(1.65,1.99,.94,.76,.16,.12,'#ff3536');
+ if(t>=3&&t<4)shape(0,1.3,1.2,.77,1.06,.06,'#ffe5af')}
+ }
+ }
+ if(t>=0){
+ if(site!==2){
+ let f=clamp((t-1.68)*1.35),u=f*f*(3-2*f);
+ human(site?3:6,-.96,0,.55,.96*sin(pi*f));human(site?4:2,.96,0,-.55,-.96*sin(pi*f));
+ shape(-.55+1.1*u,1.02+.18*sin(pi*u),.45,.45,.32,.05,'#ffdc91');
+ if(site&&t>=1)shape(-.55+1.1*u,1+.18*sin(pi*u),.49,.12,.12,.02,'#bf2825')
+ }else{human(t>=3?5:2,-2.18,1,.34,.9*sin(t*3));human(4,2.18,1,-.34)}
+ }else for(let j=0;j<2;j++){
+ const s=j?1:-1,id=site*2+j;
+ human(id,s*1.24,0,Math.atan2(X-s*1.24,Z),who===id?.7+.2*sin(T*4):0);
+ let x=s*2.25;
+ shape(x,.34,1.27,.77,.68,.62,office?'#6e3b30':'#996243');
+ for(let h of [.12,.53])shape(x,h,1.6,.79,.059,.034,'#4c3030');
+ shape(x,.74,1.27,.54,.13,.4,'#ffcf64');
+ shape(x,.83,1.28,.43,.05,.37,'#fff1cb');
+ shape(x,.86,1.28,.084,.01,.38,'#b1352f')
+ }
+}
+const nav=$('nav'),actions=$('#actions'),bar=$('#tools span');
+function button(root,title,fn){let b=document.createElement('button');b.textContent=title;b.onclick=fn;root.append(b);return b}
+function say(a,b,options=[]){
+ $('article').innerHTML='<strong>'+a+'</strong>'+b;actions.replaceChildren();for(let [k,fn] of options)button(actions,k,fn);
+ bar.textContent='卷證 '+found.size+'/8　詢問 '+asked.size+'/12';
+ $('#quiz').disabled=found.size!==8||asked.size!==12;
+ labels.forEach((b,j)=>{let i=site*2+j%2;b.textContent=(j<2?(asked.has(i*2+1)?'✓ ':asked.has(i*2)&&found.has(i)?'追問 ':'')+cast[i][0]:(found.has(i)?'✓ ':'◇ ')+files[i][0])});
+ [...nav.children].forEach((b,j)=>{b.className=j===site?'on':'';b.textContent=(j+1)+'　'+sites[j]+([0,1].every(k=>asked.has(j*4+k*2+1))?' ✓':'')})
+}
+function talk(i,q=-1){
+ who=i;let [name,job,a,b,key,d,e]=cast[i];
+ if(q>=0)asked.add(i*2+q);
+ if(q===1&&i>=4)found.add(i===4?7:6);
+ const ready=asked.has(i*2)&&found.has(key);
+ say(job+'　／　'+name,q<0?'選擇詢問內容，或在現場尋找相關文件。':q?e:b,[[a,()=>talk(i,0)],[ready?d:!asked.has(i*2)?'先問經過':'尋找'+files[key][0],()=>talk(i,1)],['結束詢問',guide]]);
+ actions.children[1].disabled=!ready
+}
+function read(i){who=-1;found.add(i);say('卷證　／　'+files[i][0],files[i][1],i<6?[[ '詢問'+cast[i][0],()=>{move(i>>1);talk(i)}],['回到現場',guide]]:[['卷證手冊',book]])}
+function book(){who=-1;say('調查手冊','每處尋找兩份現場文件，再向兩人追問。便道的兩次追問會取得另案摘要。',files.map(([a],i)=>found.has(i)?[a,()=>read(i)]:['未取得 · '+sites[min(2,i>>1)],()=>move(min(2,i>>1))]))}
+function guide(){who=-1;say(sites[site]+'　／　自由調查','拖曳轉向，WASD 或畫面箭頭移動。點人詢問、點卷宗搜證。沿中央直走換場，或點上方地點。',[[ '下一處 → '+sites[(site+1)%3],()=>move((site+1)%3)],['找下一條線索',hint]])}
+function hint(){for(let i=0;i<6;i++)if(!asked.has(i*2+1)){move(i>>1);if(!asked.has(i*2)||found.has(i))talk(i);else say('尋找 '+files[i][0],'查看'+(i%2?'右':'左')+'側木箱上的文件，再向'+cast[i][0]+'追問。');return}quiz(0)}
+function quiz(n,feedback=''){
+ who=-1;round=n;
+ if(n===8){say('勘驗完成','從三堆土石的具領、標售、點交，到兩件返還訴訟，你已核對完整時間線。',[['重看現場',guide],['返回選單',leave]]);return}
+ say('比對卷證　'+(n+1)+' / 8',feedback+files[n][2],[3,5,1,6,0,4,7,2].map(i=>[files[i][0],()=>i===n?quiz(n+1):quiz(n,'再核對一下。'+files[i][1]+'<br>')]))
+}
+function home(){X=yaw=0;Z=6;keys={};drag=null}
+function move(i){site=i;$('#gate').hidden=false;$('#gate').textContent='↑ 前往'+sites[(site+1)%3];$('#gate').onclick=()=>move((site+1)%3);home();film=-1;$('#cap').textContent='';$('#labels').hidden=$('#pad').hidden=false;$('#film').textContent='▶ 事件重現';guide()}
+function play(){if(film>=0){move(site);return}home();$("#gate").hidden=true;who=-1;stage=-1;film=performance.now();$('#labels').hidden=$('#pad').hidden=true;$('#film').textContent='停止重現';say('事件重現　／　'+sites[site],'人物及交接動作為示意。可切換地點觀看其他段落。',[['重播本段',()=>{film=-1;play()}],['回到調查',()=>move(site)]])}
+function leave(){if(parent!==window&&parent.showRoleSelect)parent.showRoleSelect();else location.href='./index.html'}
+sites.forEach((v,i)=>button(nav,v,()=>move(i)));
+for(let i=0;i<4;i++)labels.push(button($('#labels'),'',()=>i<2?talk(site*2+i):read(site*2+i-2)));
+labels.slice(2).forEach(b=>b.className='doc');
+$('#exit').onclick=leave;$('#reset').onclick=()=>move(site);$('#film').onclick=play;$('#book').onclick=()=>{move(site);book()};$('#quiz').onclick=()=>{move(site);quiz(0)};
+for(let b of $('#pad').children){let k=b.dataset.k;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[k]=1};b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>keys[k]=0}
+const key=e=>({ArrowLeft:'a',ArrowRight:'d',ArrowUp:'w',ArrowDown:'s'}[e.key]||e.key.toLowerCase());
+window.onkeydown=e=>{if(['a','w','s','d'].includes(key(e))){e.preventDefault();keys[key(e)]=1}if(e.key==='Escape')move(site)};
+window.onkeyup=e=>keys[key(e)]=0;window.onblur=()=>keys={};
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,yaw,e.clientY]};
+c.onpointermove=e=>{if(drag&&film<0)yaw=clamp(drag[1]+(drag[0]-e.clientX)*.004,-.95,.95)};
+c.onpointercancel=()=>drag=null;
+c.onpointerup=e=>{if(drag&&film<0&&Math.hypot(e.clientX-drag[0],e.clientY-drag[2])<6){
+ const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ let j=targets.findIndex(([a,b,w,h])=>Math.abs(x-a)<w&&Math.abs(y-b)<h);
+ if(j>=0)labels[j].click()
+ }drag=null};
+let prev=0;
+function draw(ms){
+ if(ms-prev<30){requestAnimationFrame(draw);return}const dt=min(.05,(ms-prev)/1000);prev=ms;T=ms/1000;
+ W=c.clientWidth;H=c.clientHeight;let ratio=min(1.5,devicePixelRatio||1);
+ if(c.width!==Math.round(W*ratio)||c.height!==Math.round(H*ratio)){c.width=Math.round(W*ratio);c.height=Math.round(H*ratio)}
+ g.setTransform(ratio,0,0,ratio,0,0);F=min(W*.85,H*1.29);
+ let t=-1;
+ if(film>=0){
+ t=(ms-film)/4000;let k=Math.floor(t);
+ if(k>=films[site].length){move(site);t=-1;say('重現完畢','可回到現場調查，或繼續觀看。',[['再看一次',play],['下一段',()=>{move((site+1)%3);play()}]])}
+ else{
+ Z=6.15-.42*t/films[site].length;X=.45*sin(t*1.7);yaw=-X/Z;
+ if(stage!==k){stage=k;$('#cap').innerHTML='<strong>'+films[site][k][0]+'</strong>'+films[site][k][1]}
+ }
+ }else{
+ let a=((keys.d||0)-(keys.a||0))*dt*2.65,b=((keys.w||0)-(keys.s||0))*dt*2.65;
+ X=clamp(X+a*cos(yaw)+b*sin(yaw),-3.6,3.6);Z=clamp(Z+a*sin(yaw)-b*cos(yaw),2.65,7.6);
+ if(Z<=2.66&&Math.abs(X)<.8&&b>0)move((site+1)%3);
+ }
+ let sky=g.createLinearGradient(0,0,0,H);
+ let colors=site===1?['#271625','#c08254','#694133','#281828']:['#642c52','#ffb36e','#967460','#302034'];
+ [0,.385,.39,1].forEach((v,i)=>sky.addColorStop(v,colors[i]));g.fillStyle=sky;g.fillRect(0,0,W,H);
+ if(site!==1){g.fillStyle='#ffe1a0';g.beginPath();g.arc(W*.72-yaw*F,H*.19,H*.093,0,2*pi);g.fill()}
+ faces=[];set(t);faces.sort((a,b)=>b[0]-a[0]);
+ for(let [,p,col] of faces){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=col;g.fill();g.strokeStyle='#20142555';g.lineWidth=.65;g.stroke()}
+ if(t<0){
+ targets=[];labels.forEach((b,j)=>{
+ let doc=j>=2,x=(j%2?1:-1)*(doc?2.25:1.24),z=doc?1.27:0;
+ let [u,v,d]=project([x,doc?.34:2.25,z]),[,mid]=project([x,doc?.68:1,z]);
+ targets.push([u,mid,F*(doc?.46:.45)/d,F*(doc?.39:1)/d]);
+ b.hidden=d<.25||u<0||u>W;b.style.left=clamp(u,b.offsetWidth/2+3,W-b.offsetWidth/2-3)+'px';b.style.top=clamp(v,19,H-22)+'px'
+ })}
+ requestAnimationFrame(draw)
+}
+move(0);requestAnimationFrame(draw)
+</script></html>
