@@ -605,7 +605,7 @@ export class GameView {
       return;
     }
     if (m.role === 'inspect') {
-      this.r.innerHTML = '<iframe src="./investigate.html?v=52" title="大安溪現場勘驗" style="display:block;width:100%;height:100dvh;border:0"></iframe>';
+      this.r.innerHTML = '<iframe src="./investigate.html?v=53" title="大安溪現場勘驗" style="display:block;width:100%;height:100dvh;border:0"></iframe>';
       this.r.querySelector("iframe").onload = e => e.target.contentWindow.focus();
       return;
     }
@@ -641,7 +641,7 @@ export class GameView {
           <button class="route river" data-action="beginInspection">
             <span class="tag">MODE 04</span>
             <span class="info"><span class="side">大安溪河床　／　現場調查</span>
-            <strong>勘驗模式</strong><span class="detail">3D 人物與現場，走訪調查、比對卷證。</span></span>
+            <strong>勘驗模式</strong><span class="detail">漫畫現場，點選線索、質疑證詞。</span></span>
             <span class="enter">進入現場 →</span>
           </button>
         </div>
@@ -868,3 +868,4 @@ export function showAside(line) {
   document.getElementById('app-frame').append(el);
   setTimeout(()=>el.remove(),2400);
 }
+
