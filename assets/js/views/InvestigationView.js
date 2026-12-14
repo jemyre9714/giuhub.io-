@@ -1,4 +1,4 @@
-import {makeAvatar} from './FieldAvatar.js?v=47';
+import {makeAvatar} from './FieldAvatar.js?v=48';
 // All geometry is built locally. Coordinates use metres, +Y is up.
 export function createView(T,game){
  const {state:s}=game, host=document.querySelector('#world');
@@ -185,9 +185,9 @@ export function createView(T,game){
      const actor=preview?player:people.find(p=>p.id===focus.id);
      const a=actor.root.rotation.y+(preview?orbit:.095);
      const {x,z}=actor.root.position;
-     const d=Math.max(1.04,.63/camera.aspect);
+     const d=Math.max(1.34,.68/camera.aspect);
      camera.position.set(x+Math.sin(a)*d,1.69,z+Math.cos(a)*d);
-     look.set(x,preview?1.54:1.48,z);
+     look.set(x,preview?1.51:1.41,z);
    }else if(focus){
      const a=Math.atan2(s.x-focus.x,s.z-focus.z),h=focus.person?1.52:1.2;
      camera.position.set(focus.x+Math.sin(a)*2.64,h+.48,focus.z+Math.cos(a)*2.64);
@@ -280,7 +280,9 @@ function softwareRenderer(T,canvas){
        if(a.z<0||bb.z<0||c.z<0||Math.max(a.x,bb.x,c.x)<0||Math.min(a.x,bb.x,c.x)>w||Math.max(a.y,bb.y,c.y)<0||Math.min(a.y,bb.y,c.y)>h)continue;
        point.fromBufferAttribute(attr,ia);
        u.fromBufferAttribute(attr,ib).sub(point);v.fromBufferAttribute(attr,ic).sub(point);
-       const diffuse=normal.crossVectors(u,v).applyNormalMatrix(nmat).dot(sun);
+       if(o.material.userData.toon)normal.fromBufferAttribute(geo.attributes.normal,ia).add(u.fromBufferAttribute(geo.attributes.normal,ib)).add(v.fromBufferAttribute(geo.attributes.normal,ic));
+       else normal.crossVectors(u,v);
+       const diffuse=normal.applyNormalMatrix(nmat).dot(sun);
        const light=o.material.userData.toon?(diffuse<-.45?.72:diffuse<.14?.93:1.09):.76+.42*diffuse;
        const fog=Math.min(.88,(1/a.z)*.018);
        triangle(a,bb,c,r*light*(1-fog)+sr*fog,g*light*(1-fog)+sg*fog,b*light*(1-fog)+sb*fog);

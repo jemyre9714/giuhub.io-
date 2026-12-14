@@ -50,7 +50,7 @@ export function makeAvatar(T,id,gpu){
  shape(body,skin,[[1.36,.095,.085],[1.49,.066,.065],[1.6,.077,.07]]);
  ell(head,skin,0,-.079,.18,.012,.016,.013);
  ell(head,0xcd826f,0,-.089,.189,.008,.003,.002);
- const mouth=ell(head,0x822e46,0,-.129,.178,.032,.004,.006);
+ const mouth=ell(head,0x822e46,0,-.129,.176,.032,.004,.004);
  line(head,0xab505b,.0024,[-.034,-.125,.174],[0,-.131,.179],[.034,-.125,.174]);
  const brows=[];
  for(const k of [-1,1]){
@@ -59,9 +59,10 @@ export function makeAvatar(T,id,gpu){
      ell(head,gold,k*.201,-.091,.017,.012,.012,.012);
      shape(head,accent,[[-.166,.001,.001,.023,k*.205],[-.139,.013,.012,.023,k*.205],[-.101,.001,.001,.02,k*.201]],6);
    }
-   const socket=node(head,k*.079,-.036,.165);
+   const socket=node(head,k*.079,-.036,.163);
    socket.rotation.y=k*.406;socket.rotation.z=k*(id===5?.14:.055);
-   const eye=node(socket),pupil=node(eye);
+   const eye=node(socket,0,0,.004),pupil=node(eye);
+   eye.scale.z=.52;
    eyes.push({eye,pupil});
    eye.scale.y=girl?1:.77;
    ell(eye,0xfff7f4,0,0,.002,.057,.032,.012);
@@ -74,7 +75,7 @@ export function makeAvatar(T,id,gpu){
    line(eye,ink,.0056,[-k*.054,.004,.004],[-k*.021,.029,.018],[k*.021,.032,.017],[k*.055,.019,.006],[k*.067,.027,.002]);
    line(eye,0x723f49,.002,[-k*.041,-.019,.008],[0,-.031,.012],[k*.048,-.013,.006]);
    if(girl)line(eye,ink,.003,[k*.04,.023,.01],[k*.056,.036,0]);
-   const brow=node(socket,0,.052,.009);brows.push(brow);
+   const brow=node(socket,0,.052,.008);brows.push(brow);
    line(brow,hair,girl?.005:.008,[-k*.048,0,0],[k*.009,.014,.003],[k*.052,.005,-.007]);
    if(id===1||id===2){
      ell(socket,id===1?ink:0xb38c5b,0,0,.034,.072,.047,.006);
@@ -92,11 +93,13 @@ export function makeAvatar(T,id,gpu){
  }
  const sweep=[-.042,.028,.038,.068,-.036,.059,-.049][id];
  for(let j=-4;j<=4;j++){
-   const x=j*.043,t=Math.abs(j)/4,z=.218-.09*t*t;
+   const x=j*.043,t=Math.abs(j)/4,z=.209-.09*t*t;
    const tip=(id===1||id===2?.122:.041)+.043*Math.abs(Math.sin(j*1.78+id))-(Math.abs(j)===4?.118:0);
    const shift=sweep*(1-.5*t);
-   shape(head,hair,[[tip,.001,.001,z,x-shift*.27],[tip+.048,.031,.019,z+.002,x+shift*.11],[.166,.047,.037,z-.027,x+shift*.58],[.222,.044,.032,z*.6,x*.79+shift],[.266,.03,.028,.042,x*.33+shift],[.276,.004,.004,0,shift]],9);
-   shape(head,shine,[[Math.max(tip+.02,.117),.001,.001,z+.022,x+shift*.21],[.173,.009,.004,z+.01,x+shift*.64],[.217,.003,.001,z*.6+.039,x*.79+shift]],5);
+   const flip=id===0?.049:id===3?-.041:0;
+   const fringe=tip+(id===0?.058*(j+4)/8:id===5?.046*(1-t):0);
+   shape(head,hair,[[fringe,.001,.001,z,x-shift*.27+flip],[Math.min(.16,fringe+.041),.031,.019,z+.002,x+shift*.11+flip*.6],[.166,.047,.037,z-.027,x+shift*.58],[.222,.044,.032,z*.6,x*.79+shift],[.266,.03,.028,.042,x*.33+shift],[.276,.004,.004,0,shift]],9);
+   shape(head,shine,[[Math.max(fringe+.01,.117),.001,.001,z+.022,x+shift*.21],[.173,.009,.004,z+.01,x+shift*.64],[.217,.003,.001,z*.6+.039,x*.79+shift]],5);
  }
  for(const k of [-1,1]){
    const side=node(head,k*.17,.09,.085);tails.push(side);
@@ -161,7 +164,7 @@ export function makeAvatar(T,id,gpu){
      pupil.position.x=.004*Math.sin(time*1.56);
      brows[i].rotation.z=(i?1:-1)*(stern?.28:happy?-.16:.03);
    });
-   mouth.scale.y=talking?.006+.013*Math.abs(Math.sin(time*10)*Math.cos(time*4)):.003;
+   mouth.scale.y=talking?.004+.009*Math.abs(Math.sin(time*10)*Math.cos(time*4)):.003;
    mouth.scale.x=happy?.041:.027;
    tails.forEach((o,i)=>{o.rotation.z=.042*Math.sin(time*2+i)+(active?.159*Math.sin(walk*.5+i):0);o.rotation.x=active?.12*Math.cos(walk):.025*Math.sin(time*2)});
    for(const {leg,knee,arm,elbow,side} of limbs){
