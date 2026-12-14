@@ -1,5 +1,5 @@
 import {createInvestigation,sites,files,cast,cases,stories,exchanges,details,puzzles,summaries} from '../models/InvestigationModel.js?v=45';
-import {createView} from '../views/InvestigationView.js?v=48';
+import {createView} from '../views/InvestigationView.js?v=49';
 const $=q=>document.querySelector(q);
 const game=createInvestigation(),s=game.state;
 let preview=false,view,keys=new Set(),mx=0,my=0,drag=null,stick=null,near,last=0;
@@ -133,6 +133,6 @@ async function start(){
    try{T=await import(url);break}catch{}
  }
  if(!T)throw Error('無法下載 3D 引擎，請確認網路連線。');
- view=createView(T,game);chapter();frame(0);
+ view=await createView(T,game);chapter();frame(0);
 }
 start().catch(e=>{console.error(e);panel('現場調查','場景未能啟動',e.message,[['重新載入',()=>location.reload()],['返回選單',exit]])});

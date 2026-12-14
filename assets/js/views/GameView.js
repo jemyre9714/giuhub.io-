@@ -605,7 +605,7 @@ export class GameView {
       return;
     }
     if (m.role === 'inspect') {
-      this.r.innerHTML = '<iframe src="./investigate.html?v=48" title="大安溪現場勘驗" style="display:block;width:100%;height:100dvh;border:0"></iframe>';
+      this.r.innerHTML = '<iframe src="./investigate.html?v=49" title="大安溪現場勘驗" style="display:block;width:100%;height:100dvh;border:0"></iframe>';
       this.r.querySelector("iframe").onload = e => e.target.contentWindow.focus();
       return;
     }

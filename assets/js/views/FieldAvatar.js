@@ -1,5 +1,6 @@
+import {sculptFace} from './FieldMaterials.js?v=49';
 // Sculpted cross sections: height, width radius, depth radius, forward, lateral.
-export function makeAvatar(T,id,gpu){
+export function makeAvatar(T,id,gpu,art){
  const girl=id===3||id===5||id===6,hero=id===6;
  const [coat,hair,shine,accent,iris]=[
  [0x233557,0x261f33,0x504560,0x993850,0x587bab],
@@ -12,7 +13,7 @@ export function makeAvatar(T,id,gpu){
  ][id];
  const skin=id===4?0xe2a078:id===1?0xeeb081:0xffdcc5,ink=0x181326,gold=0xffc56a,ivory=0xfff5e1;
  const node=(p,x=0,y=0,z=0)=>{const g=new T.Group();if(p)p.add(g);g.position.set(x,y,z);return g};
- const root=node(),body=node(root),head=node(body,0,1.695,0),limbs=[],eyes=[],tails=[];
+ const root=node(),body=node(root),head=node(body,0,1.695,0),limbs=[],tails=[];
  const mats=new Map(),ball=new T.SphereGeometry(1,gpu?20:10,gpu?13:7);
  function part(p,geo,c){
    if(!mats.has(c)){
@@ -45,65 +46,15 @@ export function makeAvatar(T,id,gpu){
    const curve=new T.CatmullRomCurve3(points.map(a=>new T.Vector3(...a)));
    return part(p,new T.TubeGeometry(curve,gpu?12:6,r,gpu?7:4,false),c);
  }
- // Rounded cranium, recessed temples and tapered jaw
- shape(head,skin,[[-.209,.005,.006,.087],[-.195,.051,.064,.077],[-.158,girl?.103:.128,.109,.058],[-.103,.159,.146,.035],[-.048,.181,.173,.011],[.037,.19,.19,-.003],[.12,.179,.171,-.006],[.184,.127,.122],[.211,.002,.002]],gpu?36:22);
+ const paint=sculptFace(T,head,id,art,gpu);
  shape(body,skin,[[1.36,.095,.085],[1.49,.066,.065],[1.6,.077,.07]]);
- ell(head,skin,0,-.079,.18,.012,.016,.013);
- ell(head,0xcd826f,0,-.089,.189,.008,.003,.002);
- const mouth=ell(head,0x822e46,0,-.129,.176,.032,.004,.004);
- line(head,0xab505b,.0024,[-.034,-.125,.174],[0,-.131,.179],[.034,-.125,.174]);
- const brows=[];
- for(const k of [-1,1]){
-   ell(head,skin,k*.177,-.049,0,.031,.052,.026);
-   if(girl){
-     ell(head,gold,k*.201,-.091,.017,.012,.012,.012);
-     shape(head,accent,[[-.166,.001,.001,.023,k*.205],[-.139,.013,.012,.023,k*.205],[-.101,.001,.001,.02,k*.201]],6);
-   }
-   const socket=node(head,k*.079,-.036,.163);
-   socket.rotation.y=k*.406;socket.rotation.z=k*(id===5?.14:.055);
-   const eye=node(socket,0,0,.004),pupil=node(eye);
-   eye.scale.z=.52;
-   eyes.push({eye,pupil});
-   eye.scale.y=girl?1:.77;
-   ell(eye,0xfff7f4,0,0,.002,.057,.032,.012);
-   ell(pupil,ink,0,.002,.014,.028,.033,.004);
-   ell(pupil,iris,0,.001,.017,.024,.029,.003);
-   ell(pupil,ink,0,.007,.02,.013,.021,.002);
-   ell(pupil,hero?0x66f5db:0xf2b57e,0,-.018,.021,.015,.006,.0015);
-   ell(pupil,0xffffff,-.012,.015,.023,.009,.009,.002);
-   ell(pupil,ivory,.014,-.008,.024,.004,.004,.001);
-   line(eye,ink,.0056,[-k*.054,.004,.004],[-k*.021,.029,.018],[k*.021,.032,.017],[k*.055,.019,.006],[k*.067,.027,.002]);
-   line(eye,0x723f49,.002,[-k*.041,-.019,.008],[0,-.031,.012],[k*.048,-.013,.006]);
-   if(girl)line(eye,ink,.003,[k*.04,.023,.01],[k*.056,.036,0]);
-   const brow=node(socket,0,.052,.008);brows.push(brow);
-   line(brow,hair,girl?.005:.008,[-k*.048,0,0],[k*.009,.014,.003],[k*.052,.005,-.007]);
-   if(id===1||id===2){
-     ell(socket,id===1?ink:0xb38c5b,0,0,.034,.072,.047,.006);
-     ell(socket,id===1?0x38334a:0x8394a6,0,.003,.039,.064,.038,.004);
-     line(socket,ivory,.002,[-.031,.009,.044],[-.007,.028,.044]);
-   }
- }
- if(id===1||id===2)line(head,gold,.004,[-.03,-.024,.211],[0,-.018,.217],[.03,-.024,.211]);
- if(id===2||id===4)for(const k of [-1,1])ell(head,hair,k*.027,-.111,.182,.038,.011,.007,-k*.24);
- // Overlapping locks, dark underlayer and narrow coloured highlight ridges
- ell(head,hair,0,.068,-.048,.214,.206,.206);
- for(let j=-5;j<=5;j++){
-   const a=j*.286,cs=Math.cos(a),sn=Math.sin(a),bottom=girl?(id===3?-.251:-.155):-.122;
-   shape(head,j%2?hair:ink,[[bottom+.028*Math.cos(j*5),.003,.004,-.161*cs-.038,.189*sn],[-.016,.059,.054,-.174*cs-.036,.181*sn],[.135,.067,.063,-.15*cs-.033,.165*sn],[.238,.05,.049,-.081*cs-.01,.093*sn],[.273,.012,.012,-.026,0]],8);
- }
- const sweep=[-.042,.028,.038,.068,-.036,.059,-.049][id];
- for(let j=-4;j<=4;j++){
-   const x=j*.043,t=Math.abs(j)/4,z=.209-.09*t*t;
-   const tip=(id===1||id===2?.122:.041)+.043*Math.abs(Math.sin(j*1.78+id))-(Math.abs(j)===4?.118:0);
-   const shift=sweep*(1-.5*t);
-   const flip=id===0?.049:id===3?-.041:0;
-   const fringe=tip+(id===0?.058*(j+4)/8:id===5?.046*(1-t):0);
-   shape(head,hair,[[fringe,.001,.001,z,x-shift*.27+flip],[Math.min(.16,fringe+.041),.031,.019,z+.002,x+shift*.11+flip*.6],[.166,.047,.037,z-.027,x+shift*.58],[.222,.044,.032,z*.6,x*.79+shift],[.266,.03,.028,.042,x*.33+shift],[.276,.004,.004,0,shift]],9);
-   shape(head,shine,[[Math.max(fringe+.01,.117),.001,.001,z+.022,x+shift*.21],[.173,.009,.004,z+.01,x+shift*.64],[.217,.003,.001,z*.6+.039,x*.79+shift]],5);
- }
- for(const k of [-1,1]){
-   const side=node(head,k*.17,.09,.085);tails.push(side);
-   shape(side,hair,[[girl?-.38:-.18,.001,.001,.043,k*.038],[-.154,.022,.026,.023,k*.014],[0,.042,.052,.016,k*.017],[.107,.025,.037,-.03,-k*.039]],9);
+ shape(head,skin,[[-.192,.024,.022,.089],[-.145,.088,.078,.07],[-.075,.142,.13,.028],[.058,.158,.148,.01],[.147,.121,.116],[.19,.02,.02]]);
+ ell(head,hair,0,.069,-.054,.178,.189,.174);
+ for(let j=-6;j<=6;j++){
+   const a=j*.232,x=Math.sin(a),z=-Math.cos(a);
+   const bottom=(id===3?-.237:-.12)+.024*Math.sin(j*8);
+   shape(head,j%2?hair:ink,[[bottom,.003,.004,.157*z-.039,.149*x],[-.013,.046,.054,.159*z-.036,.151*x],[.124,.055,.059,.144*z-.033,.147*x],[.217,.041,.039,.082*z-.023,.09*x],[.252,.008,.009,-.043,0]],9);
+   line(head,shine,.002,[.163*x,.024,.203*z-.04],[.156*x,.114,.197*z-.035],[.082*x,.217,.121*z-.03]);
  }
  if(hero||id===5){
    const tail=node(head,0,.151,-.239);tails.push(tail);
@@ -115,11 +66,7 @@ export function makeAvatar(T,id,gpu){
      line(tail,shine,.004,[x*.5,.015,-.135],[x,-.245,-.23],[x*1.12-.03,h+.135,-.199]);
    }
  }
- if(id===4){
-   ell(head,0xf2a417,0,.185,0,.251,.177,.252);
-   ell(head,0xffcb35,0,.112,.045,.282,.026,.311);
-   ell(head,ivory,0,.217,.217,.041,.042,.018);
- }
+ if(id===4)ell(head,0xe99c22,0,.164,-.05,.195,.129,.179);
  // Tailored jacket, contrasting piping and layered collar
  const width=girl?.209:.251;
  shape(body,coat,[[.795,.002,.003],[.8,width+.024,.155],[.948,width,.136],[1.06,width*.83,.122],[1.252,width,.151],[1.36,width+.019,.146],[1.417,.139,.103],[1.44,.077,.075]]);
@@ -157,15 +104,7 @@ export function makeAvatar(T,id,gpu){
    for(const k of [-1,1])line(body,0xe49d61,.005,[k*.166,1.228,-.261],[k*.126,1.151,-.284],[0,1.123,-.292]);
  }
  function animate(time,walk,active,talking,expression){
-   const phase=(time+id*.69)%3.74,blink=Math.min(1,Math.abs(phase-.134)*11);
-   const stern=expression==='stern',happy=expression==='happy';
-   eyes.forEach(({eye,pupil},i)=>{
-     eye.scale.y=(girl?1:.78)*(.055+.945*blink)*(stern?.8:1);
-     pupil.position.x=.004*Math.sin(time*1.56);
-     brows[i].rotation.z=(i?1:-1)*(stern?.28:happy?-.16:.03);
-   });
-   mouth.scale.y=talking?.004+.009*Math.abs(Math.sin(time*10)*Math.cos(time*4)):.003;
-   mouth.scale.x=happy?.041:.027;
+   paint(time,talking,expression);
    tails.forEach((o,i)=>{o.rotation.z=.042*Math.sin(time*2+i)+(active?.159*Math.sin(walk*.5+i):0);o.rotation.x=active?.12*Math.cos(walk):.025*Math.sin(time*2)});
    for(const {leg,knee,arm,elbow,side} of limbs){
      const stride=side*Math.sin(walk);
