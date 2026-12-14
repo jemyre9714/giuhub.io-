@@ -1,4 +1,4 @@
-import { criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=65';
+import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=66';
 import { modeCards } from './CriminalTrial.js?v=65';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
@@ -741,7 +741,8 @@ export class GameView {
           </div>
         `;
         h += this.renderDialoguePanel(s.speaker, `「${st.text}」`, m.role === 'melon' ? 'red' : 'green');
-        h += `<div class="mt-3 p-3 bg-blue-950/75 border border-sky-400 rounded-lg text-xs sm:text-sm text-sky-100 font-bold">💡 ${s.hint}</div>`;
+        h += `<div class="mt-3 p-3 bg-blue-950/75 border border-sky-400 rounded-lg text-xs sm:text-sm text-sky-100 font-bold">${m.caseNo==='criminal'?'案情｜':'💡 '}${s.hint}</div>`;
+        if(m.caseNo==='criminal') h+=teachingHint(m);
         h += `
           <div class="mt-4 grid grid-cols-2 gap-3">
             <button data-action="pressNow" class="py-3.5 px-4 bg-gradient-to-b from-blue-600 to-blue-800 hover:from-blue-500 hover:to-blue-700 text-white font-black text-base sm:text-xl italic rounded-xl border-2 border-cyan-300 shadow-[0_5px_0_#1e3a8a] active:translate-y-1 cursor-pointer">
