@@ -4,7 +4,7 @@ const cards = [
  ['被上訴人','第三河川局','比對契約與前案判決','selectRole','water'],
  ['返還所有物','漢臨訴西瓜寮','選擇代理人，進入返還案','openReturn'],
  ['現場調查','勘驗模式','走訪大安溪，訪談與蒐證','beginInspection'],
- ['刑事訴訟','程序選章','強制處分・證據・司律實戰','criminalMenu']
+ ['司法官・律師','刑事訴訟法','選擇子模式　›','criminalMenu']
 ];
 export function modeCards(){
  return `<section class="select60"><header><small>THE WEIGHT OF JUSTICE　／　MODE SELECT</small><h2>選擇模式</h2></header>

@@ -136,18 +136,20 @@ export function criminalMenu(){
  .sets64.lead button:nth-child(2){background-position:100% 22%;border-color:#60c4ce}
  .sets64.lead button:is(:hover,:focus-visible){filter:brightness(1.25)}
  .sets64.lead b{font-size:22px;text-shadow:1px 1px 4px black}
- </style><header><div><small>CRIMINAL PROCEDURE　／　DEFENSE</small><h2>刑事訴訟</h2></div><button class="arcade-secondary" data-action="showRoleSelect">‹ 返回模式</button></header>
- <h3>司律實戰　／　選擇子模式</h3>
+ </style><header><div><small>CRIMINAL PROCEDURE　／　DEFENSE</small><h2>刑事訴訟法</h2></div><button class="arcade-secondary" data-action="showRoleSelect">‹ 返回主選單</button></header>
+ <h3>選擇子模式</h3>
  <div class="sets64 lead">${item('force','強制處分','拘捕・搜索・聲押')}${item('evidence','證據法庭','數位證據・供述・詰問')}</div>
  <div class="sets64" style="margin-top:8px">${item('route','全流程演練','從偵查到執行　／　67 關')}${saved.i>0?item('resume','接續全流程','本機進度　'+Number(saved.score||0)+' 分'):''}</div>
- <h3>依程序選章　／　裁判與模擬變例</h3>
+ <div class="sets64" style="margin-top:8px">${item('cases','裁判研習','憲法法庭・實務見解')}${item('theory','學說攻防','學者觀點・爭點比較')}</div>
+ <style>.academy64 .pick64{margin-top:8px;background:#272637;border-left:4px solid #60c4ce;padding:12px}.pick64 summary{cursor:pointer;font-size:17px;font-weight:bold}.pick64 summary small{color:#ecc994;font-size:12px}.pick64[open] summary{margin-bottom:12px}</style>
+ <details class="pick64"><summary>程序選章　<small>10 章・依訴訟進度練習</small></summary>
  <div class="sets64">${phases.map((n,i)=>item('unit'+i,n,'CH. '+String(i+1).padStart(2,'0'))).join('')}</div>
- <h3>基礎研習　／　法條與見解</h3><div class="sets64">${['general','proof','first','appeal','special','cases','theory'].map(k=>item(k,tracks[k][0],k==='cases'?'憲法法庭':k==='theory'?'爭點比較':'編章練習')).join('')}</div>
+ </details><details class="pick64"><summary>法條研習　<small>5 組・依刑訴法編章練習</small></summary><div class="sets64">${['general','proof','first','appeal','special'].map(k=>item(k,tracks[k][0],'編章練習')).join('')}</div></details>
  ${lawShelf()}<p style="font-size:12px;color:#c9bfbf">案情與對話經改寫，變例另標。各案分開判斷。法條卡為教學摘要，完整條文請查法典。全流程在本機換關時保存。</p></section>`;
 }
 export function schoolHeader(m){
  const s=m.cur;
- return `<div style="padding:8px;color:#ffdea1"><button class="arcade-secondary" data-action="criminalMenu">‹ 刑訴選章</button>　${s.title}　·　${m.score}/${m.scenes.filter(s=>s.type==='trial').length*10}
+ return `<div style="padding:8px;color:#ffdea1"><button class="arcade-secondary" data-action="criminalMenu">‹ 返回子模式</button>　${s.title}　·　${m.score}/${m.scenes.filter(s=>s.type==='trial').length*10}
  <div style="color:#d4c3ac;font-size:12px;margin-top:6px">${s.source?link(s.url,s.source):m.label}　／　教學改編</div></div>`;
 }
 export function recap(m){

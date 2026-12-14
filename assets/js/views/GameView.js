@@ -624,7 +624,7 @@ export class GameView {
       h+=schoolHeader(m);
       if(m.gameover||scene.type==='criminalJudgment'){
         h+=this.renderCourt(m,'審判長')+'</div>'+this.renderDialoguePanel('審判長',m.gameover?'本次演練機會用盡。請重試本爭點，這不影響史實判決。':'本組演練完成。展開庭後複習，對照當時的主張、法律依據及裁判理由。');
-        h+=`<div class="trial60">${m.gameover?'<button data-action="retryDefense">重試本爭點</button>':''}<button data-action="criminal" data-arg0="${m.track}">重新辯護</button><button data-action="criminalMenu">返回刑訴選章</button></div>`;
+        h+=`<div class="trial60">${m.gameover?'<button data-action="retryDefense">重試本爭點</button>':''}<button data-action="criminal" data-arg0="${m.track}">重新辯護</button><button data-action="criminalMenu">返回子模式</button></div>`;
         if(!m.gameover)h+=recap(m);
         if(m.bag)h+=this.renderCourtRecordModal(m);
         this.r.innerHTML=h;return;
