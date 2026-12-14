@@ -1,5 +1,6 @@
 export async function createCourtView(model) {
   const {
+    seats,
     mood,
     returns,
     guest,
@@ -115,28 +116,36 @@ rgb=col;}`);
     for (let y of [.16, .45, h - .5, h - .18]) B(x, y, z, .59, .17, .59, y < .2 || y > h - .3 ? dark : gold);
     B(x, h / 2, z + .225, .09, h - .95, .03, dark);
   }
-  B(0, -.32, 0, 14.4, .57, 11.4, dark);
-  B(0, -.21, 0, 14.48, .055, 11.48, gold);
-  for (let i = 0; i < 28; i++) B(i * .5 - 6.75, 0, 0, .493, .06, 11, ['773c36', '844138', '733635', '804038'][i % 4]);
-  B(0, .05, 1.4, 3.6, .04, 8.2, '922136');
-  for (let s of [-1, 1]) for (let x of [1.52, 1.68]) B(x * s, .077, 1.4, .04, .01, 8.2, gold);
-  B(0, 3, -5.55, 14, .6 * 10, .25, dark);
-  for (let i = -6; i <= 6; i++) {
+  B(0, -.32, 2.5, 18.4, .57, 16.4, dark);
+  B(0, -.21, 2.5, 18.48, .055, 16.48, gold);
+  for (let i = 0; i < 36; i++) B(i * .5 - 8.75, 0, 2.5, .493, .06, 16, ['773c36', '844138', '733635', '804038'][i % 4]);
+  B(0, .05, 4.35, 3.6, .04, 12.3, '922136');
+  for (let s of [-1, 1]) for (let x of [1.52, 1.68]) B(x * s, .077, 4.35, .04, .01, 12.3, gold);
+  B(0, 3, -5.55, 18, .6 * 10, .25, dark);
+  for (let i = -8; i <= 8; i++) {
     B(i, 3, -5.39, .96, 5.8, .1, '633035');
     B(i, 3, -5.32, .81, 5.55, .06, '51222b');
   }
-  for (let y of [.3, 2.1, 5.75, 6]) B(0, y, -5.3, 14.3, .18, .38, oak);
-  for (let x of [-6.7, -4.3, -2.2, 2.2, 4.3, 6.7]) post(x, -5.07, 6);
+  for (let y of [.3, 2.1, 5.75, 6]) B(0, y, -5.3, 18.3, .18, .38, oak);
+  for (let x of [-8.7,-6.7, -4.3, -2.2, 2.2, 4.3, 6.7,8.7]) post(x, -5.07, 6);
   for (let s of [-1, 1]) {
-    for (let x of [3.25, 5.5]) {
+    for (let x of [3.25, 5.5,7.68]) {
       B(s * x, 3.89, -5.2, 1.47, 3.04, .19, gold);
       B(s * x, 3.89, -5.08, 1.31, 2.9, .1, 'ffb361');
       for (let j of [-.35, 0, .35]) B(s * x + j, 3.89, -5, .06, 2.9, .08, dark);
       for (let y of [2.95, 4.6, 5]) B(s * x, y, -5, 1.35, .07, .08, dark);
     }
-    B(6.9 * s, .78, 0, .23, 1.5, 11, dark);
-    B(6.9 * s, 1.55, 0, .34, .1, 11, gold);
-    for (let z of [-4, -2, 0, 2, 4]) post(6.88 * s, z, 1.65);
+    // 側牆與窗櫺延伸至兩造席後方，保留側面特寫的背景。
+    B(9*s,2.98,-.55,.16,5.96,10,dark);
+    for(const z of [-4,-1.5,1,3.5]){
+      B(8.88*s,3.65,z,.12,3.35,1.96,oak);
+      B(8.8*s,3.65,z,.06,3.12,1.75,'cf8143');
+      for(const dz of [-.46,0,.46]) B(8.73*s,3.65,z+dz,.08,3.15,.065,dark);
+      for(const y of [2.75,4.55]) B(8.73*s,y,z,.08,.09,1.8,dark);
+    }
+    B(8.9 * s, .78, 2.5, .23, 1.5, 16, dark);
+    B(8.9 * s, 1.55, 2.5, .34, .1, 16, gold);
+    for (let z of [-4, -2, 0, 2, 4,6,8,10]) post(8.88 * s, z, 1.65);
     for (let i = 0; i < 7; i++) B(s * (1.12 + i * .136), 4, -5.01, .15, 3.7, .18, i % 2 ? red : '73162b');
   }
   B(0, 4.26, -5.13, 2.35, 3, .2, '281829');
@@ -160,22 +169,19 @@ rgb=col;}`);
     B(x, 4, -4.8, .39, .09, .08, gold);
   }
   B(0, 3.76, -4.8, .7, .09, .1, gold);
-  const cast = [];
-  function person(x, y, z, id) {
-    let anchor = point(x, y, z);
-    cast.push([anchor, id]);
-    if (id === 5 || id === 9) desk(x, .81, z + .48, 1.55);
-  }
+  const cast = [0,1,2,3,4,5,9,10];
+  if (returns) cast.push(6);
+  if (guest === 11 || guest === 12) cast.push(guest);
   function sprites(a, focus) {
-    for (let [[x, y, z], id] of cast) {
-      if (focus && focus[5] < 4 && presets.slice(2, 6).concat(presets.slice(8)).some(p => p[2] === goal[2] && p[4] === goal[4]) && Math.hypot(x - goal[2], z - goal[4]) > 2) continue;
-      const size = [1.55, 1.55, 1.66, 1.39, 1.39, 1.47, 1.45][id] ?? 1.34,
-        base = id >= 10 ? 1.07 : id === 9 ? 1.89 : id === 6 ? 1.06 : id < 2 ? 1.04 : id === 5 ? 1.89 : 1.91;
+    const focused = focus && focus[5]<4 ? cast.find(id=>seats[id][0]===goal[2] && seats[id][1]===goal[4]) : undefined;
+    for (const id of cast) {
+      if (focused !== undefined && focused !== id) continue;
+      const [x,z,base,size]=seats[id];
       for (let j of [0, 1, 2, 0, 2, 3]) {
         let u = +(j === 1 || j === 2),
           h = +(j >= 2),
           offset = (u - .5) * size;
-        v.push(x + offset * cos(a), base + h * size, z - offset * sin(a), -1 - (id % 3 + .006 + .988 * u) / 3, (Math.floor(id / 3) + .976 - h * .974) / 5, 1.04);
+        v.push(x + offset * cos(a), base + h * size, z - offset * sin(a), -1 - (id % 3 + .006 + .988 * (id<2 || id===6 ? 1-u : u)) / 3, (Math.floor(id / 3) + .976 - h * .974) / 5, 1.04);
       }
     }
   }
@@ -194,49 +200,46 @@ rgb=col;}`);
     B(x + .65, y + 1.39, z, .035, .32, .035, ink);
     B(x + .65, y + 1.56, z, .08, .09, .22, ink);
   }
-  B(0, .37, -3.68, 12, .73, 3.42, dark);
-  B(0, .75, -3.68, 12, .11, 3.42, oak);
-  for (let i = 0; i < 3; i++) B(0, .13 + i * .12, -1.2 - i * .31, 4.4, .22 + i * .24, .34, oak);
-  desk(0, .81, -2.56, 8.6);
-  for (let i of [-1, 0, 1]) {
-    let x = i * 2.8;
-    B(x, 2.04, -4.15, 1.36, i ? 2.17 : 2.7, .25, oak);
-    B(x, 2.04, -4, 1.16, i ? 1.97 : 2.5, .14, '841f35');
-    person(x, i ? .94 : 1.13, -3.52, i === 0 ? 2 : i < 0 ? 3 : 4);
+  // 法官席獨立高台，書記官、通譯與兩造均在平地。
+  B(0,.22,-3.68,10,.44,3.42,dark);
+  B(0,.46,-3.68,10,.08,3.42,oak);
+  B(0,.13,-1.83,1.85,.25,.3,oak);
+  desk(0,.5,-2.56,8.6);
+  for (const id of [2,3,4]) {
+    const [x,z]=seats[id];
+    B(x,1.73,z-.63,1.36,id===2?2.7:2.17,.25,oak);
+    B(x,1.73,z-.48,1.16,id===2?2.5:1.97,.14,'841f35');
   }
-  person(5.17, .81, -2.52, 5);
-  for (let s of [-1, 1]) {
-    ox = s * 3.46;
-    oz = .88;
-    r = -s * 1.18;
-    desk(0, .04, 0, 3.38);
-    person(0, .04, -.83, s < 0 ? 0 : 1);
-    for (let i = 0; i < 4; i++) B(-1, 1.31 + i * .105, 0, .65, .1, .59, i % 2 ? paper : 'ab3730', .08 * i);
-    ox = oz = r = 0;
-    for (let z of [3.86, 5]) {
-      B(s * 4, .49, z, 4.47, .21, .71, oak);
-      B(s * 4, .97, z + .28, 4.5, .75, .15, dark);
-      B(s * 4, 1.36, z + .28, 4.54, .09, .19, oak);
-      for (let x of [2, 6]) B(s * x, .25, z, .19, .5, .54, dark);
+  function station(id,angle,width) {
+    [ox,oz]=seats[id];
+    r=angle;
+    desk(0,.04,.83,width);
+    B(0,1.16,-.39,1.13,1.28,.14,dark);
+    B(0,1.2,-.3,1,.98,.08,'741f32');
+    if(id===9 || id===10){
+      B(-.47,1.52,.94,.74,.47,.08,ink);
+      B(-.47,1.36,.94,.06,.26,.06,dark);
+    } else if(id<2) {
+      for(let i=0;i<4;i++) B(-.91,1.32+i*.09,.83,.56,.085,.59,i%2?paper:'ab3730',.04*i);
     }
-    for (let i = 0; i <= 14; i++) B(s * (1.7 + .34 * i), .58, 3, .085, 1.11, .09, oak);
-    B(s * 4.08, 1.16, 3, 5, .14, .21, gold);
-    for (let x of [1.68, 6.48]) post(s * x, 3, 1.4);
+    ox=oz=r=0;
   }
-  if (returns) {
-    ox = 3.65;
-    oz = -1.68;
-    r = 1.18;
-    desk(0, .04, 0, 1.7);
-    person(0, .04, -.68, 6);
-    ox = oz = r = 0;
-  }
-  person(-5.17, .81, -2.52, 9);
-  person(-3.45, .04, -1.88, 10);
-  desk(-3.45, .04, -1.36, 1.58);
-  if (guest === 11 || guest === 12) {
-    desk(0, .04, -.22, 1.85);
-    person(0, .04, -.76, guest);
+  for(const id of [9,10]) station(id,0,2.58);
+  for(const id of [0,1]) station(id,id===0?-Math.PI/2:Math.PI/2,2.46);
+  if(returns) station(6,Math.PI/2,1.84);
+  if(guest===11 || guest===12) station(guest,0,1.65);
+  // 法警站在側邊欄杆內，不設辦公桌。
+  for (const s of [-1,1]) {
+    for(let i=0;i<19;i++) B(s*(1.95+.36*i),.58,5.95,.085,1.11,.09,oak);
+    B(s*5.22,1.16,5.95,6.88,.14,.21,gold);
+    B(s*5.22,.28,5.95,6.88,.14,.16,oak);
+    for(const x of [1.8,8.58]) post(s*x,5.95,1.4);
+    for(const z of [7.35,9.1]){
+      B(s*5,.49,z,5.95,.21,.71,oak);
+      B(s*5,.97,z+.28,6,.75,.15,dark);
+      B(s*5,1.36,z+.28,6.04,.09,.19,oak);
+      for(const x of [2.3,5,7.7]) B(s*x,.25,z,.19,.5,.54,dark);
+    }
   }
   const fixed = v.length;
   sprites(0);
