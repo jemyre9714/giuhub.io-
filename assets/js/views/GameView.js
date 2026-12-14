@@ -664,10 +664,12 @@ export class GameView {
       return;
     }
     if (m.bailiffAnim) {
+      const actor = m.caseNo < 0 ? (m.role === 'melon' ? 'hanlin' : 'melon') : m.role;
+      const party = {hanlin:'漢臨企業', melon:'西瓜寮', water:'第三河川局'}[actor];
       h += `
         <section class="escort-scene" aria-label="法警帶離法庭">
-          <div class="escort-frames escort-${m.role}" style="--escort-duration:${ESCORT_DURATION}ms" role="img"
-            aria-label="法警走近代理人，示意離席，兩人走向法庭出口"></div>
+          <div class="escort-frames escort-${actor}" style="--escort-image:url(assets/escort-${actor}.webp);--escort-duration:${ESCORT_DURATION}ms" role="img"
+            aria-label="法警走近${party}代理人，示意離席，兩人走向法庭出口"></div>
           <p role="status">${m.res?.reason}。法警：「請跟我離開法庭。」</p>
         </section>
       `;
