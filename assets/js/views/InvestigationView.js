@@ -1,3 +1,4 @@
+import {makeAvatar} from './FieldAvatar.js?v=47';
 // All geometry is built locally. Coordinates use metres, +Y is up.
 export function createView(T,game){
  const {state:s}=game, host=document.querySelector('#world');
@@ -27,65 +28,10 @@ export function createView(T,game){
  const ink=0x182033,brass=0xeeb761,white=0xf9ead0,steel=0x516576,wood=0x834936;
  let scene,player,marker,time=0,walk=0,people=[],blocks=[],focus=null,seed;
  function random(){seed=seed*16807%2147483647;return seed/2147483647}
+ let preview=false,orbit=0,emotion='',speech=0;
  function figure(id,x,z){
-   const root=group(scene,x,0,z),body=group(root),limbs=[];
-   const [coat,hair,tie]=[[0x263856,0x34232a,0x9b3042],[0x7a3131,0x241e24,brass],[0x226069,0x96938a,0x15304a],[0x883d57,0x4e2926,white],[0xd28125,0x2c2020,ink],[0x583556,0x20182b,0xeed4a7],[0x193249,0x251826,0x36c6ba]][id];
-   const skin=id===4?0xb97550:0xe6ac82;
-   const head=group(body,0,1.69,0);
-   oval(head,0,0,0,.213,.263,.204,skin);
-   oval(head,0,.12,-.045,.239,.215,.235,hair);
-   box(head,0,.035,-.132,.395,.23,.16,hair);
-   for(let i=-3;i<=3;i++){
-     const lock=oval(head,i*.052,.183-Math.abs(i)*.023,.137,.067,.125,.072,hair);
-     lock.rotation.z=.68;
-   }
-   for(const side of [-1,1]){
-     oval(head,side*.21,-.022,0,.036,.059,.042,skin);
-     oval(head,side*.085,-.012,.189,.041,.024,.013,white);
-     oval(head,side*.081,-.012,.201,.017,.023,.011,ink);
-     box(head,side*.086,.028,.199,.094,.015,.012,hair).rotation.z=side*.14;
-     if(id===2||id===1)box(head,side*.094,-.008,.213,.16,.07,.018,id===1?ink:0x668794);
-     if(id===5||id===6)oval(head,side*.221,-.087,.014,.016,.035,.016,brass);
-   }
-   oval(head,0,-.061,.197,.023,.032,.023,skin);
-   box(head,0,-.128,.179,.071,.011,.013,0x8c4b40);
-   if(id===2)oval(head,0,-.111,.179,.085,.025,.025,hair);
-   if(id===4){
-     oval(head,0,.19,0,.27,.19,.265,0xffb21f);
-     oval(head,0,.118,.048,.29,.035,.318,0xffc343);
-   }
-   if(id===5||id===6){
-     oval(head,0,.212,-.208,.103,.104,.11,tie);
-     oval(head,0,-.026,-.295,.125,.327,.115,hair).rotation.x=.29;
-   }
-   if(id===3)oval(head,0,.04,-.119,.26,.318,.192,hair);
-   mesh(body,tube,0,1.45,0,.17,.22,.17,skin);
-   mesh(body,tube,0,1.19,0,.556,.55,.346,coat);
-   oval(body,0,1.37,0,.32,.113,.188,coat);
-   box(body,0,1.302,.166,.188,.293,.028,white);
-   box(body,0,1.266,.19,.056,.26,.025,tie);
-   box(body,0,.93,0,.471,.07,.327,ink);
-   box(body,.19,1.283,.149,.081,.097,.021,brass);
-   if(id===6){
-     box(body,0,1.193,-.191,.355,.399,.153,0x844a32);
-     box(body,0,1.244,-.284,.37,.167,.058,0xb86a42);
-     box(body,0,1.191,-.317,.064,.081,.026,brass);
-     box(body,0,1.43,0,.47,.103,.364,tie);
-   }
-   for(const side of [-1,1]){
-     box(body,side*.134,1.295,.174,.092,.335,.033,id===4?white:coat).rotation.z=-side*.37;
-     const arm=group(body,side*.31,1.36,0),leg=group(body,side*.133,.921,0);
-     arm.rotation.z=side*.084;
-     mesh(arm,tube,0,-.245,0,.167,.534,.184,coat);
-     oval(arm,0,0,0,.097,.105,.101,coat);
-     box(arm,0,-.513,0,.139,.054,.145,white);
-     oval(arm,0,-.594,.014,.071,.099,.078,skin);
-     if(side===1&&id===6)box(arm,.054,-.61,0,.05,.271,.32,0xb27844);
-     mesh(leg,tube,0,-.389,0,.209,.823,.233,id===4?steel:ink);
-     box(leg,0,-.83,.039,.201,.164,.319,0x261f2a);
-     limbs.push({arm,leg,side});
-   }
-   const person={id,root,body,head,limbs};people.push(person);return person;
+   const p=makeAvatar(T,id,!!context);
+   scene.add(p.root);p.root.position.set(x,0,z);people.push(p);return p;
  }
  function solid(x,z,w,h,d,color){blocks.push([x,z,w,d]);return box(scene,x,h/2,z,w,h,d,color)}
  function label(text,x,y,z,width){
@@ -115,6 +61,7 @@ export function createView(T,game){
    }
  }
  function build(){
+   for(const p of people)p.root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});
    if(scene)scene.traverse(o=>{if(o.material?.map){o.material.map.dispose();o.material.dispose();o.geometry.dispose()}});
    scene=new T.Scene();people=[];blocks=[];seed=83;focus=null;
    const office=s.site===1,road=s.site===2;
@@ -228,15 +175,20 @@ export function createView(T,game){
      p.body.position.y=active?.045*Math.abs(Math.sin(walk)):.009*Math.sin(time*2+p.id);
      p.head.rotation.y=Math.sin(time*1.6+p.id)*.085;
      const talking=focus?.person&&p.id===focus.id;
-     p.head.rotation.x=talking?.082*Math.sin(time*5):0;
-     for(const {side,arm,leg} of p.limbs){
-       leg.rotation.x=active?side*.58*Math.sin(walk):0;
-       arm.rotation.x=talking&&side===1?-.91+.22*Math.sin(time*4):-leg.rotation.x*.69;
-     }
+     p.head.rotation.x=talking?.052*Math.sin(time*5):.015*Math.sin(time*1.4);
+     p.head.rotation.z=talking?.045*Math.sin(time*2):0;
+     p.animate(time,walk,active,talking&&time<speech,talking?emotion:'');
    }
    const ux=Math.sin(s.yaw),uz=-Math.cos(s.yaw);
    player.root.visible=!focus;
-   if(focus){
+   if(preview||focus?.person){
+     const actor=preview?player:people.find(p=>p.id===focus.id);
+     const a=actor.root.rotation.y+(preview?orbit:.095);
+     const {x,z}=actor.root.position;
+     const d=Math.max(1.04,.63/camera.aspect);
+     camera.position.set(x+Math.sin(a)*d,1.69,z+Math.cos(a)*d);
+     look.set(x,preview?1.54:1.48,z);
+   }else if(focus){
      const a=Math.atan2(s.x-focus.x,s.z-focus.z),h=focus.person?1.52:1.2;
      camera.position.set(focus.x+Math.sin(a)*2.64,h+.48,focus.z+Math.cos(a)*2.64);
      look.set(focus.x,h-.41,focus.z);
@@ -252,7 +204,7 @@ export function createView(T,game){
      look.set(s.x+ux*1.75,1.12,s.z+uz*1.75);
    }
    camera.lookAt(look);camera.updateMatrixWorld();
-   tag.hidden=true;marker.visible=!!target&&!focus;
+   tag.hidden=true;marker.visible=!!target&&!focus&&!preview;
    if(marker.visible){
      marker.position.set(target.x,2.42+.09*Math.sin(time*3),target.z);
      marker.rotation.y=time*2;
@@ -263,7 +215,10 @@ export function createView(T,game){
    }
    renderer.render(scene,camera);
  }
- return {build,draw,focus:t=>{focus=t},blocks:()=>blocks};
+ return {build,draw,focus:t=>{focus=t},blocks:()=>blocks,
+   portrait:on=>{preview=on;orbit=0},turn:delta=>{orbit+=delta},
+   speak:(mood,length)=>{emotion=mood;speech=time+Math.min(6,length*.105)}
+ };
 }
 // Perspective rasterizer for browsers without WebGL2. Uses the same scene graph.
 function softwareRenderer(T,canvas){
@@ -325,7 +280,8 @@ function softwareRenderer(T,canvas){
        if(a.z<0||bb.z<0||c.z<0||Math.max(a.x,bb.x,c.x)<0||Math.min(a.x,bb.x,c.x)>w||Math.max(a.y,bb.y,c.y)<0||Math.min(a.y,bb.y,c.y)>h)continue;
        point.fromBufferAttribute(attr,ia);
        u.fromBufferAttribute(attr,ib).sub(point);v.fromBufferAttribute(attr,ic).sub(point);
-       const light=.76+.42*normal.crossVectors(u,v).applyNormalMatrix(nmat).dot(sun);
+       const diffuse=normal.crossVectors(u,v).applyNormalMatrix(nmat).dot(sun);
+       const light=o.material.userData.toon?(diffuse<-.45?.72:diffuse<.14?.93:1.09):.76+.42*diffuse;
        const fog=Math.min(.88,(1/a.z)*.018);
        triangle(a,bb,c,r*light*(1-fog)+sr*fog,g*light*(1-fog)+sg*fog,b*light*(1-fog)+sb*fog);
      }
