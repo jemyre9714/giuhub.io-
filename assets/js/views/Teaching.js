@@ -147,6 +147,18 @@ export function criminalMenu(){
  </details><details class="pick64"><summary>法條研習　<small>5 組・依刑訴法編章練習</small></summary><div class="sets64">${['general','proof','first','appeal','special'].map(k=>item(k,tracks[k][0],'編章練習')).join('')}</div></details>
  ${lawShelf()}<p style="font-size:12px;color:#c9bfbf">案情與對話經改寫，變例另標。各案分開判斷。法條卡為教學摘要，完整條文請查法典。全流程在本機換關時保存。</p></section>`;
 }
+export function teachingHint(m,record=false){
+ const s=m.cur;
+ if(s.type!=='trial'||m.gameover||m.res?.ok)return '';
+ const focus=s.statements[s.target].pressQ;
+ const tabs=[...new Set(s.ans.map(id=>groups[m.deck[id].group]))].join('」或「');
+ const action=record?'對照你選的陳述，找出能直接反駁它的資料。':'逐句查看檢方陳述，對可疑的一句按「追問檢方」，再選「異議！出示卷證」。';
+ return `<aside aria-label="教學提示" style="margin:8px 0;padding:8px 12px;border-left:3px solid #ffcf58;background:#172239;color:#eff6ff;line-height:1.55;font-size:14px;text-align:left">
+ <strong style="color:#ffda79">教學提示 · ${s.record.label}</strong>
+ <div>${focus}</div>
+ <details><summary style="cursor:pointer;color:#96e6ff">下一步怎麼做？</summary>${action} 可從「${tabs}」找線索。</details></aside>`;
+}
+
 export function schoolHeader(m){
  const s=m.cur;
  return `<div style="padding:8px;color:#ffdea1"><button class="arcade-secondary" data-action="criminalMenu">‹ 返回子模式</button>　${s.title}　·　${m.score}/${m.scenes.filter(s=>s.type==='trial').length*10}
@@ -165,6 +177,7 @@ export function teachingRecord(m){
  <section style="width:min(96vw,780px);max-height:94dvh;overflow:auto;background:#121728;border:2px solid #e9b74a;border-radius:12px;padding:12px;text-align:left">
  <div style="font-weight:800;color:#ffcf58;font-size:15px;margin-bottom:8px">本節卷宗　／　${pack.label}</div>
  <header style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">${pack.tabs.map(id=>button('switchRecordTab',id,groups[id]+' '+pack.groups[id].length,id===m.recordTab)).join('')}<button style="margin-left:auto;color:#ffabb9" data-action="closeRecord">關閉 ×</button></header>
+ ${teachingHint(m,true)}
  <article style="margin:10px 0;line-height:1.55;font-size:14px"><small style="color:#c3cce0">${ev.category} ／ ${ev.origin}</small>
  <h3 style="font-size:18px;font-weight:900;color:#ffcf58">${ev.name}</h3>${ev.desc}<br>
  <a style="color:#81deef" target="_blank" rel="noopener" href="${ev.url}">查閱出處 ↗</a>　<a style="color:#81deef" target="_blank" rel="noopener" href="https://laws.gov.taipei/Law/LawSearch/LawChapter/FL001445">刑訴法全編章 ↗</a></article>
