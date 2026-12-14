@@ -3,26 +3,42 @@ export function createCourtModel(search, hash) {
   const mood = opts.get('mood') || '';
   const returns = opts.get('front') === '1';
   const guest = Number(opts.get('guest'));
-  const presets = [[.23, .46, 0, 2.65, 0, 19], [0, .11, 0, 2.75, -3.52, 8.6], [1.08, .085, -4.16, 1.88, .58, 2.55], [-1.08, .085, 4.16, 1.88, .58, 2.55], [0, .085, 0, 2.8, -3.52, 2.82], [.18, .1, 5.17, 2.64, -2.52, 2.7], [0, .17, 0, 2.38, -1.5, 12.15]];
-  presets.push(presets[4]); // 主持沿用審判長正面鏡位
-  if (returns) presets.push([-1.05, .1, 4.28, 1.86, -1.94, 2.55]);
-  if (opts.get('left') === '1') presets[1] = [0,.085,-2.8,2.60,-3.52,2.7];
+  // 面向法官席，右側為原告／上訴人，左側為被告／被上訴人。
+  // x、z、人物底部高度、人物寬高、特寫角度
+  const seats = {
+    0:[6,1.35,1.04,1.55,-1.16], 1:[-6,1.35,1.04,1.55,1.16],
+    2:[0,-3.52,1.54,1.66,0], 3:[-2.8,-3.52,1.54,1.39,0], 4:[2.8,-3.52,1.54,1.39,0],
+    5:[7.5,5.35,1.02,1.59,-.74], 6:[-6,3.66,1.04,1.45,1.16],
+    9:[-1.96,-.94,1.04,1.34,0], 10:[1.96,-.94,1.04,1.34,0],
+    11:[-2.72,5.22,1.04,1.34,.24], 12:[2.72,5.22,1.04,1.34,-.24]
+  };
+  const closeUp = id => {
+    const [x,z,base,size,angle]=seats[id];
+    return [angle,.085,x,base+size*.54,z,Math.max(2.55,size*1.72)];
+  };
+  const presets = [
+    [.12,.58,0,1.6,2.3,22], [0,.11,0,2.4,-3.52,9.25],
+    closeUp(0),closeUp(1),closeUp(2),closeUp(5),[0,.24,0,2.06,-.45,16.95],closeUp(2)
+  ];
+  if (returns) presets.push(closeUp(6));
   const guestView = presets.length;
-  presets.push([-.18, .1, -5.17, 2.6, -2.52, 2.7], [0, .1, -3.45, 1.8, -1.88, 2.6], [0, .1, 0, 1.8, -.76, 2.7], [0, .1, 0, 1.8, -.76, 2.7]);
+  presets.push(...[9,10,11,12].map(closeUp));
+  const leftJudge = opts.get('left') === '1';
   const initial = guest >= 9 && guest <= 12 ? guestView + guest - 9 : hash === "#cast" ? 2 : /^[0-7]$/.test(opts.get("view")) ? Number(opts.get("view")) : 6;
-  const goal = [...presets[initial]];
+  const goal = leftJudge ? closeUp(3) : [...presets[initial]];
   function select(index) {
     if (!presets[index]) return;
     goal.splice(0, goal.length, ...presets[index]);
   }
   function rotate(dx, dy) {
-    goal[0] = Math.max(-1.38, Math.min(1.38, goal[0] - dx * .006));
+    goal[0] = Math.max(-1.17, Math.min(1.17, goal[0] - dx * .006));
     goal[1] = Math.max(.08, Math.min(.82, goal[1] + dy * .005));
   }
   function zoom(k) {
     goal[5] = Math.min(26, Math.max(1.55, goal[5] * k));
   }
   return {
+    seats,
     opts,
     mood,
     returns,

@@ -1,5 +1,5 @@
-import { createCourtModel } from '../models/CourtModel.js?v=40';
-import { createCourtView } from '../views/CourtView.js';
+import { createCourtModel } from '../models/CourtModel.js?v=44';
+import { createCourtView } from '../views/CourtView.js?v=44';
 async function start() {
   const model = createCourtModel(location.search, location.hash);
   const {
@@ -51,7 +51,7 @@ async function start() {
   }
   window.addEventListener('resize', view.resize);
   view.resize();
-  select(initial);
+  view.highlight(initial);
   view.draw();
 }
 start().catch(error => {

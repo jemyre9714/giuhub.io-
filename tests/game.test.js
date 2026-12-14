@@ -127,7 +127,7 @@ test('娛樂證物逐句跟拍，退庭前顯示法警驚慌特寫',()=>{
           const camera=createCourtModel(html.match(/court3d\.html(.*?)"/)[1],'');
           if(actor===5){
             assert(camera.mood.includes('5'));
-            assert.equal(camera.goal[2],5.17);
+            assert.equal(camera.goal[2],camera.seats[5][0]);
           } else if(actor>=9) assert.equal(camera.guest,actor);
           else assert.equal(camera.goal[2],actor===3?-2.8:0);
         } else assert(html.includes(actor>=9?'gallery.webp':'reactions.webp'));
@@ -143,5 +143,21 @@ test('法警帶離動畫按案件和代理人選擇人物',()=>{
     const view=new GameView({});
     view.render(m);
     assert(view.r.innerHTML.includes('escort-'+actor+'.webp'));
+  }
+});
+
+test('民事庭兩造相向、合議庭居中，法庭人物與鏡位對齊',()=>{
+  for(const front of [0,1]){
+    const {seats,presets,guestView}=createCourtModel('?front='+front,'');
+    assert(seats[0][0]>0 && seats[1][0]<0 && seats[6][0]<0);
+    assert(seats[3][0]<seats[2][0] && seats[2][0]<seats[4][0]);
+    assert(seats[9][1]>seats[2][1] && seats[9][0]<0 && seats[10][0]>0);
+    assert(seats[5][1]>seats[0][1]);
+    const actors=[0,1,2,5,9,10,11,12,...(front?[6]:[])];
+    const cameras=[2,3,4,5,guestView,guestView+1,guestView+2,guestView+3,8];
+    actors.forEach((actor,i)=>{
+      const p=presets[cameras[i]];
+      assert.deepEqual([p[2],p[4]],seats[actor].slice(0,2));
+    });
   }
 });
