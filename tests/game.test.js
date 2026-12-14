@@ -64,17 +64,28 @@ for (const role of ['melon','water']) {
   }
 }
 
-test('勘驗三處現場、十二次詢問及八件卷證',()=>{
-  const field=createInvestigation();
-  assert(!field.complete());
-  for(let i=0;i<6;i++){
-    field.question(i,0);
-    assert(field.collect(i));
-    assert(!field.collect(i));
-    field.question(i,1);
+test('現場調查必須訪談、蒐證、比對正確才能結案',()=>{
+  const game=createInvestigation(),s=game.state;
+  game.move(1,0,[[1,8,1,1]]);
+  assert.equal(s.x,0);
+  for(const [stage,answer] of [0,2,1].entries()){
+    assert.equal(s.site,stage);
+    assert(!game.conclude(answer));
+    for(const id of [stage*2,stage*2+1]){
+      assert.equal(game.objective().id,id);
+      assert(!game.verify(id,id));
+      s.talk.add(id);
+      assert(!game.objective().person);
+      s.found.add(id);
+      assert(game.objective().person);
+      assert(!game.verify(id,id+1));
+      assert(game.verify(id,id));
+    }
+    assert(!game.conclude((answer+1)%3));
+    assert(game.conclude(answer));
   }
-  assert(field.complete());
-  assert.equal(field.pending(),undefined);
+  assert(s.finished);
+  assert.equal(s.found.size,8);
 });
 test('主持與審判長鏡位一致，拖曳不改寫預設值',()=>{
   for(const front of [0,1]){
