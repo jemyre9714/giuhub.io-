@@ -1,4 +1,4 @@
-import { trialView, modeCards } from './CriminalTrial.js?v=61';
+import { refs, modeCards } from './CriminalTrial.js?v=62';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
@@ -75,6 +75,7 @@ function inkPortrait(slot, cls = '', label = '') {
   return `<span class="ink-portrait ${cls}" style="--portrait:${slot}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}></span>`;
 }
 function renderAvatarTag(caseNo, key, cls = '', alt = '') {
+  if(caseNo==='criminal' && /^(melon|water)(_point)?$/.test(key))return `<span class="${cls}" role="img" aria-label="${alt}" style="display:block;width:100%;height:100%;aspect-ratio:1;background:url(assets/defense61.webp) ${key.startsWith('melon')?0:100}% ${key.endsWith('_point')?100:0}% / 200% 200%"></span>`;
   if (caseNo < 0) {
     if (key === 'melon' || key === 'melon_point') return `<span class="hanlinFace ${cls}" role="img" aria-label="漢臨代理人" style="background-position:${key==='melon'?'50%':'100%'} 100%"></span>`;
     if (key === 'water' || key === 'water_point') key = key.replace('water', 'melon');
@@ -107,7 +108,7 @@ export class GameView {
     return `
       <div class="cps2-bar">
         <div class="text-cyan-400">西瓜寮裁判所</div>
-        ${m.caseNo < 0 ? '<button class="arcade-secondary" data-action="openReturn">返還案</button>' : ['melon', 'water', 'ruling'].includes(m.role) ? '<button class="arcade-secondary" data-action="openCaseChronicle">歷審檔案</button>' : ''}
+        ${m.caseNo==='criminal'?'':m.caseNo < 0 ? '<button class="arcade-secondary" data-action="openReturn">返還案</button>' : ['melon', 'water', 'ruling'].includes(m.role) ? '<button class="arcade-secondary" data-action="openCaseChronicle">歷審檔案</button>' : ''}
         <div class="flex items-center gap-2">
           ${['melon', 'water', 'ruling'].includes(m.role) ? `<button data-action="openRecord" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded border border-blue-300 cursor-pointer">📁 法庭紀錄</button>` : ''}
           <button data-action="toggleMute" aria-pressed="${!sfx.muted}" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-600 cursor-pointer">${muteLabel}</button>
@@ -131,7 +132,7 @@ export class GameView {
         ${m.trustChange ? `<div class="trust-float" style="color:${m.trustChangeColor};">${m.trustChange}</div>` : ''}
         <div class="flex items-center justify-between gap-3">
           <div class="text-left leading-tight shrink-0">
-            <div class="text-xs sm:text-sm font-black text-emerald-400">${m.caseNo < 0 ? '漢臨企業' : '西瓜寮'} ${Math.round(melPct)}%</div>
+            <div class="text-xs sm:text-sm font-black text-emerald-400">${m.caseNo==='criminal'?'辯護人':m.caseNo < 0 ? '漢臨企業' : '西瓜寮'} ${Math.round(melPct)}%</div>
             ${m.role === 'melon' || m.role === 'water' ? `<div class="text-xs tracking-wider" title="合議庭耐性">${badges}</div>` : ''}
           </div>
           <div class="flex-1 relative h-7 flex items-center">
@@ -142,7 +143,7 @@ export class GameView {
             <div class="absolute left-1/2 -top-1 text-2xl transition-transform duration-500" style="transform:translateX(-50%) rotate(${rotate}deg);">⚖️</div>
           </div>
           <div class="text-right leading-tight shrink-0">
-            <div class="text-xs sm:text-sm font-black text-rose-400">${m.caseNo < 0 ? '西瓜寮' : '第三河川局'} ${Math.round(watPct)}%</div>
+            <div class="text-xs sm:text-sm font-black text-rose-400">${m.caseNo==='criminal'?'檢察官':m.caseNo < 0 ? '西瓜寮' : '第三河川局'} ${Math.round(watPct)}%</div>
             <div class="text-[10px] text-slate-400 font-bold">心證天秤</div>
           </div>
         </div>
@@ -207,7 +208,7 @@ export class GameView {
           ${three ? '<button class="arcade-secondary" data-action="toggleCamera">' + (settings.steadyCourt ? '啟用自動跟拍' : '固定中景') + '</button>' : ''}
           <button class="arcade-secondary" data-action="toggleDimension">切換至 ${three ? '2D' : '3D'} 法庭</button>
         </div>
-        ${three ? `<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=61&front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>` : ''}
+        ${three ? `<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=61&${m.caseNo==='criminal'?'criminal=1&':''}front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>` : ''}
         ${three && cue ? `<div role="status" class="court-cue ${cue.cool ? 'cool' : ''}">${cue.text}</div>` : ''}
         <div ${three ? 'style="display:none!important"' : ''} class="courtroom-stage ink-court court-mode-${m.rulingSide ?? m.role} ${m.isDanger ? 'danger' : ''}">
           ${this.renderEffects(m)}
@@ -280,7 +281,7 @@ export class GameView {
                     <span class="text-xs text-slate-400 font-bold">${selectedEv.origin}</span>
                   </div>
                   <h4 class="text-lg sm:text-xl font-black text-yellow-300 mb-1">${selectedEv.name}</h4>
-                  <p class="text-xs sm:text-sm text-slate-200 leading-relaxed font-medium">${selectedEv.desc}</p>
+                  <p class="text-xs sm:text-sm text-slate-200 leading-relaxed font-medium">${selectedEv.desc}</p>${m.caseNo==='criminal'?'<a href="https://lawplayer.com/valuable-judgment/646b8d98c3e2a9cc78b4d0d9" target="_blank" rel="noopener" style="color:#ffda91">判決全文 ↗</a>'+refs:''}
                 </div>
               </div>
 
@@ -309,7 +310,7 @@ export class GameView {
               ` : ''}
             ` : `
               <div class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-                ${STATUTES_DATA.map(st => `
+                ${(m.statutes||STATUTES_DATA).map(st => `
                   <div class="bg-slate-950 border border-slate-700 rounded-xl p-3.5 text-left">
                     <div class="text-xs font-black text-sky-400 mb-0.5">${st.code}</div>
                     <div class="text-sm font-black text-amber-300 mb-1">${st.title}</div>
@@ -349,7 +350,7 @@ export class GameView {
               ${isStep0 ? `
                 <button data-action="advancePress" class="px-5 py-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm rounded-lg cursor-pointer">聽取對造辯解 ▶</button>
               ` : `
-                <button data-action="advancePress" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm rounded-lg cursor-pointer">返回證言</button>
+                <button data-action="advancePress" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm rounded-lg cursor-pointer">返回陳述</button>
                 <button data-action="objectFromPress" class="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white font-black text-sm rounded-lg border border-yellow-300 cursor-pointer">⚡ 立即異議指證！</button>
               `}
             </div>
@@ -567,7 +568,7 @@ export class GameView {
     const tile = guest ? actor - 9 : actor;
     const camera = actor === 5 ? 'view=5&mood=2345' : actor === 3 ? 'view=1&left=1&mood=234' : guest ? 'guest='+actor : 'view=4&mood=234';
     const scene = settings.useCourt3D !== false
-      ? `<iframe title="${speaker}發言" src="./court3d.html?v=61&front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`
+      ? `<iframe title="${speaker}發言" src="./court3d.html?v=61&${m.caseNo==='criminal'?'criminal=1&':''}front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`
       : `<div class="speaking-anim" style="height:100%;aspect-ratio:1;margin:auto;background:url(assets/${guest?'staff60':actor===5?'staff57':'reactions56'}.webp) ${guest?tile%2*100:tile%3*50}% ${tile<(guest?2:3)?0:100}% / ${guest?200:300}% 200%;"></div>`;
     return `<section style="max-width:960px;margin:auto;padding:12px;background:#100e19;color:#ffd691">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div style="width:52px;height:52px;overflow:hidden">${this.renderEvidenceVisual(ev,'w-full h-full')}</div><b>${ev.name}</b><small style="margin-left:auto">${reason?'命令退庭':m.trustChange}</small></div>
@@ -615,9 +616,15 @@ export class GameView {
       this.r.innerHTML = docket(m.rulingSide);
       return;
     }
-    if (m.role === 'criminal') {
-      this.r.innerHTML = h + trialView(m.trial);
-      return;
+    if(m.caseNo==='criminal'){
+      const scene=m.cur;
+      h+=`<div class="p-2 text-amber-200"><button class="arcade-secondary" data-action="showRoleSelect">‹ 返回模式</button>　刑事辯護 ／ ${scene.title}　·　${m.score}/70</div><div style="color:#d4c3ac;padding:0 12px;font-size:12px">徐自強案・高院102年度上重更（九）字第5號｜程序及台詞改編，心證為遊戲指標</div>`;
+      if(m.gameover||scene.type==='criminalJudgment'){
+        h+=this.renderCourt(m,'審判長')+'</div>'+this.renderDialoguePanel('審判長',m.gameover?'本次演練機會用盡。請重試本爭點，這不影響史實判決。':'原判決撤銷。徐自強無罪。檢方提出的證據未能排除合理懷疑。高院於2015年9月1日改判無罪，2016年10月13日無罪確定。');
+        h+=`<div class="trial60">${m.gameover?'<button data-action="retryDefense">重試本爭點</button>':''}<button data-action="criminal">重新辯護</button>${refs}</div>`;
+        if(m.bag)h+=this.renderCourtRecordModal(m);
+        this.r.innerHTML=h;return;
+      }
     }
     if (m.role === 'select') {
       h += modeCards();
@@ -721,7 +728,7 @@ export class GameView {
           <div class="mt-3 flex items-center justify-between bg-slate-900/90 border border-slate-700 rounded-lg px-3 py-1.5">
             <button data-action="navStatement" data-arg0="-1" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs font-black text-cyan-300 rounded cursor-pointer">◀ 上一句</button>
             <div class="flex items-center gap-2">
-              <span class="text-xs font-black text-amber-300">～尋問～ 證言 ${m.statementIdx + 1} / ${s.statements.length}</span>
+              <span class="text-xs font-black text-amber-300">${m.caseNo==='criminal'?'檢方陳述':'～尋問～ 證言'} ${m.statementIdx + 1} / ${s.statements.length}</span>
               <div class="flex gap-1">
                 ${s.statements.map((_, idx) => `<button data-action="jumpStatement" data-arg0="${idx}" class="w-2.5 h-2.5 rounded-full cursor-pointer ${idx === m.statementIdx ? 'bg-amber-400' : 'bg-slate-600'}"></button>`).join('')}
               </div>
@@ -734,10 +741,10 @@ export class GameView {
         h += `
           <div class="mt-4 grid grid-cols-2 gap-3">
             <button data-action="pressNow" class="py-3.5 px-4 bg-gradient-to-b from-blue-600 to-blue-800 hover:from-blue-500 hover:to-blue-700 text-white font-black text-base sm:text-xl italic rounded-xl border-2 border-cyan-300 shadow-[0_5px_0_#1e3a8a] active:translate-y-1 cursor-pointer">
-              ✋ 威懾（待った！）
+              ${m.caseNo==='criminal'?'追問檢方':'✋ 威懾（待った！）'}
             </button>
             <button id="btnObj" class="py-3.5 px-4 bg-gradient-to-b from-rose-600 to-red-800 hover:from-rose-500 hover:to-red-700 text-yellow-300 font-black text-base sm:text-xl italic rounded-xl border-2 border-yellow-300 shadow-[0_5px_0_#7f1d1d] active:translate-y-1 cursor-pointer">
-              ⚡ 異議あり！（指證）
+              ${m.caseNo==='criminal'?'異議！出示卷證':'⚡ 異議あり！（指證）'}
             </button>
           </div>
         `;

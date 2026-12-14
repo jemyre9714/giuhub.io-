@@ -118,7 +118,7 @@ export class GameModel {
   switchRecordTab(tab) {
     this.recordTab = tab;
     this.selectedSlot = 0;
-    this.recordBag = recordIds(this.deck);
+    this.recordBag = this.caseNo==='criminal' ? Object.keys(this.deck) : recordIds(this.deck);
   }
   evidence(id) {
     if (!this.deck || ALL_EVIDENCE[id]?.joke) return ALL_EVIDENCE[id];
@@ -158,7 +158,7 @@ export class GameModel {
     this.closeBag();
     if (ev.joke) return this.presentNovelty(ev);
     this.trustChange = null;
-    if (s.ans && s.ans.includes(id)) {
+    if (s.ans && s.ans.includes(id) && (this.caseNo!=='criminal'||s.target===this.statementIdx)) {
       this.score += 10;
       this.res = {
         ok: true,
@@ -197,7 +197,7 @@ export class GameModel {
       this.res = {
         ok: false,
         retry: true,
-        fb: s.fbNg,
+        fb: this.caseNo==='criminal' && s.target!==this.statementIdx?'這一句沒有主張你所反駁的事項。先切換陳述，再核對卷證。':s.fbNg,
         type: 'weak'
       };
       if (this.role === 'melon') {
@@ -211,6 +211,7 @@ export class GameModel {
         this.trustChange = '舉證失誤 -10%';
         this.trustChangeColor = 'var(--red)';
       }
+      if(this.lives<=0 && this.caseNo==='criminal'){this.gameover=true;return this.res}
       if (this.lives <= 0) return this.dismiss('合議庭耐性已耗盡');
     }
     return this.res;

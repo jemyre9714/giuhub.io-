@@ -12,7 +12,7 @@ export function modeCards(){
  <span class="label60"><small>${side}</small><strong>${name}</strong><span>${task}</span></span></button>`).join('')}</div>
  <footer><button data-action="chooseHearing" data-arg0="melon">損害賠償案　／　歷審選案 →</button><button data-action="openGallery">庭內人物 →</button></footer></section>`;
 }
-const refs=`<details><summary>查閱法源與案件資料</summary>
+export const refs=`<details><summary>查閱法源與案件資料</summary>
  <a target="_blank" rel="noopener" href="https://cons.judicial.gov.tw/docdata.aspx?fid=100&id=310763">司法院釋字第 582 號</a>
  <a target="_blank" rel="noopener" href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=C0010001">刑事訴訟法 §§154、159-3、161、301</a>
  <a target="_blank" rel="noopener" href="https://jrf.org.tw/articles/21">高院更九審新聞稿（司改會轉載）</a>
@@ -27,39 +27,48 @@ const docs=[
  ['陳憶隆供述評價','更九審判決及新聞稿理由一','法院區分警詢、偵訊和向法院所作的供述。後者可作證據，但有重要瑕疵，缺乏補強。']
 ];
 const cases=[
- ['共同被告的身分',['兩人曾經同案受審。','只要安排被告對質，就不必給辯方詰問機會。','本庭要審查指述。'],1,4,'對質是否等於依人證程序接受詰問？','合併審判不能剝奪徐對不利證人的詰問權。'],
+ ['共同被告的身分',['兩人曾經同案受審。','只要安排被告對質，就不必給辯方詰問機會。','請法院審查指述。'],1,4,'對質是否等於依人證程序接受詰問？','合併審判不能剝奪徐對不利證人的詰問權。'],
  ['警詢能否採用',['黃春棋既已拒證，警詢指述便可直接採用。','他曾指述徐涉案。','指述形成的情況仍在卷內。'],0,2,'除了拒證，原陳述有何可信保障？','刑訴法第159條之3第4款仍要求特別可信情況與必要性。本案未通過可信性審查。'],
  ['上午的行蹤',['請看案發日上午的時間線。','爭點是徐是否同行至汐止山區。','10:47 至 10:49，沒有客觀影像能定位徐。'],2,0,'我要的是精確到秒的影像，不是事後回憶。','桃園的提款影像與該時段在汐止的推論衝突，但不能單憑這段影像推定全天行蹤。'],
  ['同行者',['郵局影像只有短短一段。','除了畫面，也沒有人證可核對提款經過。','提款不代表其他時段的行蹤。'],1,5,'有沒有委託領款人或同行者出庭說明？','更四審有兩名證人分別說明委託與同行。'],
  ['半途離開',['陳對徐何時下車的描述始終一致。','檢方援引陳的法院供述。','辯方可爭執可信程度。'],0,3,'是剛上車、開了一會兒，還是半途？','幾個時間點不能混為一談，重要情節不一致會削弱證明力。'],
  ['最後一通電話',['扣案手機曾接受勘驗。','畫面出現徐的呼叫器號碼。','畫面上的時間戳證明撥號就在案發時。'],2,1,'號碼旁邊真的有日期和時間嗎？','無法確定撥號時間，不能據此把聯絡直接連結到本案。'],
- ['最後辯論',['乙即陳憶隆，曾以證人身分作證。','他的法院供述有證據能力，就足以單獨認定徐有罪。','請辯方陳述最後意見。'],1,6,'能進入審判資料，和足以說服法院，是同一件事嗎？','法院仍須評價瑕疵及補強。檢方未排除合理懷疑，辯方請求無罪。']
+ ['最後辯論',['陳憶隆是同案被告，曾以證人身分作證。','他的法院供述有證據能力，就足以單獨認定徐有罪。','請辯方陳述最後意見。'],1,6,'能進入審判資料，和足以說服法院，是同一件事嗎？','法院仍須評價瑕疵及補強。檢方未排除合理懷疑，辯方請求無罪。']
 ];
-export function newTrial(){return {r:-1,i:0,hp:5,score:0,file:-1,mode:'',flat:false}}
-export function playTrial(t,k,v){
- if(k==='reset'){Object.assign(t,newTrial());return}
- if(k==='flat'){t.flat=!t.flat;return}
- if(k==='next'&&(t.r<0||t.mode==='win')){t.r++;t.i=0;t.mode='';t.file=-1;return}
- const q=cases[t.r];if(!q||!t.hp||t.mode==='win')return
- if(k==='nav')t.i=(t.i+v+3)%3
- if(k==='file')t.file=v
- if(k==='submit'){
- if(t.file<0||t.mode!=='file')return
- if(t.i===q[2]&&t.file===q[3]){t.score+=10;t.mode='win'}else{t.hp--;t.mode=t.i===q[2]?'wrong':'line'}
- return}
- t.mode=k==='nav'?'':k
-}
-function b(k,x,v=''){return `<button data-action="trialMove" data-arg0="${k}" data-arg1="${v}">${x}</button>`}
-export function trialView(t){
- const q=cases[t.r],win=t.mode==='win',d=docs[t.file];
- let body='';
- if(!q||!t.hp)body=`<div class="brief60"><div class="art60" style="--pos:100%"></div><article><h2>${t.r<0?'辯護人登庭':!t.hp?'辯護演練中止':'無罪確定'}</h2><p>${t.r<0?'1995 年擄人勒贖案。你為徐自強辯護，逐句追問檢方，再對有矛盾的一句提出異議、選卷出示。每次誤提扣一次機會。':!t.hp?'機會用盡。請重新核對陳述和卷證。':'2015 年高院更九審改判無罪，2016 年最高法院駁回上訴。遊戲分數不影響史實。'}</p>${t.r<0?b('next','進入法庭'):b('reset','重新演練')}</article></div>`;
- else body=`<nav>${b('flat',t.flat?'切換 3D':'切換 2D')}<b>第 ${t.r+1}／7 庭　${q[0]}　｜　機會 ${t.hp}　辯護分 ${t.score}</b></nav>
- ${t.flat?'<div class="duel61" style="background-position:center '+(win?'bottom':'top')+'"></div>':`<iframe title="刑事法庭" style="width:100%;height:clamp(220px,35vh,360px)" src="./court3d.html?v=61&criminal=1&view=${win?2:3}&mood=${win?'01':''}"></iframe>`}
- <div class="response60"><b>檢察官　／　模擬論告　${t.i+1}／3</b><p>「${q[1][t.i]}」</p>
- ${win?'<b>異議成立　＋10</b>'+q[5]+b('next',t.r===6?'查看裁判':'繼續辯護'):`<nav>${b('nav','◀ 上一句',-1)}${b('nav','下一句 ▶',1)}${b('press','追問')}${b('record','法庭紀錄')}${b('record','異議！')}</nav>
- ${t.mode==='press'?'<aside>辯護人　'+(t.i===q[2]?q[4]:'這一句本身未見矛盾，請繼續核對其他陳述。')+'</aside>':''}
- ${t.mode==='wrong'?'審判長：此卷證未直接反駁該句。'+q[4]:t.mode==='line'?'審判長：請重新選擇有矛盾的陳述。':''}
- ${['record','file'].includes(t.mode)?'<nav>'+docs.map((a,i)=>b('file',a[0],i)).join('')+'</nav>'+(t.mode==='file'?'<aside><b>'+d[0]+'</b>　'+d[2]+'<br>出處／'+d[1]+'</aside>'+b('submit','對這句出示卷證'):'請選卷查看摘要')+b('close','收起卷宗'):''}`}</div>`;
- return `<section class="trial60" tabindex="-1"><header>刑事辯護　／　徐自強案<button data-action="showRoleSelect">返回模式</button></header>${body}<small>高院 102 年度上重更（九）字第 5 號｜卷證為裁判摘要，人物、論告及攻防順序為教學改編。</small><p><a target="_blank" rel="noopener" href="https://lawplayer.com/valuable-judgment/646b8d98c3e2a9cc78b4d0d9">查閱判決全文 ↗</a></p>${refs}</section>`
+const laws=[
+ ['刑訴 §95','權利告知','告知犯罪嫌疑與罪名、緘默權、選任辯護人及請求調查有利證據等權利。'],
+ ['刑訴 §§154、161、301','證明責任','被告受無罪推定。檢察官負舉證責任，不能證明犯罪應諭知無罪。'],
+ ['刑訴 §287-2、釋字582','共同被告','法院就他被告案件調查共同被告，準用人證規定。'],
+ ['刑訴 §159-3 第4款','警詢傳聞例外','無正當理由拒絕陳述時，仍須證明先前警詢有可信之特別情況及必要性。'],
+ ['刑訴 §§288、289、290','審理順序','調查證據後進行辯論，辯論終結前應詢問被告有無最後陳述。']
+].map(([code,title,text])=>({code,title,text}));
+const replies=['檢方認為先前已讓雙方當面說明。','檢方是依拒絕作證這一點聲請採用。','請辯方具體指出是哪個時段、哪個地點。','檢方目前只提到提款機畫面。','我採用的是行車途中下車的版本。','我指的是手機重撥時顯示的那筆資料。','檢方認為法院可以使用這份供述。'];
+export function defenseCase(){
+ const deck=Object.fromEntries(docs.map(([name,origin,desc],i)=>['cr'+i,{id:'cr'+i,name,origin,desc,category:i===4?'法律依據':'判決卷證摘要',art:['file','transcript','book','folder','scales','transcript','submission'][i]}]));
+ deck.cr0.art='submission';
+ const story=(title,speaker,text,btn='繼續')=>({type:'story',title,speaker,text,btn});
+ const rounds=cases.map(([title,lines,target,id,ask,success],i)=>({
+ type:'trial',title:['程序爭點','證據能力','調查證據','調查證據','供述比對','勘驗結果','言詞辯論'][i]+'・'+title,speaker:'檢察官',target,ans:['cr'+id],success,
+ statements:lines.map((text,j)=>({text,pressQ:j===target?ask:['請先界定這句話要證明的事實。','這項資料能直接連結被告與犯罪嗎？','檢方還有哪一項推論？'][j],
+ pressA:j===target?replies[i]:['這是關於「'+title+'」的背景，還須對照其他資料。','這只是檢方論述的一部分，仍待法院評價。','請連同前面的陳述一併檢視。'][j],
+ contradictionHint:j===target?'核對方向／'+ask:'這句本身未必有誤，看看檢方如何從資料推論。'})),
+ hint:'逐句聽取檢方主張。追問後，對有爭議的那一句出示卷證或法律依據。',
+ fbOk:'審判長：辯護意見記明筆錄。'+success,fbNg:'這項資料無法直接反駁目前的陳述。請比對卷證內容與待證事實。'}));
+ const scenes=[
+ story('開庭・上訴審','審判長','臺灣高等法院 102 年度上重更（九）字第 5 號。徐自強被訴擄人勒贖等案，原判決認定有罪。今天由你擔任辯護人。歷次程序濃縮演出，台詞非逐字紀錄。','聽取上訴理由'),
+ story('上訴要旨','辯護人','被告否認參與。原審採用同案被告的指述，我方爭執這些資料能否採用，以及能否證明徐自強參與。'),
+ story('告知權利','審判長','被告得保持緘默、選任辯護人及請求調查有利證據。確認身分及被訴事實後，請檢察官說明舉證。'),
+ story('檢方舉證','檢察官','本案發生於民國84年9月1日。檢方主張被告共同參與，請調查黃春棋及陳憶隆的指述及扣案手機。','爭執證據能力'),
+ ...rounds.slice(0,2),
+ story('不在場證明','辯護人','我方聲請勘驗桃園郵局第五支局的提款錄影，並核對更四審證述。請區分特定時段的行蹤與是否參與全案。','調查時間線'),
+ ...rounds.slice(2,4),
+ story('調查供述','審判長','陳憶隆曾於更八審作證。請檢辯就他在法院的供述逐一表示意見，再核對手機勘驗結果。'),
+ ...rounds.slice(4,6),
+ story('調查證據完畢','審判長','雙方已就證據表示意見，被告仍否認參與。現在進行事實及法律辯論，請檢察官先陳述。','進入辯論'),
+ rounds[6],
+ story('辯護要旨','辯護人','同案指述有重要矛盾，手機也不能證明聯絡發生於案發時。被告沒有自證清白的義務。請撤銷原有罪判決，改判無罪。'),
+ story('最後陳述','審判長','辯論終結前，請被告本人最後陳述。'),
+ story('最後陳述・模擬','被告','我沒有參與這件事。請法院把當天的時間和卷裡的資料再核對一次。','聽取宣判'),
+ {type:'criminalJudgment',title:'宣判'}];
+ return {scenes,deck,statutes:laws,caseNo:'criminal',caseNames:{melon:'辯護人',water:'檢察官'},trustMelon:25,trustWater:75};
 }
