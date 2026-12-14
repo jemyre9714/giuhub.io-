@@ -1,5 +1,5 @@
 import {loadArt} from './FieldMaterials.js?v=49';
-import {makeAvatar} from './FieldAvatar.js?v=49';
+import {makeAvatar} from './FieldAvatar.js?v=50';
 // All geometry is built locally. Coordinates use metres, +Y is up.
 export async function createView(T,game){
  const art=await loadArt(T);
