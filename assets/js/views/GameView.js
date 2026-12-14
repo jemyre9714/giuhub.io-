@@ -1,5 +1,5 @@
-import { criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=64';
-import { modeCards } from './CriminalTrial.js?v=64';
+import { criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=65';
+import { modeCards } from './CriminalTrial.js?v=65';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';

@@ -1,4 +1,5 @@
-import { buildRoute, courses, phases, getProgress } from './Procedure.js?v=64';
+import { organizeRecords } from './ChapterRecords.js?v=65';
+import { buildRoute, courses, phases, getProgress } from './Procedure.js?v=65';
 // [編章節、條號、爭點、背景、待反駁主張、教學摘要]
 const syllabus = [
 ["第一編總則","2","有利事項","卷內有一份對被告有利的訪談紀錄。","檢方只須注意不利資料。","實施刑事程序的公務員，對被告有利與不利的情形都應注意。"],
@@ -71,8 +72,7 @@ export function teaching(data,key){
  add('lin','theory','林鈺雄・形式說','《刑事訴訟法》上冊，第9版，頁560–564（2019）・轉引下文註2','以程序上共同被告的身分為出發點，不能只因實體上可能共犯便認為必然是形式共同被告。',paper);
  add('hsu','theory','許澤天・形式與實質','〈共同被告陳述與嚴格證明〉頁172–187（2017）・轉引下文註2','兼採形式與實質共同被告概念，討論範圍不以形式上同案為限。',paper);
  const isRoute=buildRoute(data,add,single);
- data.tabs=Object.keys(groups).filter(g=>isRoute||g!=='evidence');
- if(isRoute)return data;
+ if(isRoute)return organizeRecords(data);
  const practice=[
  ['cr4','兩名共同被告曾面對面對質。','有過對質，辯方就不再享有詰問保障。','對質和詰問能相互替代嗎？',['l26']],
  ['p737','偵查庭正審查羈押聲請，未指出保密風險。','只要說偵查不公開，就能隱去全部聲押理由。','辯方如何有效爭執羈押依據？'],
@@ -105,7 +105,7 @@ export function teaching(data,key){
     hint:fact+'　從「'+groups[ev.group]+'」找出可反駁檢方的依據。',fbOk:'審判長：'+success,fbNg:'這項引用沒有直接回應本題。'+ask};
  });
  data.scenes=[{type:'story',speaker:'審判長',title:label,text:'每回合都是獨立的模擬情境。請逐句追問檢方，對錯誤主張提出異議，從卷宗引用'+groups[deck[tasks[0][0]].group]+'。法源用於法律論證，不能代替犯罪事實的證明。',btn:'開始攻防'},...trials,{type:'criminalJudgment',title:'研習完成'}];
- return data;
+ return organizeRecords(data);
 }
 
 
@@ -159,15 +159,17 @@ export function recap(m){
 
 export function teachingRecord(m){
  const ev=m.deck[m.recordBag[m.selectedSlot]];
+ const pack=m.cur.record;
  const button=(act,arg,name,on)=>`<button data-action="${act}" data-arg0="${arg}" aria-pressed="${on}" style="padding:8px;border-radius:5px;background:${on?'#ffcf58;color:#181326':'#27334a;color:#f6f3eb'};font-size:14px;font-weight:bold">${name}</button>`;
  return `<div role="dialog" aria-label="刑事卷宗" style="position:fixed;inset:0;z-index:9999;background:#070913e8;display:grid;place-items:center;color:#eee">
  <section style="width:min(96vw,780px);max-height:94dvh;overflow:auto;background:#121728;border:2px solid #e9b74a;border-radius:12px;padding:12px;text-align:left">
- <header style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">${Object.entries(groups).filter(([id])=>m.tabs.includes(id)).map(([id,name])=>button('switchRecordTab',id,name,id===m.recordTab)).join('')}<button style="margin-left:auto;color:#ffabb9" data-action="closeRecord">關閉 ×</button></header>${lawShelf()}
+ <div style="font-weight:800;color:#ffcf58;font-size:15px;margin-bottom:8px">本節卷宗　／　${pack.label}</div>
+ <header style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">${pack.tabs.map(id=>button('switchRecordTab',id,groups[id]+' '+pack.groups[id].length,id===m.recordTab)).join('')}<button style="margin-left:auto;color:#ffabb9" data-action="closeRecord">關閉 ×</button></header>
  <article style="margin:10px 0;line-height:1.55;font-size:14px"><small style="color:#c3cce0">${ev.category} ／ ${ev.origin}</small>
  <h3 style="font-size:18px;font-weight:900;color:#ffcf58">${ev.name}</h3>${ev.desc}<br>
  <a style="color:#81deef" target="_blank" rel="noopener" href="${ev.url}">查閱出處 ↗</a>　<a style="color:#81deef" target="_blank" rel="noopener" href="https://laws.gov.taipei/Law/LawSearch/LawChapter/FL001445">刑訴法全編章 ↗</a></article>
  ${m.recordReadOnly?'':`<div style="font-size:13px;color:#ffdab2;padding-bottom:8px">檢方「${m.cur.statements[m.statementIdx].text}」</div>`}
- <input aria-label="搜尋卷宗" data-record-search placeholder="搜尋條號或關鍵字，再點選結果" style="width:100%;padding:7px 10px;background:#080f20;border:1px solid #566581;color:white;margin-bottom:6px;border-radius:6px">
+ <input ${m.recordBag.length<6?'hidden':''} aria-label="搜尋卷宗" data-record-search placeholder="搜尋本節條號或關鍵字" style="width:100%;padding:7px 10px;background:#080f20;border:1px solid #566581;color:white;margin-bottom:6px;border-radius:6px">
  <style>.recordItems[data-count="0"]:before{content:"未找到資料，請換個關鍵字。";color:#ffd27c}.recordItems button[hidden]{display:none!important}</style>
  <div class="recordItems" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:5px;overflow:auto;max-height:30dvh">${m.recordBag.map((id,i)=>button('selectEvidenceSlot',i,m.deck[id].name,i===m.selectedSlot)).join('')}</div>
  ${m.recordReadOnly?'':`<button style="margin-top:10px;padding:10px;width:100%;font-weight:900;background:#b72749;color:white;border-radius:5px" data-action="presentSelectedEvidence">${ev.group==='evidence'?'出示':'引用'}「${ev.name}」</button>`}
