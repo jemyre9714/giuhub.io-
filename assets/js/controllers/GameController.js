@@ -1,10 +1,11 @@
+import { newTrial, playTrial } from '../views/CriminalTrial.js?v=60';
 import { markCleared } from '../services/Progress.js';
 import { fileArtwork } from '../views/Artwork.js?v=56';
 import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=40';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=59';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=60';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -328,7 +329,7 @@ document.addEventListener('keydown', e => {
   if (app.m.reaction || app.m.bailiffAnim) return;
   if (document.getElementById('gallery31').open || document.getElementById('case-chronicle').open || document.getElementById('evidence-cut-in').open) return;
   if (app.m.role === 'select' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
-    const cards = [...document.querySelectorAll('.routes .route')];
+    const cards = [...document.querySelectorAll('.modeCards button')];
     const index = cards.indexOf(document.activeElement);
     e.preventDefault();
     cards[index < 0 ? 0 : (index + (['ArrowLeft', 'ArrowUp'].includes(e.key) ? cards.length - 1 : 1)) % cards.length].focus();
@@ -369,6 +370,19 @@ document.addEventListener('keydown', e => {
 // The investigation iframe uses this single bridge to return to the menu.
 window.showRoleSelect = showRoleSelect;
 const actions = {
+  criminal() {
+    startMode('criminal', []);
+    app.m.trial = newTrial();
+    app.start();
+  },
+  trialMove(kind, value) {
+    if (app.m.role !== 'criminal') return;
+    playTrial(app.m.trial, kind, value);
+    app.start();
+    const stage=app.v.r.querySelector('.trial60');
+    stage?.focus({preventScroll:true});
+    if (stage && stage.getBoundingClientRect().top < -70) stage.scrollIntoView({block:'start'});
+  },
   beginInspection,
   showRoleSelect,
   openReturn,
