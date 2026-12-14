@@ -1,9 +1,10 @@
+import { teaching } from './Teaching.js?v=63';
 const cards = [
  ['上訴人','西瓜寮開發','提出書證，反駁求償爭點','selectRole','melon'],
  ['被上訴人','第三河川局','比對契約與前案判決','selectRole','water'],
  ['返還所有物','漢臨訴西瓜寮','選擇代理人，進入返還案','openReturn'],
  ['現場調查','勘驗模式','走訪大安溪，訪談與蒐證','beginInspection'],
- ['刑事訴訟','徐自強案','擔任辯護人，檢驗供述','criminal']
+ ['刑事訴訟','徐自強案','辯護人・裁判與全編章研習','criminal']
 ];
 export function modeCards(){
  return `<section class="select60"><header><small>THE WEIGHT OF JUSTICE　／　MODE SELECT</small><h2>選擇模式</h2></header>
@@ -43,7 +44,7 @@ const laws=[
  ['刑訴 §§288、289、290','審理順序','調查證據後進行辯論，辯論終結前應詢問被告有無最後陳述。']
 ].map(([code,title,text])=>({code,title,text}));
 const replies=['檢方認為先前已讓雙方當面說明。','檢方是依拒絕作證這一點聲請採用。','請辯方具體指出是哪個時段、哪個地點。','檢方目前只提到提款機畫面。','我採用的是行車途中下車的版本。','我指的是手機重撥時顯示的那筆資料。','檢方認為法院可以使用這份供述。'];
-export function defenseCase(){
+export function defenseCase(track){
  const deck=Object.fromEntries(docs.map(([name,origin,desc],i)=>['cr'+i,{id:'cr'+i,name,origin,desc,category:i===4?'法律依據':'判決卷證摘要',art:['file','transcript','book','folder','scales','transcript','submission'][i]}]));
  deck.cr0.art='submission';
  const story=(title,speaker,text,btn='繼續')=>({type:'story',title,speaker,text,btn});
@@ -70,5 +71,5 @@ export function defenseCase(){
  story('最後陳述','審判長','辯論終結前，請被告本人最後陳述。'),
  story('最後陳述・模擬','被告','我沒有參與這件事。請法院把當天的時間和卷裡的資料再核對一次。','聽取宣判'),
  {type:'criminalJudgment',title:'宣判'}];
- return {scenes,deck,statutes:laws,caseNo:'criminal',caseNames:{melon:'辯護人',water:'檢察官'},trustMelon:25,trustWater:75};
+ return teaching({scenes,deck,statutes:laws,caseNo:'criminal',caseNames:{melon:'辯護人',water:'檢察官'},trustMelon:25,trustWater:75},track);
 }

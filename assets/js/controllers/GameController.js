@@ -1,11 +1,11 @@
-import { defenseCase } from '../views/CriminalTrial.js?v=62';
+import { defenseCase } from '../views/CriminalTrial.js?v=63';
 import { markCleared } from '../services/Progress.js';
 import { fileArtwork } from '../views/Artwork.js?v=56';
 import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
-import { GameModel } from '../models/GameModel.js?v=62';
+import { GameModel } from '../models/GameModel.js?v=63';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=62';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=63';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -372,8 +372,8 @@ document.addEventListener('keydown', e => {
 window.showRoleSelect = showRoleSelect;
 const actions = {
   retryDefense(){const m=app.m;m.gameover=false;m.lives=5;m.res=null;m.statementIdx=0;m.closeBag();app.start();},
-  criminal() {
-    const data=defenseCase();
+  criminal(track) {
+    const data=defenseCase(track);
     startMode('melon',data.scenes);
     Object.assign(app.m,data);
     app.m.switchRecordTab('evidence');

@@ -1,4 +1,5 @@
-import { refs, modeCards } from './CriminalTrial.js?v=62';
+import { teachingRecord, schoolHeader } from './Teaching.js?v=63';
+import { refs, modeCards } from './CriminalTrial.js?v=63';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
@@ -251,6 +252,7 @@ export class GameView {
     return evidenceArtwork(ev.id, sizeClass) || `<svg class="${sizeClass}" viewBox="0 0 16 16" aria-hidden="true"><use href="#${ev.icon}"/></svg>`;
   }
   renderCourtRecordModal(m) {
+    if(m.caseNo==='criminal')return teachingRecord(m);
     const bagIds = m.recordBag;
     const selectedId = bagIds[m.selectedSlot] || bagIds[0];
     const selectedEv = m.evidence(selectedId);
@@ -618,10 +620,10 @@ export class GameView {
     }
     if(m.caseNo==='criminal'){
       const scene=m.cur;
-      h+=`<div class="p-2 text-amber-200"><button class="arcade-secondary" data-action="showRoleSelect">‹ 返回模式</button>　刑事辯護 ／ ${scene.title}　·　${m.score}/70</div><div style="color:#d4c3ac;padding:0 12px;font-size:12px">徐自強案・高院102年度上重更（九）字第5號｜程序及台詞改編，心證為遊戲指標</div>`;
+      h+=schoolHeader(m);
       if(m.gameover||scene.type==='criminalJudgment'){
-        h+=this.renderCourt(m,'審判長')+'</div>'+this.renderDialoguePanel('審判長',m.gameover?'本次演練機會用盡。請重試本爭點，這不影響史實判決。':'原判決撤銷。徐自強無罪。檢方提出的證據未能排除合理懷疑。高院於2015年9月1日改判無罪，2016年10月13日無罪確定。');
-        h+=`<div class="trial60">${m.gameover?'<button data-action="retryDefense">重試本爭點</button>':''}<button data-action="criminal">重新辯護</button>${refs}</div>`;
+        h+=this.renderCourt(m,'審判長')+'</div>'+this.renderDialoguePanel('審判長',m.gameover?'本次演練機會用盡。請重試本爭點，這不影響史實判決。':m.track!=='main'?'本課程的爭點已全部完成。請從切換課程選擇下一組，或重練本組。':'原判決撤銷。徐自強無罪。檢方提出的證據未能排除合理懷疑。高院於2015年9月1日改判無罪，2016年10月13日無罪確定。');
+        h+=`<div class="trial60">${m.gameover?'<button data-action="retryDefense">重試本爭點</button>':''}<button data-action="criminal" data-arg0="${m.track}">重新辯護</button>${m.track==='main'?refs:'' }</div>`;
         if(m.bag)h+=this.renderCourtRecordModal(m);
         this.r.innerHTML=h;return;
       }
