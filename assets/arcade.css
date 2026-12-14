@@ -557,3 +557,54 @@
  .coverLogo p{font-size:2.45cqw}
  .posterBand button{margin-top:7cqw;width:58%}
 }
+
+/* Illustrated mode selection and criminal defense */
+.select60,.trial60{background:#151218;color:#f9eee0;padding:clamp(12px,2.6vw,28px);container-type:inline-size}
+.select60 header,.trial60 header,.select60 footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.select60 header{flex-direction:row-reverse;margin-bottom:16px}
+.select60 h2,.trial60 h2{font-size:clamp(22px,4cqw,38px);font-weight:950;letter-spacing:.05em;transform:skewX(-9deg)}
+.select60 small,.trial60 small{color:#e2c79f;font-weight:700;letter-spacing:.08em;font-size:12px}
+.modeCards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2cqw}
+.modeCards button{background:#28202a;position:relative;text-align:left;overflow:hidden;transition:transform .18s}
+.art60{display:block;background:url("modes60.webp") var(--pos) 0/500% auto no-repeat}
+.modeCards .art60{aspect-ratio:1/2.27}
+.modeCards .no60{position:absolute;top:0;left:0;background:#181319;color:#fff;padding:4px 12px;font:bold italic 17px Georgia}
+.label60{display:flex;flex-direction:column;position:relative;margin-top:-55px;padding:44px 9px 14px;background:linear-gradient(transparent,#211921 47px);gap:4px}
+.label60 strong{font-size:clamp(16px,2.35cqw,24px);color:#fff6ec}
+.label60 span{color:#dbcfd1;line-height:1.5;font-size:13px}
+.modeCards button:is(:hover,:focus-visible){outline:2px solid #f4d29e;transform:translateY(-4px)}
+.select60 footer{margin-top:18px}
+.select60 footer button,.trial60 button{background:#352836;border:1px solid #785560;color:#fff1df;padding:9px 12px;min-height:44px;font-weight:700}
+.trial60 header{margin-bottom:16px}
+.trial60{line-height:1.65}
+.trial60:focus{outline:none}
+.brief60,.bench60{display:grid;grid-template-columns:25% 1fr;background:linear-gradient(105deg,#210f1f66,#211522ef 44%),url("ink-court.webp") center/cover;border-bottom:2px solid #d8b172}
+.brief60 .art60,.bench60 .art60{background-color:#211522;mask-image:linear-gradient(black 68%,transparent);height:100%;max-height:72cqw}
+.bench60 .art60{max-height:47cqw;background-position:100% 10%}
+.clerk60{background:url("staff60.webp") left top/200% auto no-repeat;align-self:center;aspect-ratio:1}
+.trial60 article{padding:clamp(10px,3cqw,28px);align-self:center}
+.trial60 p{margin:9px 0 14px}
+.trial60 nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.trial60 nav button{font-size:14px;padding:6px 9px}
+.trial60 aside{background:#eee2cf;color:#28232b;padding:12px}
+.response60{display:grid;gap:8px;margin:14px 0}
+.response60 button{text-align:left}
+.trial60 button[data-arg0=next],.trial60 button[data-arg0=reset]{background:#9c2146;text-align:center}
+.trial60 button:is(:hover,:focus-visible),.select60 footer button:hover{background:#efd3a4;color:#1b1215}
+.trial60 details{margin-top:14px;font-size:14px}
+.trial60 summary{cursor:pointer}
+.trial60 a{display:block;padding:6px;color:#e7bf8a;text-decoration:underline}
+@container(max-width:720px){
+ .modeCards{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+ .modeCards button{grid-column:span 2}
+ .modeCards button:nth-child(n+4){grid-column:span 3}
+ .modeCards .art60{aspect-ratio:1/2.05}
+ .modeCards button:nth-child(n+4) .art60{aspect-ratio:1/1.6;background-position:var(--pos) 20%}
+ .label60{padding:43px 5px 10px}
+ .label60 strong{font-size:clamp(14px,4cqw,20px)}
+ .label60 span{font-size:12px;min-height:3em}
+ .select60 header small{font-size:10px}
+ .brief60,.bench60{grid-template-columns:30% 1fr;font-size:15px}
+ .trial60 .art60{align-self:start;max-height:90cqw}
+ .trial60 h2{font-size:20px}
+}

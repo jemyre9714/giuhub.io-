@@ -1,3 +1,4 @@
+import { trialView, modeCards } from './CriminalTrial.js?v=60';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
@@ -206,7 +207,7 @@ export class GameView {
           ${three ? '<button class="arcade-secondary" data-action="toggleCamera">' + (settings.steadyCourt ? '啟用自動跟拍' : '固定中景') + '</button>' : ''}
           <button class="arcade-secondary" data-action="toggleDimension">切換至 ${three ? '2D' : '3D'} 法庭</button>
         </div>
-        ${three ? `<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=57&front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>` : ''}
+        ${three ? `<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=60&front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>` : ''}
         ${three && cue ? `<div role="status" class="court-cue ${cue.cool ? 'cool' : ''}">${cue.text}</div>` : ''}
         <div ${three ? 'style="display:none!important"' : ''} class="courtroom-stage ink-court court-mode-${m.rulingSide ?? m.role} ${m.isDanger ? 'danger' : ''}">
           ${this.renderEffects(m)}
@@ -566,8 +567,8 @@ export class GameView {
     const tile = guest ? actor - 9 : actor;
     const camera = actor === 5 ? 'view=5&mood=2345' : actor === 3 ? 'view=1&left=1&mood=234' : guest ? 'guest='+actor : 'view=4&mood=234';
     const scene = settings.useCourt3D !== false
-      ? `<iframe title="${speaker}發言" src="./court3d.html?v=57&front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`
-      : `<div class="speaking-anim" style="height:100%;aspect-ratio:1;margin:auto;background:url(assets/${guest || actor===5?'staff57':'reactions56'}.webp) ${tile%3*50}% ${tile<3?0:100}% / 300% 200%;"></div>`;
+      ? `<iframe title="${speaker}發言" src="./court3d.html?v=60&front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`
+      : `<div class="speaking-anim" style="height:100%;aspect-ratio:1;margin:auto;background:url(assets/${guest?'staff60':actor===5?'staff57':'reactions56'}.webp) ${guest?tile%2*100:tile%3*50}% ${tile<(guest?2:3)?0:100}% / ${guest?200:300}% 200%;"></div>`;
     return `<section style="max-width:960px;margin:auto;padding:12px;background:#100e19;color:#ffd691">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div style="width:52px;height:52px;overflow:hidden">${this.renderEvidenceVisual(ev,'w-full h-full')}</div><b>${ev.name}</b><small style="margin-left:auto">${reason?'命令退庭':m.trustChange}</small></div>
       <div style="position:relative;overflow:hidden;height:min(45dvh,460px);border:1px solid #ac7246;background:radial-gradient(#82332c,#130d18)">${scene}${m.effect==='gun'?'':this.renderEffects(m)}</div>
@@ -614,34 +615,12 @@ export class GameView {
       this.r.innerHTML = docket(m.rulingSide);
       return;
     }
+    if (m.role === 'criminal') {
+      this.r.innerHTML = h + trialView(m.trial);
+      return;
+    }
     if (m.role === 'select') {
-      h += `<section class="mode-stage">
-        <header class="mode-heading"><div><small>THE WEIGHT OF JUSTICE</small><h2>選擇模式</h2></div></header>
-        <div class="routes">
-          ${[['melon', '上訴人', '西瓜寮開發', '找出對造陳述的矛盾，提出書證扭轉心證。', '★★★★☆', 20], ['water', '被上訴人', '第三河川局', '從契約及前案判決切入，反駁求償主張。', '★★★★★', 40]].map(([id, side, name, desc, stars, trust], i) => `
-            <button type="button" class="route ${id}" data-action="selectRole" data-arg0="${id}">
-              <span class="tag">MODE 0${i + 1}</span>
-              <span class="portrait" aria-hidden="true"></span>
-              <span class="info">
-                <span class="side">${side}訴訟代理人</span>
-                <strong>${name}</strong>
-                <span class="detail">${desc}</span>
-                <span class="meta"><span class="stars" aria-label="難度 ${i + 4} 星">${stars}</span><span>更三審主線</span><span class="enter">開庭 →</span></span>
-              </span>
-            </button>`).join('')}
-          <button class="route returnMode" data-action="openReturn">
-           <span class="tag">MODE 03</span><span class="portrait"></span>
-           <span class="info"><span class="side">返還所有物　／　獨立案件</span><strong>漢臨訴西瓜寮</strong><span class="detail">原告　漢臨企業<br>被告　西瓜寮開發<br>參加人　第三河川局</span><span class="enter">選擇代理人 →</span></span>
-          </button>
-          <button class="route river" data-action="beginInspection">
-            <span class="tag">MODE 04</span>
-            <span class="info"><span class="side">大安溪河床　／　現場調查</span>
-            <strong>勘驗模式</strong><span class="detail">走進 3D 現場，訪談漫畫角色、比對卷證。</span></span>
-            <span class="enter">進入現場 →</span>
-          </button>
-        </div>
-        <footer><button class="arcade-secondary" data-action="chooseHearing" data-arg0="melon">損害賠償案　／　歷審選案</button></footer>
-      </section>`;
+      h += modeCards();
       this.r.innerHTML = h;
       return;
     }
@@ -817,7 +796,7 @@ export function openGallery(id) {
   function show(i, line) {
     const k = a ? a[i] : i;
     d.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;color:#edbb75"><b>${a ? '庭間花絮 · ' + ALL_EVIDENCE[id].name : '庭內人物 · 模擬對話'}</b><button data-action="closeGallery">返回</button></div>
- <div style="margin:12px 0;background:radial-gradient(#82332c,#130d18);border-bottom:2px solid #d7a460"><div style="height:min(32vh,265px);aspect-ratio:1;margin:auto;background:url(assets/staff57.webp) ${k % 3 * 50}% ${k < 3 ? 0 : 100}% / 300% 200%;"></div></div>
+ <div style="margin:12px 0;background:radial-gradient(#82332c,#130d18);border-bottom:2px solid #d7a460"><div style="height:min(32vh,265px);aspect-ratio:1;margin:auto;background:url(assets/${k<4?'staff60':'staff57'}.webp) ${k<4?k%2*100:50}% ${k<2?0:100}% / ${k<4?200:300}% 200%;"></div></div>
  <p><b style="color:#7fe2df">${staffRoles[k][0]}</b>　${line || staffRoles[k][1]}</p>
  <div style="display:grid;grid-template-columns:${a ? '1fr' : 'repeat(2,1fr)'};gap:5px">${a ? '<button data-next>' + (i ? '回到辯論' : '聽下一句 ›') + '</button>' : staffRoles.map(([name], j) => '<button data-person="' + j + '" aria-pressed="' + (j === i) + '">' + name + '</button>').join('')}</div>
  <small style="color:#c0af99">遊戲演出，非本案證詞或到庭紀錄。</small>`;
