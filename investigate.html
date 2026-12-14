@@ -1,29 +1,42 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>大安溪｜現場調查</title>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>大安溪｜現場追證</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101c25;color:#fff5db;font:16px/1.6 system-ui,sans-serif;overflow:hidden;user-select:none;touch-action:none}
-canvas{display:block;width:100%;height:100%}#world{position:absolute;inset:0}
-button{color:inherit;font:inherit;font-size:14px;font-weight:700;border:1px solid #ffe4a65c;border-radius:5px;padding:8px 13px;min-height:44px;background:#101e2af0;cursor:pointer;touch-action:manipulation}
-button:hover,button:focus-visible{border-color:#ffc467}button:active{transform:scale(.97)}
-.gold{background:#ffd488;color:#271b17;border-color:#ffeabe}
-header,#hud,#controls{position:absolute;left:14px;right:14px;display:flex;gap:7px;align-items:center;pointer-events:none}
-header{top:12px}header b{margin-right:auto;text-shadow:0 2px 4px #000;background:#0a1824df;border-left:3px solid #ffc565;padding:8px 12px;font-size:14px}
-button,#stick{pointer-events:auto}
-#hud{top:66px;font-size:14px}#goal{background:#0c1e2dea;padding:6px 12px;border-radius:4px;color:#ffdfa6}
-#controls{bottom:16px;justify-content:space-between;align-items:flex-end}
-#stick{width:106px;height:106px;border:1px solid #fff9;border-radius:50%;background:#101b284d;display:grid;place-items:center;touch-action:none}
-#stick b{width:46px;height:46px;border-radius:50%;background:#fff9;box-shadow:0 2px 10px #0005}
-#action{padding:12px 18px;font-size:16px;max-width:55vw}
-#tag{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;background:#122431ee;border-bottom:2px solid #ffca70;padding:3px 9px;font-weight:bold;pointer-events:none;font-size:13px}
-#panel{position:absolute;inset:0;background:linear-gradient(transparent 12%,#05131bad);display:flex;align-items:end;justify-content:center;padding:14px}
-#panel[hidden],[hidden]{display:none!important}
-article{width:min(100%,660px);max-height:96%;overflow:auto;touch-action:pan-y;background:linear-gradient(125deg,#152c39fa,#0a1521fa);padding:clamp(14px,3vw,24px);border:1px solid #edc38577;border-top:3px solid #efb562;box-shadow:0 10px 40px #0007;border-radius:6px}
-small{color:#f6c37c;letter-spacing:.1em}h2{font-size:21px;margin:4px 0}p{margin:6px 0 13px;white-space:pre-line}#opts{display:flex;gap:7px;flex-wrap:wrap}#opts button{flex:auto}#hint{font-size:12px;color:#acd1d6}
-@media(max-width:520px){header,#hud,#controls{left:8px;right:8px}header b{padding:6px;font-size:12px}button{padding:7px 10px}#panel{padding:7px}#stick{width:92px;height:92px}p{font-size:15px}}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#131226;color:#fff9e7;font:700 16px system-ui,sans-serif;--pink:#ff477c;--gold:#ffdc43;--ink:#141125}
+button{font:inherit;color:inherit;border:0;background:var(--ink);padding:.6em .9em;cursor:pointer;touch-action:manipulation}
+button:hover,button:focus-visible{color:var(--gold);outline:2px solid var(--gold)}
+[hidden]{display:none!important}
+#world{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:#73d5d6}
+#strip{height:100%;width:max(112%,175dvh);position:absolute}
+svg{width:100%;height:100%;display:block}
+#strip>svg{position:absolute;inset:0;left:-10%;width:120%}
+.spot{position:absolute;bottom:19%;background:transparent;padding:0;transform:translateX(-50%);height:53%;width:14%;filter:drop-shadow(6px 6px 0 #15112799);touch-action:none}
+.spot:nth-of-type(2){height:59%}
+.spot canvas,.spot svg{height:100%;width:100%;object-fit:contain;object-position:bottom}
+.spot:hover,.spot:focus-visible{outline:none;filter:drop-shadow(0 0 9px #fff68a)}
+.spot b{position:absolute;top:100%;left:50%;transform:translate(-50%,-32%) skew(-9deg);padding:4px 10px;background:var(--ink);white-space:nowrap;font-size:clamp(13px,2.3dvh,20px);color:white;border-left:6px solid var(--pink)}
+.spot i{color:var(--gold);margin-right:6px}
+.done b{border-color:#42e4da}.done i{color:#42e4da}
+#world:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 55%,#170e3255),linear-gradient(transparent 85%,#130d2e88)}
+header,footer{position:fixed;display:flex;align-items:center;gap:5px;left:3%;right:3%;pointer-events:none}header{top:4%}footer{bottom:3%;justify-content:center}
+header>*,footer>*{pointer-events:auto}
+#site{margin-right:auto;background:var(--ink);box-shadow:5px 5px var(--pink);transform:skew(-8deg);padding:6px 16px;font-size:clamp(16px,3.5dvh,28px);font-weight:1000}
+small{color:var(--gold);font-size:12px;letter-spacing:2px;display:block}
+#goal{background:var(--gold);color:var(--ink);box-shadow:4px 4px var(--ink)}
+#panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(110deg,#20152877,#121020d9);backdrop-filter:blur(3px)}
+#portrait{position:absolute;left:3%;top:6%;height:158%;filter:drop-shadow(9px 4px var(--pink));animation:enter .27s ease-out}
+article{position:relative;width:min(660px,90%);max-height:89dvh;overflow:auto;background:radial-gradient(#ffffff0c 1px,transparent 1px) 0 0/6px 6px,var(--ink);padding:clamp(15px,3.4dvh,35px);border:3px solid ivory;box-shadow:9px 9px var(--pink);animation:enter .2s}
+#portrait:not([hidden])+article{margin-left:33%;width:min(60%,680px)}
+h2{margin:8px 0;font-size:clamp(21px,4.4dvh,38px);line-height:1.25;font-style:italic}p{white-space:pre-line;line-height:1.6;font-weight:500;margin:10px 0}
+#hint{color:#73e8df;font-size:14px}#opts{margin-top:15px;display:grid;gap:7px}
+#opts button{text-align:left;background:#f9f3db;color:var(--ink);border-left:6px solid var(--pink)}
+#opts button:before{content:'▸　'}#opts button:hover,#opts button:focus-visible,#opts .gold{background:var(--gold)}
+#opts button:hover{transform:translateX(4px)}
+@keyframes enter{from{opacity:0;transform:translateX(-24px)}}
+@media(max-aspect-ratio:4/5){header{font-size:13px}#site{padding:5px 9px}small{letter-spacing:1px}#portrait{height:110%;top:1%;left:50%;margin-left:-20.6dvh}#portrait:not([hidden])+article{margin:0 0 5dvh;width:92%;align-self:end;max-height:63dvh}footer{font-size:14px}.spot{width:12%}}
+@media(max-height:480px){header,footer,article{font-size:13px}#site{font-size:15px}p{margin:5px 0}#opts{margin-top:7px;gap:5px}#opts button{padding:6px}#portrait{left:0;height:140%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<div id="world"></div>
-<header><b id="site">大安溪　現場調查</b><button id="portrait">角色</button><button id="notes">卷證</button><button id="exit">返回</button></header>
-<div id="hud"><button id="goal" title="轉向目標">正在載入立體場景…</button></div>
-<div id="rotateHint" hidden style="position:absolute;bottom:4%;left:50%;transform:translateX(-50%);background:#101e2ae6;color:#ffda91;padding:8px 14px;white-space:nowrap;pointer-events:none">調查員　／　左右拖曳翻面</div><div id="tag" hidden></div><div id="controls"><div id="stick"><b></b></div><button id="action" class="gold" hidden></button></div>
-<div id="panel" hidden><article><small></small><h2></h2><p></p><p id="hint"></p><div id="opts"></div></article></div>
-<script type="module" src="./assets/js/controllers/InvestigationController.js?v=52"></script></html>
+<div id="world"><div id="strip"></div></div>
+<div id="hud"><header><div id="site"></div><button id="notes">卷證</button><button id="exit">返回</button></header>
+<footer><button id="prev" aria-label="向左查看">◀</button><button id="goal">載入現場…</button><button id="next" aria-label="向右查看">▶</button></footer></div>
+<section id="panel" hidden><canvas id="portrait" hidden></canvas><article role="dialog" aria-labelledby="title"><small></small><h2 id="title"></h2><p></p><div id="hint"></div><div id="opts"></div></article></section>
+<script type="module" src="./assets/js/controllers/InvestigationController.js?v=53"></script></html>
