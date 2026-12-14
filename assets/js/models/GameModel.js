@@ -43,7 +43,7 @@ export class GameModel {
     if (this.reaction || this.bailiffAnim || this.gameover) return;
     this.bag = true;
     this.recordReadOnly = readOnly;
-    this.switchRecordTab(this.caseNo==='criminal' && this.track!=='main' ? ({cases:'practice',theory:'theory'}[this.track] || 'law') : 'evidence');
+    this.switchRecordTab(this.caseNo==='criminal'?({cases:'practice',theory:'theory'}[this.track]||this.tabs[0]):'evidence');
     this.charPopup = null;
     this.pressPopup = null;
     this.effect = null;
@@ -118,7 +118,7 @@ export class GameModel {
   switchRecordTab(tab) {
     this.recordTab = tab;
     this.selectedSlot = 0;
-    this.recordBag = this.caseNo==='criminal' ? Object.keys(this.deck).filter(id=>this.deck[id].group===tab) : recordIds(this.deck);
+    this.recordBag = this.caseNo==='criminal' ? Object.keys(this.deck).filter(id=>this.deck[id].group===tab).sort((a,b)=>tab==='law'?parseInt(this.deck[a].name.slice(1))-parseInt(this.deck[b].name.slice(1)):0) : recordIds(this.deck);
   }
   evidence(id) {
     if (!this.deck || ALL_EVIDENCE[id]?.joke) return ALL_EVIDENCE[id];

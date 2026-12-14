@@ -1,5 +1,5 @@
-import { teachingRecord, schoolHeader } from './Teaching.js?v=63';
-import { refs, modeCards } from './CriminalTrial.js?v=63';
+import { criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=64';
+import { modeCards } from './CriminalTrial.js?v=64';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
@@ -283,7 +283,7 @@ export class GameView {
                     <span class="text-xs text-slate-400 font-bold">${selectedEv.origin}</span>
                   </div>
                   <h4 class="text-lg sm:text-xl font-black text-yellow-300 mb-1">${selectedEv.name}</h4>
-                  <p class="text-xs sm:text-sm text-slate-200 leading-relaxed font-medium">${selectedEv.desc}</p>${m.caseNo==='criminal'?'<a href="https://lawplayer.com/valuable-judgment/646b8d98c3e2a9cc78b4d0d9" target="_blank" rel="noopener" style="color:#ffda91">判決全文 ↗</a>'+refs:''}
+                  <p class="text-xs sm:text-sm text-slate-200 leading-relaxed font-medium">${selectedEv.desc}</p>
                 </div>
               </div>
 
@@ -585,6 +585,7 @@ export class GameView {
       return;
     }
     let h = this.renderHeader(m);
+    if(m.role==='criminalMenu'){this.r.innerHTML=h+criminalMenu();return;}
 
     // 1. 街機封面
     if (!m.role) {
@@ -622,8 +623,9 @@ export class GameView {
       const scene=m.cur;
       h+=schoolHeader(m);
       if(m.gameover||scene.type==='criminalJudgment'){
-        h+=this.renderCourt(m,'審判長')+'</div>'+this.renderDialoguePanel('審判長',m.gameover?'本次演練機會用盡。請重試本爭點，這不影響史實判決。':m.track!=='main'?'本課程的爭點已全部完成。請從切換課程選擇下一組，或重練本組。':'原判決撤銷。徐自強無罪。檢方提出的證據未能排除合理懷疑。高院於2015年9月1日改判無罪，2016年10月13日無罪確定。');
-        h+=`<div class="trial60">${m.gameover?'<button data-action="retryDefense">重試本爭點</button>':''}<button data-action="criminal" data-arg0="${m.track}">重新辯護</button>${m.track==='main'?refs:'' }</div>`;
+        h+=this.renderCourt(m,'審判長')+'</div>'+this.renderDialoguePanel('審判長',m.gameover?'本次演練機會用盡。請重試本爭點，這不影響史實判決。':'本組演練完成。展開庭後複習，對照當時的主張、法律依據及裁判理由。');
+        h+=`<div class="trial60">${m.gameover?'<button data-action="retryDefense">重試本爭點</button>':''}<button data-action="criminal" data-arg0="${m.track}">重新辯護</button><button data-action="criminalMenu">返回子模式</button></div>`;
+        if(!m.gameover)h+=recap(m);
         if(m.bag)h+=this.renderCourtRecordModal(m);
         this.r.innerHTML=h;return;
       }
