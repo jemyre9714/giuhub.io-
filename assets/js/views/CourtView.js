@@ -28,14 +28,7 @@ export async function createCourtView(model) {
     brush.save();
     brush.translate((id % 3 + Number(flip)) * 500, Math.floor(id / 3) * 500);
     if (flip) brush.scale(-1, 1);
-    if (sheet === staff && cell < 3) {
-      // Exclude the adjacent sleeve or hair at the sprite boundaries.
-      const left = 0, right = [460,500,500][cell];
-      brush.beginPath();
-      brush.rect(left,0,right-left,498);
-      brush.clip();
-    }
-    brush.drawImage(sheet, cell % cols * w - (sheet === staff && cell === 1 ? w/32 : 0), Math.floor(cell / cols) * h, w, h, 0, 0, 500, 500);
+    brush.drawImage(sheet, cell % cols * w, Math.floor(cell / cols) * h, w, h, 0, 0, 500, 500);
     brush.restore();
   }
   // 座位與人物分開處理，返還案的西瓜寮改坐被告席。
