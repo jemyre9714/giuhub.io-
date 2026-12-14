@@ -38,10 +38,12 @@ export function courtStaffPortrait(key, cls = '', label = '') {
   if (index === -1) return '';
   const x = index * 50;
   const description = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
-  return `<span class="atlas-cell atlas-court-staff ${cls}" style="--art-x:${x}%;--art-y:50%" ${description}></span>`;
+  return `<span class="atlas-cell atlas-court-staff ${cls}" style="--art-x:${x}%;--art-y:100%" ${description}></span>`;
 }
 export function advocatePortrait(key, cls = '', label = '') {
-  return Object.hasOwn(ADVOCATES, key) ? atlasCell('advocates', 2, ADVOCATES[key], cls, label) : '';
+  if (!Object.hasOwn(ADVOCATES, key)) return '';
+  const pose = ADVOCATES[key];
+  return atlasCell(pose % 2 ? 'point' : 'advocates', pose % 2 ? 3 : 2, Math.floor(pose / 2), cls, label);
 }
 export function fileArtwork(kind, cls = '') {
   if (!Object.hasOwn(FILE_ART, kind)) return '';
