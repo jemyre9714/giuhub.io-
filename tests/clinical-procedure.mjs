@@ -1,6 +1,6 @@
 import {GameModel} from '../assets/js/models/GameModel.js'
 import {defenseCase,modeCards} from '../assets/js/views/CriminalTrial.js'
-import {teachingRecord,schoolHeader,criminalMenu} from '../assets/js/views/Teaching.js'
+import {teachingHint,teachingRecord,schoolHeader,criminalMenu} from '../assets/js/views/Teaching.js'
 import assert from 'node:assert/strict'
 assert.match(modeCards(),/data-action="criminalMenu"[^]*?刑事訴訟法/)
 const menu=criminalMenu()
@@ -23,6 +23,10 @@ for(const key of ['route','force','evidence',...Array.from({length:10},(_,i)=>'u
  assert(schoolHeader(m).includes('返回子模式'))
  if(m.cur.type==='trial'){
  const s=m.cur
+ assert(teachingHint(m).includes(s.statements[s.target].pressQ))
+ assert(teachingHint(m).includes("教學提示"))
+ assert(!teachingHint(m).includes("undefined"))
+ m.open(true);assert(teachingRecord(m).includes(teachingHint(m,true)));m.closeBag()
  for(const id of s.ans){
  assert(pack.groups[m.deck[id].group].includes(id),id)
  m.jumpStatement((s.target+1)%3);m.open();m.switchRecordTab(m.deck[id].group);m.pick(id);assert(!m.res.ok)
