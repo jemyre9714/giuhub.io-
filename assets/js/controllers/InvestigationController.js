@@ -1,13 +1,13 @@
 import {createInvestigation,sites,files,cast,cases,stories,exchanges,details,puzzles,summaries} from '../models/InvestigationModel.js?v=45';
-import {mount,paint} from '../views/InvestigationView.js?v=53';
+import {createView} from '../views/InvestigationView.js?v=54';
 const $=q=>document.querySelector(q);
 const game=createInvestigation(),s=game.state;
-let speaker=null;
+let speaker=null,view;
 const exit=()=>window.parent!==window&&window.parent.showRoleSelect?window.parent.showRoleSelect():location.assign('./index.html');
 $('#exit').onclick=exit;
 function panel(label,title,body,options,hint=''){
  const face=$('#portrait');face.hidden=speaker===null;
- if(!face.hidden)paint(face,speaker);
+ reset();if(!face.hidden)view.paint(face,speaker);
  $('#panel').hidden=false;$('#hud').hidden=true;
  $('article small').textContent=label;$('article h2').textContent=title;$('article p').textContent=body;$('#hint').textContent=hint;
  const root=$('#opts');root.replaceChildren();
@@ -24,10 +24,10 @@ function resume(){
  $('#goal').textContent='◎ '+(t.person?s.talk.has(t.id)?'核對':'詢問':'調查')+t.name;
 }
 function chapter(){
- speaker=null;view.render();
+ speaker=null;view.build();
  $('#site').innerHTML='<small>現場追證　0'+(s.site+1)+' / 03</small>'+sites[s.site];
  const [name,body,tip]=stories[s.site];
- panel('現場重建　／　情境對話改編',name,body,[[tip,resume]],'左右滑動或按箭頭搜尋，點人物訪談、點物件取證。下方黃色按鈕可直達目標。');
+ panel('現場重建　／　情境對話改編',name,body,[[tip,resume]],'左下搖桿或 WASD 移動，拖曳轉向。點人物、物件或名牌調查，黃色按鈕可直達目標。');
 }
 function inspect(t){
  const i=t.id,[intro,first,clue,second]=details[i];
@@ -78,13 +78,60 @@ function notes(back){
  panel('隨身卷宗　／　'+s.found.size+' 件','調查筆記',[...s.found].map(i=>'◆ '+files[i][0]+'\n'+files[i][1]).join('\n\n')||'尚未收錄文件。點選場景物件調查。',[['收起筆記',back]]);
 }
 
-const view=mount(game,t=>t.person?interview(t):inspect(t));
-$('#notes').onclick=()=>notes(resume);
-$('#goal').onclick=view.guide;
-$('#prev').onclick=()=>view.shift(-1);
-$('#next').onclick=()=>view.shift(1);
-window.onkeydown=e=>{
- if(!$('#panel').hidden)return;
- if(e.key==='ArrowLeft'||e.key==='ArrowRight')view.shift(e.key==='ArrowLeft'?-1:1);
+const world=$('#world'),pad=$('#stick'),keys=new Set();
+let mx=0,my=0,drag=null,stick=null,last=0;
+function reset(){
+ keys.clear();mx=my=0;drag=stick=null;$('#stick b').style.transform='';
+}
+function select(t){
+ if(!view||!$('#panel').hidden)return;
+ s.yaw=Math.atan2(t.x-s.x,s.z-t.z);view.render();
+ if(t.person)interview(t);else inspect(t);
+}
+$('#notes').onclick=()=>{if(view)notes(resume)};
+$('#goal').onclick=()=>{const t=game.objective();if(t)select(t)};
+for(const [id,dir] of [['#prev',-1],['#next',1]])$(id).onclick=()=>{s.yaw+=dir*.47;view?.render()};
+window.onkeydown=e=>{if($('#panel').hidden)keys.add(e.code)};
+window.onkeyup=e=>keys.delete(e.code);
+window.onblur=reset;
+pad.onpointerdown=e=>{stick=e.pointerId;pad.setPointerCapture(stick);pad.onpointermove(e)};
+pad.onpointermove=e=>{
+ if(e.pointerId!==stick)return;
+ const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,n=Math.max(33,Math.hypot(x,y));
+ mx=x/n;my=-y/n;$('#stick b').style.transform='translate('+mx*28+'px,'+(-my*28)+'px)';
 };
-chapter();
+pad.onlostpointercapture=()=>{stick=null;mx=my=0;$('#stick b').style.transform=''};
+world.onpointerdown=e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:s.yaw,slid:false};world.setPointerCapture(e.pointerId)};
+world.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return;
+ const dx=e.clientX-drag.x;
+ if(Math.hypot(dx,e.clientY-drag.y)>6)drag.slid=true;
+ if(drag.slid){s.yaw=drag.yaw-dx*.006;view?.render()}
+};
+world.onpointerup=e=>{if(drag?.id===e.pointerId&&!drag.slid)view?.click(e.clientX,e.clientY);drag=null};
+world.onlostpointercapture=()=>drag=null;
+const key=(a,b)=>Number(keys.has(a)||keys.has(b));
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if($('#panel').hidden){
+   const turn=key('ArrowRight','KeyX')-key('ArrowLeft','KeyZ');
+   s.yaw+=turn*dt*2.2;
+   const f=my+key('KeyW','ArrowUp')-key('KeyS','ArrowDown'),r=mx+key('KeyD')-key('KeyA'),len=Math.hypot(f,r);
+   if(len>.09){
+     const speed=dt*3.65/Math.max(1,len),a=Math.cos(s.yaw),b=Math.sin(s.yaw);
+     game.move((b*f+a*r)*speed,(-a*f+b*r)*speed,view.blocks());
+   }
+   if(turn||len>.09)view.render();
+ }
+ requestAnimationFrame(frame);
+}
+async function start(){
+ let T;
+ for(const url of ['https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js','https://unpkg.com/three@0.169.0/build/three.module.js']){
+   try{T=await import(url);break}catch{}
+ }
+ if(!T)throw Error('無法下載 3D 引擎，請確認網路連線。');
+ view=await createView(T,game,select);chapter();frame(0);
+}
+start().catch(e=>{console.error(e);panel('現場調查','場景未能啟動',e.message,[['重新載入',()=>location.reload()],['返回選單',exit]])});
+
