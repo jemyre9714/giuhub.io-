@@ -1,5 +1,5 @@
-import {loadArt} from './FieldMaterials.js?v=51';
-import {makeAvatar} from './FieldAvatar.js?v=51';
+import {loadArt} from './FieldMaterials.js?v=52';
+import {makeAvatar} from './FieldAvatar.js?v=52';
 // All geometry is built locally. Coordinates use metres, +Y is up.
 export async function createView(T,game){
  const art=await loadArt(T);
@@ -213,7 +213,11 @@ export async function createView(T,game){
  }
  const tag=document.querySelector('#tag'),look=new T.Vector3();
  function draw(dt,moving,target){
-   time+=dt;walk+=dt*10;
+   time+=dt;
+   const dx=s.x-player.root.position.x,dz=s.z-player.root.position.z;
+   const distanceMoved=Math.hypot(dx,dz);
+   const stepping=moving&&distanceMoved>1e-5&&!preview&&!focus;
+   if(stepping)walk+=distanceMoved*Math.PI/.52;
    player.root.position.set(s.x,0,s.z);
    const ux=Math.sin(s.yaw),uz=-Math.cos(s.yaw);
    if(preview||focus?.person){
@@ -241,8 +245,11 @@ export async function createView(T,game){
    for(const p of people){
      const selected=focus?.person&&p.id===focus.id;
      p.root.visible=preview?p===player:focus?!!selected:true;
-     p.root.rotation.y=Math.atan2(camera.position.x-p.root.position.x,camera.position.z-p.root.position.z);
-     p.pose(time,walk,p===player&&moving,selected&&time<speech,emotion,preview,orbit);
+     const yaw=p!==player?Math.atan2(s.x-p.root.position.x,s.z-p.root.position.z)
+       :preview?orbit-s.yaw:stepping?Math.atan2(dx,dz):Math.PI-s.yaw;
+     const delta=yaw-p.root.rotation.y;
+     p.root.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(preview||selected?1:1-Math.exp(-16*dt));
+     p.animate(time,walk,p===player&&stepping,selected&&time<speech,selected?emotion:'');
    }
    camera.lookAt(look);camera.updateMatrixWorld();
    tag.hidden=true;marker.visible=!!target&&!focus&&!preview;
