@@ -14,16 +14,18 @@ export async function createCourtView(model) {
   let brush = atlas.getContext('2d');
   const load = async name => {
     const img = new Image();
-    img.src = 'assets/' + name + (name === 'staff60' ? '.webp' : name === 'staff' ? '57.webp' : '56.webp');
+    img.src = 'assets/' + name + (name === 'defense' ? '61.webp' : name === 'staff60' ? '.webp' : name === 'staff' ? '57.webp' : '56.webp');
     await img.decode();
     return img;
   };
   const [court, counsel, gallery, reactions, staff, visitors] = await Promise.all([
     load('tribunal'), load('counsel'), load('gallery'), mood ? load('reactions') : null, load('staff'), load('staff60')
   ]);
+  const criminal=model.opts.has('criminal');
+  const pair=criminal?await load('defense'):null;
   const pointSeat = model.opts.get('point');
   function place(id, sheet, cell, flip = false) {
-    const cols = sheet === counsel || sheet === visitors ? 2 : 3;
+    const cols = sheet === counsel || sheet === visitors || sheet === pair ? 2 : 3;
     const w = sheet.naturalWidth / cols, h = sheet.naturalHeight / (sheet === counsel ? 1 : 2);
     brush.save();
     brush.translate((id % 3 + Number(flip)) * 500, Math.floor(id / 3) * 500);
@@ -35,7 +37,8 @@ export async function createCourtView(model) {
   for (let id = 0; id < 6; id++) {
     const react = mood.includes(String(id));
     const points = pointSeat === String(id);
-    if (returns && id === 0) {
+    if(criminal && id<2) place(id,pair,id+(react?2:0));
+    else if (returns && id === 0) {
       place(id, gallery, react || points ? 5 : 4);
     } else if (id < 2) {
       place(id, react ? reactions : points ? court : counsel, returns ? 0 : id, returns);
@@ -333,7 +336,7 @@ rgb=col;}`);
     document.querySelectorAll('nav button').forEach((b, j) => b.classList.toggle('on', i === j));
   }
   function mountControls(onSelect) {
-    const labels = ['全景', '合議庭', ...(returns ? ['漢臨企業', '西瓜寮'] : ['西瓜寮', '第三河川局']), '審判長', '法警', '開庭', '主持', ...(returns ? ['參加人'] : []), '書記官', '通譯', '鑑定人', '證人', '＋', '－'];
+    const labels = ['全景', '合議庭', ...(criminal ? ['辯護人','檢察官'] : returns ? ['漢臨企業', '西瓜寮'] : ['西瓜寮', '第三河川局']), '審判長', '法警', '開庭', '主持', ...(returns ? ['參加人'] : []), '書記官', '通譯', '鑑定人', '證人', '＋', '－'];
     for (const [index, label] of labels.entries()) {
       const button = document.createElement('button');
       button.textContent = label;
