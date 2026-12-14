@@ -1,5 +1,5 @@
 import {createInvestigation,sites,files,cast,cases,stories,exchanges,details,puzzles,summaries} from '../models/InvestigationModel.js?v=45';
-import {createView} from '../views/InvestigationView.js?v=45';
+import {createView} from '../views/InvestigationView.js?v=46';
 const $=q=>document.querySelector(q);
 const game=createInvestigation(),s=game.state;
 let view,keys=new Set(),mx=0,my=0,drag=null,stick=null,near,last=0;

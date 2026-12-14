@@ -1,7 +1,8 @@
 // All geometry is built locally. Coordinates use metres, +Y is up.
 export function createView(T,game){
  const {state:s}=game, host=document.querySelector('#world');
- const renderer=new T.WebGLRenderer({antialias:true,alpha:false});
+ const canvas=document.createElement('canvas'),context=canvas.getContext('webgl2',{antialias:true});
+ const renderer=context?new T.WebGLRenderer({canvas,context}):softwareRenderer(T,canvas);
  renderer.setPixelRatio(Math.min(1.65,devicePixelRatio));
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -14,7 +15,7 @@ export function createView(T,game){
    renderer.setSize(innerWidth,innerHeight);
  }
  resize();window.addEventListener('resize',resize);
- const cube=new T.BoxGeometry(),sphere=new T.SphereGeometry(1,12,9),rock=new T.DodecahedronGeometry(1),tube=new T.CylinderGeometry(.5,.5,1,12);
+ const cube=new T.BoxGeometry(),sphere=new T.SphereGeometry(1,context?12:8,context?9:6),rock=new T.DodecahedronGeometry(1),tube=new T.CylinderGeometry(.5,.5,1,12);
  const materials=new Map();
  function mesh(p,g,x,y,z,w,h,d,color){
    if(!materials.has(color))materials.set(color,new T.MeshStandardMaterial({color,roughness:.81,flatShading:true}));
@@ -124,10 +125,11 @@ export function createView(T,game){
    sun.position.set(-9,14,-6);sun.castShadow=true;
    Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16});sun.shadow.camera.updateProjectionMatrix();
    sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.024;scene.add(sun);
-   box(scene,0,-.105,0,86,.2,86,office?0x945d42:0x897862).castShadow=false;
+   if(context)box(scene,0,-.105,0,86,.2,86,office?0x945d42:0x897862).castShadow=false;
+   else for(let i=-8;i<8;i++)for(let j=-8;j<8;j++)box(scene,2*i+1,-.105,2*j+1,2,.2,2,office?0x945d42:0x897862);
    if(office){
      for(let i=-11;i<=11;i++)box(scene,0,0,i,25,.007,.018,wood);
-     box(scene,0,.01,0,4.2,.02,20,0x234557);
+     for(let i=-5;i<5;i++)box(scene,0,.01,2*i+1,4.2,.02,2,0x234557);
      for(const k of [-1,1]){
        box(scene,k*2,.024,0,.045,.012,20,brass);
        box(scene,k*12,3,0,.25,6,28,0x7e8b80);
@@ -157,7 +159,7 @@ export function createView(T,game){
        const a=i*2.4,r=23+random()*16,h=4+random()*10;
        mesh(scene,rock,Math.sin(a)*r,-1,Math.cos(a)*r,10,h,9,i%2?0x42635f:0x355465);
      }
-     box(scene,0,0,0,road?7:5,.02,43,road?0x50505a:0xb69977);
+     for(let i=-10;i<10;i++)box(scene,0,0,2*i+1,road?7:5,.02,2,road?0x50505a:0xb69977);
      for(let i=0;i<220;i++){
        const x=random()*32-16,z=random()*32-16;
        if(Math.abs(x)<3.5)continue;
@@ -262,4 +264,77 @@ export function createView(T,game){
    renderer.render(scene,camera);
  }
  return {build,draw,focus:t=>{focus=t},blocks:()=>blocks};
+}
+// Perspective rasterizer for browsers without WebGL2. Uses the same scene graph.
+function softwareRenderer(T,canvas){
+ const ctx=canvas.getContext('2d'),vp=new T.Matrix4(),m=new T.Matrix4(),sun=new T.Vector3(-.5,.8,-.32);
+ const normal=new T.Vector3(),u=new T.Vector3(),v=new T.Vector3(),point=new T.Vector3(),nmat=new T.Matrix3();
+ let w,h,frame,depth,last=0;
+ const labels=[];
+ function setSize(width,height){
+   const scale=Math.min(1,840/width,600/height);
+   w=canvas.width=Math.round(width*scale);h=canvas.height=Math.round(height*scale);
+   frame=ctx.createImageData(w,h);depth=new Float32Array(w*h);
+ }
+ function triangle(a,b,c,r,g,blue){
+   const ax=a.x,ay=a.y,bx=b.x,by=b.y,cx=c.x,cy=c.y;
+   const area=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
+   if(area>=-.001)return;
+   const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(w-1,Math.ceil(Math.max(ax,bx,cx)));
+   const y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(h-1,Math.ceil(Math.max(ay,by,cy)));
+   const data=frame.data;
+   for(let y=y0;y<=y1;y++){
+     for(let x=x0;x<=x1;x++){
+       const l=((x-ax)*(cy-ay)-(y-ay)*(cx-ax))/area;
+       if(l<0||l>1)continue;
+       const k=((bx-ax)*(y-ay)-(by-ay)*(x-ax))/area;
+       if(k<0||k+l>1)continue;
+       const z=a.z+l*(b.z-a.z)+k*(c.z-a.z),i=y*w+x;
+       if(z<=depth[i])continue;
+       depth[i]=z;const p=i*4;data[p]=r;data[p+1]=g;data[p+2]=blue;data[p+3]=255;
+     }
+   }
+ }
+ function render(scene,camera){
+   const now=performance.now();if(now-last<33)return;last=now;
+   scene.updateMatrixWorld();vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+   const sky=scene.background.getHex(),sr=sky>>16,sg=sky>>8&255,sb=sky&255;
+   new Uint32Array(frame.data.buffer).fill((255<<24)|(sb<<16)|(sg<<8)|sr);
+   depth.fill(0);labels.length=0;
+   scene.traverseVisible(o=>{
+     if(!o.isMesh)return;
+     m.multiplyMatrices(vp,o.matrixWorld);
+     const e=m.elements,geo=o.geometry,attr=geo.attributes.position,idx=geo.index?.array;
+     const points=geo.userData.screen??=Array.from({length:attr.count},()=>new T.Vector3());
+     for(let i=0;i<points.length;i++){
+       point.fromBufferAttribute(attr,i);
+       const z=e[3]*point.x+e[7]*point.y+e[11]*point.z+e[15];
+       points[i].copy(point).applyMatrix4(m);
+       points[i].set((1+points[i].x)*w/2,(1-points[i].y)*h/2,z>.05?1/z:-1);
+     }
+     if(o.material.map){
+       if(points[0].z>0&&points[1].x>points[0].x)labels.push([o.material.map.image,...points]);
+       return;
+     }
+     const color=o.material.color.getHex(),r=color>>16,g=color>>8&255,b=color&255;
+     nmat.getNormalMatrix(o.matrixWorld);
+     const count=idx?idx.length:attr.count;
+     for(let i=0;i<count;i+=3){
+       const ia=idx?idx[i]:i,ib=idx?idx[i+1]:i+1,ic=idx?idx[i+2]:i+2;
+       const a=points[ia],bb=points[ib],c=points[ic];
+       if(a.z<0||bb.z<0||c.z<0||Math.max(a.x,bb.x,c.x)<0||Math.min(a.x,bb.x,c.x)>w||Math.max(a.y,bb.y,c.y)<0||Math.min(a.y,bb.y,c.y)>h)continue;
+       point.fromBufferAttribute(attr,ia);
+       u.fromBufferAttribute(attr,ib).sub(point);v.fromBufferAttribute(attr,ic).sub(point);
+       const light=.76+.42*normal.crossVectors(u,v).applyNormalMatrix(nmat).dot(sun);
+       const fog=Math.min(.88,(1/a.z)*.018);
+       triangle(a,bb,c,r*light*(1-fog)+sr*fog,g*light*(1-fog)+sg*fog,b*light*(1-fog)+sb*fog);
+     }
+   });
+   ctx.putImageData(frame,0,0);
+   for(const [img,a,b,c] of labels){
+     const x=Math.floor((a.x+b.x)/2),y=Math.floor((a.y+c.y)/2);
+     if(x>=0&&x<w&&y>=0&&y<h&&depth[y*w+x]<=a.z+.003)ctx.drawImage(img,a.x,a.y,b.x-a.x,c.y-a.y);
+   }
+ }
+ return {domElement:canvas,setSize,render,setPixelRatio(){},shadowMap:{}};
 }
