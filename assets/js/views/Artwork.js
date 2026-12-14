@@ -38,6 +38,7 @@ export function courtStaffPortrait(key, cls = '', label = '') {
   if (index === -1) return '';
   const x = index * 50;
   const description = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
+  if(key==='bailiff') return `<span class="atlas-cell atlas-court-staff atlas-bailiff ${cls}" style="--atlas-image:url(assets/staff57.webp);--art-x:50%;--art-y:100%" ${description}></span>`;
   return `<span class="atlas-cell atlas-court-staff ${cls}" style="--art-x:${x}%;--art-y:100%" ${description}></span>`;
 }
 export function advocatePortrait(key, cls = '', label = '') {

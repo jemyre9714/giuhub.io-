@@ -7,8 +7,6 @@ const exit=()=>window.parent!==window&&window.parent.showRoleSelect?window.paren
 $('#exit').onclick=exit;
 function panel(label,title,body,options,hint=''){
  const face=$('#portrait');face.hidden=speaker===null;
- const head=$('#face57');head.hidden=face.hidden;
- if(!head.hidden)head.style.backgroundPosition=(speaker%3*50)+'% '+(speaker<3?0:100)+'%';
  reset();if(!face.hidden)view.paint(face,speaker);
  $('#panel').hidden=false;$('#hud').hidden=true;
  $('article small').textContent=label;$('article h2').textContent=title;$('article p').textContent=body;$('#hint').textContent=hint;

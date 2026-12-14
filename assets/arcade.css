@@ -535,8 +535,5 @@
   #evidence-cut-in[open], .escort-frames { animation: none; }
 }
 
-.castFace{display:block;aspect-ratio:1;background-size:300% 200%;border-radius:4px}
-.speakerFace{float:left;width:clamp(48px,10vw,86px);margin:6px 14px 4px 0}
-.castGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
-#gallery31 .castGrid button{padding:3px;font-size:clamp(11px,3vw,14px)}
-@media(max-width:430px){.castGrid{grid-template-columns:repeat(3,1fr)}}
+
+.bailiff-shock .atlas-bailiff { --art-x:100% !important; }

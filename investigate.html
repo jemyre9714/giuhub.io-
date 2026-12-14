@@ -20,7 +20,7 @@ small{color:var(--gold);font-size:12px;letter-spacing:2px;display:block}
 #goal{background:var(--gold);color:var(--ink);box-shadow:4px 4px var(--ink)}
 #panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(110deg,#20152877,#121020d9);backdrop-filter:blur(3px)}
 #portrait{position:absolute;left:3%;top:6%;height:min(170dvh,96vw);filter:drop-shadow(5px 4px #15112280);animation:enter .27s ease-out}
-article{position:relative;width:min(660px,90%);max-height:89dvh;overflow:auto;background:var(--ink);padding:clamp(15px,3.4dvh,35px);border:3px solid ivory;box-shadow:0 8px 28px #130b0d66;animation:enter .2s}
+article{position:relative;width:min(660px,90%);max-height:89dvh;overflow:auto;background:radial-gradient(#ffffff0c 1px,transparent 1px) 0 0/6px 6px,var(--ink);padding:clamp(15px,3.4dvh,35px);border:3px solid ivory;box-shadow:9px 9px var(--pink);animation:enter .2s}
 #portrait:not([hidden])+article{margin-left:33%;width:min(60%,680px)}
 h2{margin:8px 0;font-size:clamp(21px,4.4dvh,38px);line-height:1.25;font-style:italic}p{white-space:pre-line;line-height:1.6;font-weight:500;margin:10px 0}
 #hint{color:#73e8df;font-size:14px}#opts{margin-top:15px;display:grid;gap:7px}
@@ -35,5 +35,5 @@ h2{margin:8px 0;font-size:clamp(21px,4.4dvh,38px);line-height:1.25;font-style:it
 <div id="world"></div>
 <div id="hud"><div id="pins"></div><div id="stick" aria-label="移動搖桿"><b></b></div><header><div id="site"></div><button id="notes">卷證</button><button id="exit">返回</button></header>
 <footer><button id="prev" aria-label="向左查看">◀</button><button id="goal">載入現場…</button><button id="next" aria-label="向右查看">▶</button></footer></div>
-<section id="panel" hidden><canvas id="portrait" hidden></canvas><article role="dialog" aria-labelledby="title"><div id="face57" hidden style="float:left;width:clamp(48px,11vw,96px);aspect-ratio:1;margin:0 12px 6px 0;background:url(assets/faces57-2.webp) 0 0/300% 200%"></div><small></small><h2 id="title"></h2><p></p><div id="hint"></div><div id="opts"></div></article></section>
-<script type="module" src="./assets/js/controllers/InvestigationController.js?v=57"></script></html>
+<section id="panel" hidden><canvas id="portrait" hidden></canvas><article role="dialog" aria-labelledby="title"><small></small><h2 id="title"></h2><p></p><div id="hint"></div><div id="opts"></div></article></section>
+<script type="module" src="./assets/js/controllers/InvestigationController.js?v=55"></script></html>
