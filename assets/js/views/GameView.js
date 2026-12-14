@@ -1,7 +1,7 @@
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
-import { advocatePortrait, courtStaffPortrait, evidenceArtwork, fileArtwork } from './Artwork.js?v=56';
+import { advocatePortrait, courtStaffPortrait, evidenceArtwork, fileArtwork } from './Artwork.js?v=57';
 import { sfx, playCouncilVoice } from '../services/Audio.js';
 import { ESCORT_DURATION } from '../models/GameModel.js?v=40';
 import { front, hearingsGuide } from '../models/Cases.js';
@@ -23,7 +23,6 @@ export function showBurst(text, cls) {
   flash.classList.add('flash-active');
   wrap.classList.add('decisive-active');
 }
-const COVER_CAST = ['西瓜寮代理人', '漢臨公司', '審判長', '檢察事務官・邵正興', '水利局代理人'];
 // 內建精緻 SVG 角色頭像備援（確保無外部檔案時依然生動呈現）
 function makeFallbackSvgDataUrl(type) {
   const svgs = {
@@ -207,7 +206,7 @@ export class GameView {
           ${three ? '<button class="arcade-secondary" data-action="toggleCamera">' + (settings.steadyCourt ? '啟用自動跟拍' : '固定中景') + '</button>' : ''}
           <button class="arcade-secondary" data-action="toggleDimension">切換至 ${three ? '2D' : '3D'} 法庭</button>
         </div>
-        ${three ? `<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=56&front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>` : ''}
+        ${three ? `<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=57&front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>` : ''}
         ${three && cue ? `<div role="status" class="court-cue ${cue.cool ? 'cool' : ''}">${cue.text}</div>` : ''}
         <div ${three ? 'style="display:none!important"' : ''} class="courtroom-stage ink-court court-mode-${m.rulingSide ?? m.role} ${m.isDanger ? 'danger' : ''}">
           ${this.renderEffects(m)}
@@ -567,8 +566,8 @@ export class GameView {
     const tile = guest ? actor - 9 : actor;
     const camera = actor === 5 ? 'view=5&mood=2345' : actor === 3 ? 'view=1&left=1&mood=234' : guest ? 'guest='+actor : 'view=4&mood=234';
     const scene = settings.useCourt3D !== false
-      ? `<iframe title="${speaker}發言" src="./court3d.html?v=56&front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`
-      : `<div class="speaking-anim" style="height:100%;aspect-ratio:1;margin:auto;background:url(assets/${guest?'gallery56':'reactions56'}.webp) ${tile%3*50}% ${tile<3?0:100}% / 300% 200%"></div>`;
+      ? `<iframe title="${speaker}發言" src="./court3d.html?v=57&front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`
+      : `<div class="speaking-anim" style="height:100%;aspect-ratio:1;margin:auto;background:url(assets/${guest || actor===5?'staff57':'reactions56'}.webp) ${tile%3*50}% ${tile<3?0:100}% / 300% 200%;"></div>`;
     return `<section style="max-width:960px;margin:auto;padding:12px;background:#100e19;color:#ffd691">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div style="width:52px;height:52px;overflow:hidden">${this.renderEvidenceVisual(ev,'w-full h-full')}</div><b>${ev.name}</b><small style="margin-left:auto">${reason?'命令退庭':m.trustChange}</small></div>
       <div style="position:relative;overflow:hidden;height:min(45dvh,460px);border:1px solid #ac7246;background:radial-gradient(#82332c,#130d18)">${scene}${m.effect==='gun'?'':this.renderEffects(m)}</div>
@@ -586,20 +585,15 @@ export class GameView {
     // 1. 街機封面
     if (!m.role) {
       h += `
-        <div class="arcade-cover attract-cover text-center">
-          <div class="case-pill">臺灣高等法院臺中分院 107 年度重上更三字第 17 號</div>
-          <h1 class="arcade-main-title">西瓜寮裁判所</h1>
-          <p class="attract-subtitle">THE WEIGHT OF JUSTICE</p>
-          <div class="lineup">
-            ${COVER_CAST.map((name, index) => `
-              <figure class="lineup-card" style="--slot:${index}" aria-label="${name}">
-                <div class="lineup-portrait" aria-hidden="true"></div>
-              </figure>`).join('')}
+        <section class="casePoster" aria-labelledby="posterTitle">
+          <img src="assets/poster57.webp" fetchpriority="high" width="1536" height="1024" alt="西瓜寮代理人指向前方，審判長、漢臨代理人、水利局代理人和邵正興在她身後，下方是大安溪河床">
+          <div class="posterBand">
+            <div><h1 id="posterTitle">西瓜寮<span>裁判所</span></h1>
+            <p>THE WEIGHT OF JUSTICE</p></div>
+            <button type="button" data-action="showRoleSelect">開始遊戲　▶</button>
           </div>
-          <div class="attract-actions">
-            <button data-action="showRoleSelect" class="press-start-btn">PRESS START</button>
-          </div>
-        </div>
+          <footer>臺灣高等法院臺中分院　107 年度重上更三字第 17 號</footer>
+        </section>
       `;
       this.r.innerHTML = h;
       return;
@@ -818,12 +812,13 @@ function closing(m) {
 export function openGallery(id) {
   const d = document.getElementById('gallery31'),
     a = outtakes[id];
+  const staffRoles=[...galleryRoles,['法警','請保持安靜，讓證人把話說完。']];
   function show(i, line) {
     const k = a ? a[i] : i;
     d.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;color:#edbb75"><b>${a ? '庭間花絮 · ' + ALL_EVIDENCE[id].name : '庭內人物 · 模擬對話'}</b><button data-action="closeGallery">返回</button></div>
- <div style="margin:12px 0;background:radial-gradient(#82332c,#130d18);border-bottom:2px solid #d7a460"><div style="height:min(32vh,265px);aspect-ratio:1;margin:auto;background:url(assets/gallery56.webp) ${k % 3 * 50}% ${k < 3 ? 0 : 100}% / 300% 200%"></div></div>
- <p><b style="color:#7fe2df">${galleryRoles[k][0]}</b>　${line || galleryRoles[k][1]}</p>
- <div style="display:grid;grid-template-columns:${a ? '1fr' : 'repeat(2,1fr)'};gap:5px">${a ? '<button data-next>' + (i ? '回到辯論' : '聽下一句 ›') + '</button>' : galleryRoles.map(([name], j) => '<button data-person="' + j + '" aria-pressed="' + (j === i) + '">' + name + '</button>').join('')}</div>
+ <div style="margin:12px 0;background:radial-gradient(#82332c,#130d18);border-bottom:2px solid #d7a460"><div style="height:min(32vh,265px);aspect-ratio:1;margin:auto;background:url(assets/staff57.webp) ${k % 3 * 50}% ${k < 3 ? 0 : 100}% / 300% 200%;"></div></div>
+ <p><b style="color:#7fe2df">${staffRoles[k][0]}</b>　${line || staffRoles[k][1]}</p>
+ <div style="display:grid;grid-template-columns:${a ? '1fr' : 'repeat(2,1fr)'};gap:5px">${a ? '<button data-next>' + (i ? '回到辯論' : '聽下一句 ›') + '</button>' : staffRoles.map(([name], j) => '<button data-person="' + j + '" aria-pressed="' + (j === i) + '">' + name + '</button>').join('')}</div>
  <small style="color:#c0af99">遊戲演出，非本案證詞或到庭紀錄。</small>`;
     d.querySelectorAll('[data-person]').forEach(b => b.onclick = () => show(+b.dataset.person));
     if (a) d.querySelector('[data-next]').onclick = () => i ? d.close() : show(2, a[3]);

@@ -11,7 +11,7 @@
   inset: 0;
   z-index: -1;
   background: linear-gradient(180deg, #11091650, #080510d9 75%), url("daan-river.webp") center / cover;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 
 .attract-cover .case-pill {
@@ -48,7 +48,7 @@
   overflow: hidden;
   margin: 0;
   background: #1d0f14;
-  animation: lineup-enter .55s steps(7, end) both;
+  animation: lineup-enter .55s ease-out both;
   animation-delay: calc(var(--slot) * 110ms);
 }
 
@@ -56,7 +56,7 @@
   aspect-ratio: 3 / 5;
   background: #1d0f14 url("cover56.webp") calc(var(--slot) * 25%) center / 500% 100% no-repeat;
   transform-origin: center 42%;
-  animation: portrait-push 1.15s steps(7, end) both;
+  animation: portrait-push 1.15s ease-out both;
   animation-delay: calc(.28s + var(--slot) * 155ms);
 }
 
@@ -99,7 +99,7 @@
   border: 3px solid #a46139;
   background: #130c1d;
   box-shadow: 4px 4px #07050c;
-  animation: scene-cut .42s steps(6, end) both;
+  animation: scene-cut .42s ease-out both;
 }
 .river-stage::before {
   background-image: linear-gradient(0deg, #050611bd, transparent 50%), url("daan-river.webp");
@@ -118,7 +118,7 @@
 .courtroom-stage {
   background: #241a2b url("courtroom.webp") center / cover no-repeat;
   border-color: #825240;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 
 .courtroom-stage .judge-bench {
@@ -126,8 +126,8 @@
   border-bottom: 6px solid #a06146;
 }
 
-.courtroom-stage img { image-rendering: pixelated; }
-.courtroom-stage .speaking-anim { animation: arcade-speaking .32s steps(3, end) infinite alternate; }
+.courtroom-stage img { image-rendering: auto; }
+.courtroom-stage .speaking-anim { animation: arcade-speaking .32s ease-out infinite alternate; }
 
 @keyframes arcade-speaking { to { transform: translateY(-4px); } }
 @keyframes scene-cut { from { opacity: .25; transform: translateX(-7px); } }
@@ -328,7 +328,7 @@
 }
 
 .ink-court-panel.ink-speaking { opacity: 1; }
-.ink-testimony-portrait { animation: ink-reveal .38s steps(5, end) both; }
+.ink-testimony-portrait { animation: ink-reveal .38s ease-out both; }
 
 .ruling-play {
   background-image: linear-gradient(90deg, #0e080feb, #201019db), url("ink-court.webp");
@@ -390,7 +390,7 @@
   border-color: var(--advocate-light, #ffbe6c);
   box-shadow: 0 0 17px var(--advocate-light, #ec7d4844);
 }
-.ink-speaking .court-seat-portrait { animation: court-seat-reveal .28s steps(4, end) both; }
+.ink-speaking .court-seat-portrait { animation: court-seat-reveal .28s ease-out both; }
 @keyframes court-seat-reveal { from { filter: brightness(.7); } }
 .court-mode-melon { box-shadow: inset 0 -22px 48px #163d29c4; }
 .court-mode-water { box-shadow: inset 0 -22px 48px #5f153fc4; }
@@ -463,7 +463,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: repeating-conic-gradient(from 20deg at 49% 46%, #ffb38869 0deg .7deg, transparent .7deg 12deg);
+  background: none;
   opacity: .5;
   z-index: -1;
 }
@@ -473,8 +473,8 @@
   height: 96%;
   object-fit: contain;
   transform: rotate(-4deg) scale(1.02);
-  filter: drop-shadow(1px -1px #ffc28b) drop-shadow(4px 6px #0b0308);
-  image-rendering: pixelated;
+  filter: drop-shadow(0 5px 7px #160f1277);
+  image-rendering: auto;
 }
 
 #evidence-cut-in {
@@ -489,7 +489,7 @@
 }
 
 #evidence-cut-in::backdrop { background: #09050be8; }
-#evidence-cut-in[open] { animation: cut-in-enter .23s steps(6, end) both; }
+#evidence-cut-in[open] { animation: cut-in-enter .23s ease-out both; }
 #evidence-cut-in h2 { font-size: clamp(17px, 5vw, 25px); font-weight: 900; }
 .cut-in-label { color: #ff9c74; font-size: .85rem; font-weight: 900; }
 .cut-in-art {
@@ -533,4 +533,23 @@
 
 @media (prefers-reduced-motion: reduce) {
   #evidence-cut-in[open], .escort-frames { animation: none; }
+}
+
+
+.bailiff-shock .atlas-bailiff { --art-x:100% !important; }
+
+.casePoster{container-type:inline-size;background:#19131c;color:#fff4dc;isolation:isolate;overflow:hidden}
+.casePoster img{display:block;width:100%;height:auto}
+.posterBand{position:relative;margin-top:-13%;padding:5% 6% 2%;display:flex;align-items:center;justify-content:space-between;background:#19131c;clip-path:polygon(0 21%,100% 0,100% 100%,0 100%)}
+#posterTitle{font:1000 8cqw/1.2 "Noto Serif TC","Songti TC",serif;letter-spacing:-.06em;transform:rotate(-3deg) skewX(-8deg);margin:0;color:#fff1da}
+#posterTitle span{color:#ffe7bc;background:#ac193c;padding:0 .12em;margin-left:.1em}
+.posterBand p{font:bold 1.45cqw/1.3 monospace;letter-spacing:.32em;color:#e7bc82;margin:1.8cqw 0 0}
+.posterBand button{font-size:clamp(17px,2.4cqw,26px);font-weight:900;background:#ffdc90;color:#24151e;padding:.65em 1.25em;min-height:48px;transform:skewX(-7deg);box-shadow:5px 5px #a01b3c;cursor:pointer}
+.posterBand button:is(:hover,:focus-visible){background:#fff3d5;outline:2px solid white;outline-offset:4px}
+.casePoster footer{text-align:center;font-size:clamp(10px,1.55cqw,15px);color:#d7c2ac;padding:1.4em .4em}
+@container (max-width:600px){
+ .posterBand{flex-direction:column;text-align:center;gap:7cqw;padding:10% 0 6%;margin-top:-6%;clip-path:polygon(0 7%,100% 0,100% 100%,0 100%)}
+ #posterTitle{font-size:13cqw}
+ .posterBand p{font-size:2.8cqw;margin-top:4cqw}
+ .posterBand button{width:64%}
 }

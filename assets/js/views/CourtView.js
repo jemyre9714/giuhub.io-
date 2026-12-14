@@ -14,12 +14,12 @@ export async function createCourtView(model) {
   let brush = atlas.getContext('2d');
   const load = async name => {
     const img = new Image();
-    img.src = 'assets/' + name + '56.webp';
+    img.src = 'assets/' + name + (name === 'staff' ? '57.webp' : '56.webp');
     await img.decode();
     return img;
   };
-  const [court, counsel, gallery, reactions] = await Promise.all([
-    load('tribunal'), load('counsel'), load('gallery'), mood ? load('reactions') : null
+  const [court, counsel, gallery, reactions, staff] = await Promise.all([
+    load('tribunal'), load('counsel'), load('gallery'), mood ? load('reactions') : null, load('staff')
   ]);
   const pointSeat = model.opts.get('point');
   function place(id, sheet, cell, flip = false) {
@@ -40,11 +40,12 @@ export async function createCourtView(model) {
     } else if (id < 2) {
       place(id, react ? reactions : points ? court : counsel, returns ? 0 : id, returns);
     } else {
-      place(id, react ? reactions : court, id);
+      if(id===5) place(id, staff, react ? 5 : 4);
+      else place(id, react ? reactions : court, id);
     }
   }
   if (returns) place(6, counsel, 1);
-  for (let i = 0; i < 4; i++) place(9 + i, gallery, i);
+  for (let i = 0; i < 4; i++) place(9 + i, staff, i);
   let pixels = brush.getImageData(0, 0, 1500, 2500).data;
   const c = document.querySelector('canvas'),
     g = c.getContext('webgl', {

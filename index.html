@@ -35,15 +35,7 @@
       background-size: 100% 100%, 28px 28px, 28px 28px;
       background-attachment: fixed;
     }
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 9999;
-      background: linear-gradient(rgba(0,0,0,0) 50%, rgba(0,0,0,0.12) 50%);
-      background-size: 100% 4px;
-    }
+    
 
     #app-frame {
       max-width: 1040px;
@@ -74,7 +66,6 @@
       position: relative;
       padding: 28px 16px 36px;
       background:
-        repeating-conic-gradient(from 0deg at 50% 52%, rgba(255, 204, 0, 0.07) 0deg 10deg, rgba(0, 0, 0, 0) 10deg 20deg),
         radial-gradient(circle at 50% 45%, #2a1f0a 0%, #091512 48%, #070b14 100%);
       overflow: hidden;
     }
@@ -394,7 +385,7 @@
     }
     #evidence-cut-in[data-council="true"] .meme-caption { display: none; }
   </style>
-  <link rel="stylesheet" href="assets/arcade.css?v=56">
+  <link rel="stylesheet" href="assets/arcade.css?v=57">
   <style>
     .court-cue {
       color:#ff9689; text-align:center; font:italic 900 clamp(17px,2vw,23px)/1.55 system-ui;
@@ -427,7 +418,7 @@
 .routes{display:grid;grid-template-columns:1fr 1fr;gap:14px;position:relative}
 .route{--light:#77f6de;--tone:#17646a;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:left;padding:0;min-width:0;border:1px solid #a98561;background:radial-gradient(ellipse at 44% 38%,var(--tone),#100d19 85%);color:white;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s}
 .route.water{--light:#ff947a;--tone:#9a223c}
-.route::before{content:'';position:absolute;inset:0;z-index:-2;background:repeating-linear-gradient(117deg,transparent 0 12px,#ffefc009 12px 14px),linear-gradient(115deg,transparent 60%,#fff2 60.1%,transparent 61%)}
+
 .route .portrait{position:absolute;z-index:-1;width:86%;aspect-ratio:1;top:1%;left:7%;background:url('assets/counsel56.webp') 0 0/200% 100%;filter:drop-shadow(8px 2px 0 #13061666);transition:transform .3s}
 .route.water .portrait{background-position:100% 0}
 .route .tag{align-self:flex-start;padding:6px 20px 7px 12px;clip-path:polygon(0 0,100% 0,85% 100%,0 100%);font:900 13px monospace;letter-spacing:.1em;background:var(--light);color:#160e19}
@@ -493,7 +484,7 @@
   <form method="dialog"><button class="arcade-secondary" autofocus>繼續審理</button></form>
 </dialog>
 <style>
-.sixSeven{container-type:inline-size;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(from 15deg,#47102b 0 11deg,#230e20 11deg 22deg);overflow:hidden}
+.sixSeven{container-type:inline-size;display:flex;align-items:center;justify-content:center;background:#301421;overflow:hidden}
 .sixSeven b{font:italic 1000 69cqi/1 Impact,system-ui;color:#ffda60;text-shadow:0 4cqi #ab290e,0 6cqi #100917;transform:translateY(-9%)}
 .sixSeven b+b{color:#69fff2;text-shadow:0 4cqi #166484,0 6cqi #100917;transform:translateY(9%)}
 @media(prefers-reduced-motion:no-preference){
@@ -549,6 +540,6 @@
   </defs>
 </svg>
 
-<script type="module" src="./assets/js/controllers/GameController.js?v=56"></script>
+<script type="module" src="./assets/js/controllers/GameController.js?v=57"></script>
 </body>
 </html>
