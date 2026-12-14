@@ -1,8 +1,8 @@
 import {createInvestigation,sites,files,cast,cases,stories,exchanges,details,puzzles,summaries} from '../models/InvestigationModel.js?v=45';
-import {createView} from '../views/InvestigationView.js?v=46';
+import {createView} from '../views/InvestigationView.js?v=47';
 const $=q=>document.querySelector(q);
 const game=createInvestigation(),s=game.state;
-let view,keys=new Set(),mx=0,my=0,drag=null,stick=null,near,last=0;
+let preview=false,view,keys=new Set(),mx=0,my=0,drag=null,stick=null,near,last=0;
 const exit=()=>window.parent!==window&&window.parent.showRoleSelect?window.parent.showRoleSelect():location.assign('./index.html');
 $('#exit').onclick=exit;
 function reset(){
@@ -10,6 +10,7 @@ function reset(){
 }
 function panel(label,title,body,options,hint=''){
  reset();
+ view?.speak(title==='再想一想'?'stern':title==='卷證吻合'?'happy':'',body.length);
  $('#panel').hidden=false;$('#tag').hidden=true;
  $('#controls').hidden=true;$('#hud').hidden=true;
  $('article small').textContent=label;$('article h2').textContent=title;$('article p').textContent=body;$('#hint').textContent=hint;
@@ -64,7 +65,14 @@ function finish(){
 function notes(back){
  panel('隨身卷宗　／　'+s.found.size+' 件','調查筆記',[...s.found].map(i=>'◆ '+files[i][0]+'\n'+files[i][1]).join('\n\n')||'尚未收錄文件。靠近標記詢問或調查。',[['收起筆記',back]]);
 }
-$('#notes').onclick=()=>notes(resume);
+$('#portrait').onclick=()=>{
+ if(!view||!$('#panel').hidden)return;
+ reset();preview=!preview;view.portrait(preview);
+ $('#portrait').textContent=preview?'回現場':'角色';
+ $('#notes').hidden=$('#controls').hidden=$('#hud').hidden=preview;
+ $('#rotateHint').hidden=!preview;
+};
+$('#notes').onclick=()=>{if(view&&!preview&&$('#panel').hidden)notes(resume)};
 $('#goal').onclick=()=>{const t=game.objective();if(t)s.yaw=Math.atan2(t.x-s.x,s.z-t.z)};
 function act(){
  if(!$('#panel').hidden||!near)return;
@@ -73,7 +81,7 @@ function act(){
 }
 $('#action').onclick=act;
 window.onkeydown=e=>{
- if(!$('#panel').hidden)return;
+ if(preview||!$('#panel').hidden)return;
  if(e.code==='KeyE'&&!e.repeat)act();
  if(e.code==='KeyN'&&!e.repeat)notes(resume);
  if(e.code.startsWith('Arrow'))e.preventDefault();
@@ -90,12 +98,12 @@ pad.onpointermove=e=>{
 };
 pad.onlostpointercapture=()=>{stick=null;mx=my=0;$('#stick b').style.transform=''};
 world.onpointerdown=e=>{drag={id:e.pointerId,x:e.clientX};world.setPointerCapture(e.pointerId)};
-world.onpointermove=e=>{if(drag?.id===e.pointerId){s.yaw+=(e.clientX-drag.x)*.008;drag.x=e.clientX}};
+world.onpointermove=e=>{if(drag?.id===e.pointerId){if(preview)view.turn((e.clientX-drag.x)*.012);else s.yaw+=(e.clientX-drag.x)*.008;drag.x=e.clientX}};
 world.onlostpointercapture=()=>drag=null;
 const key=(a,b)=>Number(keys.has(a)||keys.has(b));
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
- const playing=$('#panel').hidden;
+ const playing=!preview&&$('#panel').hidden;
  let moving=false,target=null;
  if(playing){
    s.yaw+=(key('ArrowRight','KeyX')-key('ArrowLeft','KeyZ'))*dt*2.2;
