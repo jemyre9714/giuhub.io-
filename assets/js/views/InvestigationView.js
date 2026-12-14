@@ -263,25 +263,31 @@ export async function createView(T,game,select){
  }};
 }
 async function loadCast(){
- const img=new Image();img.src=new URL('../../cast54.webp',import.meta.url);await img.decode();return img;
+ const img=new Image();img.src=new URL('../../cast55.webp',import.meta.url);await img.decode();return img;
 }
 function cutout(img,id){
- const bounds=[12,267,515,771,960,1254,1518],top=[98,99,108,139,104,99][id];
+ const top=[30,38,24,55,36,16][id],mid=[136,393,647,887,1133,1397][id];
  const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
- c.width=340;c.height=927-top;
- const mid=[145,394,638,873,1117,1378][id];
+ c.width=340;c.height=1002-top;
  ctx.drawImage(img,170-mid,-top);
  const pix=ctx.getImageData(0,0,c.width,c.height),data=pix.data;
- for(let i=0;i<data.length;i+=4){
-   const x=(i/4)%340+mid-170,y=Math.floor(i/1360)+top;
-   // Follow the hair and sleeve contours where the last two figures overlap in X.
-   const seam=y<300?1254:y<342?1247:y<362?1259:y<410?1277:1262;
-   const edge=y<415?960:y<535?964:970;
-   const low=id===5?seam:id===4?edge:bounds[id],high=id===4?seam:id===3?edge:bounds[id+1];
-   const spill=data[i+1]-Math.max(data[i],data[i+2]);
-   if(x<low||x>=high||spill>32)data[i+3]=0;
-   else if(spill>0)data[i+1]-=spill;
+ // Isolate the figure connected to its torso, even where hair overlaps the adjacent column.
+ const size=c.width*c.height,queue=new Int32Array(size),mask=new Uint8Array(size);
+ for(let p=0;p<size;p++){
+   const i=4*p,spill=data[i+1]-Math.max(data[i],data[i+2]);
+   if(data[i+3]&&spill<32)mask[p]=1;
+   if(spill>0)data[i+1]-=spill;
  }
+ const seed=(350-top)*c.width+170;
+ let n=1;queue[0]=seed;mask[seed]=2;
+ function visit(p){if(mask[p]===1){mask[p]=2;queue[n++]=p}}
+ for(let j=0;j<n;j++){
+   const p=queue[j],x=p%c.width;
+   if(x)visit(p-1);
+   if(x<c.width-1)visit(p+1);
+   visit(p-c.width);visit(p+c.width);
+ }
+ for(let p=0;p<size;p++)if(mask[p]!==2)data[4*p+3]=0;
  ctx.putImageData(pix,0,0);
  return c;
 }
@@ -371,5 +377,3 @@ function softwareRenderer(T,canvas){
  }
  return {domElement:canvas,setSize,render,setPixelRatio(){},shadowMap:{}};
 }
-
-
