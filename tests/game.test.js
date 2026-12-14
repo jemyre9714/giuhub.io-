@@ -136,3 +136,12 @@ test('娛樂證物逐句跟拍，退庭前顯示法警驚慌特寫',()=>{
     }
   } finally {settings.useCourt3D=original}
 });
+
+test('法警帶離動畫按案件和代理人選擇人物',()=>{
+  for(const [caseNo,role,actor] of [[-2,'melon','hanlin'],[-1,'melon','hanlin'],[-2,'water','melon'],[-1,'water','melon'],[7,'melon','melon'],[7,'water','water']]){
+    const m=Object.assign(new GameModel(),{caseNo,role,bailiffAnim:true,res:{reason:'退庭'},scenes:SCENES_MELON});
+    const view=new GameView({});
+    view.render(m);
+    assert(view.r.innerHTML.includes('escort-'+actor+'.webp'));
+  }
+});
