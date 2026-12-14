@@ -1,5 +1,5 @@
 import {createInvestigation,sites,files,cast,cases,stories,exchanges,details,puzzles,summaries} from '../models/InvestigationModel.js?v=45';
-import {createView} from '../views/InvestigationView.js?v=54';
+import {createView} from '../views/InvestigationView.js?v=55';
 const $=q=>document.querySelector(q);
 const game=createInvestigation(),s=game.state;
 let speaker=null,view;
@@ -134,4 +134,3 @@ async function start(){
  view=await createView(T,game,select);chapter();frame(0);
 }
 start().catch(e=>{console.error(e);panel('現場調查','場景未能啟動',e.message,[['重新載入',()=>location.reload()],['返回選單',exit]])});
-

@@ -44,7 +44,7 @@ export async function createView(T,game,select){
  let scene,people=[],blocks=[],seed;
  function random(){seed=seed*16807%2147483647;return seed/2147483647}
  function figure(id,x,z){
-   const h=[1.92,1.95,1.87,1.76,1.94,1.83][id];
+   const h=[1.87,1.80,1.84,1.68,1.82,1.88][id];
    const root=new T.Mesh(new T.PlaneGeometry(h*cards[id].width/cards[id].height,h),decals[id]);
    root.position.set(x,h/2+.018,z);scene.add(root);
    oval(scene,x,.019,z,.48,.016,.29,0x24222e);
@@ -263,25 +263,31 @@ export async function createView(T,game,select){
  }};
 }
 async function loadCast(){
- const img=new Image();img.src=new URL('../../cast54.webp',import.meta.url);await img.decode();return img;
+ const img=new Image();img.src=new URL('../../cast55.webp',import.meta.url);await img.decode();return img;
 }
 function cutout(img,id){
- const bounds=[12,267,515,771,960,1254,1518],top=[98,99,108,139,104,99][id];
+ const top=[71,93,79,140,96,78][id],mid=[130,385,635,859,1115,1413][id];
  const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
- c.width=340;c.height=927-top;
- const mid=[145,394,638,873,1117,1378][id];
- ctx.drawImage(img,170-mid,-top);
+ c.width=368;c.height=(id===5?987:979)-top;
+ ctx.drawImage(img,184-mid,-top);
  const pix=ctx.getImageData(0,0,c.width,c.height),data=pix.data;
- for(let i=0;i<data.length;i+=4){
-   const x=(i/4)%340+mid-170,y=Math.floor(i/1360)+top;
-   // Follow the hair and sleeve contours where the last two figures overlap in X.
-   const seam=y<300?1254:y<342?1247:y<362?1259:y<410?1277:1262;
-   const edge=y<415?960:y<535?964:970;
-   const low=id===5?seam:id===4?edge:bounds[id],high=id===4?seam:id===3?edge:bounds[id+1];
-   const spill=data[i+1]-Math.max(data[i],data[i+2]);
-   if(x<low||x>=high||spill>32)data[i+3]=0;
-   else if(spill>0)data[i+1]-=spill;
+ // Isolate the figure connected to its torso, even where hair overlaps the adjacent column.
+ const size=c.width*c.height,queue=new Int32Array(size),mask=new Uint8Array(size);
+ for(let p=0;p<size;p++){
+   const i=4*p,spill=data[i+1]-Math.max(data[i],data[i+2]);
+   if(data[i+3]&&spill<32)mask[p]=1;
+   if(spill>0)data[i+1]-=spill;
  }
+ const seed=(350-top)*c.width+184;
+ let n=1;queue[0]=seed;mask[seed]=2;
+ function visit(p){if(mask[p]===1){mask[p]=2;queue[n++]=p}}
+ for(let j=0;j<n;j++){
+   const p=queue[j],x=p%c.width;
+   if(x)visit(p-1);
+   if(x<c.width-1)visit(p+1);
+   visit(p-c.width);visit(p+c.width);
+ }
+ for(let p=0;p<size;p++)if(mask[p]!==2)data[4*p+3]=0;
  ctx.putImageData(pix,0,0);
  return c;
 }
@@ -371,5 +377,3 @@ function softwareRenderer(T,canvas){
  }
  return {domElement:canvas,setSize,render,setPixelRatio(){},shadowMap:{}};
 }
-
-
