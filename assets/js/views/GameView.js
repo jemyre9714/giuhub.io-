@@ -568,7 +568,7 @@ export class GameView {
     const camera = actor === 5 ? 'view=5&mood=2345' : actor === 3 ? 'view=1&left=1&mood=234' : guest ? 'guest='+actor : 'view=4&mood=234';
     const scene = settings.useCourt3D !== false
       ? `<iframe title="${speaker}發言" src="./court3d.html?v=57&front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`
-      : `<div class="speaking-anim" style="height:100%;aspect-ratio:1;margin:auto;background:url(assets/${guest || actor===5?'staff57':'reactions56'}.webp) ${tile%3*50}% ${tile<3?0:100}% / 300% 200%;${guest?staffClip(tile):''}"></div>`;
+      : `<div class="speaking-anim" style="height:100%;aspect-ratio:1;margin:auto;background:url(assets/${guest || actor===5?'staff57':'reactions56'}.webp) ${guest && tile===1?48.4375:tile%3*50}% ${tile<3?0:100}% / 300% 200%;${guest?staffClip(tile):''}"></div>`;
     return `<section style="max-width:960px;margin:auto;padding:12px;background:#100e19;color:#ffd691">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div style="width:52px;height:52px;overflow:hidden">${this.renderEvidenceVisual(ev,'w-full h-full')}</div><b>${ev.name}</b><small style="margin-left:auto">${reason?'命令退庭':m.trustChange}</small></div>
       <div style="position:relative;overflow:hidden;height:min(45dvh,460px);border:1px solid #ac7246;background:radial-gradient(#82332c,#130d18)">${scene}${m.effect==='gun'?'':this.renderEffects(m)}</div>
@@ -816,7 +816,7 @@ function closing(m) {
   return `<div class="summation"><small>審判長　／　卷證確認</small><h3>${question}</h3>${[0, 1].map(i => `<button data-action="sumUp" data-arg0="${i}">${m.correctChoice === i ? a : b}</button>`).join('')}</div>`;
 }
 function staffClip(i) {
-  return 'clip-path:inset(0 '+([8,4,0,0][i]||0)+'% 0 0)';
+  return 'clip-path:inset(0 '+([8,0,0,0][i]||0)+'% 0 0)';
 }
 export function openGallery(id) {
   const d = document.getElementById('gallery31'),
@@ -825,7 +825,7 @@ export function openGallery(id) {
   function show(i, line) {
     const k = a ? a[i] : i;
     d.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;color:#edbb75"><b>${a ? '庭間花絮 · ' + ALL_EVIDENCE[id].name : '庭內人物 · 模擬對話'}</b><button data-action="closeGallery">返回</button></div>
- <div style="margin:12px 0;background:radial-gradient(#82332c,#130d18);border-bottom:2px solid #d7a460"><div style="height:min(32vh,265px);aspect-ratio:1;margin:auto;background:url(assets/staff57.webp) ${k % 3 * 50}% ${k < 3 ? 0 : 100}% / 300% 200%;${staffClip(k)}"></div></div>
+ <div style="margin:12px 0;background:radial-gradient(#82332c,#130d18);border-bottom:2px solid #d7a460"><div style="height:min(32vh,265px);aspect-ratio:1;margin:auto;background:url(assets/staff57.webp) ${k===1?48.4375:k % 3 * 50}% ${k < 3 ? 0 : 100}% / 300% 200%;${staffClip(k)}"></div></div>
  <p><b style="color:#7fe2df">${staffRoles[k][0]}</b>　${line || staffRoles[k][1]}</p>
  <div style="display:grid;grid-template-columns:${a ? '1fr' : 'repeat(2,1fr)'};gap:5px">${a ? '<button data-next>' + (i ? '回到辯論' : '聽下一句 ›') + '</button>' : staffRoles.map(([name], j) => '<button data-person="' + j + '" aria-pressed="' + (j === i) + '">' + name + '</button>').join('')}</div>
  <small style="color:#c0af99">遊戲演出，非本案證詞或到庭紀錄。</small>`;
