@@ -1,5 +1,5 @@
 import { createCourtModel } from '../models/CourtModel.js?v=44';
-import { createCourtView } from '../views/CourtView.js?v=44';
+import { createCourtView } from '../views/CourtView.js?v=56';
 async function start() {
   const model = createCourtModel(location.search, location.hash);
   const {
@@ -21,7 +21,7 @@ async function start() {
   }
   view.mountControls(index => {
     if ([2, 3].includes(index - guestView)) {
-      location.search = '?guest=' + (9 + index - guestView) + '&front=' + Number(returns);
+      location.search = '?v=56&guest=' + (9 + index - guestView) + '&front=' + Number(returns);
     } else if (index < presets.length) select(index);else zoom(index === presets.length ? .82 : 1.22);
   });
   c.onpointerdown = e => {
@@ -45,7 +45,7 @@ async function start() {
     let b = document.createElement('button');
     b.textContent = mood ? '一般表情' : '反應預覽';
     b.onclick = () => {
-      location.search = mood ? '?v=18' : '?v=18&mood=012345';
+      location.search = mood ? '?v=56' : '?v=56&mood=012345';
     };
     document.querySelector('nav').append(b);
   }

@@ -1,7 +1,7 @@
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
-import { advocatePortrait, courtStaffPortrait, evidenceArtwork, fileArtwork } from './Artwork.js';
+import { advocatePortrait, courtStaffPortrait, evidenceArtwork, fileArtwork } from './Artwork.js?v=56';
 import { sfx, playCouncilVoice } from '../services/Audio.js';
 import { ESCORT_DURATION } from '../models/GameModel.js?v=40';
 import { front, hearingsGuide } from '../models/Cases.js';
@@ -76,7 +76,7 @@ function inkPortrait(slot, cls = '', label = '') {
 }
 function renderAvatarTag(caseNo, key, cls = '', alt = '') {
   if (caseNo < 0) {
-    if (key === 'melon' || key === 'melon_point') return `<span class="hanlinFace ${cls}" role="img" aria-label="漢臨代理人" style="background-image:url(assets/${key === 'melon' ? 'field-dialogue' : 'field-emotes'}.webp)"></span>`;
+    if (key === 'melon' || key === 'melon_point') return `<span class="hanlinFace ${cls}" role="img" aria-label="漢臨代理人" style="background-position:${key==='melon'?'50%':'100%'} 100%"></span>`;
     if (key === 'water' || key === 'water_point') key = key.replace('water', 'melon');
   }
   const portrait = advocatePortrait(key, cls, alt) || courtStaffPortrait(key, cls, alt);
@@ -207,7 +207,7 @@ export class GameView {
           ${three ? '<button class="arcade-secondary" data-action="toggleCamera">' + (settings.steadyCourt ? '啟用自動跟拍' : '固定中景') + '</button>' : ''}
           <button class="arcade-secondary" data-action="toggleDimension">切換至 ${three ? '2D' : '3D'} 法庭</button>
         </div>
-        ${three ? `<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=44&front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>` : ''}
+        ${three ? `<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=56&front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>` : ''}
         ${three && cue ? `<div role="status" class="court-cue ${cue.cool ? 'cool' : ''}">${cue.text}</div>` : ''}
         <div ${three ? 'style="display:none!important"' : ''} class="courtroom-stage ink-court court-mode-${m.rulingSide ?? m.role} ${m.isDanger ? 'danger' : ''}">
           ${this.renderEffects(m)}
@@ -567,8 +567,8 @@ export class GameView {
     const tile = guest ? actor - 9 : actor;
     const camera = actor === 5 ? 'view=5&mood=2345' : actor === 3 ? 'view=1&left=1&mood=234' : guest ? 'guest='+actor : 'view=4&mood=234';
     const scene = settings.useCourt3D !== false
-      ? `<iframe title="${speaker}發言" src="./court3d.html?v=44&front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`
-      : `<div class="speaking-anim" style="height:100%;aspect-ratio:1;margin:auto;background:url(assets/${guest?'gallery':'reactions'}.webp) ${tile%3*50}% ${tile<3?0:100}% / 300% 200%"></div>`;
+      ? `<iframe title="${speaker}發言" src="./court3d.html?v=56&front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`
+      : `<div class="speaking-anim" style="height:100%;aspect-ratio:1;margin:auto;background:url(assets/${guest?'gallery56':'reactions56'}.webp) ${tile%3*50}% ${tile<3?0:100}% / 300% 200%"></div>`;
     return `<section style="max-width:960px;margin:auto;padding:12px;background:#100e19;color:#ffd691">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div style="width:52px;height:52px;overflow:hidden">${this.renderEvidenceVisual(ev,'w-full h-full')}</div><b>${ev.name}</b><small style="margin-left:auto">${reason?'命令退庭':m.trustChange}</small></div>
       <div style="position:relative;overflow:hidden;height:min(45dvh,460px);border:1px solid #ac7246;background:radial-gradient(#82332c,#130d18)">${scene}${m.effect==='gun'?'':this.renderEffects(m)}</div>
@@ -668,7 +668,7 @@ export class GameView {
       const party = {hanlin:'漢臨企業', melon:'西瓜寮', water:'第三河川局'}[actor];
       h += `
         <section class="escort-scene" aria-label="法警帶離法庭">
-          <div class="escort-frames escort-${actor}" style="--escort-image:url(assets/escort-${actor}.webp);--escort-duration:${ESCORT_DURATION}ms" role="img"
+          <div class="escort-frames escort-${actor}" style="--escort-duration:${ESCORT_DURATION}ms" role="img"
             aria-label="法警走近${party}代理人，示意離席，兩人走向法庭出口"></div>
           <p role="status">${m.res?.reason}。法警：「請跟我離開法庭。」</p>
         </section>
@@ -821,7 +821,7 @@ export function openGallery(id) {
   function show(i, line) {
     const k = a ? a[i] : i;
     d.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;color:#edbb75"><b>${a ? '庭間花絮 · ' + ALL_EVIDENCE[id].name : '庭內人物 · 模擬對話'}</b><button data-action="closeGallery">返回</button></div>
- <div style="margin:12px 0;background:radial-gradient(#82332c,#130d18);border-bottom:2px solid #d7a460"><div style="height:min(32vh,265px);aspect-ratio:1;margin:auto;background:url(assets/gallery.webp) ${k % 3 * 50}% ${k < 3 ? 0 : 100}% / 300% 200%"></div></div>
+ <div style="margin:12px 0;background:radial-gradient(#82332c,#130d18);border-bottom:2px solid #d7a460"><div style="height:min(32vh,265px);aspect-ratio:1;margin:auto;background:url(assets/gallery56.webp) ${k % 3 * 50}% ${k < 3 ? 0 : 100}% / 300% 200%"></div></div>
  <p><b style="color:#7fe2df">${galleryRoles[k][0]}</b>　${line || galleryRoles[k][1]}</p>
  <div style="display:grid;grid-template-columns:${a ? '1fr' : 'repeat(2,1fr)'};gap:5px">${a ? '<button data-next>' + (i ? '回到辯論' : '聽下一句 ›') + '</button>' : galleryRoles.map(([name], j) => '<button data-person="' + j + '" aria-pressed="' + (j === i) + '">' + name + '</button>').join('')}</div>
  <small style="color:#c0af99">遊戲演出，非本案證詞或到庭紀錄。</small>`;

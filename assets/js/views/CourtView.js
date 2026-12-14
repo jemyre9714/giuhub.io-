@@ -12,47 +12,39 @@ export async function createCourtView(model) {
   atlas.width = 1500;
   atlas.height = 2500;
   let brush = atlas.getContext('2d');
-  let art = new Image();
-  art.src = 'assets/tribunal.webp';
-  await art.decode();
-  brush.drawImage(art, 0, 0, 1500, 1000);
-  if (mood) {
-    const react = new Image();
-    react.src = 'assets/reactions.webp';
-    try {
-      await react.decode();
-      for (let i = 0; i < 6; i++) if (mood.includes(String(i))) {
-        let x = i % 3,
-          y = Math.floor(i / 3);
-        brush.clearRect(x * 500, y * 500, 500, 500);
-        brush.drawImage(react, x * 400, y * 400, 400, 400, x * 500, y * 500, 500, 500);
-      }
-    } catch (e) {
-      console.warn(e);
-    }
-  }
-  if (returns) {
-    const han = new Image();
-    han.src = 'assets/' + (mood.includes('0') ? 'field-emotes' : 'field-dialogue') + '.webp';
-    await han.decode();
-    brush.drawImage(art, 512, 0, 512, 512, 0, 1000, 500, 500);
-    brush.clearRect(0, 0, 1000, 500);
-    brush.drawImage(han, 801, 401, 398, 392, 0, 0, 500, 500);
-    const melon = new Image();
-    melon.src = 'assets/' + (mood.includes('1') ? 'reactions' : 'tribunal') + '.webp';
-    await melon.decode();
+  const load = async name => {
+    const img = new Image();
+    img.src = 'assets/' + name + '56.webp';
+    await img.decode();
+    return img;
+  };
+  const [court, counsel, gallery, reactions] = await Promise.all([
+    load('tribunal'), load('counsel'), load('gallery'), mood ? load('reactions') : null
+  ]);
+  const pointSeat = model.opts.get('point');
+  function place(id, sheet, cell, flip = false) {
+    const cols = sheet === counsel ? 2 : 3;
+    const w = sheet.naturalWidth / cols, h = sheet.naturalHeight / (cols === 2 ? 1 : 2);
     brush.save();
-    brush.translate(1000, 0);
-    brush.scale(-1, 1);
-    brush.drawImage(melon, 0, 0, melon.naturalWidth / 3, melon.naturalHeight / 2, 0, 0, 500, 500);
+    brush.translate((id % 3 + Number(flip)) * 500, Math.floor(id / 3) * 500);
+    if (flip) brush.scale(-1, 1);
+    brush.drawImage(sheet, cell % cols * w, Math.floor(cell / cols) * h, w, h, 0, 0, 500, 500);
     brush.restore();
   }
-  const gallery = new Image();
-  gallery.src = 'assets/gallery.webp';
-  try {
-    await gallery.decode();
-    brush.drawImage(gallery, 0, 1500, 1500, 1000);
-  } catch {}
+  // 座位與人物分開處理，返還案的西瓜寮改坐被告席。
+  for (let id = 0; id < 6; id++) {
+    const react = mood.includes(String(id));
+    const points = pointSeat === String(id);
+    if (returns && id === 0) {
+      place(id, gallery, react || points ? 5 : 4);
+    } else if (id < 2) {
+      place(id, react ? reactions : points ? court : counsel, returns ? 0 : id, returns);
+    } else {
+      place(id, react ? reactions : court, id);
+    }
+  }
+  if (returns) place(6, counsel, 1);
+  for (let i = 0; i < 4; i++) place(9 + i, gallery, i);
   let pixels = brush.getImageData(0, 0, 1500, 2500).data;
   const c = document.querySelector('canvas'),
     g = c.getContext('webgl', {

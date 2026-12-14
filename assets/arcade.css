@@ -54,7 +54,7 @@
 
 .lineup-portrait {
   aspect-ratio: 3 / 5;
-  background: #1d0f14 url("manga-lineup.webp") calc(var(--slot) * 25%) center / 500% 100% no-repeat;
+  background: #1d0f14 url("cover56.webp") calc(var(--slot) * 25%) center / 500% 100% no-repeat;
   transform-origin: center 42%;
   animation: portrait-push 1.15s steps(7, end) both;
   animation-delay: calc(.28s + var(--slot) * 155ms);
@@ -233,7 +233,7 @@
 .ink-portrait {
   display: inline-block;
   flex-shrink: 0;
-  background: #1a0c0c url("manga-lineup.webp") calc(var(--portrait) * 25%) center / 500% 100% no-repeat;
+  background: #1a0c0c url("cover56.webp") calc(var(--portrait) * 25%) center / 500% 100% no-repeat;
 }
 
 .ink-court,
@@ -379,8 +379,8 @@
   aspect-ratio: 1;
   background: #160c13 var(--atlas-image) var(--art-x) var(--art-y) / var(--atlas-size) no-repeat;
 }
-.atlas-advocates { --atlas-image: url("advocate-portraits.webp"); --atlas-size: 200% 200%; }
-.atlas-court-staff { --atlas-image: url("court-staff.webp"); --atlas-size: 300% 100%; }
+.atlas-advocates { --atlas-image: url("counsel56.webp"); --atlas-size: 200% 100%; }
+.atlas-court-staff, .atlas-point { --atlas-image: url("tribunal56.webp"); --atlas-size: 300% 200%; }
 .atlas-files { --atlas-image: url("file-props.webp"); --atlas-size: 300% 300%; }
 .atlas-novelties { --atlas-image: url("novelty-props.webp"); --atlas-size: 400% 400%; }
 
@@ -518,16 +518,17 @@
   width: min(100%, 430px);
   aspect-ratio: 1;
   border: 2px solid #a95b3a;
-  background: #120a10 var(--escort-image) 0 0 / 200% 200% no-repeat;
+  background: #120a10 url("escort56.webp") var(--escort-x) 0 / 300% 400% no-repeat;
   animation: escort-frames var(--escort-duration) step-end both;
 }
-.escort-melon { --escort-image: url("escort-melon.webp"); }
-.escort-water { --escort-image: url("escort-water.webp"); }
+.escort-melon { --escort-x: 0%; }
+.escort-water { --escort-x: 50%; }
+.escort-hanlin { --escort-x: 100%; }
 @keyframes escort-frames {
-  0% { background-position: 0 0; }
-  25% { background-position: 100% 0; }
-  50% { background-position: 0 100%; }
-  75%, 100% { background-position: 100% 100%; }
+  0% { background-position: var(--escort-x) 0%; }
+  25% { background-position: var(--escort-x) 33.333333%; }
+  50% { background-position: var(--escort-x) 66.666667%; }
+  75%, 100% { background-position: var(--escort-x) 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
