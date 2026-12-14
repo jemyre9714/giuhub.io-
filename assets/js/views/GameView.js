@@ -591,7 +591,7 @@ export class GameView {
             <div class="coverLogo"><h1 id="posterTitle">西瓜寮裁判所</h1>
             <svg aria-hidden="true" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="3"><circle cx="30" cy="30" r="27"/><path d="M30 9v37M15 18h30M19 46h22M16 18L8 34h16zM44 18l-8 16h16z"/><circle cx="30" cy="18" r="3" fill="currentColor"/></svg>
             <p>THE WEIGHT OF JUSTICE</p></div>
-            <button type="button" data-action="showRoleSelect">開始遊戲 <span aria-hidden="true">▶</span></button>
+            <button type="button" data-action="showRoleSelect">PRESS START</button>
           </div>
           <footer>臺灣高等法院臺中分院　107 年度重上更三字第 17 號</footer>
         </section>
