@@ -1,5 +1,5 @@
-import {loadArt} from './FieldMaterials.js?v=49';
-import {makeAvatar} from './FieldAvatar.js?v=50';
+import {loadArt} from './FieldMaterials.js?v=51';
+import {makeAvatar} from './FieldAvatar.js?v=51';
 // All geometry is built locally. Coordinates use metres, +Y is up.
 export async function createView(T,game){
  const art=await loadArt(T);
@@ -215,26 +215,14 @@ export async function createView(T,game){
  function draw(dt,moving,target){
    time+=dt;walk+=dt*10;
    player.root.position.set(s.x,0,s.z);
-   player.root.rotation.y=Math.PI-s.yaw;
-   for(const p of people){
-     const active=p===player&&moving;
-     if(p!==player)p.root.rotation.y=Math.atan2(s.x-p.root.position.x,s.z-p.root.position.z);
-     p.body.position.y=active?.045*Math.abs(Math.sin(walk)):.009*Math.sin(time*2+p.id);
-     p.head.rotation.y=Math.sin(time*1.6+p.id)*.085;
-     const talking=focus?.person&&p.id===focus.id;
-     p.head.rotation.x=talking?.052*Math.sin(time*5):.015*Math.sin(time*1.4);
-     p.head.rotation.z=talking?.045*Math.sin(time*2):0;
-     p.animate(time,walk,active,talking&&time<speech,talking?emotion:'');
-   }
    const ux=Math.sin(s.yaw),uz=-Math.cos(s.yaw);
-   player.root.visible=!focus;
    if(preview||focus?.person){
      const actor=preview?player:people.find(p=>p.id===focus.id);
-     const a=actor.root.rotation.y+(preview?orbit:.095);
+     const a=preview?-s.yaw:Math.atan2(s.x-focus.x,s.z-focus.z);
      const {x,z}=actor.root.position;
-     const d=Math.max(1.34,.68/camera.aspect);
+     const d=preview?Math.max(2.54,1.01/camera.aspect):Math.max(1.15,.69/camera.aspect);
      camera.position.set(x+Math.sin(a)*d,1.69,z+Math.cos(a)*d);
-     look.set(x,preview?1.51:1.41,z);
+     look.set(x,preview?.97:1.55,z);
    }else if(focus){
      const a=Math.atan2(s.x-focus.x,s.z-focus.z),h=focus.person?1.52:1.2;
      camera.position.set(focus.x+Math.sin(a)*2.64,h+.48,focus.z+Math.cos(a)*2.64);
@@ -249,6 +237,12 @@ export async function createView(T,game){
      }
      camera.position.set(s.x-ux*distance,2.36+distance*.225,s.z-uz*distance);
      look.set(s.x+ux*1.75,1.12,s.z+uz*1.75);
+   }
+   for(const p of people){
+     const selected=focus?.person&&p.id===focus.id;
+     p.root.visible=preview?p===player:focus?!!selected:true;
+     p.root.rotation.y=Math.atan2(camera.position.x-p.root.position.x,camera.position.z-p.root.position.z);
+     p.pose(time,walk,p===player&&moving,selected&&time<speech,emotion,preview,orbit);
    }
    camera.lookAt(look);camera.updateMatrixWorld();
    tag.hidden=true;marker.visible=!!target&&!focus&&!preview;
@@ -274,7 +268,7 @@ function softwareRenderer(T,canvas){
  let w,h,frame,depth,last=0;
  const labels=[];
  function setSize(width,height){
-   const scale=Math.min(1,1160/width,820/height);
+   const scale=Math.min(1,1400/width,960/height);
    w=canvas.width=Math.round(width*scale);h=canvas.height=Math.round(height*scale);
    frame=ctx.createImageData(w,h);depth=new Float32Array(w*h);
  }
@@ -298,7 +292,8 @@ function softwareRenderer(T,canvas){
          const wa=(1-k-l)*a.z,wb=l*b.z,wc=k*c.z;
          const tx=(wa*uv[ia*2]+wb*uv[ib*2]+wc*uv[ic*2])*map.repeat.x/z;
          const ty=(wa*uv[ia*2+1]+wb*uv[ib*2+1]+wc*uv[ic*2+1])*map.repeat.y/z;
-         const at=4*((Math.floor(tx*448)%448)+448*(Math.floor((1-ty+map.repeat.y)*448)%448));
+         const tw=map.image.width,th=map.image.height;
+         const at=4*((Math.floor(tx*tw)%tw)+tw*(Math.floor((1-ty+map.repeat.y)*th)%th));
          const source=map.userData.rgba;
          if(source[at+3]<128)continue;
          data[p]=source[at]*lum;data[p+1]=source[at+1]*lum;data[p+2]=source[at+2]*lum;
