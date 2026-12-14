@@ -1,6 +1,8 @@
-import {makeAvatar} from './FieldAvatar.js?v=48';
+import {loadArt} from './FieldMaterials.js?v=49';
+import {makeAvatar} from './FieldAvatar.js?v=49';
 // All geometry is built locally. Coordinates use metres, +Y is up.
-export function createView(T,game){
+export async function createView(T,game){
+ const art=await loadArt(T);
  const {state:s}=game, host=document.querySelector('#world');
  const canvas=document.createElement('canvas'),context=canvas.getContext('webgl2',{antialias:true});
  const renderer=context?new T.WebGLRenderer({canvas,context}):softwareRenderer(T,canvas);
@@ -19,8 +21,14 @@ export function createView(T,game){
  const cube=new T.BoxGeometry(),sphere=new T.SphereGeometry(1,context?12:8,context?9:6),rock=new T.DodecahedronGeometry(1),tube=new T.CylinderGeometry(.5,.5,1,12);
  const materials=new Map();
  function mesh(p,g,x,y,z,w,h,d,color){
-   if(!materials.has(color))materials.set(color,new T.MeshStandardMaterial({color,roughness:.81,flatShading:true}));
-   const b=new T.Mesh(g,materials.get(color));
+   const map=art.surface(color,w,d);
+   const key=map?color+'-'+map.uuid:color;
+   if(!materials.has(key)){
+     const mat=new T.MeshStandardMaterial({color:map?0xffffff:color,roughness:.84,flatShading:true});
+     if(map){mat.map=map;mat.bumpMap=map;mat.bumpScale=.045;}
+     materials.set(key,mat);
+   }
+   const b=new T.Mesh(g,materials.get(key));
    b.position.set(x,y,z);b.scale.set(w,h,d);b.castShadow=true;b.receiveShadow=true;p.add(b);return b;
  }
  const box=(p,...args)=>mesh(p,cube,...args),oval=(p,...args)=>mesh(p,sphere,...args);
@@ -30,7 +38,7 @@ export function createView(T,game){
  function random(){seed=seed*16807%2147483647;return seed/2147483647}
  let preview=false,orbit=0,emotion='',speech=0;
  function figure(id,x,z){
-   const p=makeAvatar(T,id,!!context);
+   const p=makeAvatar(T,id,!!context,art);
    scene.add(p.root);p.root.position.set(x,0,z);people.push(p);return p;
  }
  function solid(x,z,w,h,d,color){blocks.push([x,z,w,d]);return box(scene,x,h/2,z,w,h,d,color)}
@@ -49,6 +57,15 @@ export function createView(T,game){
    box(g,0,2.12,2.821,2.26,.796,.06,0x263c49);
    box(g,0,1.21,2.84,1.27,.44,.09,steel);
    box(g,0,2.718,1.85,2.58,.13,2,white);
+   for(let j=0;j<5;j++)box(g,0,1.01+.098*j,2.896,1.24,.038,.04,ink);
+   box(g,0,.784,2.89,2.56,.184,.22,steel);
+   box(g,0,2.14,2.869,.067,.81,.059,ink);
+   for(const k of [-1,1]){
+     box(g,k*1.37,2.18,2.48,.41,.045,.064,steel);
+     box(g,k*1.55,2.14,2.5,.16,.36,.14,ink);
+     box(g,k*.81,2.844,2.33,.31,.12,.14,0xffb322);
+     for(let j=0;j<4;j++)box(g,k*1.344,1.57,-2.35+j*.62,.031,.17,.29,j%2?white:0xd4342b);
+   }
    box(g,0,1.66,-1,2.57,1.35,3.67,0x345665);
    for(const k of [-1,1]){
      for(let i=0;i<6;i++)box(g,k*1.31,1.63,-2.66+i*.63,.109,1.41,.095,steel);
@@ -62,7 +79,7 @@ export function createView(T,game){
  }
  function build(){
    for(const p of people)p.root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});
-   if(scene)scene.traverse(o=>{if(o.material?.map){o.material.map.dispose();o.material.dispose();o.geometry.dispose()}});
+   if(scene)scene.traverse(o=>{if(o.material?.map&&(!o.material.map.userData.rgba||o.material.userData.portrait)){o.material.map.dispose();o.material.dispose();o.geometry.dispose()}});
    scene=new T.Scene();people=[];blocks=[];seed=83;focus=null;
    const office=s.site===1,road=s.site===2;
    const sky=office?0xf6d7ae:road?0xf7b08a:0xb8dce4;
@@ -107,6 +124,27 @@ export function createView(T,game){
        mesh(scene,rock,Math.sin(a)*r,-1,Math.cos(a)*r,10,h,9,i%2?0x42635f:0x355465);
      }
      for(let i=-10;i<10;i++)box(scene,0,0,2*i+1,road?7:5,.02,2,road?0x50505a:0xb69977);
+     // Quarry perimeter: wire fence, power line, vegetation and layered foothills.
+     for(let k=-1;k<=1;k+=2){
+       for(let j=0;j<24;j++){
+         const x=k*(12+random()*7),z=22*random()-12;
+         const h=2.4+random()*3;
+         mesh(scene,tube,x,h/2,z,.23,h,.23,0x614737);
+         for(let m=0;m<3;m++)mesh(scene,rock,x+random()-.5,h+m*.61,z+random()-.5,1.54-m*.24,1.37,1.38-m*.14,[0x25483c,0x385b42,0x64753c][m]);
+       }
+       for(let i=0;i<3;i++){
+         const z=-10+i*10;
+         mesh(scene,tube,11*k,3.4,z,.24,6.8,.24,steel);
+         box(scene,11*k,6.16,z,2.4,.15,.19,wood);
+         for(const dx of [-.87,0,.87]){
+           box(scene,11*k+dx,6.36,z,.15,.34,.15,ink);
+           if(i<2)for(let n=0;n<5;n++){
+             const wire=box(scene,11*k+dx,6.44-.36*Math.sin((n+.5)*Math.PI/5),z+2*n+1,.025,.025,2.07,ink);
+             wire.rotation.x=.11*Math.cos((n+.5)*Math.PI/5);
+           }
+         }
+       }
+     }
      for(let i=0;i<220;i++){
        const x=random()*32-16,z=random()*32-16;
        if(Math.abs(x)<3.5)continue;
@@ -128,6 +166,11 @@ export function createView(T,game){
        }
        blocks.push([x,z,7.6,6.1]);
      }
+     for(let j=0;j<3;j++){
+       const x=-8.5+j*1.15;
+       solid(x,5.6,1,1.1,1,wood);
+       for(const k of [-1,1])box(scene,x+k*.36,.56,6.11,.055,1.11,.038,steel);
+     }
      if(road){
        truck(-6,-5.7);
        for(let i=0;i<5;i++){
@@ -139,6 +182,10 @@ export function createView(T,game){
        solid(6,-7.49,5.1,3.45,3.2,0x346477);
        box(scene,6,3.55,-7.5,5.66,.24,3.95,0x284054);
        box(scene,6,2,-5.84,3.88,1.36,.1,ink);
+       for(let j=0;j<5;j++)box(scene,4.08+j*.96,2,-5.74,.053,1.43,.08,steel);
+       box(scene,6,1.26,-5.7,4.19,.088,.34,white);
+       box(scene,6,2.72,-5.51,4.52,.092,1.04,0x74352b).rotation.x=.13;
+       for(const x of [3.6,8.4])mesh(scene,tube,x,1.68,-5.81,.109,3.36,.109,steel);
        label('漢臨企業　值班室',6,3,-5.72,3.63);
        for(const k of [-1,1])solid(k*3.2,-4.9,.48,3.68,.48,steel);
        box(scene,0,3.6,-4.9,6.85,.41,.47,0x97412e);
@@ -227,11 +274,11 @@ function softwareRenderer(T,canvas){
  let w,h,frame,depth,last=0;
  const labels=[];
  function setSize(width,height){
-   const scale=Math.min(1,840/width,600/height);
+   const scale=Math.min(1,1160/width,820/height);
    w=canvas.width=Math.round(width*scale);h=canvas.height=Math.round(height*scale);
    frame=ctx.createImageData(w,h);depth=new Float32Array(w*h);
  }
- function triangle(a,b,c,r,g,blue){
+ function triangle(a,b,c,r,g,blue,map,uv,ia,ib,ic,lum){
    const ax=a.x,ay=a.y,bx=b.x,by=b.y,cx=c.x,cy=c.y;
    const area=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
    if(area>=-.001)return;
@@ -246,7 +293,17 @@ function softwareRenderer(T,canvas){
        if(k<0||k+l>1)continue;
        const z=a.z+l*(b.z-a.z)+k*(c.z-a.z),i=y*w+x;
        if(z<=depth[i])continue;
-       depth[i]=z;const p=i*4;data[p]=r;data[p+1]=g;data[p+2]=blue;data[p+3]=255;
+       const p=i*4;
+       if(map){
+         const wa=(1-k-l)*a.z,wb=l*b.z,wc=k*c.z;
+         const tx=(wa*uv[ia*2]+wb*uv[ib*2]+wc*uv[ic*2])*map.repeat.x/z;
+         const ty=(wa*uv[ia*2+1]+wb*uv[ib*2+1]+wc*uv[ic*2+1])*map.repeat.y/z;
+         const at=4*((Math.floor(tx*448)%448)+448*(Math.floor((1-ty+map.repeat.y)*448)%448));
+         const source=map.userData.rgba;
+         if(source[at+3]<128)continue;
+         data[p]=source[at]*lum;data[p+1]=source[at+1]*lum;data[p+2]=source[at+2]*lum;
+       }else{data[p]=r;data[p+1]=g;data[p+2]=blue;}
+       data[p+3]=255;depth[i]=z;
      }
    }
  }
@@ -267,7 +324,7 @@ function softwareRenderer(T,canvas){
        points[i].copy(point).applyMatrix4(m);
        points[i].set((1+points[i].x)*w/2,(1-points[i].y)*h/2,z>.05?1/z:-1);
      }
-     if(o.material.map){
+     if(o.material.map&&!o.material.map.userData.rgba){
        if(points[0].z>0&&points[1].x>points[0].x)labels.push([o.material.map.image,...points]);
        return;
      }
@@ -285,7 +342,7 @@ function softwareRenderer(T,canvas){
        const diffuse=normal.applyNormalMatrix(nmat).dot(sun);
        const light=o.material.userData.toon?(diffuse<-.45?.72:diffuse<.14?.93:1.09):.76+.42*diffuse;
        const fog=Math.min(.88,(1/a.z)*.018);
-       triangle(a,bb,c,r*light*(1-fog)+sr*fog,g*light*(1-fog)+sg*fog,b*light*(1-fog)+sb*fog);
+       triangle(a,bb,c,r*light*(1-fog)+sr*fog,g*light*(1-fog)+sg*fog,b*light*(1-fog)+sb*fog,o.material.map,geo.attributes.uv?.array,ia,ib,ic,o.material.userData.portrait?1:light);
      }
    });
    ctx.putImageData(frame,0,0);
