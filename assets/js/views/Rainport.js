@@ -1,4 +1,4 @@
-import {penalMenu77,procedureMenu78} from './PenalCourt77.js?v=81';
+import {penalMenu77,procedureMenu78} from './PenalCourt77.js?v=82';
 import {advancedMenu} from './Advanced.js?v=73';
 import {library} from "./General.js?v=73";
 // Fictional dossier. Numbers refer to the 41 headings of the procedure syllabus.

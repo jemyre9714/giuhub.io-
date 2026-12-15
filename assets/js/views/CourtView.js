@@ -1,4 +1,4 @@
-import {castIndex81,castName81} from './Cast81.js?v=81';
+import {castIndex81,castName81} from './Cast81.js?v=82';
 export async function createCourtView(model) {
   const {
     seats,
@@ -27,20 +27,16 @@ export async function createCourtView(model) {
   const prosecutorId=criminal?model.opts.get('prosecutor'):null;
   const prosecutorIndex=castIndex81(prosecutorId);
   let rotatingSheet=null;
-  if(prosecutorIndex>=0){try{const img=new Image();img.src='assets/cast76.webp';await img.decode();rotatingSheet=img;}catch(e){console.warn('Prosecutor art unavailable',e);}}
-  // Original character art cropped into the existing atlas; no new HD source claimed.
+  if(prosecutorIndex>=0){try{const img=new Image();img.src='assets/prosecutors82.webp?v=82';await img.decode();rotatingSheet=img;}catch(e){console.warn('Prosecutor art unavailable',e);}}
+  // Top row: full-color gallery portraits. Bottom row: independently masked transparent court sprites.
+  // Use the source pixels, not the old 60x80 thumbnails or a polygon clip.
   function placeProsecutor(){
     const w=rotatingSheet.naturalWidth/4,h=rotatingSheet.naturalHeight/2;
-    const silhouette=[
-      [[0,.98],[.05,.73],[.23,.62],[.14,.44],[.1,.23],[.27,.06],[.52,.02],[.8,.12],[.94,.29],[.82,.51],[.72,.58],[.94,.74],[1,1]],
-      [[0,1],[.07,.55],[.12,.27],[.25,.09],[.52,.02],[.8,.05],[.94,.21],[.92,.49],[.83,.63],[1,.78],[1,1]],
-      [[0,1],[.07,.72],[.22,.59],[.13,.33],[.23,.14],[.48,.03],[.83,.07],[.95,.27],[.87,.46],[.73,.59],[.99,.77],[1,1]],
-      [[0,1],[.04,.77],[.15,.59],[.06,.37],[.15,.12],[.43,.02],[.78,.05],[.96,.21],[.91,.49],[.78,.62],[1,.78],[1,1]]
-    ][prosecutorIndex];
-    brush.save();brush.translate(500,0);brush.beginPath();
-    silhouette.forEach(([x,y],i)=>brush[i?'lineTo':'moveTo'](62.5+x*375,y*500));
-    brush.closePath();brush.clip();brush.imageSmoothingEnabled=true;brush.imageSmoothingQuality='high';
-    brush.drawImage(rotatingSheet,prosecutorIndex*w,0,w,h,62.5,0,375,500);brush.restore();
+    const sourceHeight=Math.round(h*.84),drawWidth=w*500/sourceHeight;
+    brush.save();brush.translate(500,0);
+    brush.imageSmoothingEnabled=true;brush.imageSmoothingQuality='high';
+    brush.drawImage(rotatingSheet,prosecutorIndex*w,h,w,sourceHeight,(500-drawWidth)/2,0,drawWidth,500);
+    brush.restore();
   }
   const pointSeat = model.opts.get('point');
   function place(id, sheet, cell, flip = false) {

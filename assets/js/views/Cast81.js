@@ -1,5 +1,5 @@
 // V81: deterministic chapter assignment, not a character selection screen.
-import {cast76} from './Prosecution76.js?v=76';
+import {cast76} from './Prosecution76.js?v=82';
 const prosecutors=cast76.slice(0,4);
 export const castIndex81=id=>prosecutors.findIndex(c=>c.id===id);
 export const castName81=id=>prosecutors.find(c=>c.id===id)?.name||'檢察官';
@@ -27,7 +27,7 @@ export function speaker81(speaker,id){
 }
 export function portrait81(id,cls=''){
  const i=castIndex81(id);if(i<0)return '';
- return '<span role="img" aria-label="'+castName81(id)+'" class="cast81-portrait '+cls+'" style="display:block;width:100%;aspect-ratio:3/4;background-image:url(assets/cast76.webp);background-size:400% 200%;background-position:'+(i*100/3)+'% 0%"></span>';
+ return '<span role="img" aria-label="'+castName81(id)+'" class="cast81-portrait '+cls+'" style="display:block;width:100%;aspect-ratio:3/4;background-image:url(assets/prosecutors82.webp?v=82);background-size:400% auto;background-position:'+(i*100/3)+'% 0%"></span>';
 }
 const coverCSS=`<style>
 .subject-cover81{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/9;min-height:180px;border:1px solid #bf9f7a;border-radius:7px;margin:0 0 12px;background:radial-gradient(ellipse at 49% 26%,#e6bd7b 0%,#775565 34%,#242137 64%,#111827 100%);color:#fff}
@@ -38,7 +38,7 @@ const coverCSS=`<style>
 .cover81-hero{width:62%;aspect-ratio:1;left:18%;top:-7%;background-image:url(assets/defense61.webp);background-size:200% 200%;z-index:3}
 .cover81-other{width:43%;aspect-ratio:1;top:12%;background-image:url(assets/defense61.webp);background-size:200% 200%;z-index:2;opacity:.94}
 .cover81-judge{width:43%;aspect-ratio:1;top:-12%;background-image:url(assets/tribunal56.webp);background-size:300% 200%;background-position:100% 0%;right:1%;opacity:.63;-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 74%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 74%);z-index:1}
-.cover81-guest{position:absolute;width:12%;aspect-ratio:3/4;border:1px solid #f5d5a6aa;border-radius:3px;background-image:url(assets/cast76.webp);background-size:400% 200%;box-shadow:0 3px 9px #0b1020a0;z-index:4;transform:rotate(var(--tilt));opacity:.96}
+.cover81-guest{position:absolute;width:12%;aspect-ratio:3/4;border:1px solid #f5d5a6aa;border-radius:3px;background-image:url(assets/prosecutors82.webp?v=82);background-size:400% auto;box-shadow:0 3px 9px #0b1020a0;z-index:4;transform:rotate(var(--tilt));opacity:.96}
 .cover81-shade{position:absolute;inset:0;z-index:5;background:linear-gradient(0deg,#0b1021 0%,#101326e8 9%,#0e112655 38%,transparent 65%),linear-gradient(90deg,#10112244,transparent 30%,transparent 70%,#10112244);pointer-events:none}
 .cover81-logo{position:absolute;z-index:6;bottom:6%;left:5%;right:5%;text-align:center;text-shadow:0 3px 0 #080c19,0 0 16px #080c19}
 .cover81-logo small{display:block;color:#ffe7b9;font-size:clamp(8px,1.5vw,13px);font-weight:900;letter-spacing:.14em}
