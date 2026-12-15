@@ -1,4 +1,4 @@
-import {recall} from "../views/Hearings.js?v=72";
+import {recall} from "../views/Hearings.js?v=73";
 let penal72=false;
 import {saveRain} from '../views/Rainport.js?v=72';
 import { getProgress, saveProgress } from '../views/Procedure.js?v=70';
@@ -395,7 +395,7 @@ const actions = {
   retryDefense(){const m=app.m;m.gameover=false;m.lives=5;m.res=null;m.statementIdx=0;m.closeBag();app.start();},
   criminalMenu(){ if(app.m.role==="select")penal72=false;startMode("criminalMenu",[]);app.start();if(penal72)document.getElementById("pen72").checked=true; },
   criminal(track) {
-    penal72=document.getElementById("pen72")?.checked??penal72;
+    penal72=/^(pen-|adv-s$|rainCode$|rain-4[1-8]$)/.test(track)||(/^adv-\d+$/.test(track)&&Number(track.slice(4))<11);
     const data=defenseCase(track==='resume'?'route':track);
     if(track==='resume'){
       const saved=getProgress();
