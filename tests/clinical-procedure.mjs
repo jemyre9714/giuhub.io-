@@ -1,10 +1,11 @@
+import {screening} from "../assets/js/views/Hearings.js"
 import {GameModel} from '../assets/js/models/GameModel.js'
 import {defenseCase,modeCards} from '../assets/js/views/CriminalTrial.js'
 import {teachingHint,teachingRecord,schoolHeader,criminalMenu} from '../assets/js/views/Teaching.js'
 import assert from 'node:assert/strict'
 assert.match(modeCards(),/data-action="criminalMenu"[^]*?刑事訴訟法/)
 const menu=criminalMenu()
-assert.equal((menu.match(/data-action="criminal"/g)||[]).length,20)
+assert.equal((menu.match(/data-action="criminal"/g)||[]).length,18)
 assert(!menu.includes('徐自強'))
 for(const key of ['route','force','evidence',...Array.from({length:10},(_,i)=>'unit'+i),'cases','theory','general','proof','first','appeal','special']){
  const m=Object.assign(new GameModel(),defenseCase(key),{role:'melon'})
@@ -29,7 +30,7 @@ for(const key of ['route','force','evidence',...Array.from({length:10},(_,i)=>'u
  }
  const film=schoolHeader(m)
  assert(!film.includes("事件動畫"))
- assert(film.includes("hearing-strip"))
+ assert(!film.includes("hearing-strip")&&screening(s).length===3)
  assert(!film.includes('undefined'))
  assert(!film.includes('</small></p>'))
  assert(teachingHint(m).includes(s.statements[s.target].pressQ))
@@ -64,5 +65,6 @@ for(const key of ['route','force','evidence',...Array.from({length:10},(_,i)=>'u
  }
  assert.equal(m.score,n*10);console.log(key,n,m.score)
 }
+
 
 

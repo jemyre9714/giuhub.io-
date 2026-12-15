@@ -1,3 +1,4 @@
+import {screening} from "../assets/js/views/Hearings.js"
 import assert from 'node:assert/strict'
 import {GameModel} from '../assets/js/models/GameModel.js'
 import {defenseCase} from '../assets/js/views/CriminalTrial.js'
@@ -12,7 +13,7 @@ for(const key of keys){
  let n=0
  while(m.cur.type==='trial'){
   let s=m.cur
-  assert(schoolHeader(m).includes('hearing-strip'))
+  assert(!schoolHeader(m).includes("hearing-strip")&&screening(s).length===3)
   assert(!teachingHint(m).includes('undefined'))
   for(const tab of ['law','theory','practice','evidence']){
    assert(s.record.groups[tab].length)

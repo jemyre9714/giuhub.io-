@@ -1,3 +1,4 @@
+import {screening} from "../assets/js/views/Hearings.js"
 import {GameModel} from '../assets/js/models/GameModel.js'
 import {defenseCase} from '../assets/js/views/CriminalTrial.js'
 import {rainStory,saveRain} from '../assets/js/views/Rainport.js'
@@ -13,7 +14,7 @@ for(const [key,count] of [['rain',29],['rainSide',12],['rainCode',8],...Array.fr
  assert.equal(m.scenes.length,count*2+1)
  while(m.cur.type!=='criminalJudgment'){
   const intro=m.cur
-  assert((schoolHeader(m)+rainStory(m)).includes(intro.rain.night?"night-hearing":"hearing-strip"))
+  assert(!rainStory(m).includes("night-hearing")&&screening(m.scenes[m.i+1]).length===(intro.rain.night?8:3))
   seen.add(intro.rain.actor)
   assert(rainStory(m).includes('rainMove'))
   intro.choice='retry';assert(rainStory(m).includes('請再評估'))
@@ -47,3 +48,4 @@ for(const [key,count] of [['rain',29],['rainSide',12],['rainCode',8],...Array.fr
 }
 assert.equal(seen.size,16)
 console.log('Rainport passed',checks,'valid submissions across grouped and single routes')
+

@@ -1,10 +1,10 @@
-import {general} from "./General.js?v=71";
-import {screening} from "./Hearings.js?v=71";
+import {general} from "./General.js?v=72";
+
 import { enrich, desk } from './CaseDesk.js?v=70';
 import { organizeRecords } from './ChapterRecords.js?v=65';
 import { buildRoute, courses, phases, getProgress } from './Procedure.js?v=70';
 // [編章節、條號、爭點、背景、待反駁主張、教學摘要]
-import {rainCase,rainMenu} from './Rainport.js?v=71';
+import {rainCase,rainMenu} from './Rainport.js?v=72';
 const syllabus = [
 ["第一編總則","2","有利事項","卷內有一份對被告有利的訪談紀錄。","檢方只須注意不利資料。","實施刑事程序的公務員，對被告有利與不利的情形都應注意。"],
 ["第一章法例","1","程序法定","本案涉及刑事追訴。","雙方同意就能自行創設處罰程序。","追訴、處罰犯罪須遵守法定程序。"],
@@ -143,9 +143,7 @@ function studyMenu(){
  .sets64.lead button:nth-child(2){background-position:100% 22%;border-color:#60c4ce}
  .sets64.lead button:is(:hover,:focus-visible){filter:brightness(1.25)}
  .sets64.lead b{font-size:22px;text-shadow:1px 1px 4px black}
- </style><header><div><small>CRIMINAL PROCEDURE　／　DEFENSE</small><h2>刑事訴訟法</h2></div><button class="arcade-secondary" data-action="showRoleSelect">‹ 返回主選單</button></header>
- <h3>選擇子模式</h3>
- <div class="sets64 lead">${item('force','強制處分','拘捕・搜索・聲押')}${item('evidence','證據法庭','數位證據・供述・詰問')}</div>
+ </style>
  <div class="sets64" style="margin-top:8px">${item('route','全流程演練','從偵查到執行　／　67 關')}${saved.i>0?item('resume','接續全流程','本機進度　'+Number(saved.score||0)+' 分'):''}</div>
  <div class="sets64" style="margin-top:8px">${item('cases','裁判研習','憲法法庭・實務見解')}${item('theory','學說攻防','學者觀點・爭點比較')}</div>
  <style>.academy64 .pick64{margin-top:8px;background:#272637;border-left:4px solid #60c4ce;padding:12px}.pick64 summary{cursor:pointer;font-size:17px;font-weight:bold}.pick64 summary small{color:#ecc994;font-size:12px}.pick64[open] summary{margin-bottom:12px}</style>
@@ -171,7 +169,7 @@ export function teachingHint(m,record=false){
 export function schoolHeader(m){
  const s=m.cur;
  return `<div style="padding:8px;color:#ffdea1"><button class="arcade-secondary" data-action="criminalMenu">‹ 返回子模式</button>　${s.title}　·　${m.score}/${m.scenes.filter(s=>s.type==='trial').length*10}
- <div style="color:#d4c3ac;font-size:12px;margin-top:6px">${s.source?link(s.url,s.source):m.label}　／　教學改編 </div></div>${m.gameover||m.res?"":screening(s)}`;
+ <div style="color:#d4c3ac;font-size:12px;margin-top:6px">${s.source?link(s.url,s.source):m.label}　／　教學改編 </div></div>`;
 }
 export function recap(m){
  const wrong=new Set(m.miss||[]);

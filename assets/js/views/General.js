@@ -261,8 +261,9 @@ const litNames=['蔡秋明・比較刑事法隨筆（一）罪刑法定','張麗
 const chapter=g=>'第'+(g===5||g===6?numbers[g].replace('之','章之'):numbers[g]+'章')+'　'+chapters[g];
 const link=(href,name)=>`<a style="color:#92dbed;text-decoration:underline;display:inline-block;padding:5px" target="_blank" rel="noopener" href="${href}">${name} ↗</a>`;
 const groupOf=i=>stories.map((s,j)=>s.group===i?j:-1).filter(j=>j>=0);
-export function library(btn,syllabus){
- return `<details class="g71" open><summary>刑法總則　／　14 章・${stories.length} 場攻防</summary>
+export function library(btn,syllabus,procedure=false){
+ if(procedure)return `<details><summary>刑訴總則　／　22 個爭點</summary><div class="grid69">${syllabus.slice(0,22).map(([name,n,t],i)=>btn('rain-'+i,t,name+' §'+n)).join('')}</div></details>`;
+ return `<details class="g71"  open><summary>刑法總則　／　14 章・${stories.length} 場攻防</summary>
  <small>先選章或單案。卷宗內的學理為教學整理，裁判與司法教材另標來源。案件為假設，延伸文章可能僅開放摘要。</small>
  <div class="grid69">${btn('pen-all','全編連續演練','刑法總則','lead')}${btn('pen-theory','學理辨析',stories.length+' 題・僅以學說作答')}${btn('pen-practice','實務援引',stories.filter(direct).length+' 題・司法資料對照')}${btn('rainCode','責任能力與量刑','原有 8 場變例')}</div>
  ${chapters.map((name,g)=>{
@@ -271,9 +272,7 @@ export function library(btn,syllabus){
  <div class="grid69">${btn('pen-g'+g,'本章連續演練',name,'lead')}${ids.map(i=>btn('pen-s'+i,stories[i].title,'§'+stories[i].n)).join('')}</div>
  <details><summary>逐條查閱　／　全國法規資料庫</summary>${Object.entries(index[g]).sort(([a],[b])=>a.localeCompare(b,'en',{numeric:true})).map(([n,t])=>link(url(n),'§'+n+' '+t)).join(' ')}</details>
  ${readings[g]?link('https://lawdata.com.tw/tw/detail.aspx?no='+readings[g],litNames[g]):''}
- </details>`}).join('')}</details>
- <details><summary>刑事訴訟法總則　／　程序與證據</summary>
- <div class="grid69">${btn('force','強制處分','24 關')}${btn('evidence','證據法庭','24 關')}${syllabus.slice(0,22).map(([name,n,t],i)=>btn('rain-'+i,t,name+' §'+n)).join('')}</div></details>`;
+ </details>`}).join('')}</details>`;
 }
 const paired={1:'2',2:'1',4:'3',13:'14',14:'13',15:'14',16:'13',17:'13',19:'18',23:'24',24:'23',25:'26',26:'27',27:'25',28:'30',29:'30',30:'28',31:'28',37:'36','37-2':'37-1','38-1':'38',41:'42',47:'48',48:'47',55:'51',50:'55',51:'55',59:'57',62:'59',74:'75','75-1':'75',77:'78',78:'77',80:'84',84:'80',87:'86',90:'87'};
 const labels=Object.assign({},...index);
