@@ -1,4 +1,4 @@
-import {ensembleCover81,caseProsecutor81,castName81,speaker81} from './Cast81.js?v=82';
+import {ensembleCover81,caseProsecutor81,castName81,speaker81} from './Cast81.js?v=83';
 import {cards80,renderRecord80,recordCSS80} from './CourtRecord80.js?v=80';
 // V77 separate criminal substantive-law hearing engine; V76 roster/portraits retained.
 import {cases77,chaptersG,chaptersS,courseG,courseS,sources} from '../models/PenalCases77.js?v=77';
