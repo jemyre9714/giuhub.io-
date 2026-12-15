@@ -1,4 +1,4 @@
-import { teaching } from './Teaching.js?v=67';
+import { teaching } from './Teaching.js?v=68';
 const cards = [
  ['上訴人','西瓜寮開發','提出書證，反駁求償爭點','selectRole','melon'],
  ['被上訴人','第三河川局','比對契約與前案判決','selectRole','water'],
@@ -17,3 +17,4 @@ export function modeCards(){
 export function defenseCase(track){
  return teaching({deck:{},statutes:[],scenes:[],caseNo:'criminal',caseNames:{melon:'辯護人',water:'檢察官'},trustMelon:25,trustWater:75},track);
 }
+

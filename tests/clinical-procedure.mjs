@@ -23,11 +23,26 @@ for(const key of ['route','force','evidence',...Array.from({length:10},(_,i)=>'u
  assert(schoolHeader(m).includes('返回子模式'))
  if(m.cur.type==='trial'){
  const s=m.cur
+ for(const t of ['law','practice','theory']){
+  assert(pack.groups[t]?.length, s.title+t)
+  for(const id of pack.groups[t])assert(/^https?:/.test(m.deck[id].url),id)
+ }
+ const film=schoolHeader(m)
+ assert.equal(film.split('<template>').length,4)
+ assert(film.includes(s.statements[s.target].text))
+ assert(film.includes(s.statements[s.target].pressQ))
+ assert(!film.includes('undefined'))
+ assert(!film.includes('</small></p>'))
  assert(teachingHint(m).includes(s.statements[s.target].pressQ))
  assert(teachingHint(m).includes("教學提示"))
  assert(!teachingHint(m).includes("undefined"))
  m.open(true);assert(teachingRecord(m).includes(teachingHint(m,true)));m.closeBag()
- const wrong=Object.values(pack.groups).flat().find(id=>!s.ans.includes(id))
+ for(const id of Object.values(pack.groups).flat().filter(id=>m.deck[id].reading&&!s.ans.includes(id))){
+   m.open();m.switchRecordTab(m.deck[id].group);m.selectedSlot=m.recordBag.indexOf(id)
+   assert(teachingRecord(m).includes('延伸閱讀 · 請另選作答資料'))
+   const before=m.lives;assert.equal(m.pick(id),undefined);assert.equal(before,m.lives);m.closeBag()
+ }
+ const wrong=Object.values(pack.groups).flat().find(id=>!s.ans.includes(id)&&!m.deck[id].reading)
  if(wrong){
    const before=m.lives
    m.open();m.switchRecordTab(m.deck[wrong].group)
@@ -50,3 +65,4 @@ for(const key of ['route','force','evidence',...Array.from({length:10},(_,i)=>'u
  }
  assert.equal(m.score,n*10);console.log(key,n,m.score)
 }
+
