@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cases77,fresh77,select77,submit77,next77,penalMenu77,courtroom77} from '../assets/js/views/PenalCourt77.js';
+import {sources} from '../assets/js/models/PenalCases77.js';
+import {criminalMenu} from '../assets/js/views/Teaching.js';
+test('V77 isolates new substantive mode from procedural routes',()=>{
+ const proc=criminalMenu('procedure'),pen=criminalMenu('penal','hsu');
+ assert(!proc.includes('penalSubmit77')&&!proc.includes('prosecutionCase')&&!proc.includes('selectProsecutor'));
+ assert(pen.includes('刑法・檢察官模擬法庭')&&pen.includes('data-action="prosecutionCase"'));
+ assert(!/data-arg0="(?:pen-|rainCode|rain-4[1-8]|route|force|evidence|adv-)/.test(pen));
+ assert.equal((pen.match(/data-action="prosecutionCase"/g)||[]).length,cases77.length);
+ assert(!pen.includes('尚無可玩案例'));
+ assert(penalMenu77('hsu').includes('data-arg0="hsu" aria-pressed="true"'));
+});
+test('every published chapter has playable material and distinct ID',()=>{
+ assert.equal(cases77.length,33);
+ assert.equal(new Set(cases77.map(c=>c.id)).size,cases77.length);
+ for(const [g,ns] of [['g',[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,18]],['s',[1,2,3,4,5,6,7,8,9]]]){
+  for(const n of ns)assert(cases77.some(c=>c.group===g&&c.chapter===n));
+ }
+ for(const c of cases77){
+  assert(c.law.length&&c.questions.length===2&&c.evidence.length>=2);
+  for(const ref of c.refs)assert(sources[ref]?.[2].startsWith('https://'));
+  for(const q of c.questions)assert(q.options[q.correct]&&c.evidence[q.evidence]&&q.reason);
+ }
+});
+test('all hearings require argument AND evidence; repeated submission cannot inflate scores',()=>{
+ for(const [i,c] of cases77.entries()){
+  const st=fresh77(i),m={prosecution77:st,prosecutor76:'hsu'};
+  for(const q of c.questions){
+   assert.equal(submit77(st),false);
+   assert.equal(next77(st),false);
+   assert.equal(select77(st,'argument',-1),false);
+   assert.equal(select77(st,'evidence',999),false);
+   assert(select77(st,'argument',q.correct));
+   assert.equal(submit77(st),false);
+   assert(select77(st,'evidence',q.evidence));
+   assert(submit77(st));
+   assert.equal(submit77(st),false);
+   assert(!select77(st,'argument',q.correct));
+   assert(courtroom77(m).includes('論證 10 / 10'));
+   assert(next77(st));
+  }
+  assert.equal(st.score,c.questions.length*10);
+  assert(courtroom77(m).includes('法庭評議・法律結論'));
+  const wrong=fresh77(i),q=c.questions[0];
+  select77(wrong,'argument',(q.correct+1)%q.options.length);
+  select77(wrong,'evidence',(q.evidence+1)%c.evidence.length);
+  assert(submit77(wrong));assert.equal(wrong.score,0);
+ }
+});
