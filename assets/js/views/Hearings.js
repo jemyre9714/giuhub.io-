@@ -1,4 +1,5 @@
-import {nightMemory} from './Rainport.js?v=72';
+import {chapterMemory} from './ChapterMemory.js?v=73';
+import {nightMemory} from './Rainport.js?v=77';
 // Each letter selects one four-pose shot. Rows follow the five illustrated sheets.
 const shots='檢方陳述 辯方發言 證人陳述 專業說明 法庭裁判 路邊攔查 拘捕帶離 物品檢查 室內搜索 檢體送驗 文書送達 遞狀收件 比對卷證 合議討論 醫療評估 被告陳述 夜間詢問 接見 走查現場 數位還原 發現失物 交接封袋 回看錄影 律師到場 核對筆錄'.split(' ');
 const rain=[
@@ -11,6 +12,7 @@ const course=('UMA XMB XAB MMB AMB FMB FGB GMB FHB HMB HMB IMB HMB IMB IMB IMB I
 const extra={cr4:'CMB',p737:'AMB',p762:'MAB',p752:'ELB',p14:'MNB',huang:'QMB',lin:'CMB',hsu:'CMB',a0:'ANB',a1:'AMB',a2:'CMB',a3:'QMB',a4:'HMB',a5:'IMB',a6:'IMB',a7:'XAB'};
 export function screening(s){
  if(s.rain?.night)return nightMemory();
+ if(Number.isInteger(s.chapterMemoryGroup))return chapterMemory(s.chapterMemoryGroup,s.hint);
  const r=s.rain,id=s.ans?.[0];
  const seq=s.sequence?s.sequence:r?rain[r.id]:s.phase?course[s.shot]:extra[id]||rain[Number(id.slice(1))];
  if(!seq)throw Error('Missing scene '+s.title+' '+id);

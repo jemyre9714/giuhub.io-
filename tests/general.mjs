@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {GameModel} from '../assets/js/models/GameModel.js'
 import {defenseCase} from '../assets/js/views/CriminalTrial.js'
 import {criminalMenu,schoolHeader,teachingRecord,teachingHint,recap} from '../assets/js/views/Teaching.js'
-const menu=criminalMenu()
+import {library} from '../assets/js/views/General.js';
+const menu=library((id,title,sub)=>'<button data-arg0="'+id+'">'+title+'</button>',[])
 const keys=Array.from(menu.matchAll(/data-arg0="(pen-[^"]+)"/g),m=>m[1])
 assert.equal(keys.length,77)
 assert.equal(new Set(menu.match(/C0000001&flno=[\d-]+/g)).size,112)
@@ -13,7 +14,7 @@ for(const key of keys){
  let n=0
  while(m.cur.type==='trial'){
   let s=m.cur
-  assert(!schoolHeader(m).includes("hearing-strip")&&screening(s).length===3)
+  assert(!schoolHeader(m).includes("hearing-strip")&&screening(s).length===4)
   assert(!teachingHint(m).includes('undefined'))
   for(const tab of ['law','theory','practice','evidence']){
    assert(s.record.groups[tab].length)

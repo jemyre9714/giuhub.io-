@@ -1,4 +1,6 @@
-import {library} from "./General.js?v=72";
+import {penalMenu77} from './PenalCourt77.js?v=77';
+import {advancedMenu} from './Advanced.js?v=73';
+import {library} from "./General.js?v=73";
 // Fictional dossier. Numbers refer to the 41 headings of the procedure syllabus.
 // heading | title | place | scene | exhibit | move | trap | challenge | question | consequence | comparative sources
 const script=`
@@ -88,14 +90,16 @@ function saved(){
 export function saveRain(m){
  if(m.track==='rain')try{localStorage.setItem(key69,String(m.i))}catch{}
 }
-const supplement={0:['l15'],1:['l2'],2:['l3'],3:['l2'],5:['s100-1'],6:['l7'],8:['l9'],9:['l11'],14:['l13'],17:['l26'],19:['l18'],20:['l19'],21:['l22'],22:['l21'],24:['l23'],25:['l23'],27:['s258-1'],28:['s376'],29:['l30'],30:['l29'],33:['l34'],34:['l33'],35:['l36'],36:['l35'],37:['l38'],38:['l40'],41:['c57'],42:['c59'],4:['s245'],7:['r68'],10:['r100-2'],11:['s101-2'],12:['c19'],13:['s131','s131-1'],15:['burden'],16:['weight'],18:['s206'],23:['l15'],26:['s286'],31:['s376','s379'],32:['r406'],39:['s457','s484'],40:['r488'],43:['c271'],44:['c320'],45:['c59'],46:['c57'],47:['c57'],48:['c320']};
+const supplement={0:['l15'],1:['l2'],2:['l3'],3:['l2'],5:['s100-1'],6:['l7'],8:['l9'],9:['l11'],14:['l13'],17:['l26'],19:['l18'],20:['l19'],21:['l22'],22:['l21'],24:['l23'],25:['l23'],27:['s258-1'],28:['s376'],29:['l30'],30:['l29'],33:['l34'],34:['l33'],35:['l36'],36:['l35'],37:['l38'],38:['l40'],41:['c57'],42:['c59'],4:['s245'],7:['r68'],10:['r100-2'],11:['s101-2'],12:[],13:['s131','s131-1'],15:['burden'],16:['weight'],18:['s206'],23:['l15'],26:['s286'],31:['s376','s379'],32:['r406'],39:['s457','s484'],40:['r488'],43:['c271'],44:['c320'],45:['c59'],46:['c57'],47:['c57'],48:['c320']};
 export function rainCase(data,key,syllabus){
  const {deck}=data;
  function add(id,group,name,origin,desc,url){
   deck[id]={id,group,name,origin,desc,url,art:'book',category:group==='theory'?'學說導讀':'實務對照'};
  }
- for(const row of references)add(...row);
- for(const [n,[title,desc]] of Object.entries(code))add('c'+n,'law','刑法 §'+n+' '+title,'中華民國刑法',desc,'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=C0000001&flno='+n);
+ const penal=key==='rainCode'||/^rain-(4[1-8])$/.test(key);
+
+ if(penal)for(const row of references)add(...row);
+ if(penal)for(const [n,[title,desc]] of Object.entries(code))add('c'+n,'law','刑法 §'+n+' '+title,'中華民國刑法',desc,'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=C0000001&flno='+n);
  for(const [n,t,d] of [['68','聲請方式','以書狀敘明並釋明非因過失的原因及其消滅的時期。聲請時應同時補行期間內應為的訴訟行為。'],['100-2','警詢準用','司法警察官或司法警察詢問犯罪嫌疑人，準用被告訊問章規定。'],['406','抗告期間','除特別規定外為十日，自送達裁定後起算。宣示後送達前亦可提出。'],['488','附民期間','刑事起訴後至第二審辯論終結前，排除第一審辯論終結後至提起上訴前。']])add('r'+n,'law','§'+n+' '+t,'刑事訴訟法',d,'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=C0010001&flno='+n);
  const single=script.find(r=>key==='rain-'+r[0]);
  const rows=single?[single]:key==='rainCode'?script.slice(41):key==='rainSide'?script.slice(mainCount,41):script.slice(0,mainCount);
@@ -154,7 +158,7 @@ const css=`<style>
 function face(i){
  return `<span class="face69" role="img" aria-label="${cast[i]}" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></span>`;
 }
-export function rainMenu(syllabus,more){
+export function rainMenu(syllabus,more,subject='procedure',selected='shen'){
  const btn=(key,title,sub,cls='')=>`<button class="${cls}" data-action='criminal' data-arg0="${key}"><small>${sub}</small>${title}　›</button>`;
  const index=list=>list.map(([id,title])=>btn('rain-'+id,title,syllabus[id]?.[0]||'刑法 §'+[19,19,19,19,57,59,62,25][id-41])).join('');
  const i=saved();
@@ -168,18 +172,15 @@ export function rainMenu(syllabus,more){
 .r69 .poster img{max-height:25vh;object-fit:cover;object-position:center 35%}
 .r69 .poster h2{position:absolute;bottom:6%;font-size:clamp(28px,5vw,54px)}
 </style>
-<nav class="subjects" aria-label="選擇科目"><label><input type="radio" name="subject" id="proc72" checked>刑事訴訟法<small>偵查・審判・救濟</small></label><label><input type="radio" name="subject" id="pen72">刑法總則<small>犯罪成立・刑罰</small></label></nav>
-<div class="proc72"><div class="poster"><img src="assets/rainport69.svg" alt="高雄港雨夜，林澈手握封袋與白飾帶辯護人並肩站立"><h2>雨港疑雲</h2></div>
+<nav class="subjects" aria-label="選擇科目"><button data-action="criminalSubject" data-arg0="procedure" aria-pressed="${subject==='procedure'}">刑事訴訟法</button><button data-action="criminalSubject" data-arg0="penal" aria-pressed="${subject==='penal'}">刑法</button></nav>
+${subject==='procedure'?`<div class="proc72"><div class="poster"><img src="assets/rainport69.svg" alt="高雄港雨夜，林澈手握封袋與白飾帶辯護人並肩站立"><h2>雨港疑雲</h2></div>
  <small>刑事訴訟法　／　DEFENSE FILE　・　B17</small>
  <p>一枚失蹤的晶片，兩個數字對調的袋號。你是林澈的辯護人，趕在監視器覆寫前，找回那九十秒。</p>
  <div class="grid69">${i?btn('rainResume','接續・'+script[Math.floor(i/2)][1],'本機存檔','lead'):''}${btn('rain','開始辯護','主線　29 幕','lead')}${btn('rainSide','程序分支','12 個獨立假設')}</div>
 <div class="grid69">${btn('force','強制處分','24 關')}${btn('evidence','證據法庭','24 關')}</div>
-${library(btn,syllabus,true)}
+${library(btn,syllabus,true)}${advancedMenu(btn,true)}
  <details><summary>依刑訴法編章節選案　／　41 場</summary><div class="grid69">${index(script.slice(0,41).sort((a,b)=>a[0]-b[0]))}</div></details>
-<details><summary>全流程 67 關・裁判與學說研習</summary>${more}</details></div>
-<div class="pen72">${library(btn,syllabus)}
- ${btn('rain-43','借酒壯膽・雨夜之前','劇情變例　刑法 §19 × §271')}<details><summary>刑法變例選案　／　8 場</summary><div class="grid69">${index(script.slice(41))}</div></details>
-</div> <p style="font-size:13px;color:#bcb8b7">虛構教學案。偵查、審判與救濟各階段均用模擬攻防複習，實際程序以場景標示為準。判決與文獻供比較，卷證為劇情設計。</p>
+<details><summary>全流程 67 關・裁判與學說研習</summary>${more}</details></div>`:`<div class="pen72">${penalMenu77(selected)}</div>`} <p style="font-size:13px;color:#bcb8b7">虛構教學案。偵查、審判與救濟各階段均用模擬攻防複習，實際程序以場景標示為準。判決與文獻供比較，卷證為劇情設計。</p>
  <button data-action="showRoleSelect">‹ 返回主選單</button></section>`;
 }
 export function rainStory(m){

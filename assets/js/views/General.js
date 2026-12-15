@@ -329,7 +329,7 @@ export function general(data,key){
  const lines=[fact,'請就卷內事實與適用規範分別說明。'];lines.splice(target,0,claim);
  const q=(drill?data.label+'・請從三項資料選出最直接回應本題的一項。':'')+'請檢查「'+claim+'」漏掉哪個判斷步驟？';
  const success='爭點｜'+title+'　規範與學說｜'+theory+'　涵攝與結論｜'+answer+'　延伸對照｜'+cite+'・'+holding;
- return {type:'trial',sequence:['MAB','CMB','QMB','AMB','EMB','MAB','KMB','MLB','ANB','PMB','EMB','RMB','KMB','OMB'][g],speaker:'檢察官',title:(j+1)+'／'+ids.length+'　'+title,hint:fact,record:{label:chapter(g),groups,tabs:drill?[part,...Object.keys(groups).filter(x=>x!==part)]:Object.keys(groups)},target,ans,success,fbOk:success,fbNg:drill?'這份資料未直接解決本案。請比對爭點與適用前提。':'這條處理的是「'+labels[other]+'」。本題先查「'+labels[n]+'」。',source:cite,url:source,
+ return {type:'trial',chapterMemoryGroup:g,sequence:['MAB','CMB','QMB','AMB','EMB','MAB','KMB','MLB','ANB','PMB','EMB','RMB','KMB','OMB'][g],speaker:'檢察官',title:(j+1)+'／'+ids.length+'　'+title,hint:fact,record:{label:chapter(g),groups,tabs:drill?[part,...Object.keys(groups).filter(x=>x!==part)]:Object.keys(groups)},target,ans,success,fbOk:success,fbNg:drill?'這份資料未直接解決本案。請比對爭點與適用前提。':'這條處理的是「'+labels[other]+'」。本題先查「'+labels[n]+'」。',source:cite,url:source,
  statements:lines.map((text,k)=>({text,pressQ:k===target?q:'請指出本案已知的事實。',pressA:k===target?'我主張「'+claim+'」請提出反例或規範。':fact,contradictionHint:q}))};
  });
  data.scenes.push({type:'criminalJudgment',title:'總則研討完成',record:data.scenes.at(-1).record});
