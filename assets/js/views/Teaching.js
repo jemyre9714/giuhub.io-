@@ -5,7 +5,7 @@ import { enrich, desk } from './CaseDesk.js?v=70';
 import { organizeRecords } from './ChapterRecords.js?v=65';
 import { buildRoute, courses, phases, getProgress } from './Procedure.js?v=70';
 // [編章節、條號、爭點、背景、待反駁主張、教學摘要]
-import {rainCase,rainMenu} from './Rainport.js?v=75';
+import {rainCase,rainMenu} from './Rainport.js?v=76';
 const syllabus = [
 ["第一編總則","2","有利事項","卷內有一份對被告有利的訪談紀錄。","檢方只須注意不利資料。","實施刑事程序的公務員，對被告有利與不利的情形都應注意。"],
 ["第一章法例","1","程序法定","本案涉及刑事追訴。","雙方同意就能自行創設處罰程序。","追訴、處罰犯罪須遵守法定程序。"],
@@ -127,7 +127,7 @@ function lawShelf(){
  <input type="hidden" name="pcode" value="C0010001"><label>第 <input style="width:94px;color:#111;padding:3px" name="flno" placeholder="例 158-4" required pattern="[0-9]{1,3}(-[0-9]{1,2})?"> 條 </label><button class="arcade-secondary" type="submit">查原文 ↗</button></form>
  ${syllabus.map(([name],i)=>'<div>'+link(chapterUrl(i),name)+'</div>').join('')}</div></details>`;
 }
-export function criminalMenu(subject='procedure'){return rainMenu(syllabus,subject==='procedure'?studyMenu():'',subject)}
+export function criminalMenu(subject='procedure',selected='shen'){return rainMenu(syllabus,subject==='procedure'?studyMenu():'',subject,selected)}
 function studyMenu(){
  const saved=getProgress();
  const item=(key,name,sub)=>`<button data-action="criminal" data-arg0="${key}"><small>${sub}</small><b>${name}　›</b></button>`;
