@@ -1,5 +1,5 @@
 import {advancedMenu} from './Advanced.js?v=73';
-import {library} from "./General.js?v=72";
+import {library} from "./General.js?v=73";
 // Fictional dossier. Numbers refer to the 41 headings of the procedure syllabus.
 // heading | title | place | scene | exhibit | move | trap | challenge | question | consequence | comparative sources
 const script=`
