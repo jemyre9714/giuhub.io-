@@ -1,6 +1,7 @@
+import {screening} from "./Hearings.js?v=70";
 import { enrich, desk } from './CaseDesk.js?v=70';
 import { organizeRecords } from './ChapterRecords.js?v=65';
-import { buildRoute, courses, phases, getProgress } from './Procedure.js?v=67';
+import { buildRoute, courses, phases, getProgress } from './Procedure.js?v=70';
 // [編章節、條號、爭點、背景、待反駁主張、教學摘要]
 import {rainCase,rainMenu} from './Rainport.js?v=70';
 const syllabus = [
@@ -168,7 +169,7 @@ export function teachingHint(m,record=false){
 export function schoolHeader(m){
  const s=m.cur;
  return `<div style="padding:8px;color:#ffdea1"><button class="arcade-secondary" data-action="criminalMenu">‹ 返回子模式</button>　${s.title}　·　${m.score}/${m.scenes.filter(s=>s.type==='trial').length*10}
- <div style="color:#d4c3ac;font-size:12px;margin-top:6px">${s.source?link(s.url,s.source):m.label}　／　教學改編 </div></div>`;
+ <div style="color:#d4c3ac;font-size:12px;margin-top:6px">${s.source?link(s.url,s.source):m.label}　／　教學改編 </div></div>${m.gameover||m.res?"":screening(s)}`;
 }
 export function recap(m){
  const wrong=new Set(m.miss||[]);
