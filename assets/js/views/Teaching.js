@@ -1,3 +1,4 @@
+import {advanced} from './Advanced.js?v=73';
 import {general} from "./General.js?v=72";
 
 import { enrich, desk } from './CaseDesk.js?v=70';
@@ -54,6 +55,7 @@ const single=n=>'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=C0010001&f
 const groups={evidence:'卷證',law:'法條',practice:'實務',theory:'學說'};
 const tracks={...courses,cases:['裁判研習'],theory:['學說攻防'],general:['總則・強制處分',0,15],proof:['證據與裁判',15,22],first:['第一審',22,28],appeal:['上訴與非常救濟',28,35],special:['特別程序與執行',35,41]};
 export function teaching(data,key){
+ if(key?.startsWith('adv-'))return advanced(data,key);
  if(key?.startsWith('pen-'))return general(data,key);
  if(key?.startsWith('rain'))return rainCase(teaching(data,'route'),key,syllabus);
  const {deck,scenes}=data;
