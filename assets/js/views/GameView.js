@@ -1,6 +1,6 @@
-import {rainStory} from './Rainport.js?v=70';
-import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=70';
-import { modeCards } from './CriminalTrial.js?v=70';
+import {rainStory} from './Rainport.js?v=71';
+import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=71';
+import { modeCards } from './CriminalTrial.js?v=71';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
@@ -860,5 +860,6 @@ export function showAside(line) {
   document.getElementById('app-frame').append(el);
   setTimeout(()=>el.remove(),2400);
 }
+
 
 
