@@ -1,4 +1,4 @@
-import {roster76} from './Prosecution76.js?v=76';
+import {penalMenu77} from './PenalCourt77.js?v=77';
 import {advancedMenu} from './Advanced.js?v=73';
 import {library} from "./General.js?v=73";
 // Fictional dossier. Numbers refer to the 41 headings of the procedure syllabus.
@@ -180,9 +180,7 @@ ${subject==='procedure'?`<div class="proc72"><div class="poster"><img src="asset
 <div class="grid69">${btn('force','強制處分','24 關')}${btn('evidence','證據法庭','24 關')}</div>
 ${library(btn,syllabus,true)}${advancedMenu(btn,true)}
  <details><summary>依刑訴法編章節選案　／　41 場</summary><div class="grid69">${index(script.slice(0,41).sort((a,b)=>a[0]-b[0]))}</div></details>
-<details><summary>全流程 67 關・裁判與學說研習</summary>${more}</details></div>`:`<div class="pen72">${roster76(selected)}<details><summary>既有刑法法庭研習・總則與分則</summary>${library(btn,syllabus)}${advancedMenu(btn,false)}
- ${btn('rain-43','借酒壯膽・雨夜之前','劇情變例　刑法 §19 × §271')}<details><summary>刑法變例選案　／　8 場</summary><div class="grid69">${index(script.slice(41))}</div></details></details>
-</div>`} <p style="font-size:13px;color:#bcb8b7">虛構教學案。偵查、審判與救濟各階段均用模擬攻防複習，實際程序以場景標示為準。判決與文獻供比較，卷證為劇情設計。</p>
+<details><summary>全流程 67 關・裁判與學說研習</summary>${more}</details></div>`:`<div class="pen72">${penalMenu77(selected)}</div>`} <p style="font-size:13px;color:#bcb8b7">虛構教學案。偵查、審判與救濟各階段均用模擬攻防複習，實際程序以場景標示為準。判決與文獻供比較，卷證為劇情設計。</p>
  <button data-action="showRoleSelect">‹ 返回主選單</button></section>`;
 }
 export function rainStory(m){
