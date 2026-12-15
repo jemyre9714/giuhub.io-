@@ -1,5 +1,6 @@
-import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=68';
-import { modeCards } from './CriminalTrial.js?v=68';
+import {rainStory} from './Rainport.js?v=69';
+import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=69';
+import { modeCards } from './CriminalTrial.js?v=69';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
@@ -108,7 +109,7 @@ export class GameView {
     const muteLabel = sfx.muted ? '🔇 操作音效關閉' : '🔊 操作音效開啟';
     return `
       <div class="cps2-bar">
-        <div class="text-cyan-400">西瓜寮裁判所</div>
+        <div class="text-cyan-400">${m.caseNo==='criminal'||m.role==='criminalMenu'?'刑事模擬法庭':'西瓜寮裁判所'}</div>
         ${m.caseNo==='criminal'?'':m.caseNo < 0 ? '<button class="arcade-secondary" data-action="openReturn">返還案</button>' : ['melon', 'water', 'ruling'].includes(m.role) ? '<button class="arcade-secondary" data-action="openCaseChronicle">歷審檔案</button>' : ''}
         <div class="flex items-center gap-2">
           ${['melon', 'water', 'ruling'].includes(m.role) ? `<button data-action="openRecord" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded border border-blue-300 cursor-pointer">📁 法庭紀錄</button>` : ''}
@@ -622,6 +623,10 @@ export class GameView {
     if(m.caseNo==='criminal'){
       const scene=m.cur;
       h+=schoolHeader(m);
+      if(scene.rain&&scene.type==='story'){
+        this.r.innerHTML=h+rainStory(m)+(m.bag?this.renderCourtRecordModal(m):'');
+        return;
+      }
       if(m.gameover||scene.type==='criminalJudgment'){
         h+=this.renderCourt(m,'審判長')+'</div>'+this.renderDialoguePanel('審判長',m.gameover?'本次演練機會用盡。請重試本爭點，這不影響史實判決。':'本組演練完成。展開庭後複習，對照當時的主張、法律依據及裁判理由。');
         h+=`<div class="trial60">${m.gameover?'<button data-action="retryDefense">重試本爭點</button>':''}<button data-action="criminal" data-arg0="${m.track}">重新辯護</button><button data-action="criminalMenu">返回子模式</button></div>`;
@@ -855,4 +860,5 @@ export function showAside(line) {
   document.getElementById('app-frame').append(el);
   setTimeout(()=>el.remove(),2400);
 }
+
 

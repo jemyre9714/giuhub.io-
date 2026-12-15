@@ -133,7 +133,7 @@ export function desk(m,hint){
  const s=m.cur,pack=s.record,ev=m.deck[m.recordBag[m.selectedSlot]];
  const btn=(action,id,txt,active)=>`<button data-action="${action}" data-arg0="${id}" aria-pressed="${active}">${txt}</button>`;
  const research=['a3','a5','a6','a7'].includes(ev.id);
- const category=research?'裁判理由・學理對照':ev.group==='law'?'刑事訴訟法・教學摘要':ev.group==='evidence'?'改編卷證':ev.category;
+ const category=research?'裁判理由・學理對照':ev.group==='law'?(ev.origin==='中華民國刑法'?'刑法・教學摘要':'刑事訴訟法・教學摘要'):ev.group==='evidence'?'改編卷證':ev.category;
  const note=ev.reading&&!s.ans?.includes(ev.id)?'<small style="letter-spacing:0;margin-bottom:8px">延伸閱讀 · 不列入本題計分</small>':'';
  const target=m.recordReadOnly?'':`<div class="goal"><b>反駁目標　／　第 ${s.target+1} 句</b><br>${s.statements[s.target].text}</div>`;
  return css+`<div class="cd68" role="dialog" aria-modal="true" aria-label="刑事卷宗"><section>
@@ -144,7 +144,7 @@ export function desk(m,hint){
  <div class="recordItems">${m.recordBag.map((id,i)=>btn('selectEvidenceSlot',i,m.deck[id].name+(m.deck[id].reading&&!s.ans?.includes(id)?' · 導讀':''),i===m.selectedSlot)).join('')}</div></div>
  <article aria-live="polite"><small>${category}</small><h3>${ev.name}</h3><p>${ev.desc}</p>${note}${target}
  ${hint?'<details><summary>教學提示</summary>'+hint+'</details>':''}
- <details><summary>來源與延伸閱讀</summary>${ev.origin}<br><a target="_blank" rel="noopener" href="${ev.url}">查閱出處 ↗</a>${ev.group==='law'?'<a target="_blank" rel="noopener" href="https://laws.gov.taipei/Law/LawSearch/LawChapter/FL001445">法典全編 ↗</a>':''}</details>
+ <details><summary>來源與延伸閱讀</summary>${ev.origin}<br><a target="_blank" rel="noopener" href="${ev.url}">${ev.id.startsWith('clue')?'核對法條':'查閱出處'} ↗</a>${ev.group==='law'&&ev.origin!=='中華民國刑法'?'<a target="_blank" rel="noopener" href="https://laws.gov.taipei/Law/LawSearch/LawChapter/FL001445">法典全編 ↗</a>':''}</details>
  </article></main>
  ${m.recordReadOnly?'':`<footer><button ${note?'disabled':''} data-action="presentSelectedEvidence">${note?'延伸閱讀 · 請另選作答資料':(ev.group==='evidence'?'出示':'引用')+'「'+ev.name+'」'}</button></footer>`}
  </section></div>`;
@@ -252,3 +252,4 @@ if(typeof document!=='undefined')document.addEventListener('click',e=>{
  const trigger=e.target.closest('[data-reel="show"]');
  if(trigger)playFilm(trigger.nextElementSibling);
 });
+
