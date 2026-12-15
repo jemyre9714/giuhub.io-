@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cases77,allCases78,fresh77,select77,submit77,next77,penalMenu77,courtroom77,courtTurn78} from '../assets/js/views/PenalCourt77.js';
+import {cases77,allCases78,fresh77,select77,submit77,next77,penalMenu77,courtroom77,courtTurn78,advanceDialogue79,togglePanel79} from '../assets/js/views/PenalCourt77.js';
 import {sources} from '../assets/js/models/PenalCases77.js';
 import {criminalMenu} from '../assets/js/views/Teaching.js';
 test('V77 isolates new substantive mode from procedural routes',()=>{
@@ -50,5 +50,35 @@ test('all hearings require argument AND evidence; repeated submission cannot inf
   select77(wrong,'argument',(q.correct+1)%q.options.length);
   select77(wrong,'evidence',(q.evidence+1)%c.evidence.length);
   assert(submit77(wrong));assert.equal(wrong.score,0);
+ }
+});
+
+test('V79 compact dialogue keeps all questions in the speaker bubble and choices in optional drawers',()=>{
+ for(const [id,c] of allCases78.entries()){
+  const st=fresh77(id),m={prosecution77:st};
+  assert.equal(courtTurn78(m).text,c.fact);
+  assert(!togglePanel79(st,'argument'));
+  assert(advanceDialogue79(st));
+  for(const q of c.questions){
+   assert(advanceDialogue79(st));
+   assert.equal(courtTurn78(m).speaker,'審判長');
+   assert.equal(courtTurn78(m).text,q.ask);
+   const resting=courtroom77(m);
+   assert(!resting.includes('data-action="penalArgument77"'));
+   assert(!resting.includes('data-action="penalEvidence77"'));
+   assert(togglePanel79(st,'argument'));
+   assert(courtroom77(m).includes('data-action="penalArgument77"'));
+   assert(select77(st,'argument',q.correct));
+   assert.equal(st.panel,null);
+   assert(togglePanel79(st,'evidence'));
+   assert(courtroom77(m).includes('data-action="penalEvidence77"'));
+   assert(select77(st,'evidence',q.evidence));
+   assert.equal(st.panel,null);
+   assert(submit77(st));st.reviewed=true;assert(next77(st));
+  }
+  assert(togglePanel79(st,'recap'));
+  assert(courtroom77(m).includes('庭後複習'));
+  assert(togglePanel79(st,'close'));
+  assert.equal(st.panel,null);
  }
 });

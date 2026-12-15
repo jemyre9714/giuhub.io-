@@ -1,8 +1,8 @@
-import {courtroom77,courtTurn78} from './PenalCourt77.js?v=78';
+import {courtroom77,courtTurn78} from './PenalCourt77.js?v=79';
 import {loadCastArt} from './Prosecution76.js?v=76';
-import {rainStory} from './Rainport.js?v=78';
-import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=78';
-import { modeCards } from './CriminalTrial.js?v=78';
+import {rainStory} from './Rainport.js?v=79';
+import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=79';
+import { modeCards } from './CriminalTrial.js?v=79';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
@@ -593,7 +593,7 @@ export class GameView {
     if(m.role==='prosecutionDesk'){
       const turn=courtTurn78(m), url='./court3d.html?v=78&criminal=1&view='+turn.view;
       const existing=this.r.querySelector('.discussion78');
-      const body=this.renderDialoguePanel(turn.speaker,turn.text,turn.theme)+courtroom77(m);
+      const body=courtroom77(m);
       if(existing){
         const frame=existing.querySelector('iframe');
         if(existing.dataset.view!==String(turn.view)){existing.dataset.view=String(turn.view);frame.contentWindow?.postMessage({type:'court78-speaker',view:turn.view},location.origin);}
