@@ -155,7 +155,7 @@ export class GameModel {
     if(this.reaction || this.bailiffAnim || this.gameover || this.recordReadOnly || !this.bag) return;
     const s = this.cur;
     const ev = this.evidence(id);
-    if (!ev || !this.recordBag.includes(id)) return;
+    if (!ev || (ev.reading && !s.ans?.includes(id)) || !this.recordBag.includes(id)) return;
     this.closeBag();
     if (ev.joke) return this.presentNovelty(ev);
     this.trustChange = null;
@@ -339,3 +339,4 @@ export class GameModel {
     }
   }
 }
+
