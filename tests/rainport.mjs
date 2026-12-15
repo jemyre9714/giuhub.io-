@@ -6,7 +6,10 @@ import {criminalMenu,teachingRecord,schoolHeader,recap} from '../assets/js/views
 import assert from 'node:assert/strict'
 let saved,checks=0
 globalThis.localStorage={getItem:()=>saved,setItem:(k,v)=>{saved=v}}
-const menu=criminalMenu()
+const procedureMenu=criminalMenu(), penalMenu=criminalMenu('penal');
+assert(!/data-arg0="(?:pen-|rainCode|rain-4[1-8])/.test(procedureMenu));
+assert(!/data-arg0="(?:route|force|evidence|rainSide)"/.test(penalMenu));
+const menu=procedureMenu+penalMenu
 const seen=new Set()
 for(const [key,count] of [['rain',29],['rainSide',12],['rainCode',8],...Array.from({length:49},(_,i)=>['rain-'+i,1])]){
  assert(menu.includes('data-arg0="'+key+'"'))
