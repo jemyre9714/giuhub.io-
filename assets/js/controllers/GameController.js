@@ -2,7 +2,7 @@ import {recall} from "../views/Hearings.js?v=72";
 let penal72=false;
 import {saveRain} from '../views/Rainport.js?v=72';
 import { getProgress, saveProgress } from '../views/Procedure.js?v=70';
-import { defenseCase } from '../views/CriminalTrial.js?v=72';
+import { defenseCase } from '../views/CriminalTrial.js?v=73';
 import { markCleared } from '../services/Progress.js';
 import { fileArtwork } from '../views/Artwork.js?v=56';
 import { rulingScenes } from '../models/RulingEvents.js';
