@@ -1,5 +1,5 @@
-import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=66';
-import { modeCards } from './CriminalTrial.js?v=65';
+import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=67';
+import { modeCards } from './CriminalTrial.js?v=67';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
@@ -759,7 +759,7 @@ export class GameView {
       if (m.res && !(settings.useCourt3D !== false && m.charPopup && !m.res.ok)) {
         h += `
           <div class="mt-4 p-4 rounded-xl border-2 text-sm sm:text-base font-bold ${m.res.ok ? 'bg-emerald-950/75 border-emerald-400 text-emerald-100' : 'bg-rose-950/75 border-rose-500 text-rose-100'}">
-            <div class="font-black text-base mb-1">${m.res.ok ? '✔ 決定性反擊！動搖合議庭心證！' : '✘ 舉證不足或無關證物！'}</div>
+            <div class="font-black text-base mb-1">${m.res.ok ? '✔ 決定性反擊！動搖合議庭心證！' : m.caseNo==='criminal'?'請再對照本題爭點':'✘ 舉證不足或無關證物！'}</div>
             ${m.res.fb || ''}
           </div>
         `;

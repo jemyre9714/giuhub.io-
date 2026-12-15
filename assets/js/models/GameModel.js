@@ -159,11 +159,14 @@ export class GameModel {
     this.closeBag();
     if (ev.joke) return this.presentNovelty(ev);
     this.trustChange = null;
-    if (s.ans && s.ans.includes(id) && (this.caseNo!=='criminal'||s.target===this.statementIdx)) {
+    const defense = this.caseNo==='criminal';
+    // In teaching mode, browsing a different sentence must not invalidate a correct citation.
+    if (s.ans?.includes(id)) {
+      if (defense) this.statementIdx = s.target;
       this.score += 10;
       this.res = {
         ok: true,
-        fb: s.fbOk,
+        fb: defense ? `「${ev.name}」反駁第 ${s.target+1} 句「${s.statements[s.target].text}」。${s.fbOk}` : s.fbOk,
         line: s.success,
         type: 'strong'
       };
@@ -198,7 +201,7 @@ export class GameModel {
       this.res = {
         ok: false,
         retry: true,
-        fb: this.caseNo==='criminal' && s.target!==this.statementIdx?'這一句沒有主張你所反駁的事項。先切換陳述，再核對卷證。':s.fbNg,
+        fb: defense ? `你選了「${ev.name}」。${s.fbNg} 建議先查看「${this.deck[s.ans[0]].name}」，再對照第 ${s.target+1} 句。` : s.fbNg,
         type: 'weak'
       };
       if (this.role === 'melon') {

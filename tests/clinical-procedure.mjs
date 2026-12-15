@@ -27,9 +27,23 @@ for(const key of ['route','force','evidence',...Array.from({length:10},(_,i)=>'u
  assert(teachingHint(m).includes("教學提示"))
  assert(!teachingHint(m).includes("undefined"))
  m.open(true);assert(teachingRecord(m).includes(teachingHint(m,true)));m.closeBag()
+ const wrong=Object.values(pack.groups).flat().find(id=>!s.ans.includes(id))
+ if(wrong){
+   const before=m.lives
+   m.open();m.switchRecordTab(m.deck[wrong].group)
+   assert.equal(m.pick(wrong).ok,false);assert.equal(m.lives,before-1)
+   assert(m.res.fb.includes(m.deck[s.ans[0]].name))
+   m.lives=before;m.res=null
+ }
  for(const id of s.ans){
  assert(pack.groups[m.deck[id].group].includes(id),id)
- m.jumpStatement((s.target+1)%3);m.open();m.switchRecordTab(m.deck[id].group);m.pick(id);assert(!m.res.ok)
+ for(let idx=0;idx<s.statements.length;idx++){
+   const trial=Object.assign(new GameModel(),{caseNo:'criminal',role:'melon',scenes:[s],deck:m.deck})
+   trial.jumpStatement(idx);trial.open();trial.switchRecordTab(m.deck[id].group)
+   assert(teachingRecord(trial).includes(s.statements[s.target].text))
+   assert(trial.pick(id).ok);assert.equal(trial.statementIdx,s.target);assert.equal(trial.lives,5)
+   trial.pick(id);assert.equal(trial.score,10)
+ }
  m.res=null;m.jumpStatement(s.target);m.pressStatement();m.open(true);assert(!teachingRecord(m).includes('presentSelectedEvidence'));m.closeBag();m.open();m.switchRecordTab(m.deck[id].group);m.selectedSlot=m.recordBag.indexOf(id);assert(teachingRecord(m).includes(m.deck[id].name));m.pick(id);assert(m.res.ok);if(id!==s.ans.at(-1)){m.score-=10;m.res=null}
  }n++
  }m.next()
