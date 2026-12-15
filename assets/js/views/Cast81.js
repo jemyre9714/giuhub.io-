@@ -16,7 +16,7 @@ export function legacyProsecutor81(m){
  if(['rain','rainResume','rainSide'].includes(track))return null;
  const chapter=track.match(/^rain-(\d+)$/)||track.match(/^unit(\d+)$/);
  if(chapter)return assign(Number(chapter[1])+3);
- const phase=String(m.cur?.phase||m.cur?.record?.label||track);
+ const phase=String(m.cur?.phase||(m.cur?.type==='story'?m.cur?.title:'')||m.cur?.record?.label||track);
  if(!phase)return null;
  let hash=0;for(const ch of phase)hash=(hash*31+ch.charCodeAt(0))>>>0;
  return assign(hash);
@@ -37,7 +37,7 @@ const coverCSS=`<style>
 .cover81-character{position:absolute;background-repeat:no-repeat;pointer-events:none;filter:drop-shadow(0 4px 9px #100b18a6)}
 .cover81-hero{width:62%;aspect-ratio:1;left:18%;top:-7%;background-image:url(assets/defense61.webp);background-size:200% 200%;z-index:3}
 .cover81-other{width:43%;aspect-ratio:1;top:12%;background-image:url(assets/defense61.webp);background-size:200% 200%;z-index:2;opacity:.94}
-.cover81-judge{width:43%;aspect-ratio:1;top:-12%;background-image:url(assets/tribunal56.webp);background-size:300% 200%;background-position:100% 0%;right:1%;opacity:.63;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 74%);z-index:1}
+.cover81-judge{width:43%;aspect-ratio:1;top:-12%;background-image:url(assets/tribunal56.webp);background-size:300% 200%;background-position:100% 0%;right:1%;opacity:.63;-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 74%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 74%);z-index:1}
 .cover81-guest{position:absolute;width:12%;aspect-ratio:3/4;border:1px solid #f5d5a6aa;border-radius:3px;background-image:url(assets/cast76.webp);background-size:400% 200%;box-shadow:0 3px 9px #0b1020a0;z-index:4;transform:rotate(var(--tilt));opacity:.96}
 .cover81-shade{position:absolute;inset:0;z-index:5;background:linear-gradient(0deg,#0b1021 0%,#101326e8 9%,#0e112655 38%,transparent 65%),linear-gradient(90deg,#10112244,transparent 30%,transparent 70%,#10112244);pointer-events:none}
 .cover81-logo{position:absolute;z-index:6;bottom:6%;left:5%;right:5%;text-align:center;text-shadow:0 3px 0 #080c19,0 0 16px #080c19}
