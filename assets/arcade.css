@@ -609,3 +609,7 @@
  .trial60 h2{font-size:20px}
 }
 .duel61{background:url(defense61.webp) no-repeat;background-size:100% auto;aspect-ratio:2;max-height:310px;margin:auto}.trial60 iframe{border:0}.trial60 nav{align-items:center}
+/* Cover 84 includes the title in the artwork; keep the legacy layout until it loads. */
+.casePoster.cover84-ready .posterBand{margin-top:0;padding-top:0;background:#000}
+.casePoster.cover84-ready .coverLogo{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.casePoster.cover84-ready .posterBand button{margin-top:1.4cqw}
