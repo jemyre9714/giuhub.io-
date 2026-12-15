@@ -1,3 +1,4 @@
+import { enrich, desk, film } from './CaseDesk.js?v=68';
 import { organizeRecords } from './ChapterRecords.js?v=65';
 import { buildRoute, courses, phases, getProgress } from './Procedure.js?v=67';
 // [編章節、條號、爭點、背景、待反駁主張、教學摘要]
@@ -72,7 +73,7 @@ export function teaching(data,key){
  add('lin','theory','林鈺雄・形式說','《刑事訴訟法》上冊，第9版，頁560–564（2019）・轉引下文註2','以程序上共同被告的身分為出發點，不能只因實體上可能共犯便認為必然是形式共同被告。',paper);
  add('hsu','theory','許澤天・形式與實質','〈共同被告陳述與嚴格證明〉頁172–187（2017）・轉引下文註2','兼採形式與實質共同被告概念，討論範圍不以形式上同案為限。',paper);
  const isRoute=buildRoute(data,add,single);
- if(isRoute)return organizeRecords(data);
+ if(isRoute)return enrich(organizeRecords(data));
  const practice=[
  ['cr4','兩名共同被告曾面對面對質。','有過對質，辯方就不再享有詰問保障。','對質和詰問能相互替代嗎？',['l26']],
  ['p737','偵查庭正審查羈押聲請，未指出保密風險。','只要說偵查不公開，就能隱去全部聲押理由。','辯方如何有效爭執羈押依據？'],
@@ -105,7 +106,7 @@ export function teaching(data,key){
     hint:fact+'　從「'+groups[ev.group]+'」找出可反駁檢方的依據。',fbOk:'審判長：'+success,fbNg:'這項引用沒有直接回應本題。'+ask};
  });
  data.scenes=[{type:'story',speaker:'審判長',title:label,text:'每回合都是獨立的模擬情境。請逐句追問檢方，對錯誤主張提出異議，從卷宗引用'+groups[deck[tasks[0][0]].group]+'。法源用於法律論證，不能代替犯罪事實的證明。',btn:'開始攻防'},...trials,{type:'criminalJudgment',title:'研習完成'}];
- return organizeRecords(data);
+ return enrich(organizeRecords(data));
 }
 
 
@@ -152,7 +153,8 @@ export function teachingHint(m,record=false){
  if(s.type!=='trial'||m.gameover||m.res?.ok)return '';
  const focus=s.statements[s.target].pressQ;
  const tabs=[...new Set(s.ans.map(id=>groups[m.deck[id].group]))].join('」或「');
- const action=record?'對照下方爭議句，找出能直接反駁它的資料。':'逐句查看檢方陳述，對可疑的一句按「追問檢方」，再選「異議！出示卷證」。';
+ if(record)return `<div>先想一想：${focus}<br>可從「${tabs}」找線索。</div>`;
+ const action='逐句查看檢方陳述，對可疑的一句按「追問檢方」，再選「異議！出示卷證」。';
  return `<aside aria-label="教學提示" style="margin:8px 0;padding:8px 12px;border-left:3px solid #ffcf58;background:#172239;color:#eff6ff;line-height:1.55;font-size:14px;text-align:left">
  <strong style="color:#ffda79">教學提示 · ${s.record.label}</strong>
  <div>${focus}</div>
@@ -163,29 +165,11 @@ export function teachingHint(m,record=false){
 export function schoolHeader(m){
  const s=m.cur;
  return `<div style="padding:8px;color:#ffdea1"><button class="arcade-secondary" data-action="criminalMenu">‹ 返回子模式</button>　${s.title}　·　${m.score}/${m.scenes.filter(s=>s.type==='trial').length*10}
- <div style="color:#d4c3ac;font-size:12px;margin-top:6px">${s.source?link(s.url,s.source):m.label}　／　教學改編</div></div>`;
+ <div style="color:#d4c3ac;font-size:12px;margin-top:6px">${s.source?link(s.url,s.source):m.label}　／　教學改編 ${m.gameover?"":film(s)}</div></div>`;
 }
 export function recap(m){
  const wrong=new Set(m.miss||[]);
  return `<section style="padding:12px;color:#f4dfba;text-align:left"><h3>庭後複習　／　曾失誤 ${wrong.size} 題</h3>${m.scenes.map((s,i)=>s.type!=='trial'?'':`<details style="padding:8px;border-bottom:1px solid #58414b"><summary style="cursor:pointer">${wrong.has(i)?'◆ ':''}${s.title}</summary><p>${s.statements[s.target].text}</p><p style="color:#a6e5d4">${s.success}</p>${s.url?link(s.url,s.source):''}　${s.ans.map(id=>link(m.deck[id].url,m.deck[id].name)).join('　')}</details>`).join('')}</section>`;
 }
 
-export function teachingRecord(m){
- const ev=m.deck[m.recordBag[m.selectedSlot]];
- const pack=m.cur.record;
- const button=(act,arg,name,on)=>`<button data-action="${act}" data-arg0="${arg}" aria-pressed="${on}" style="padding:8px;border-radius:5px;background:${on?'#ffcf58;color:#181326':'#27334a;color:#f6f3eb'};font-size:14px;font-weight:bold">${name}</button>`;
- return `<div role="dialog" aria-label="刑事卷宗" style="position:fixed;inset:0;z-index:9999;background:#070913e8;display:grid;place-items:center;color:#eee">
- <section style="width:min(96vw,780px);max-height:94dvh;overflow:auto;background:#121728;border:2px solid #e9b74a;border-radius:12px;padding:12px;text-align:left">
- <div style="font-weight:800;color:#ffcf58;font-size:15px;margin-bottom:8px">本節卷宗　／　${pack.label}</div>
- <header style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">${pack.tabs.map(id=>button('switchRecordTab',id,groups[id]+' '+pack.groups[id].length,id===m.recordTab)).join('')}<button style="margin-left:auto;color:#ffabb9" data-action="closeRecord">關閉 ×</button></header>
- ${teachingHint(m,true)}
- <article style="margin:10px 0;line-height:1.55;font-size:14px"><small style="color:#c3cce0">${ev.category} ／ ${ev.origin}</small>
- <h3 style="font-size:18px;font-weight:900;color:#ffcf58">${ev.name}</h3>${ev.desc}<br>
- <a style="color:#81deef" target="_blank" rel="noopener" href="${ev.url}">查閱出處 ↗</a>　<a style="color:#81deef" target="_blank" rel="noopener" href="https://laws.gov.taipei/Law/LawSearch/LawChapter/FL001445">刑訴法全編章 ↗</a></article>
- ${m.recordReadOnly?'':`<div style="font-size:13px;color:#ffdab2;padding-bottom:8px">反駁目標 · 第 ${m.cur.target+1} 句「${m.cur.statements[m.cur.target].text}」</div>`}
- <input ${m.recordBag.length<6?'hidden':''} aria-label="搜尋卷宗" data-record-search placeholder="搜尋本節條號或關鍵字" style="width:100%;padding:7px 10px;background:#080f20;border:1px solid #566581;color:white;margin-bottom:6px;border-radius:6px">
- <style>.recordItems[data-count="0"]:before{content:"未找到資料，請換個關鍵字。";color:#ffd27c}.recordItems button[hidden]{display:none!important}</style>
- <div class="recordItems" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:5px;overflow:auto;max-height:30dvh">${m.recordBag.map((id,i)=>button('selectEvidenceSlot',i,m.deck[id].name,i===m.selectedSlot)).join('')}</div>
- ${m.recordReadOnly?'':`<button style="margin-top:10px;padding:10px;width:100%;font-weight:900;background:#b72749;color:white;border-radius:5px" data-action="presentSelectedEvidence">${ev.group==='evidence'?'出示':'引用'}「${ev.name}」</button>`}
- </section></div>`;
-}
+export function teachingRecord(m){return desk(m,teachingHint(m,true))}
