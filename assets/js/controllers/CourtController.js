@@ -54,6 +54,7 @@ async function start() {
   view.resize();
   view.highlight(initial);
   view.draw();
+  if(window.parent!==window)window.parent.postMessage({type:'court83-ready'},location.origin);
 }
 start().catch(error => {
   const header = document.querySelector('header');
