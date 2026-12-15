@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {GameModel} from '../assets/js/models/GameModel.js'
 import {defenseCase} from '../assets/js/views/CriminalTrial.js'
 import {criminalMenu,schoolHeader,teachingRecord,teachingHint,recap} from '../assets/js/views/Teaching.js'
-const menu=criminalMenu('penal')
+import {library} from '../assets/js/views/General.js';
+const menu=library((id,title,sub)=>'<button data-arg0="'+id+'">'+title+'</button>',[])
 const keys=Array.from(menu.matchAll(/data-arg0="(pen-[^"]+)"/g),m=>m[1])
 assert.equal(keys.length,77)
 assert.equal(new Set(menu.match(/C0000001&flno=[\d-]+/g)).size,112)
