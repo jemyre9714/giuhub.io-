@@ -117,6 +117,6 @@ export function courtroom77(m){
  else if(st.submitted&&!st.reviewed)h+=act79('courtReview78','聽取評議 ›',undefined,'primary79');
  else if(st.submitted&&st.reviewed)h+=act79('penalNext77',st.step+1===c.questions.length?'結案 ›':'下一爭點 ›',undefined,'primary79');
  else if(st.dialogue!=='question')h+=act79('courtDialogue79','下一句 ›',undefined,'primary79');
- else h+=panel79(st,'argument',(p?'辯方主張':'控方主張')+(st.argument!==null?' ✓':''))+panel79(st,'evidence','提出卷證'+(st.evidence!==null?' ✓':''))+act79('penalSubmit77','向法庭陳述',undefined,'primary79',st.argument===null||st.evidence===null);
+ else h+=panel79(st,'argument',(p?'辯方主張':'控方主張')+(st.argument!==null?' ✓':''))+panel79(st,'evidence',(p?'異議！':'提出卷證')+(st.evidence!==null?' ✓':''))+act79('penalSubmit77','向法庭陳述',undefined,'primary79',st.argument===null||st.evidence===null);
  return h+'</div></section>';
 }
