@@ -41,7 +41,7 @@ const stories=`
 12 84 13|確定後的七年|有期徒刑八月確定後八年未執行，無停止事由或先行保安處分。|還要看最重本刑來算追訴權。|確定前後區別追訴權與行刑權，後者原則按宣告刑分級。|本例行刑權期間七年，已經過。第85條停止另查。所附裁判僅供追訴時效對照。
 13 87 23|鑑定後去向|甲因第19條第1項不罰，卷內未評估再犯與公共安全危險。|不罰就一定要送監護。|刑罰回應罪責，保安處分重在預防危險，限制自由仍須必要性。|須有事實支持再犯或危害公共安全之虞。依現行規範審查處遇及期間，舊判決僅比較危險性。
 13 90 14|舊卷上的強制工作|書記官找到舊範本，建議依犯罪習慣宣告刑前強制工作。|第90條仍印在法典上就能直接使用。|雙軌制下保安處分須與刑罰實質有別，受比例原則拘束。|釋字812使第90條第1項及第2項前段失效，不能沿用舊表格。
-`.trim().split('\n').map(row=>{let [keys,title,fact,claim,theory,answer]=row.split('|');let [group,n,ref]=keys.split(' ');return {group:+group,n,ref,title,fact,claim,theory,answer}});
+`.trim().split('\n').map(row=>{let [keys,title,fact,claim,theory,answer]=row.split('|');let [group,n,ref]=keys.split(' ');return {group:+group,n,ref:+ref,title,fact,claim,theory,answer}});
 
 const refs=[
  [
@@ -258,13 +258,13 @@ const url=n=>'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=C0000001&flno
 const readings=['483019','508536','495405','485496',null,'262255',null,null,'416439',null,null,'485408','554523','183628'];
 const litNames=['蔡秋明・比較刑事法隨筆（一）罪刑法定','張麗卿・客觀歸責理論在臺灣地區刑法實務的實踐','刑事法研究室・重傷害未遂','焦點判決編輯部・共同行為決意','','刑法沒收新制介紹','','','蔡聖偉・參與犯罪組織罪與加重詐欺罪的競合','','','假釋・釋字796','追訴權時效・115年憲判字第5號','論保安處分之強制工作'];
 
-const chapter=g=>'第'+numbers[g].replace('章','').replace('之一','章之一').replace('之二','章之二')+(g===5||g===6?'':'章')+'　'+chapters[g];
+const chapter=g=>'第'+(g===5||g===6?numbers[g].replace('之','章之'):numbers[g]+'章')+'　'+chapters[g];
 const link=(href,name)=>`<a style="color:#92dbed;text-decoration:underline;display:inline-block;padding:5px" target="_blank" rel="noopener" href="${href}">${name} ↗</a>`;
 const groupOf=i=>stories.map((s,j)=>s.group===i?j:-1).filter(j=>j>=0);
 export function library(btn,syllabus){
  return `<details class="g71" open><summary>刑法總則　／　14 章・${stories.length} 場攻防</summary>
  <small>先選章或單案。卷宗內的學理為教學整理，裁判與司法教材另標來源。案件為假設，延伸文章可能僅開放摘要。</small>
- <div class="grid69">${btn('pen-all','全編連續演練','刑法總則','lead')}${btn('rainCode','責任能力與量刑','原有 8 場變例')}</div>
+ <div class="grid69">${btn('pen-all','全編連續演練','刑法總則','lead')}${btn('pen-theory','學理辨析',stories.length+' 題・僅以學說作答')}${btn('pen-practice','實務援引',stories.filter(direct).length+' 題・司法資料對照')}${btn('rainCode','責任能力與量刑','原有 8 場變例')}</div>
  ${chapters.map((name,g)=>{
  const ids=groupOf(g);
  return `<details style="padding-left:12px;border-left:2px solid #723b37"><summary>${chapter(g)}　<small style="display:inline">§${starts[g]} 起・${ids.length} 案</small></summary>
@@ -277,11 +277,13 @@ export function library(btn,syllabus){
 }
 const paired={1:'2',2:'1',4:'3',13:'14',14:'13',15:'14',16:'13',17:'13',19:'18',23:'24',24:'23',25:'26',26:'27',27:'25',28:'30',29:'30',30:'28',31:'28',37:'36','37-2':'37-1','38-1':'38',41:'42',47:'48',48:'47',55:'51',50:'55',51:'55',59:'57',62:'59',74:'75','75-1':'75',77:'78',78:'77',80:'84',84:'80',87:'86',90:'87'};
 const labels=Object.assign({},...index);
-const correctPractice=new Set([1,4,5,7,9,10,12,14,16,18,20,22,24,25,26,28,31,32,35,36]);
+// Background comparisons do not decide the issue on their own.
+const direct=s=>s.ref!==13&&!['1','37-2','84'].includes(s.n)&&s.title!=='和解書的空白欄';
 export function general(data,key){
  const part=key.slice(4);
- const ids=part==='all'?stories.map((_,i)=>i):part.startsWith('s')?[Number(part.slice(1))]:groupOf(Number(part.slice(1)));
- data.label='刑法總則・辯護研習';data.track=key;
+ const drill=part==='theory'||part==='practice';
+ const ids=drill?stories.map((_,i)=>i).filter(i=>part!=='practice'||direct(stories[i])):part==='all'?stories.map((_,i)=>i):part.startsWith('s')?[Number(part.slice(1))]:groupOf(Number(part.slice(1)));
+ data.label=part==='theory'?'學理辨析':part==='practice'?'實務援引':'刑法總則・辯護研習';data.track=key;
  data.scenes=ids.map((i,j)=>{
  const {group:g,n,ref,title,fact,claim,theory,answer}=stories[i];
  const [cite,holding,source]=refs[ref];
@@ -300,16 +302,265 @@ export function general(data,key){
  const t=card('theory','t',title+'・爭點',theory,'教學整理，連結為相關規範',url(n));
  const p=card('practice','p',cite,holding,'司法資料・請對照原文適用範圍',source,true);
  const ans=[a,t];
- if(correctPractice.has(ref)&&!['1','37-2','84'].includes(n)&&title!=='和解書的空白欄')ans.push(p);
+ if(direct(stories[i]))ans.push(p);
  const extra=ref===32?['291789','鄭勳勳・具體打擊錯誤']:title==='誤想防衛'?['408813','法觀人編輯部・誤想防衛']:readings[g]?[readings[g],litNames[g]]:null;
  if(extra)card('theory','read','延伸文獻',extra[1],'月旦知識庫・供比較，非作者就本題作答','https://lawdata.com.tw/tw/detail.aspx?no='+extra[0],true);
+ if(drill){
+  const key=part==='theory'?t:p;
+  ans.splice(0,ans.length,key);
+  for(const id of Object.values(groups).flat())data.deck[id].reading=id!==key;
+  const pool=stories.filter(v=>v.ref!==ref&&v.n!==n&&v.title!==title);
+  const chosen=pool.filter(v=>v.group===g);
+  for(const v of pool)if(!chosen.some(x=>x.ref===v.ref))chosen.push(v);
+  const used=new Set([ref]);
+  for(const v of chosen){
+   if(used.has(v.ref))continue;
+   used.add(v.ref);
+   const [label,note,href]=refs[v.ref];
+   if(part==='practice')card(part,'d'+v.ref,label,note,'司法資料・比較適用範圍',href);
+   else card(part,'d'+v.ref,'學理比較',v.theory,'教學整理，連結為相關規範',url(v.n));
+   if(used.size===3)break;
+  }
+  const options=groups[part].filter(id=>!data.deck[id].reading);
+  options.shift();options.splice((i*13+Math.floor(j/3)+1)%3,0,key);
+  if(part==='theory')options.forEach((id,k)=>data.deck[id].name='論點 '+['甲','乙','丙'][k]);
+  groups[part]=options.concat(groups[part].filter(id=>data.deck[id].reading));
+ }
  const target=(i*7+2)%3;
  const lines=[fact,'請就卷內事實與適用規範分別說明。'];lines.splice(target,0,claim);
- const q='請檢查「'+claim+'」漏掉哪個判斷步驟？';
+ const q=(drill?data.label+'・請從三項資料選出最直接回應本題的一項。':'')+'請檢查「'+claim+'」漏掉哪個判斷步驟？';
  const success='爭點｜'+title+'　規範與學說｜'+theory+'　涵攝與結論｜'+answer+'　延伸對照｜'+cite+'・'+holding;
- return {type:'trial',sequence:['MAB','CMB','QMB','AMB','EMB','MAB','KMB','MLB','ANB','PMB','EMB','RMB','KMB','OMB'][g],speaker:'檢察官',title:(j+1)+'／'+ids.length+'　'+title,hint:fact,record:{label:chapter(g),groups,tabs:Object.keys(groups)},target,ans,success,fbOk:success,fbNg:'這條處理的是「'+labels[other]+'」。本題先查「'+labels[n]+'」。',source:cite,url:source,
+ return {type:'trial',sequence:['MAB','CMB','QMB','AMB','EMB','MAB','KMB','MLB','ANB','PMB','EMB','RMB','KMB','OMB'][g],speaker:'檢察官',title:(j+1)+'／'+ids.length+'　'+title,hint:fact,record:{label:chapter(g),groups,tabs:drill?[part,...Object.keys(groups).filter(x=>x!==part)]:Object.keys(groups)},target,ans,success,fbOk:success,fbNg:drill?'這份資料未直接解決本案。請比對爭點與適用前提。':'這條處理的是「'+labels[other]+'」。本題先查「'+labels[n]+'」。',source:cite,url:source,
  statements:lines.map((text,k)=>({text,pressQ:k===target?q:'請指出本案已知的事實。',pressA:k===target?'我主張「'+claim+'」請提出反例或規範。':fact,contradictionHint:q}))};
  });
  data.scenes.push({type:'criminalJudgment',title:'總則研討完成',record:data.scenes.at(-1).record});
  return data;
 }
+for(const [group,n,b,title,fact,claim,theory,answer,cite,holding,source] of [
+ [
+  0,
+  "7",
+  "4",
+  "旅途中的國民",
+  "國人在境外犯第5、6條以外的罪，最輕本刑一年，行為與結果都在境外。",
+  "有我國國籍便對全部境外犯罪適用刑法。",
+  "積極屬人原則以國籍連結，仍受重罪與雙重可罰門檻限制。",
+  "本例不達最輕本刑三年以上，不能單依第7條處罰，另查特別法。",
+  "最高法院・境外犯罪資料",
+  "核對犯罪地法律及最輕本刑。",
+  "https://tps.judicial.gov.tw/tw/dl-85852-107f89cf07c64891867e038b7d07df9b.html#page=9"
+ ],
+ [
+  1,
+  "18",
+  "19",
+  "生日之前",
+  "行為時十三歲十一個月，開庭時已滿十四歲。",
+  "以法院訊問日的年齡決定罪責。",
+  "年齡責任採法定界線，不同於個案精神能力的功能判斷。",
+  "行為時未滿十四歲不罰。十四歲以上未滿十八歲者得減刑，另查少年事件程序。",
+  "國民法官指示手冊",
+  "區分不罰、得減刑與保護處遇。",
+  "https://www.judicial.gov.tw/tw/dl-185348-4af1851957c642cdb0c3ba70350d9609.html#page=109"
+ ],
+ [
+  1,
+  "21",
+  "22",
+  "違法的指令",
+  "下屬明知命令違法仍照辦，辯稱只是在服從。",
+  "只要上級交辦就能免責。",
+  "服從義務不是無限的，須辨明上級職務關係及對違法性的認識。",
+  "明知命令違法不在第2項保障範圍，仍應回到個別犯罪構成要件及其他抗辯。",
+  "士林地院112訴412",
+  "命令來源與下屬明知與否須分開。",
+  "https://judgment.judicial.gov.tw/FJUD/printData.aspx?id=SLDM%2C112%2C%E8%A8%B4%2C412%2C20240612%2C1"
+ ],
+ [
+  1,
+  "22",
+  "21",
+  "制服的界線",
+  "工作人員違反執業規範，僅以正在上班作為抗辯。",
+  "職務內的一切行為當然正當。",
+  "業務上的正當性須有社會相當性，不能只認職稱。",
+  "核對執業權限、目的、方法及必要性，違反內規也不當然成立犯罪。",
+  "國民法官指示手冊",
+  "確認業務範圍與正當性。",
+  "https://www.judicial.gov.tw/tw/dl-185348-4af1851957c642cdb0c3ba70350d9609.html#page=125"
+ ],
+ [
+  5,
+  "38-2",
+  "38-1",
+  "低額追徵",
+  "檢方聲請追徵極低價值所得，卷內有生活困難證明。",
+  "法院沒有任何調節空間。",
+  "比例原則限制財產剝奪。計算困難的估算，與衡量過苛是兩層問題。",
+  "查第2項低微、欠缺重要性、生活必要及過苛等事由，得不宣告或酌減。",
+  "最高法院113台上1074",
+  "過苛調節兼顧生活條件與訴訟經濟。",
+  "https://tps.judicial.gov.tw/tw/dl-164086-e3e9ecf2448f430ca459649e14dcfe88.html#page=37"
+ ],
+ [
+  5,
+  "38",
+  "38-1",
+  "朋友的相機",
+  "犯罪工具是善意店家按通常交易出租的相機，非違禁物。",
+  "犯罪曾用過就必須沒收所有人的相機。",
+  "工具沒收偏向預防危險，與回收犯罪所得不同。",
+  "查第三人有無正當理由提供或取得，並查特別法。普通出租不能只憑用途推定無正當理由。",
+  "司法教材・沒收",
+  "物的性質、歸屬及第三人提供原因分層檢查。",
+  "https://www.judicial.gov.tw/tw/dl-162359-efa0e135a72e414092ce17b5ce9ca0e4.html#page=34"
+ ],
+ [
+  9,
+  "71",
+  "70",
+  "加減次序",
+  "同案既有法定加重又有法定減輕，書記官先做減輕。",
+  "一律先減後加。",
+  "先定處斷刑範圍才在範圍內決定宣告刑。多重調整另有順序規則。",
+  "刑有加重及減輕者，先加後減。有兩種以上減輕時先依較少之數減輕。",
+  "司法教材・主刑加減",
+  "順序與遞加遞減是不同問題。",
+  "https://www.judicial.gov.tw/tw/dl-159860-0318d9047b2240379a3d5dc044e941b3.html#page=21"
+ ],
+ [
+  9,
+  "57",
+  "59",
+  "價格之外",
+  "同額損害的兩名被告動機與事後補救大不相同。",
+  "損害相同就應宣告完全相同的刑。",
+  "責任原則要求個別化評價，法定量刑因子並非機械計分表。",
+  "核對動機、手段、義務違反、危害與犯後態度，再說明差異是否足以影響刑度。",
+  "司法教材・量刑因素",
+  "以責任為基礎評價整體情狀。",
+  "https://www.judicial.gov.tw/tw/dl-105321-677873c059a34f82ac749340df9130b6.html#page=18"
+ ],
+ [
+  9,
+  "61",
+  "59",
+  "一張免刑判決",
+  "普通竊盜情節輕微且顯可憫恕，依第59條減輕仍過重。",
+  "免刑等同無罪。",
+  "免刑是成立犯罪後免其刑，與阻卻不法、罪責或欠缺犯罪證明不同。",
+  "核對列舉罪名與嚴格門檻。得免刑，判決仍應區別於刑訴第301條的無罪。",
+  "國民法官指示手冊・免刑",
+  "成立犯罪和是否科刑分開。",
+  "https://www.judicial.gov.tw/tw/dl-185348-4af1851957c642cdb0c3ba70350d9609.html#page=97"
+ ],
+ [
+  10,
+  "76",
+  "74",
+  "緩刑屆滿",
+  "緩刑期滿未撤銷，沒有例外撤銷情形。",
+  "刑之宣告失效就是原判無罪。",
+  "區別宣告刑的效果與既存的犯罪判斷。",
+  "原則刑之宣告失其效力，但不是改判無罪，個別資格效果另看法規。",
+  "最高法院裁判選輯・緩刑",
+  "宣告失效與曾經受判決的事實有別。",
+  "https://tps.judicial.gov.tw/tw/dl-110396-760aec178e1d40278b5e808dcb9b34c7.html#page=33"
+ ],
+ [
+  11,
+  "78-2",
+  "78",
+  "殘刑接續",
+  "假設適用現行新制，有期徒刑撤銷假釋，殘刑八年，另有他刑。",
+  "一律直接合併計算假釋期間。",
+  "區別撤銷事由、殘刑執行與再次假釋，先核對過渡條款。",
+  "本例殘餘刑期十年以下，先執行完畢再接續他刑，不依第79條之1第1項合併計算。",
+  "臺灣高院115聲2523",
+  "對照撤銷原因事實時點與新舊規定，不把舊案結論照搬。",
+  "https://judgment.judicial.gov.tw/FILES/TPHM/115%2C%E8%81%B2%2C2523%2C20260915%2C1.pdf#page=2"
+ ],
+ [
+  13,
+  "93",
+  "74",
+  "附條件的緩刑",
+  "法院依第74條第2項第5款命提供義務勞務。",
+  "所有緩刑的保護管束都可任意選擇。",
+  "緩刑是刑罰執行猶豫，保護管束是監督輔導措施。",
+  "執行第5款至第8款事項屬法定應付保護管束類型，另查其他法定類型。",
+  "司法教材・保護管束",
+  "附命事項會影響監督是否必要。",
+  "https://www.judicial.gov.tw/tw/dl-155419-01cbd377d7c04f06b1d30e75f764c772.html#page=29"
+ ],
+ [
+  13,
+  "95",
+  "96",
+  "出境的裁量",
+  "外籍被告受有期徒刑宣告，在臺有長期家庭生活。",
+  "只要外國人判徒刑就一定要驅逐。",
+  "預防性措施也受比例原則拘束，應衡量個案危險與家庭生活。",
+  "屬得宣告，須說明必要性。條文明定於刑執行完畢或赦免後驅逐。",
+  "最高法院115台上2380",
+  "審查驅逐出境有無必要。",
+  "https://judgment.judicial.gov.tw/FJUD/printData.aspx?id=TPSM%2C115%2C%E5%8F%B0%E4%B8%8A%2C2380%2C20260604%2C1"
+ ],
+ [
+  0,
+  "9",
+  "4",
+  "外國確定判決",
+  "同一行為已在外國受判決並部分執行，假設我國有刑罰權。",
+  "外國確定判決必然阻斷我國處斷。",
+  "跨國刑罰權並存時，區別再處斷與避免重複執行。",
+  "仍得依我國法處斷。外國已受刑之全部或一部執行，另查免除全部或一部執行。",
+  "最高法院裁判選輯・第9條",
+  "應調取外國判決與實際受刑資料。",
+  "https://tps.judicial.gov.tw/tw/dl-71755-5b8cf75f2ede49f58d74bed99b73940d.html#page=13"
+ ],
+ [
+  6,
+  "42",
+  "41",
+  "繳不出的罰金",
+  "被告原判罰金，確實無力完納，執行人員準備換算。",
+  "這就是有期徒刑易科罰金。",
+  "先辨原宣告刑與替代方向。從自由刑換錢和罰金轉勞役不同。",
+  "原判罰金無力完納，查易服勞役、折算及第42條之1社會勞動。",
+  "司法院用語辭典・易服勞役",
+  "先找罰金原判及折算標準。",
+  "https://terms.judicial.gov.tw/TermContent.aspx?SYS=M&TRMTERM=%E5%A6%82%E6%98%93%E6%9C%8D%E5%8B%9E%E5%BD%B9"
+ ],
+ [
+  9,
+  "63",
+  "18",
+  "成年後的審判",
+  "甲十七歲實行犯罪，二十歲時宣判。",
+  "只要宣判時成年，就可處無期徒刑。",
+  "責任能力的裁量減輕與特定刑種的絕對禁止應區分。",
+  "按犯罪時年齡，本例不得處死刑或無期徒刑。本刑為該等刑者應減輕。",
+  "總統府公報・刑法條文",
+  "區分第18條得減與第63條限制。",
+  "https://cons.judicial.gov.tw/download/download.aspx?id=495012#page=42"
+ ],
+ [
+  1,
+  "12",
+  "14",
+  "取錯行李",
+  "甲疏忽拿走同款行李，確信是自己的，發現即交還。",
+  "只要有過失就能成立過失竊盜。",
+  "故意處罰是原則，過失須有特別處罰規定。事實錯誤影響構成要件故意。",
+  "假設確實誤認所有權，欠缺竊盜故意，且第320條沒有過失竊盜處罰。",
+  "司法教材・故意過失",
+  "先確認分則是否處罰過失。",
+  "https://www.judicial.gov.tw/tw/dl-153183-0afa589898de472ba87c05966d9fa13a.html#page=27"
+ ]
+]){
+ const ref=refs.push([cite,holding,source])-1;
+ paired[n]=b;
+ stories.push({group,n,ref,title,fact,claim,theory,answer});
+}
+stories.sort((a,b)=>a.group-b.group||a.n.localeCompare(b.n,'en',{numeric:true}));
