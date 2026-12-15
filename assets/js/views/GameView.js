@@ -107,6 +107,7 @@ export function showEvidenceCutIn(title, artwork, onContinue, council = false, l
 }
 export class GameView {
   constructor(r) {
+    window.addEventListener('message',e=>{const stage=this.r?.querySelector('.discussion78'),frame=stage?.querySelector('iframe');if(!frame||e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=='court83-ready')return;frame.contentWindow.postMessage({type:'court78-speaker',view:Number(stage.dataset.view),pose:stage.dataset.pose},location.origin);});
     this.r = r;
   }
   renderHeader(m) {
