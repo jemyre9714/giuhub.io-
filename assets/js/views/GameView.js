@@ -1,8 +1,8 @@
-import {courtroom77} from './PenalCourt77.js?v=77';
+import {courtroom77,courtTurn78} from './PenalCourt77.js?v=78';
 import {loadCastArt} from './Prosecution76.js?v=76';
-import {rainStory} from './Rainport.js?v=77';
-import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=77';
-import { modeCards } from './CriminalTrial.js?v=77';
+import {rainStory} from './Rainport.js?v=78';
+import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=78';
+import { modeCards } from './CriminalTrial.js?v=78';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
@@ -111,7 +111,7 @@ export class GameView {
     const muteLabel = sfx.muted ? '🔇 操作音效關閉' : '🔊 操作音效開啟';
     return `
       <div class="cps2-bar">
-        <div class="text-cyan-400">${m.caseNo==='criminal'||m.role==='criminalMenu'?'刑事模擬法庭':'西瓜寮裁判所'}</div>
+        <div class="text-cyan-400">${m.caseNo==='criminal'||m.role==='criminalMenu'||m.role==='prosecutionDesk'?'刑事模擬法庭':'西瓜寮裁判所'}</div>
         ${m.caseNo==='criminal'?'':m.caseNo < 0 ? '<button class="arcade-secondary" data-action="openReturn">返還案</button>' : ['melon', 'water', 'ruling'].includes(m.role) ? '<button class="arcade-secondary" data-action="openCaseChronicle">歷審檔案</button>' : ''}
         <div class="flex items-center gap-2">
           ${['melon', 'water', 'ruling'].includes(m.role) ? `<button data-action="openRecord" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded border border-blue-300 cursor-pointer">📁 法庭紀錄</button>` : ''}
@@ -184,7 +184,7 @@ export class GameView {
     const opponent = 1 - player;
     const pressed = m.pressedSet?.has(m.cur?.ruling ? m.statementIdx : m.i + '_' + m.statementIdx);
     const failed = m.res?.ok === false || !m.res && m.cur?.type === 'ruling_testimony' && m.rulingFeedback;
-    const speaking = activeSpeaker?.startsWith?.('參加人') ? 8 : m.caseNames && activeSpeaker === m.caseNames.melon ? 2 : m.caseNames && activeSpeaker === m.caseNames.water ? 3 : /西瓜寮/.test(activeSpeaker) ? 2 : /水利局|第三河川局/.test(activeSpeaker) ? 3 : 6;
+    const speaking = activeSpeaker?.startsWith?.('參加人') ? 8 : m.caseNames && activeSpeaker === m.caseNames.melon ? 2 : m.caseNames && activeSpeaker === m.caseNames.water ? 3 : /西瓜寮/.test(activeSpeaker) ? 2 : /水利局|第三河川局/.test(activeSpeaker) ? 3 : m.caseNo==='criminal'&&/檢察官/.test(activeSpeaker)?3:m.caseNo==='criminal'&&/辯護/.test(activeSpeaker)?2:6;
     const novelty = m.effect || failed && !m.cur?.ruling && !m.res?.type;
     const view = settings.steadyCourt ? 6 : m.bailiffShock ? 5 : m.charPopup?.avatarKey === 'judge_left' ? 1 : novelty ? 4 : activeSpeaker === '審判長' ? 7 : failed || m.res?.ok || m.pressPopup?.step === 0 ? player + 2 : speaking;
     const moods = m.bailiffShock ? '2345' : novelty ? '234' : failed ? player + '4' : m.res?.ok ? opponent + '3' : pressed ? opponent + '4' : '';
@@ -212,7 +212,7 @@ export class GameView {
           ${three ? '<button class="arcade-secondary" data-action="toggleCamera">' + (settings.steadyCourt ? '啟用自動跟拍' : '固定中景') + '</button>' : ''}
           <button class="arcade-secondary" data-action="toggleDimension">切換至 ${three ? '2D' : '3D'} 法庭</button>
         </div>
-        ${three ? `<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=61&${m.caseNo==='criminal'?'criminal=1&':''}front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>` : ''}
+        ${three ? `<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=78&${m.caseNo==='criminal'?'criminal=1&':''}front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>` : ''}
         ${three && cue ? `<div role="status" class="court-cue ${cue.cool ? 'cool' : ''}">${cue.text}</div>` : ''}
         <div ${three ? 'style="display:none!important"' : ''} class="courtroom-stage ink-court court-mode-${m.rulingSide ?? m.role} ${m.isDanger ? 'danger' : ''}">
           ${this.renderEffects(m)}
@@ -590,7 +590,21 @@ export class GameView {
     let h = this.renderHeader(m);
     if(m.role==='criminalMenu'){this.r.innerHTML=h+criminalMenu(m.criminalSubject||'procedure',m.prosecutor76);loadCastArt(this.r);return;}
 
-    if(m.role==='prosecutionDesk'){this.r.innerHTML=h+courtroom77(m);return;}
+    if(m.role==='prosecutionDesk'){
+      const turn=courtTurn78(m), url='./court3d.html?v=78&criminal=1&view='+turn.view;
+      const existing=this.r.querySelector('.discussion78');
+      const body=this.renderDialoguePanel(turn.speaker,turn.text,turn.theme)+courtroom77(m);
+      if(existing){
+        const frame=existing.querySelector('iframe');
+        if(existing.dataset.view!==String(turn.view)){existing.dataset.view=String(turn.view);frame.contentWindow?.postMessage({type:'court78-speaker',view:turn.view},location.origin);}
+        existing.querySelector('.discussion78-body').innerHTML=body;
+      }else{
+        this.r.innerHTML=h+'<section class="discussion78" data-view="'+turn.view+'"><iframe title="3D刑事模擬法庭" src="'+url+'" style="display:block;width:100%;height:clamp(285px,49vh,540px);border:1px solid #ac7246"></iframe><div class="discussion78-body">'+body+'</div></section>';
+        const stage=this.r.querySelector('.discussion78');
+        const frame=stage.querySelector('iframe');frame.addEventListener('load',()=>frame.contentWindow?.postMessage({type:'court78-speaker',view:Number(stage.dataset.view)},location.origin));
+      }
+      return;
+    }
     // 1. 街機封面
     if (!m.role) {
       h += `

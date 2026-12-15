@@ -1,4 +1,4 @@
-import {penalMenu77} from './PenalCourt77.js?v=77';
+import {penalMenu77,procedureMenu78} from './PenalCourt77.js?v=78';
 import {advancedMenu} from './Advanced.js?v=73';
 import {library} from "./General.js?v=73";
 // Fictional dossier. Numbers refer to the 41 headings of the procedure syllabus.
@@ -173,7 +173,7 @@ export function rainMenu(syllabus,more,subject='procedure',selected='shen'){
 .r69 .poster h2{position:absolute;bottom:6%;font-size:clamp(28px,5vw,54px)}
 </style>
 <nav class="subjects" aria-label="選擇科目"><button data-action="criminalSubject" data-arg0="procedure" aria-pressed="${subject==='procedure'}">刑事訴訟法</button><button data-action="criminalSubject" data-arg0="penal" aria-pressed="${subject==='penal'}">刑法</button></nav>
-${subject==='procedure'?`<div class="proc72"><div class="poster"><img src="assets/rainport69.svg" alt="高雄港雨夜，林澈手握封袋與白飾帶辯護人並肩站立"><h2>雨港疑雲</h2></div>
+${subject==='procedure'?`<div class="proc72">${procedureMenu78()}<div class="poster"><img src="assets/rainport69.svg" alt="高雄港雨夜，林澈手握封袋與白飾帶辯護人並肩站立"><h2>雨港疑雲</h2></div>
  <small>刑事訴訟法　／　DEFENSE FILE　・　B17</small>
  <p>一枚失蹤的晶片，兩個數字對調的袋號。你是林澈的辯護人，趕在監視器覆寫前，找回那九十秒。</p>
  <div class="grid69">${i?btn('rainResume','接續・'+script[Math.floor(i/2)][1],'本機存檔','lead'):''}${btn('rain','開始辯護','主線　29 幕','lead')}${btn('rainSide','程序分支','12 個獨立假設')}</div>

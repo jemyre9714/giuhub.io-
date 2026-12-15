@@ -6,8 +6,8 @@ assert.equal(new Set(cast76.map(c=>c.id)).size,8);
 for(const c of cast76.slice(0,4)){assert(validProsecutor(c.id));assert.match(c.court,/黑色法袍、紫色/);assert.equal(prosecutor(c.id),c);}
 for(const c of cast76.slice(4))assert(!validProsecutor(c.id));
 const proc=criminalMenu('procedure'),pen=criminalMenu('penal','hsu');
-assert(!proc.includes('selectProsecutor')&&!proc.includes('prosecutionDesk'));
-assert(pen.includes('prosecutionDesk')&&roster76('hsu').includes('data-arg0="hsu" aria-pressed="true"'));
+assert(!proc.includes('selectProsecutor'));
+assert(!pen.includes('selectProsecutor')&&roster76('hsu').includes('data-arg0="hsu" aria-pressed="true"'));
 for(const [caseId,b] of briefs76.entries()){
  for(let step=0;step<b.steps.length;step++){
   assert(b.steps[step][3][b.steps[step][4]]);

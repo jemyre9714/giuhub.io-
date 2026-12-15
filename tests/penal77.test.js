@@ -1,16 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cases77,fresh77,select77,submit77,next77,penalMenu77,courtroom77} from '../assets/js/views/PenalCourt77.js';
+import {cases77,allCases78,fresh77,select77,submit77,next77,penalMenu77,courtroom77,courtTurn78} from '../assets/js/views/PenalCourt77.js';
 import {sources} from '../assets/js/models/PenalCases77.js';
 import {criminalMenu} from '../assets/js/views/Teaching.js';
 test('V77 isolates new substantive mode from procedural routes',()=>{
  const proc=criminalMenu('procedure'),pen=criminalMenu('penal','hsu');
- assert(!proc.includes('penalSubmit77')&&!proc.includes('prosecutionCase')&&!proc.includes('selectProsecutor'));
+ assert(!proc.includes('penalSubmit77')&&!proc.includes('selectProsecutor'));
+ assert(proc.includes('林鈺雄課程與實務研習'));
  assert(pen.includes('刑法・檢察官模擬法庭')&&pen.includes('data-action="prosecutionCase"'));
  assert(!/data-arg0="(?:pen-|rainCode|rain-4[1-8]|route|force|evidence|adv-)/.test(pen));
  assert.equal((pen.match(/data-action="prosecutionCase"/g)||[]).length,cases77.length);
  assert(!pen.includes('尚無可玩案例'));
- assert(penalMenu77('hsu').includes('data-arg0="hsu" aria-pressed="true"'));
+ assert(!penalMenu77().includes('selectProsecutor'));
 });
 test('every published chapter has playable material and distinct ID',()=>{
  assert.equal(cases77.length,33);
@@ -25,7 +26,7 @@ test('every published chapter has playable material and distinct ID',()=>{
  }
 });
 test('all hearings require argument AND evidence; repeated submission cannot inflate scores',()=>{
- for(const [i,c] of cases77.entries()){
+ for(const [i,c] of allCases78.entries()){
   const st=fresh77(i),m={prosecution77:st,prosecutor76:'hsu'};
   for(const q of c.questions){
    assert.equal(submit77(st),false);
@@ -38,6 +39,8 @@ test('all hearings require argument AND evidence; repeated submission cannot inf
    assert(submit77(st));
    assert.equal(submit77(st),false);
    assert(!select77(st,'argument',q.correct));
+   assert.equal(courtTurn78(m).view,c.group==='p'?2:3);
+   st.reviewed=true;assert.equal(courtTurn78(m).view,7);
    assert(courtroom77(m).includes('論證 10 / 10'));
    assert(next77(st));
   }

@@ -78,6 +78,7 @@ rgb=col;}`);
     g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, atlas);
     for (let f of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, f, g.CLAMP_TO_EDGE);
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
     g.enable(g.DEPTH_TEST);
   }
   let ox = 0,
@@ -295,7 +296,7 @@ rgb=col;}`);
     ctx.putImageData(im, 0, 0);
   }
   function resize() {
-    let d = Math.min(devicePixelRatio, g ? 2 : 1.25);
+    let d = Math.min(devicePixelRatio, g ? (criminal ? 3 : 2) : 1.25);
     c.width = innerWidth * d;
     c.height = innerHeight * d;
     c.style.width = innerWidth + 'px';
