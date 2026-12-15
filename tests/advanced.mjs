@@ -3,7 +3,9 @@ import {defenseCase} from '../assets/js/views/CriminalTrial.js';
 import {criminalMenu} from '../assets/js/views/Teaching.js';
 import {screening} from '../assets/js/views/Hearings.js';
 import {GameModel} from '../assets/js/models/GameModel.js';
-const keys=[...(criminalMenu()+criminalMenu('penal')).matchAll(/data-arg0="(adv-[^"]+)"/g)].map(m=>m[1]);
+import {advancedMenu} from '../assets/js/views/Advanced.js';
+const btn=(id,title)=>'<button data-arg0="'+id+'">'+title+'</button>';
+const keys=[...(advancedMenu(btn,true)+advancedMenu(btn,false)).matchAll(/data-arg0="(adv-[^"]+)"/g)].map(m=>m[1]);
 assert.equal(keys.length,21);
 for(const key of keys){
  const m=Object.assign(new GameModel(),defenseCase(key),{role:'melon'});
