@@ -110,7 +110,7 @@ export function rainCase(data,key,syllabus){
   for(const k of refs.split(' '))groups[deck[k].group].push(k);
   const record={label,groups,tabs:Object.keys(groups)};
   const [actor,line]=voice[id]||[15,q];
-  const rain={night:n===43,actor,line,place,exhibit,good,bad,q,alt:script.findIndex(r=>r[0]===id)>=mainCount};
+  const rain={id:n,night:n===43,actor,line,place,exhibit,good,bad,q,alt:script.findIndex(r=>r[0]===id)>=mainCount};
   const target=(n+1)%3,lines=[fact,'請辯方指出適用的規定和理由。'];lines.splice(target,0,claim);
   const ans=[base,...({10:['r100-2','clue10'],40:['r488'],7:['r68'],15:['burden'],16:['huang'],18:['s206','report'],26:['cr4'],31:['s379'],43:['j19'],44:['j19'],45:['j59'],46:['j59'],47:['j62'],48:['j25','c320']}[id]||[])];
   if([0,5,8,9,11,12,14,15,18,26,33,36,43,44,47,48].includes(n))ans.push(clue);
