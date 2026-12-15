@@ -1,8 +1,9 @@
-import {courtroom77,courtTurn78} from './PenalCourt77.js?v=80';
+import {legacyProsecutor81,castName81,speaker81,portrait81} from './Cast81.js?v=81';
+import {courtroom77,courtTurn78} from './PenalCourt77.js?v=81';
 import {loadCastArt} from './Prosecution76.js?v=76';
-import {rainStory} from './Rainport.js?v=80';
-import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=80';
-import { modeCards } from './CriminalTrial.js?v=80';
+import {rainStory} from './Rainport.js?v=81';
+import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=81';
+import { modeCards } from './CriminalTrial.js?v=81';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
@@ -198,22 +199,23 @@ export class GameView {
     }) : [['melon', '西瓜寮代理人', '上訴人西瓜寮訴訟代理人', 'left'], ['water', '水利局代理人', '被上訴人水利局訴訟代理人', 'right']];
     const seat = (key, label, name = label, side) => {
       const active = name === speaker;
+      const displayed=key==='water'&&this.activeProsecutor81?castName81(this.activeProsecutor81)+' 檢察官':label;
       const pose = active && m.res?.type === 'strong' && key === (m.rulingSide ?? m.role) ? `${key}_point` : key;
       return `<figure class="ink-court-panel ink-panel-${key} ${active ? 'ink-speaking' : ''}">
-        <div class="court-seat-portrait">${renderAvatarTag(m.caseNo, pose, '', label)}</div>
-        <figcaption>${label}${side && m.deskItem?.side === side ? ` ${m.deskItem.icon}` : ''}</figcaption>
+        <div class="court-seat-portrait">${key==='water'&&this.activeProsecutor81?portrait81(this.activeProsecutor81):renderAvatarTag(m.caseNo, pose, '', label)}</div>
+        <figcaption>${displayed}${side && m.deskItem?.side === side ? ` ${m.deskItem.icon}` : ''}</figcaption>
       </figure>`;
     };
     return `
       ${this.renderTopBar(m)}
       <div class="p-3 sm:p-4">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#ffd691;font-size:13px">
-          <span>${counsel.map(row => row[1]).join('　／　')}${m.caseNo < 0 ? '　／　參加人・第三河川局' : ''}</span>
+          <span>${counsel.map(row => row[0]==='water'&&this.activeProsecutor81?castName81(this.activeProsecutor81)+' 檢察官':row[1]).join('　／　')}${m.caseNo < 0 ? '　／　參加人・第三河川局' : ''}</span>
           <button class="arcade-secondary" data-action="openGallery">庭內人物</button>
           ${three ? '<button class="arcade-secondary" data-action="toggleCamera">' + (settings.steadyCourt ? '啟用自動跟拍' : '固定中景') + '</button>' : ''}
           <button class="arcade-secondary" data-action="toggleDimension">切換至 ${three ? '2D' : '3D'} 法庭</button>
         </div>
-        ${three ? `<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=78&${m.caseNo==='criminal'?'criminal=1&':''}front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>` : ''}
+        ${three ? `<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=81&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>` : ''}
         ${three && cue ? `<div role="status" class="court-cue ${cue.cool ? 'cool' : ''}">${cue.text}</div>` : ''}
         <div ${three ? 'style="display:none!important"' : ''} class="courtroom-stage ink-court court-mode-${m.rulingSide ?? m.role} ${m.isDanger ? 'danger' : ''}">
           ${this.renderEffects(m)}
@@ -230,6 +232,7 @@ export class GameView {
     `;
   }
   renderDialoguePanel(speaker, text, theme = 'gold') {
+    speaker=speaker81(speaker,this.activeProsecutor81);
     const borderMap = {
       gold: 'border-amber-400',
       green: 'border-emerald-400',
@@ -574,7 +577,7 @@ export class GameView {
     const tile = guest ? actor - 9 : actor;
     const camera = actor === 5 ? 'view=5&mood=2345' : actor === 3 ? 'view=1&left=1&mood=234' : guest ? 'guest='+actor : 'view=4&mood=234';
     const scene = settings.useCourt3D !== false
-      ? `<iframe title="${speaker}發言" src="./court3d.html?v=61&${m.caseNo==='criminal'?'criminal=1&':''}front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`
+      ? `<iframe title="${speaker}發言" src="./court3d.html?v=81&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`
       : `<div class="speaking-anim" style="height:100%;aspect-ratio:1;margin:auto;background:url(assets/${guest?'staff60':actor===5?'staff57':'reactions56'}.webp) ${guest?tile%2*100:tile%3*50}% ${tile<(guest?2:3)?0:100}% / ${guest?200:300}% 200%;"></div>`;
     return `<section style="max-width:960px;margin:auto;padding:12px;background:#100e19;color:#ffd691">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div style="width:52px;height:52px;overflow:hidden">${this.renderEvidenceVisual(ev,'w-full h-full')}</div><b>${ev.name}</b><small style="margin-left:auto">${reason?'命令退庭':m.trustChange}</small></div>
@@ -584,6 +587,7 @@ export class GameView {
     </section>`;
   }
   render(m) {
+    this.activeProsecutor81=legacyProsecutor81(m);
     if (m.reaction) {
       this.r.innerHTML = this.renderReaction(m);
       return;
@@ -592,15 +596,15 @@ export class GameView {
     if(m.role==='criminalMenu'){this.r.innerHTML=h+criminalMenu(m.criminalSubject||'procedure',m.prosecutor76);loadCastArt(this.r);return;}
 
     if(m.role==='prosecutionDesk'){
-      const turn=courtTurn78(m), url='./court3d.html?v=78&criminal=1&view='+turn.view;
+      const turn=courtTurn78(m), url='./court3d.html?v=81&criminal=1&prosecutor='+encodeURIComponent(turn.prosecutor||'')+'&view='+turn.view;
       const existing=this.r.querySelector('.discussion78');
       const body=courtroom77(m);
-      if(existing){
+      if(existing&&existing.dataset.prosecutor===String(turn.prosecutor||'')){
         const frame=existing.querySelector('iframe');
         if(existing.dataset.view!==String(turn.view)){existing.dataset.view=String(turn.view);frame.contentWindow?.postMessage({type:'court78-speaker',view:turn.view},location.origin);}
         existing.querySelector('.discussion78-body').innerHTML=body;
       }else{
-        this.r.innerHTML=h+'<section class="discussion78" data-view="'+turn.view+'"><iframe title="3D刑事模擬法庭" src="'+url+'" style="display:block;width:100%;height:clamp(285px,49vh,540px);border:1px solid #ac7246"></iframe><div class="discussion78-body">'+body+'</div></section>';
+        this.r.innerHTML=h+'<section class="discussion78" data-view="'+turn.view+'" data-prosecutor="'+(turn.prosecutor||'')+'"><iframe title="3D刑事模擬法庭" src="'+url+'" style="display:block;width:100%;height:clamp(285px,49vh,540px);border:1px solid #ac7246"></iframe><div class="discussion78-body">'+body+'</div></section>';
         const stage=this.r.querySelector('.discussion78');
         const frame=stage.querySelector('iframe');frame.addEventListener('load',()=>frame.contentWindow?.postMessage({type:'court78-speaker',view:Number(stage.dataset.view)},location.origin));
       }
