@@ -13,6 +13,7 @@ for(const [key,count] of [['rain',29],['rainSide',12],['rainCode',8],...Array.fr
  assert.equal(m.scenes.length,count*2+1)
  while(m.cur.type!=='criminalJudgment'){
   const intro=m.cur
+  assert((schoolHeader(m)+rainStory(m)).includes(intro.rain.night?"night-hearing":"hearing-strip"))
   seen.add(intro.rain.actor)
   assert(rainStory(m).includes('rainMove'))
   intro.choice='retry';assert(rainStory(m).includes('請再評估'))
@@ -21,7 +22,7 @@ for(const [key,count] of [['rain',29],['rainSide',12],['rainCode',8],...Array.fr
   m.next();saveRain(m)
   if(key==='rain')assert.equal(defenseCase('rainResume').i,m.i)
   const s=m.cur
-  assert(schoolHeader(m).includes('事件動畫'))
+  assert(!schoolHeader(m).includes("事件動畫"))
   assert.equal(s.record.tabs.length,4)
   for(const tab of s.record.tabs){
    assert(s.record.groups[tab].length>0)
