@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cases77,allCases78,fresh77,select77,submit77,next77,penalMenu77,courtroom77,courtTurn78,advanceDialogue79,togglePanel79} from '../assets/js/views/PenalCourt77.js';
 import {cards80,changeRecord80,chooseRecord80,selectedRecord80,canPresent80,applyRecord80} from '../assets/js/views/CourtRecord80.js';
+import {caseProsecutor81,castName81,legacyProsecutor81} from '../assets/js/views/Cast81.js';
 import {recordArt80} from '../assets/js/views/RecordArt80.js';
 import {sources} from '../assets/js/models/PenalCases77.js';
 import {criminalMenu} from '../assets/js/views/Teaching.js';
@@ -99,4 +100,21 @@ test('V80 visual legal cards can be presented without changing evidence grading'
   assert(submit77(st));assert.equal(st.score,10);assert(courtTurn78(m).text.includes('援引：'));
   st.reviewed=true;assert(next77(st));assert.equal(st.authorities.length,0);
  }
+});
+
+test('V81 prosecutors rotate by subject and chapter; original cast remains in civil and narrative cases',()=>{
+ const used=new Set(),chapters=new Map();
+ for(const [i,c] of allCases78.entries()){
+  const id=caseProsecutor81(c),key=c.group+':'+c.chapter;used.add(id);
+  if(chapters.has(key))assert.equal(chapters.get(key),id);else chapters.set(key,id);
+  const st=fresh77(i),m={prosecution77:st};
+  assert.equal(courtTurn78(m).prosecutor,id);assert(courtroom77(m).includes(castName81(id)));
+  assert(advanceDialogue79(st)&&advanceDialogue79(st));
+  const q=c.questions[0];assert(select77(st,'argument',q.correct)&&select77(st,'evidence',q.evidence)&&submit77(st));
+  if(c.group!=='p')assert(courtTurn78(m).speaker.includes(castName81(id)));
+ }
+ assert.equal(used.size,4);
+ assert.equal(legacyProsecutor81({caseNo:1,track:'route'}),null);
+ assert.equal(legacyProsecutor81({caseNo:'criminal',track:'rain'}),null);
+ assert(penalMenu77().includes('subject-cover81 penal'));
 });
