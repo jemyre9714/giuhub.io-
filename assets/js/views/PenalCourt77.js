@@ -1,9 +1,11 @@
+import {subjectCover80} from './RecordArt80.js?v=80';
+import {cards80,renderRecord80,recordCSS80} from './CourtRecord80.js?v=80';
 // V77 separate criminal substantive-law hearing engine; V76 roster/portraits retained.
 import {cases77,chaptersG,chaptersS,courseG,courseS,sources} from '../models/PenalCases77.js?v=77';
 import {procCases,procSources,procChapters,linCourse} from '../models/ProcedureCases78.js?v=78';
 export const allCases78=[...cases77,...procCases];
 export {cases77};
-export const fresh77=(caseId=0)=>({caseId,step:0,score:0,argument:null,evidence:null,results:[],submitted:false,reviewed:false,dialogue:'opening',panel:null});
+export const fresh77=(caseId=0)=>({caseId,step:0,score:0,argument:null,evidence:null,results:[],submitted:false,reviewed:false,dialogue:'opening',panel:null,recordTab:'evidence',recordIndex:0,authorities:[]});
 export function select77(state,kind,id){
  if(!state||state.submitted||!['argument','evidence'].includes(kind)||!Number.isInteger(id))return false;
  const c=allCases78[state.caseId],q=c?.questions[state.step];
@@ -15,12 +17,12 @@ export function submit77(state){
  if(!q||state.submitted||state.argument===null||state.evidence===null)return false;
  const arg=state.argument===q.correct,ev=state.evidence===q.evidence;
  const earned=(arg?6:0)+(ev?4:0);
- state.score+=earned;state.results.push({arg,ev,earned,argument:state.argument,evidence:state.evidence});state.submitted=true;state.panel=null;
+ state.score+=earned;state.results.push({arg,ev,earned,argument:state.argument,evidence:state.evidence,authorities:[...(state.authorities||[])]});state.submitted=true;state.panel=null;
  return true;
 }
 export function next77(state){
  if(!state?.submitted)return false;
- state.step++;state.argument=null;state.evidence=null;state.submitted=false;state.reviewed=false;state.dialogue='claim';state.panel=null;return true;
+ state.step++;state.argument=null;state.evidence=null;state.submitted=false;state.reviewed=false;state.dialogue='claim';state.panel=null;state.authorities=[];state.recordTab='evidence';state.recordIndex=0;return true;
 }
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,arg,label,active=false)=>'<button type="button" data-action="'+action+'" data-arg0="'+arg+'" aria-pressed="'+active+'">'+esc(label)+'</button>';
@@ -30,14 +32,14 @@ const ch=(g,n)=>g==='g'?(n===18?chaptersG[15]:chaptersG[n-1]):g==='s'?chaptersS[
 const css='<style>.p77{color:#f6ead7;background:#12131e;padding:clamp(12px,3vw,28px);line-height:1.7;text-align:left}.p77 h2,.p77 h3{color:#e6c8ff;line-height:1.35}.p77 small{color:#bbaed2}.p77 a{color:#b8d8ff;overflow-wrap:anywhere}.p77 button{background:#272738;color:#fff1de;border:1px solid #6a547b;border-left:4px solid #ba85dd;text-align:left;min-height:44px;padding:12px;cursor:pointer;font-weight:bold}.p77 button[aria-pressed=true]{background:#654286;outline:2px solid #e5b2ff}.p77 button:disabled{opacity:.55;cursor:default}.p77 .cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:8px}.p77 details{border-top:1px solid #584662;padding:10px 0}.p77 summary{cursor:pointer;font-weight:bold}.p77 .hearing{background:#242134;border-left:4px solid #e78991;padding:14px;margin:12px 0}.p77 .record{display:grid;gap:8px}.p77 .record button{font-weight:normal}.p77 .answer{background:#1e2a31;border-left:4px solid #7bc8c2;padding:12px}.p77 .case77-head{display:flex;align-items:center;gap:10px}.p77 .portrait77{flex:none;width:88px;aspect-ratio:3/4;background-image:url(assets/cast76.webp);background-size:400% 200%;background-position:var(--x) 0%;border:1px solid #80638e}.p77 .score77{font-variant-numeric:tabular-nums}.p77 .case77-step{height:6px;background:#343243;overflow:hidden;margin:9px 0}.p77 .case77-step span{display:block;height:100%;background:#bc87df}.p77 .source{padding:10px;border-bottom:1px solid #4a4358}.p77 .source strong{display:block}.p77 .case77-note{font-size:13px;color:#b8b0bc}.p77 .case77-recall{animation:reveal77 .4s ease-out}@keyframes reveal77{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.p77 .case77-recall{animation:none}}</style>';
 export function penalMenu77(selected){
  const sections=[['g','刑法總則',chaptersG,courseG],['s','刑法分則・個人專屬法益',chaptersS,courseS]];
- return css+'<section class="p77"><small>PROSECUTION / CASE METHOD</small><h2>刑法・檢察官模擬法庭</h2><p>依王皇玉教授臺大公開課程體系排列。由事實、證據、構成要件、違法性、罪責及法律效果逐步論證；法庭為學習模擬，不預設有罪。</p>'+'<p>固定檢察官、辯護人與合議庭登場，無須選角。選案即開庭。</p>'+'<h3>課程與案件</h3>'+sections.map(([g,label,chapters,url])=>'<details open><summary>'+label+'　'+cases77.filter(c=>c.group===g).length+' 案已製作</summary><p>'+href(url,'臺大課程影片')+'　'+href(url+'/resources','正式講義')+'</p>'+chapters.map((name,i)=>{
+ return css+'<section class="p77">'+subjectCover80(false)+'<h3>案件選擇</h3>'+sections.map(([g,label,chapters,url])=>'<details open><summary>'+label+'　'+cases77.filter(c=>c.group===g).length+' 案已製作</summary>'+chapters.map((name,i)=>{
  const n=g==='g'&&i===15?18:i+1, rows=cases77.map((c,j)=>[c,j]).filter(([c])=>c.group===g&&c.chapter===n);
- return '<details '+(rows.length?'open':'')+'><summary>第'+n+'章 '+esc(name)+'　'+(rows.length?rows.length+'案':'尚無可玩案例')+'</summary><div class="cases">'+rows.map(([c,j])=>button('prosecutionCase',j,c.title+' ｜ '+c.origin)).join('')+'</div></details>';
- }).join('')+'</details>').join('')+'<details open><summary>刑罰論及法益類型補充</summary><div class="cases">'+cases77.map((c,j)=>[c,j]).filter(([c])=>c.group==='x').map(([c,j])=>button('prosecutionCase',j,c.title)).join('')+'</div><p>公開分則課程現列個人專屬法益九章；財產、社會及國家法益另以現行刑法補充，不冒稱已取得未公開的授課內容。總則第16、17章不在公開清單中。</p></details><details><summary>裁判資料庫・按來源區分</summary>'+Object.values(sources).filter(s=>s[0]!=='教材').map(s=>'<div class="source"><small>'+esc(s[0])+'</small><strong>'+href(s[2],s[1])+'</strong>'+esc(s[3])+'</div>').join('')+'</details><p class="case77-note">教材頁面的公開授權另有條件；本遊戲不複製整份講義、影片或未取得授權的題庫。舊判例按法院組織法第57條之1區別其現行效力，非當然具一般拘束力。標示為自擬的案情及論證非教授原文或指定解答。</p></section>';
+ return '<details '+(rows.length?'open':'')+'><summary>第'+n+'章 '+esc(name)+'　'+(rows.length?rows.length+'案':'尚無可玩案例')+'</summary><div class="cases">'+rows.map(([c,j])=>button('prosecutionCase',j,c.title)).join('')+'</div></details>';
+ }).join('')+'</details>').join('')+'<details open><summary>刑罰論及法益類型補充</summary><div class="cases">'+cases77.map((c,j)=>[c,j]).filter(([c])=>c.group==='x').map(([c,j])=>button('prosecutionCase',j,c.title)).join('')+'</div></details><details><summary>裁判資料庫・按來源區分</summary>'+Object.values(sources).filter(s=>s[0]!=='教材').map(s=>'<div class="source"><small>'+esc(s[0])+'</small><strong>'+href(s[2],s[1])+'</strong>'+esc(s[3])+'</div>').join('')+'</details><p class="case77-note">教學變例；舊判例效力依法院組織法第57條之1辨別。</p></section>';
 }
 const lessonNotes={paper:['10','00:43:24 可罰違法性；00:54:00 實務見解'],chance:['10','01:05:47 偶然防衛；01:11:38 論罪方式'],risk:['8','02:25:24 義務違反關聯性'],object:['9','01:28:07 構成要件錯誤'],defend:['11','01:11:15 正當防衛'],legality:['3','00:44:41 禁止類推；01:44:01 禁止溯及'],act:['6','02:51:26 受意思支配'],attempt:['13','01:39:34 未遂要件；01:42:49 著手'],partners:['15','00:14:35 共同正犯要件；00:42:42 行為分擔'],concurrence:['16','00:11:07 競合區別；01:21:34 法律效果']};
-export function procedureMenu78(){return css+'<section class="p77"><small>程序攻防・3D DEBATE</small><h2>林鈺雄課程與實務研習</h2><p>'+href(linCourse,'臺大115-1刑事訴訟法課綱')+'。以下是依公開課綱與裁判爭點新撰的教學變例，非教授課內指定題目。</p>'+procChapters.map((name,i)=>'<details open><summary>'+esc(name)+'</summary><div class="cases">'+allCases78.map((c,j)=>[c,j]).filter(([c])=>c.group==='p'&&c.chapter===i+1).map(([c,j])=>button('prosecutionCase',j,c.title)).join('')+'</div></details>').join('')+'<details><summary>教材與司法資料來源</summary>'+Object.values(procSources).map(s=>'<div class="source"><small>'+esc(s[0])+'</small><strong>'+href(s[2],s[1])+'</strong>'+esc(s[3])+'</div>').join('')+'</details></section>'}
-function dossier(c){return '<details><summary>法條與司法資料</summary><div class="source">'+c.law.map(n=>article(n,c.group==='p')).join('　')+'</div>'+c.refs.map(k=>{const s=(c.group==='p'?procSources:sources)[k];return '<div class="source"><small>'+s[0]+'</small><strong>'+href(s[2],s[1])+'</strong>'+esc(s[3])+'</div>'}).join('')+'<p>'+(c.group==='p'?href(linCourse,'林鈺雄課程大綱'):lessonNotes[c.id]?href(courseG+'/'+lessonNotes[c.id][0],'本案對應影片・'+lessonNotes[c.id][1]):href(c.group==='s'?courseS:courseG,'課程總目錄'))+'　'+href('https://judgment.judicial.gov.tw/FJUD/default.aspx','裁判查詢')+'</p></details>'}
+export function procedureMenu78(){return css+'<section class="p77">'+subjectCover80(true)+'<h3>程序攻防案件</h3>'+procChapters.map((name,i)=>'<details open><summary>'+esc(name)+'</summary><div class="cases">'+allCases78.map((c,j)=>[c,j]).filter(([c])=>c.group==='p'&&c.chapter===i+1).map(([c,j])=>button('prosecutionCase',j,c.title)).join('')+'</div></details>').join('')+'<details><summary>裁判資料庫</summary>'+Object.values(procSources).filter(s=>/憲判字|釋字|判決|大法庭|判例/.test(s[0])).map(s=>'<div class="source"><small>'+esc(s[0])+'</small><strong>'+href(s[2],s[1])+'</strong>'+esc(s[3])+'</div>').join('')+'</details></section>'}
+function dossier(c){const records=cards80(c);return '<details><summary>法條與司法資料</summary>'+[...records.law,...records.practice].map(card=>'<div class="source"><strong>'+href(card.url,card.name)+'</strong>'+esc(card.desc)+'</div>').join('')+'</details>'}
 // V79: one speaker, one bubble; optional drawers are never part of the resting layout.
 export function advanceDialogue79(st){
  if(!st||st.submitted||!allCases78[st.caseId]?.questions[st.step])return false;
@@ -52,13 +54,14 @@ export function togglePanel79(st,panel){
  if(!c)return false;
  if(['argument','evidence'].includes(panel)&&(!q||st.submitted||st.dialogue!=='question'))return false;
  if(panel==='recap'&&q)return false;
- st.panel=panel==='close'||st.panel===panel?null:panel;return true;
+ st.panel=panel==='close'||st.panel===panel?null:panel;
+ if(st.panel==='law'||st.panel==='evidence'){st.recordTab=st.panel==='law'?'law':'evidence';st.recordIndex=0;st.panel='record';}return true;
 }
 export function courtTurn78(m){
  const st=m.prosecution77||fresh77(),c=allCases78[st.caseId],q=c.questions[st.step],p=c.group==='p';
  if(!q)return {speaker:'審判長',text:c.outcome,view:7,theme:'gold'};
  if(st.submitted&&st.reviewed)return {speaker:'審判長',text:q.reason,view:7,theme:'gold'};
- if(st.submitted)return {speaker:p?'辯護人':'檢察官',text:q.options[st.argument]+'。卷內依據：'+c.evidence[st.evidence].desc,view:p?2:3,theme:p?'blue':'red'};
+ if(st.submitted)return {speaker:p?'辯護人':'檢察官',text:q.options[st.argument]+'。卷內依據：'+c.evidence[st.evidence].desc+((st.authorities||[]).length?'。援引：'+st.authorities.map(a=>a.name).join('、')+'。':''),view:p?2:3,theme:p?'blue':'red'};
  if(st.dialogue==='opening')return {speaker:'審判長',text:c.fact,view:7,theme:'gold'};
  if(st.dialogue==='question')return {speaker:'審判長',text:q.ask,view:7,theme:'gold'};
  const split=q.claim.indexOf('：'),speaker=split<0?'審判長':q.claim.slice(0,split);
@@ -93,25 +96,26 @@ const act79=(action,label,arg,cls='',disabled=false)=>'<button type="button" cla
 const panel79=(st,key,label)=>'<button type="button" data-action="courtPanel79" data-arg0="'+key+'" aria-expanded="'+(st.panel===key)+'" aria-pressed="'+(st.panel===key)+'">'+esc(label)+'</button>';
 function drawer79(st,c,q){
  if(!st.panel)return '';
+ if(['record','law','evidence'].includes(st.panel))return renderRecord80(st,c);
  const titles={argument:'選擇本方主張',evidence:'選擇支持卷證',record:'案情及卷證',law:'法條、學說與實務',recap:'庭後複習'};
  let content='';
  if(st.panel==='argument'&&q)content='<div class="drawer-list79">'+q.options.map((o,i)=>button('penalArgument77',i,o,st.argument===i)).join('')+'</div>';
- if(st.panel==='evidence'&&q)content='<div class="drawer-list79">'+c.evidence.map((e,i)=>button('penalEvidence77',i,e.name+'｜'+e.desc,st.evidence===i)).join('')+'</div>';
- if(st.panel==='record')content='<p>'+esc(c.fact)+'</p>'+c.evidence.map(e=>'<p><b>'+esc(e.name)+'</b>｜'+esc(e.desc)+'</p>').join('');
- if(st.panel==='law')content=dossier(c).replace('<details>','<details open>');
+ 
+ 
+ 
  if(st.panel==='recap')content=c.questions.map((x,i)=>'<div class="source"><b>'+esc(x.stage)+' ｜ '+(st.results[i]?.earned??0)+' / 10</b><p>'+esc(x.reason)+'</p><p>卷證：'+esc(c.evidence[x.evidence].name)+'</p></div>').join('')+dossier(c);
  return '<aside class="drawer79" role="region" aria-label="'+titles[st.panel]+'"><div class="drawer-head79">'+titles[st.panel]+act79('courtPanel79','關閉 ×','close')+'</div>'+content+'</aside>';
 }
 export function courtroom77(m){
  const st=m.prosecution77||fresh77(),c=allCases78[st.caseId],q=c.questions[st.step],p=c.group==='p',turn=courtTurn78(m);
- let h=compactCss79+'<section class="c79" data-theme="'+turn.theme+'"><div class="c79-top"><span class="c79-title">'+esc(c.title)+' ・ '+(q?esc(q.stage):'法庭評議・法律結論')+'</span><span>'+(q?(st.step+1)+'/'+c.questions.length:'結案')+'　'+st.score+'/'+c.questions.length*10+' 分</span>'+act79('criminalMenu','返回')+'</div><div class="c79-bubble" role="group" aria-label="角色對話"><div class="c79-name">'+esc(turn.speaker)+'</div><div class="c79-text" aria-live="polite">'+esc(turn.text)+'</div>';
+ let h=compactCss79+recordCSS80+'<section class="c79" data-theme="'+turn.theme+'"><div class="c79-top"><span class="c79-title">'+esc(c.title)+' ・ '+(q?esc(q.stage):'法庭評議・法律結論')+'</span><span>'+(q?(st.step+1)+'/'+c.questions.length:'結案')+'　'+st.score+'/'+c.questions.length*10+' 分</span>'+act79('criminalMenu','返回')+'</div><div class="c79-bubble" role="group" aria-label="角色對話"><div class="c79-name">'+esc(turn.speaker)+'</div><div class="c79-text" aria-live="polite">'+esc(turn.text)+'</div>';
  if(q&&st.submitted&&st.reviewed){const r=st.results.at(-1);h+='<div class="feedback79">論證 '+r.earned+' / 10　・　主張'+(r.arg?'✓':'待修正')+'　卷證'+(r.ev?'✓':'待修正')+'</div>';}
  h+='</div>'+drawer79(st,c,q)+'<div class="c79-controls">';
- h+=panel79(st,'record','案情卷證')+panel79(st,'law','法條實務');
+ h+=panel79(st,'record','法庭紀錄');
  if(!q)h+=panel79(st,'recap','庭後複習')+act79('prosecutionCase','重新開庭',st.caseId,'primary79');
  else if(st.submitted&&!st.reviewed)h+=act79('courtReview78','聽取評議 ›',undefined,'primary79');
  else if(st.submitted&&st.reviewed)h+=act79('penalNext77',st.step+1===c.questions.length?'結案 ›':'下一爭點 ›',undefined,'primary79');
  else if(st.dialogue!=='question')h+=act79('courtDialogue79','下一句 ›',undefined,'primary79');
- else h+=panel79(st,'argument',(p?'辯方主張':'控方主張')+(st.argument!==null?' ✓':''))+panel79(st,'evidence','選卷證'+(st.evidence!==null?' ✓':''))+act79('penalSubmit77','向法庭陳述',undefined,'primary79',st.argument===null||st.evidence===null);
+ else h+=panel79(st,'argument',(p?'辯方主張':'控方主張')+(st.argument!==null?' ✓':''))+panel79(st,'evidence','提出卷證'+(st.evidence!==null?' ✓':''))+act79('penalSubmit77','向法庭陳述',undefined,'primary79',st.argument===null||st.evidence===null);
  return h+'</div></section>';
 }

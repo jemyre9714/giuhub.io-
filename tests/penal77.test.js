@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cases77,allCases78,fresh77,select77,submit77,next77,penalMenu77,courtroom77,courtTurn78,advanceDialogue79,togglePanel79} from '../assets/js/views/PenalCourt77.js';
+import {cards80,changeRecord80,chooseRecord80,selectedRecord80,canPresent80,applyRecord80} from '../assets/js/views/CourtRecord80.js';
+import {recordArt80} from '../assets/js/views/RecordArt80.js';
 import {sources} from '../assets/js/models/PenalCases77.js';
 import {criminalMenu} from '../assets/js/views/Teaching.js';
 test('V77 isolates new substantive mode from procedural routes',()=>{
  const proc=criminalMenu('procedure'),pen=criminalMenu('penal','hsu');
  assert(!proc.includes('penalSubmit77')&&!proc.includes('selectProsecutor'));
- assert(proc.includes('林鈺雄課程與實務研習'));
- assert(pen.includes('刑法・檢察官模擬法庭')&&pen.includes('data-action="prosecutionCase"'));
+ assert(proc.includes('subject-cover80 procedure')&&!proc.includes('林鈺雄課程與實務研習'));
+ assert(pen.includes('subject-cover80 penal')&&pen.includes('data-action="prosecutionCase"'));
  assert(!/data-arg0="(?:pen-|rainCode|rain-4[1-8]|route|force|evidence|adv-)/.test(pen));
  assert.equal((pen.match(/data-action="prosecutionCase"/g)||[]).length,cases77.length);
  assert(!pen.includes('尚無可玩案例'));
@@ -71,8 +73,10 @@ test('V79 compact dialogue keeps all questions in the speaker bubble and choices
    assert(select77(st,'argument',q.correct));
    assert.equal(st.panel,null);
    assert(togglePanel79(st,'evidence'));
-   assert(courtroom77(m).includes('data-action="penalEvidence77"'));
-   assert(select77(st,'evidence',q.evidence));
+   assert(courtroom77(m).includes('data-action="courtRecordSelect80"'));
+   assert(chooseRecord80(st,c,q.evidence));
+   assert(canPresent80(st,c));
+   assert(applyRecord80(st,c,selectedRecord80(st,c)));
    assert.equal(st.panel,null);
    assert(submit77(st));st.reviewed=true;assert(next77(st));
   }
@@ -80,5 +84,19 @@ test('V79 compact dialogue keeps all questions in the speaker bubble and choices
   assert(courtroom77(m).includes('庭後複習'));
   assert(togglePanel79(st,'close'));
   assert.equal(st.panel,null);
+ }
+});
+
+test('V80 visual legal cards can be presented without changing evidence grading',()=>{
+ for(const [id,c] of allCases78.entries()){
+  const st=fresh77(id),m={prosecution77:st};
+  const cards=cards80(c);for(const card of Object.values(cards).flat())assert(recordArt80(card).includes('<svg'));
+  assert(advanceDialogue79(st)&&advanceDialogue79(st));
+  const q=c.questions[0];assert(select77(st,'argument',q.correct));
+  assert(changeRecord80(st,c,'evidence')&&chooseRecord80(st,c,q.evidence)&&applyRecord80(st,c,selectedRecord80(st,c)));
+  assert(changeRecord80(st,c,'law')&&applyRecord80(st,c,selectedRecord80(st,c)));
+  if(cards.practice.length)assert(changeRecord80(st,c,'practice')&&applyRecord80(st,c,selectedRecord80(st,c)));
+  assert(submit77(st));assert.equal(st.score,10);assert(courtTurn78(m).text.includes('援引：'));
+  st.reviewed=true;assert(next77(st));assert.equal(st.authorities.length,0);
  }
 });

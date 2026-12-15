@@ -1,8 +1,8 @@
-import {courtroom77,courtTurn78} from './PenalCourt77.js?v=79';
+import {courtroom77,courtTurn78} from './PenalCourt77.js?v=80';
 import {loadCastArt} from './Prosecution76.js?v=76';
-import {rainStory} from './Rainport.js?v=79';
-import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=79';
-import { modeCards } from './CriminalTrial.js?v=79';
+import {rainStory} from './Rainport.js?v=80';
+import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=80';
+import { modeCards } from './CriminalTrial.js?v=80';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
@@ -90,10 +90,11 @@ function renderAvatarTag(caseNo, key, cls = '', alt = '') {
   const a = CHAR_ASSETS[key];
   return `<img src="${a.fb}" data-local="${a.local}" class="${cls}" alt="${alt}">`;
 }
-export function showEvidenceCutIn(title, artwork, onContinue, council = false) {
+export function showEvidenceCutIn(title, artwork, onContinue, council = false, label = '出示證物') {
   const dialog = document.getElementById('evidence-cut-in');
   if (dialog.open) return;
   dialog.dataset.council = String(council);
+  dialog.querySelector('.cut-in-label').textContent = label;
   dialog.querySelector('h2').textContent = title;
   dialog.querySelector('.cut-in-art').innerHTML = artwork;
   dialog.querySelector('.cut-in-source').textContent = '';
