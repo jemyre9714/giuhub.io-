@@ -1,13 +1,15 @@
-import {saveRain} from '../views/Rainport.js?v=71';
+import {recall} from "../views/Hearings.js?v=72";
+let penal72=false;
+import {saveRain} from '../views/Rainport.js?v=72';
 import { getProgress, saveProgress } from '../views/Procedure.js?v=70';
-import { defenseCase } from '../views/CriminalTrial.js?v=71';
+import { defenseCase } from '../views/CriminalTrial.js?v=72';
 import { markCleared } from '../services/Progress.js';
 import { fileArtwork } from '../views/Artwork.js?v=56';
 import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=71';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=72';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -296,6 +298,7 @@ const presentSelectedEvidence = () => {
       app.shake();
     }
     app.start();
+    if(result?.ok&&m.caseNo==="criminal")recall(m.cur);
   }, isCouncilMeme);
 };
 const navStatement = dir => {
@@ -312,8 +315,10 @@ const pressNow = () => {
   interject('press');
 };
 const advancePress = () => {
+  const flash=app.m.caseNo==="criminal"&&app.m.pressPopup?.step===0&&app.m.statementIdx===app.m.cur.target;
   app.m.advancePressPopup();
   app.start();
+  if(flash)recall(app.m.cur);
 };
 const objectFromPress = () => {
   app.m.pressPopup = null;
@@ -388,8 +393,9 @@ const actions = {
     app.start();
   },
   retryDefense(){const m=app.m;m.gameover=false;m.lives=5;m.res=null;m.statementIdx=0;m.closeBag();app.start();},
-  criminalMenu(){ startMode('criminalMenu',[]);app.start(); },
+  criminalMenu(){ if(app.m.role==="select")penal72=false;startMode("criminalMenu",[]);app.start();if(penal72)document.getElementById("pen72").checked=true; },
   criminal(track) {
+    penal72=document.getElementById("pen72")?.checked??penal72;
     const data=defenseCase(track==='resume'?'route':track);
     if(track==='resume'){
       const saved=getProgress();

@@ -1,4 +1,4 @@
-import {library} from "./General.js?v=71";
+import {library} from "./General.js?v=72";
 // Fictional dossier. Numbers refer to the 41 headings of the procedure syllabus.
 // heading | title | place | scene | exhibit | move | trap | challenge | question | consequence | comparative sources
 const script=`
@@ -158,15 +158,28 @@ export function rainMenu(syllabus,more){
  const btn=(key,title,sub,cls='')=>`<button class="${cls}" data-action='criminal' data-arg0="${key}"><small>${sub}</small>${title}　›</button>`;
  const index=list=>list.map(([id,title])=>btn('rain-'+id,title,syllabus[id]?.[0]||'刑法 §'+[19,19,19,19,57,59,62,25][id-41])).join('');
  const i=saved();
- return css+`<section class="r69"><div class="poster"><img src="assets/rainport69.svg" alt="高雄港雨夜，林澈手握封袋與白飾帶辯護人並肩站立"><h2>雨港疑雲</h2></div>
+ return css+`<section class="r69"><style>
+.r69 .subjects{display:flex;gap:8px;margin-bottom:16px}
+.subjects label{cursor:pointer;flex:1;padding:12px;background:#262a37;font-weight:900;font-size:clamp(17px,3vw,24px);border-bottom:3px solid #606579}
+.subjects label:has(:checked){background:#76252a;border-color:#ffca88}
+.subjects label:focus-within{outline:2px solid white}
+.subjects input{position:absolute;opacity:0}
+.subjects:has(#pen72:checked)~.proc72,.subjects:has(#proc72:checked)~.pen72{display:none}
+.r69 .poster img{max-height:25vh;object-fit:cover;object-position:center 35%}
+.r69 .poster h2{position:absolute;bottom:6%;font-size:clamp(28px,5vw,54px)}
+</style>
+<nav class="subjects" aria-label="選擇科目"><label><input type="radio" name="subject" id="proc72" checked>刑事訴訟法<small>偵查・審判・救濟</small></label><label><input type="radio" name="subject" id="pen72">刑法總則<small>犯罪成立・刑罰</small></label></nav>
+<div class="proc72"><div class="poster"><img src="assets/rainport69.svg" alt="高雄港雨夜，林澈手握封袋與白飾帶辯護人並肩站立"><h2>雨港疑雲</h2></div>
  <small>刑事訴訟法　／　DEFENSE FILE　・　B17</small>
  <p>一枚失蹤的晶片，兩個數字對調的袋號。你是林澈的辯護人，趕在監視器覆寫前，找回那九十秒。</p>
  <div class="grid69">${i?btn('rainResume','接續・'+script[Math.floor(i/2)][1],'本機存檔','lead'):''}${btn('rain','開始辯護','主線　29 幕','lead')}${btn('rainSide','程序分支','12 個獨立假設')}</div>
- ${library(btn,syllabus)}
+<div class="grid69">${btn('force','強制處分','24 關')}${btn('evidence','證據法庭','24 關')}</div>
+${library(btn,syllabus,true)}
  <details><summary>依刑訴法編章節選案　／　41 場</summary><div class="grid69">${index(script.slice(0,41).sort((a,b)=>a[0]-b[0]))}</div></details>
- ${btn('rain-43','借酒壯膽・雨夜之前','劇情演示　刑法 §19 × §271')}<details><summary>刑法變例選案　／　8 場</summary><div class="grid69">${index(script.slice(41))}</div></details>
- <details><summary>專項研習　／　強制處分、證據與原有課程</summary>${more}</details>
- <p style="font-size:13px;color:#bcb8b7">虛構教學案。偵查、審判與救濟各階段均用模擬攻防複習，實際程序以場景標示為準。判決與文獻供比較，卷證為劇情設計。</p>
+<details><summary>全流程 67 關・裁判與學說研習</summary>${more}</details></div>
+<div class="pen72">${library(btn,syllabus)}
+ ${btn('rain-43','借酒壯膽・雨夜之前','劇情變例　刑法 §19 × §271')}<details><summary>刑法變例選案　／　8 場</summary><div class="grid69">${index(script.slice(41))}</div></details>
+</div> <p style="font-size:13px;color:#bcb8b7">虛構教學案。偵查、審判與救濟各階段均用模擬攻防複習，實際程序以場景標示為準。判決與文獻供比較，卷證為劇情設計。</p>
  <button data-action="showRoleSelect">‹ 返回主選單</button></section>`;
 }
 export function rainStory(m){
@@ -175,19 +188,10 @@ export function rainStory(m){
  if((s.text.length+r.place.length)%2)moves.reverse();
  return css+`<section class="r69"><small>${r.alt?'獨立變例':'雨港主線'}　／　${s.record.label}</small>
  <h3 style="font-size:22px;font-weight:bold">${r.place}</h3>
- ${r.night?nightScene:''}<p>${s.text}</p><div class="actor69">${face(r.actor)}<div><small>${r.actor<8?'林澈・'+(r.actor===1?'行使緘默權':cast[r.actor]):cast[r.actor]}</small>${r.line}</div></div>
+ <p>${s.text}</p><div class="actor69">${face(r.actor)}<div><small>${r.actor<8?'林澈・'+(r.actor===1?'行使緘默權':cast[r.actor]):cast[r.actor]}</small>${r.line}</div></div>
  ${s.choice==='ok'?`<strong>已採取行動　／　${r.good}</strong><div class="case69">卷證入卷　｜　${r.exhibit}</div><button class="lead" id="btnNext">進入模擬攻防　›</button>`:`<strong>你會如何處理？</strong><div class="grid69">${moves.map(t=>'<button data-action="rainMove" data-arg0="'+(t===r.good?'ok':'retry')+'">'+t+'</button>').join('')}</div>${s.choice?'<p role="status">請再評估　｜　'+r.q+'</p>':''}<details><summary>教學提示</summary>${r.q}</details>`}</section>`;
 }
 
-const nightScene=`<night-hearing style="display:block;max-width:680px;margin:12px auto;background:#08090c;padding:10px">
-<small>獨立假設　／　含肢體衝突與死亡情節</small>
-<div style="overflow:hidden"><div role="img" aria-label="林澈在餐館通話" style="aspect-ratio:1.5;background:url(assets/night70.svg) 0 0/400% 400%;transform:scale(1.02)"></div></div>
-<strong>19:00　港邊餐館</strong><p>林澈看著手機，接起來電。</p>
-<input aria-label="演示進度" type="range" min="0" max="24000" step="50" value="0" style="width:100%;accent-color:#ef6042">
-<button>暫停</button> <button>重播</button> <button>跳至庭審</button>
-<details><summary>庭審對照　／　工具理論</summary>
-清醒的林澈若把後來無責任能力的自己當作犯罪工具，可類比間接正犯。但飲酒離侵害生命是否已足夠接近？若在餐館就被攔下，能否認定殺人未遂？例外模式則保留後段實行時點，從責任同時原則的例外說明歸責。
-<a style="display:block;color:#8ce6ee" href="https://www.judicial.gov.tw/tw/dl-185348-4af1851957c642cdb0c3ba70350d9609.html#page=130" target="_blank" rel="noopener">司法院教材・原因自由行為 ↗</a></details></night-hearing>`;
 const frames=[0,1100,1550,4450,5600,6700,7250,8600,10800,12400,13200,13500,13800,14150,15500,17800];
 const captions=[
  [0,'19:00　港邊餐館','林澈看著手機，接起來電。'],
@@ -200,52 +204,6 @@ const captions=[
  [17800,'21:16　醫院紀錄','周平傷重死亡。死亡原因須再核對法醫意見。'],
  [20700,'庭審　回到第一杯前','影像看得見步態，卻不能單憑步態認定責任能力。請比對通話、鑑定和死亡原因。']
 ];
-if(typeof customElements!=='undefined'&&!customElements.get('night-hearing')){
- customElements.define('night-hearing',class extends HTMLElement{
-  connectedCallback(){
-   queueMicrotask(()=>{
-    if(!this.isConnected)return;
-    const screen=this.querySelector('[role=img]'),slider=this.querySelector('input');
-    const [toggle,replay,skip]=this.querySelectorAll('button');
-    const end=Number(slider.max);
-    let t=0,prev=0,playing=false,last=-1;
-    const draw=()=>{
-     const i=frames.filter(x=>x<=t).length-1;
-     if(i!==last){
-      screen.style.backgroundPosition=(i%4*100/3)+'% '+(Math.floor(i/4)*100/3)+'%';
-      last=i;
-     }
-     const [,title,text]=captions.filter(c=>c[0]<=t).at(-1);
-     if(this.querySelector('strong').textContent!==title){
-      this.querySelector('strong').textContent=title;
-      this.querySelector('p').textContent=text;
-      screen.setAttribute('aria-label',text);
-     }
-     slider.value=t;
-    };
-    const tick=now=>{
-     if(!playing||!this.isConnected)return;
-     if(prev)t=Math.min(end,t+Math.min(now-prev,100));
-     prev=now;draw();
-     if(t>=end)set(false);else this.frame=requestAnimationFrame(tick);
-    };
-    const set=on=>{
-     cancelAnimationFrame(this.frame);prev=0;playing=on;
-     if(on&&t>=end)t=0;
-     toggle.textContent=on?'暫停':t>=end?'從頭播放':'播放';
-     if(on)this.frame=requestAnimationFrame(tick);
-    };
-    toggle.onclick=()=>set(!playing);
-    slider.oninput=()=>{t=Number(slider.value);set(false);draw()};
-    replay.onclick=()=>{t=0;set(true)};
-    skip.onclick=()=>{t=end;set(false);draw();this.nextElementSibling.scrollIntoView({block:'center'})};
-    const img=new Image();
-    img.onload=()=>{if(this.isConnected&&!t&&!matchMedia('(prefers-reduced-motion: reduce)').matches)set(true)};
-    img.src='assets/night70.svg';
-    set(false);
-   });
-  }
-  disconnectedCallback(){cancelAnimationFrame(this.frame)}
- });
+export function nightMemory(){
+ return captions.slice(0,-1).map(([time,title,line],i)=>({title,line,poses:frames.flatMap((t,j)=>t>=time&&t<captions[i+1][0]?['url(assets/night70.svg) '+(j%4*100/3)+'% '+(Math.floor(j/4)*100/3)+'%/400% 400%']:[])}))
 }
-

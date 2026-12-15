@@ -1,10 +1,10 @@
-import { teaching } from './Teaching.js?v=71';
+import { teaching } from './Teaching.js?v=72';
 const cards = [
  ['上訴人','西瓜寮開發','提出書證，反駁求償爭點','selectRole','melon'],
  ['被上訴人','第三河川局','比對契約與前案判決','selectRole','water'],
  ['返還所有物','漢臨訴西瓜寮','選擇代理人，進入返還案','openReturn'],
  ['現場調查','勘驗模式','走訪大安溪，訪談與蒐證','beginInspection'],
- ['司法官・律師','刑事訴訟法','選擇子模式　›','criminalMenu']
+ ['司法官・律師','刑事訴訟法・刑法','選擇科目　›','criminalMenu']
 ];
 export function modeCards(){
  return `<section class="select60"><header><small>THE WEIGHT OF JUSTICE　／　MODE SELECT</small><h2>選擇模式</h2></header>
