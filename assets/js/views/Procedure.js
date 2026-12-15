@@ -208,7 +208,7 @@ export function buildRoute(data,add,single){
    lines.splice(target,0,claim);
    const label=origin+' ／ '+topic+(title.includes('變例')?'・假設延伸':'');
    const success=ask+'　'+reason;
-   scenes.push({type:'trial',title:(i+1)+'／'+chosen.length+'　'+title,phase,speaker:'檢察官',target,ans,success,source:label,url,
+   scenes.push({type:'trial',shot:docket.indexOf(chosen[i]),title:(i+1)+'／'+chosen.length+'　'+title,phase,speaker:'檢察官',target,ans,success,source:label,url,
     statements:lines.map((text,j)=>({text,pressQ:j===target?ask:j===lines.indexOf(fact)?'請確認這份資料來自哪一卷？':'這次請求法院判斷的範圍為何？',
       pressA:j===target?'我方據以推論的情節是：'+fact:j===lines.indexOf(fact)?label:'限於本次的「'+title+'」，請對具體主張答辯。',
       contradictionHint:j===target?'比對卷內事實與法律要件。':'請分清背景事實、聲請與實質結論。'})),
@@ -225,3 +225,4 @@ export function saveProgress(m){
  const state={i:m.i,score:m.score,miss:m.miss||[]};
  try{localStorage.setItem('criminal-route-64',JSON.stringify(state))}catch{}
 }
+
