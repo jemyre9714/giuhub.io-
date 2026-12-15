@@ -1,8 +1,8 @@
 import {courtroom77,courtTurn78} from './PenalCourt77.js?v=80';
 import {loadCastArt} from './Prosecution76.js?v=76';
-import {rainStory} from './Rainport.js?v=79';
-import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=79';
-import { modeCards } from './CriminalTrial.js?v=79';
+import {rainStory} from './Rainport.js?v=80';
+import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=80';
+import { modeCards } from './CriminalTrial.js?v=80';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
