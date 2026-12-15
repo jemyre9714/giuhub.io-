@@ -10,7 +10,7 @@ export function cards80(c){
  const p=c.group==='p',refs=p?procSources:sources;
  return {
  evidence:c.evidence.map((e,i)=>({kind:'evidence',key:'e'+i,name:e.name,desc:e.desc,index:i})),
- law:c.law.map(n=>({kind:'law',key:'l'+n,name:(p?'刑訴法':'刑法')+' §'+n,desc:(topics[p?'procedure':'law'][n]||'本案相關法規')+'。請由下方連結查閱完整現行條文。',url:'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode='+(p?'C0010001':'C0000001')+'&flno='+n})),
+ law:c.law.map(n=>({kind:'law',key:'l'+n,name:(p?'刑訴法':'刑法')+' §'+n,desc:(topics[p?'procedure':'law'][n]||'本案相關法規')+'（爭點索引）。請由下方連結查閱完整現行條文。',url:'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode='+(p?'C0010001':'C0000001')+'&flno='+n})),
  practice:c.refs.filter(k=>refs[k]&&/憲判字|釋字|判例|判決|大法庭/.test(refs[k][0])).map(k=>({kind:'practice',key:'p'+k,name:refs[k][1],desc:refs[k][3],url:refs[k][2],category:refs[k][0]}))
  };
 }
@@ -42,7 +42,7 @@ const btn=(action,label,arg,cls='',active=false)=>'<button type="button" class="
 export function renderRecord80(st,c){
  const tabs=cards80(c),tab=st.recordTab||'evidence',list=tabs[tab]||[],card=selectedRecord80(st,c);
  const h='<div class="record80-head"><b>COURT RECORD　法庭紀錄</b>'+btn('courtPanel79','✕','close')+'</div><div class="record80-tabs">'+[['evidence','證物'],['law','法條'],['practice','實務見解']].map(([k,label])=>btn('courtRecordTab80',label+' '+tabs[k].length,k,'',k===tab)).join('')+'</div>';
- return '<aside class="record80" role="region" aria-label="法庭紀錄檔案櫃">'+h+(card?'<div class="record80-preview">'+recordArt80(card)+'<div><small>'+esc(card.category||({evidence:'教學卷證',law:'現行法規',practice:'司法裁判'}[card.kind]))+'</small><b>'+esc(card.name)+'</b><p>'+esc(card.desc)+'</p>'+(card.url?'<a href="'+esc(card.url)+'" target="_blank" rel="noopener">查閱原文 ↗</a>':'')+'</div></div><div class="record80-grid">'+list.map((e,i)=>'<button type="button" data-action="courtRecordSelect80" data-arg0="'+i+'" aria-pressed="'+((st.recordIndex||0)===i)+'">'+recordArt80(e)+'<span>'+esc(e.name)+'</span></button>').join('')+'</div>':'<p class="record80-empty">本案尚無已收錄的'+(tab==='practice'?'實務裁判':'資料')+'，不提供虛構資料。</p>')+(canPresent80(st,c)?'<div class="record80-footer">'+btn('courtPresent80','指證！提出「'+card.name+'」',undefined,'primary79')+'</div>':'')+'</aside>';
+ return '<aside class="record80" role="region" aria-label="法庭紀錄檔案櫃">'+h+(tab==='evidence'?'<details><summary>案情摘要</summary><p>'+esc(c.fact)+'</p></details>':'')+(card?'<div class="record80-preview">'+recordArt80(card)+'<div><small>'+esc(card.category||({evidence:'教學卷證',law:'現行法規',practice:'司法裁判'}[card.kind]))+'</small><b>'+esc(card.name)+'</b><p>'+esc(card.desc)+'</p>'+(card.url?'<a href="'+esc(card.url)+'" target="_blank" rel="noopener">查閱原文 ↗</a>':'')+'</div></div><div class="record80-grid">'+list.map((e,i)=>'<button type="button" data-action="courtRecordSelect80" data-arg0="'+i+'" aria-pressed="'+((st.recordIndex||0)===i)+'">'+recordArt80(e)+'<span>'+esc(e.name)+'</span></button>').join('')+'</div>':'<p class="record80-empty">本案尚無已收錄的'+(tab==='practice'?'實務裁判':'資料')+'，不提供虛構資料。</p>')+(canPresent80(st,c)?'<div class="record80-footer">'+btn('courtPresent80','指證！提出「'+card.name+'」',undefined,'primary79')+'</div>':'')+'</aside>';
 }
 export const recordCSS80=`<style>
 .c79 .record80{position:absolute;bottom:calc(100% + 4px);left:8px;right:8px;z-index:8;border:2px solid #d6ad73;border-radius:10px;background:#111724;box-shadow:0 -5px 24px #000b;max-height:min(48dvh,390px);overflow:auto;overscroll-behavior:contain;padding:8px;color:#f1e5d2}
