@@ -1,16 +1,16 @@
-import {allCases78,fresh77,select77,submit77,next77} from '../views/PenalCourt77.js?v=78';
-import {recall} from "../views/Hearings.js?v=78";
+import {allCases78,fresh77,select77,submit77,next77,advanceDialogue79,togglePanel79} from '../views/PenalCourt77.js?v=79';
+import {recall} from "../views/Hearings.js?v=79";
 let penal72=false, chosen76='shen';
-import {saveRain} from '../views/Rainport.js?v=78';
+import {saveRain} from '../views/Rainport.js?v=79';
 import { getProgress, saveProgress } from '../views/Procedure.js?v=70';
-import { defenseCase } from '../views/CriminalTrial.js?v=78';
+import { defenseCase } from '../views/CriminalTrial.js?v=79';
 import { markCleared } from '../services/Progress.js';
 import { fileArtwork } from '../views/Artwork.js?v=56';
 import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=78';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=79';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -398,10 +398,12 @@ const actions = {
   criminalSubject(subject){penal72=subject==='penal';app.m.criminalSubject=penal72?'penal':'procedure';app.start();},
   prosecutionDesk(){if(app.m.role!=='criminalMenu'||app.m.criminalSubject!=='penal')return;penal72=true;startMode('prosecutionDesk',[]);app.m.prosecutor76=chosen76;app.m.prosecution77=fresh77();app.start();},
   prosecutionCase(id){if(!Number.isInteger(id)||!allCases78[id])return;const m=app.m,p=allCases78[id].group==='p';if(m.role==='criminalMenu'&&m.criminalSubject===(p?'procedure':'penal')){penal72=!p;startMode('prosecutionDesk',[]);}else if(m.role!=='prosecutionDesk')return;penal72=!p;app.m.criminalSubject=p?'procedure':'penal';app.m.prosecution77=fresh77(id);app.start();},
-  penalArgument77(id){if(app.m.role==='prosecutionDesk'&&select77(app.m.prosecution77,'argument',id))app.start();},
-  penalEvidence77(id){if(app.m.role==='prosecutionDesk'&&select77(app.m.prosecution77,'evidence',id))app.start();},
-  penalSubmit77(){if(app.m.role==='prosecutionDesk'&&submit77(app.m.prosecution77))app.start();},
-  courtReview78(){const st=app.m.prosecution77;if(app.m.role==='prosecutionDesk'&&st?.submitted&&!st.reviewed){st.reviewed=true;app.start();}},
+  courtDialogue79(){if(app.m.role==='prosecutionDesk'&&advanceDialogue79(app.m.prosecution77))app.start();},
+  courtPanel79(panel){if(app.m.role==='prosecutionDesk'&&togglePanel79(app.m.prosecution77,panel))app.start();},
+  penalArgument77(id){if(app.m.role==='prosecutionDesk'&&app.m.prosecution77?.dialogue==='question'&&select77(app.m.prosecution77,'argument',id))app.start();},
+  penalEvidence77(id){if(app.m.role==='prosecutionDesk'&&app.m.prosecution77?.dialogue==='question'&&select77(app.m.prosecution77,'evidence',id))app.start();},
+  penalSubmit77(){if(app.m.role==='prosecutionDesk'&&app.m.prosecution77?.dialogue==='question'&&submit77(app.m.prosecution77))app.start();},
+  courtReview78(){const st=app.m.prosecution77;if(app.m.role==='prosecutionDesk'&&st?.submitted&&!st.reviewed){st.reviewed=true;st.panel=null;app.start();}},
   penalNext77(){if(app.m.role==='prosecutionDesk'&&app.m.prosecution77?.reviewed&&next77(app.m.prosecution77))app.start();},
   criminal(track) {
     penal72=/^(pen-|adv-s$|rainCode$|rain-4[1-8]$)/.test(track)||(/^adv-\d+$/.test(track)&&Number(track.slice(4))<11);
