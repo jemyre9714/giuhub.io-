@@ -19,6 +19,7 @@ async function start() {
     model.select(index);
     view.highlight(index);
   }
+  window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===window.parent&&e.data?.type==='court78-speaker'&&[2,3,7].includes(e.data.view))select(e.data.view);});
   view.mountControls(index => {
     if ([2, 3].includes(index - guestView)) {
       location.search = '?v=56&guest=' + (9 + index - guestView) + '&front=' + Number(returns);
