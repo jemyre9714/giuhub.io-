@@ -111,7 +111,7 @@ export class GameView {
     const muteLabel = sfx.muted ? '🔇 操作音效關閉' : '🔊 操作音效開啟';
     return `
       <div class="cps2-bar">
-        <div class="text-cyan-400">${m.caseNo==='criminal'||m.role==='criminalMenu'?'刑事模擬法庭':'西瓜寮裁判所'}</div>
+        <div class="text-cyan-400">${m.caseNo==='criminal'||m.role==='criminalMenu'||m.role==='prosecutionDesk'?'刑事模擬法庭':'西瓜寮裁判所'}</div>
         ${m.caseNo==='criminal'?'':m.caseNo < 0 ? '<button class="arcade-secondary" data-action="openReturn">返還案</button>' : ['melon', 'water', 'ruling'].includes(m.role) ? '<button class="arcade-secondary" data-action="openCaseChronicle">歷審檔案</button>' : ''}
         <div class="flex items-center gap-2">
           ${['melon', 'water', 'ruling'].includes(m.role) ? `<button data-action="openRecord" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded border border-blue-300 cursor-pointer">📁 法庭紀錄</button>` : ''}
@@ -594,10 +594,14 @@ export class GameView {
       const turn=courtTurn78(m), url='./court3d.html?v=78&criminal=1&view='+turn.view;
       const existing=this.r.querySelector('.discussion78');
       const body=this.renderDialoguePanel(turn.speaker,turn.text,turn.theme)+courtroom77(m);
-      if(existing&&existing.dataset.view===String(turn.view)){
+      if(existing){
+        const frame=existing.querySelector('iframe');
+        if(existing.dataset.view!==String(turn.view)){existing.dataset.view=String(turn.view);frame.contentWindow?.postMessage({type:'court78-speaker',view:turn.view},location.origin);}
         existing.querySelector('.discussion78-body').innerHTML=body;
       }else{
         this.r.innerHTML=h+'<section class="discussion78" data-view="'+turn.view+'"><iframe title="3D刑事模擬法庭" src="'+url+'" style="display:block;width:100%;height:clamp(285px,49vh,540px);border:1px solid #ac7246"></iframe><div class="discussion78-body">'+body+'</div></section>';
+        const stage=this.r.querySelector('.discussion78');
+        const frame=stage.querySelector('iframe');frame.addEventListener('load',()=>frame.contentWindow?.postMessage({type:'court78-speaker',view:Number(stage.dataset.view)},location.origin));
       }
       return;
     }
