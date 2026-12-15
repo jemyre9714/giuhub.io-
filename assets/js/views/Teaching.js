@@ -1,5 +1,5 @@
 import { organizeRecords } from './ChapterRecords.js?v=65';
-import { buildRoute, courses, phases, getProgress } from './Procedure.js?v=65';
+import { buildRoute, courses, phases, getProgress } from './Procedure.js?v=67';
 // [編章節、條號、爭點、背景、待反駁主張、教學摘要]
 const syllabus = [
 ["第一編總則","2","有利事項","卷內有一份對被告有利的訪談紀錄。","檢方只須注意不利資料。","實施刑事程序的公務員，對被告有利與不利的情形都應注意。"],
@@ -152,10 +152,11 @@ export function teachingHint(m,record=false){
  if(s.type!=='trial'||m.gameover||m.res?.ok)return '';
  const focus=s.statements[s.target].pressQ;
  const tabs=[...new Set(s.ans.map(id=>groups[m.deck[id].group]))].join('」或「');
- const action=record?'對照你選的陳述，找出能直接反駁它的資料。':'逐句查看檢方陳述，對可疑的一句按「追問檢方」，再選「異議！出示卷證」。';
+ const action=record?'對照下方爭議句，找出能直接反駁它的資料。':'逐句查看檢方陳述，對可疑的一句按「追問檢方」，再選「異議！出示卷證」。';
  return `<aside aria-label="教學提示" style="margin:8px 0;padding:8px 12px;border-left:3px solid #ffcf58;background:#172239;color:#eff6ff;line-height:1.55;font-size:14px;text-align:left">
  <strong style="color:#ffda79">教學提示 · ${s.record.label}</strong>
  <div>${focus}</div>
+ <small>出示後會自動對應爭議句，不必先切換陳述。</small>
  <details><summary style="cursor:pointer;color:#96e6ff">下一步怎麼做？</summary>${action} 可從「${tabs}」找線索。</details></aside>`;
 }
 
@@ -181,7 +182,7 @@ export function teachingRecord(m){
  <article style="margin:10px 0;line-height:1.55;font-size:14px"><small style="color:#c3cce0">${ev.category} ／ ${ev.origin}</small>
  <h3 style="font-size:18px;font-weight:900;color:#ffcf58">${ev.name}</h3>${ev.desc}<br>
  <a style="color:#81deef" target="_blank" rel="noopener" href="${ev.url}">查閱出處 ↗</a>　<a style="color:#81deef" target="_blank" rel="noopener" href="https://laws.gov.taipei/Law/LawSearch/LawChapter/FL001445">刑訴法全編章 ↗</a></article>
- ${m.recordReadOnly?'':`<div style="font-size:13px;color:#ffdab2;padding-bottom:8px">檢方「${m.cur.statements[m.statementIdx].text}」</div>`}
+ ${m.recordReadOnly?'':`<div style="font-size:13px;color:#ffdab2;padding-bottom:8px">反駁目標 · 第 ${m.cur.target+1} 句「${m.cur.statements[m.cur.target].text}」</div>`}
  <input ${m.recordBag.length<6?'hidden':''} aria-label="搜尋卷宗" data-record-search placeholder="搜尋本節條號或關鍵字" style="width:100%;padding:7px 10px;background:#080f20;border:1px solid #566581;color:white;margin-bottom:6px;border-radius:6px">
  <style>.recordItems[data-count="0"]:before{content:"未找到資料，請換個關鍵字。";color:#ffd27c}.recordItems button[hidden]{display:none!important}</style>
  <div class="recordItems" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:5px;overflow:auto;max-height:30dvh">${m.recordBag.map((id,i)=>button('selectEvidenceSlot',i,m.deck[id].name,i===m.selectedSlot)).join('')}</div>
