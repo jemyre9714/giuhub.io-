@@ -1,5 +1,5 @@
 import {chapterMemory} from './ChapterMemory.js?v=73';
-import {nightMemory} from './Rainport.js?v=75';
+import {nightMemory} from './Rainport.js?v=76';
 // Each letter selects one four-pose shot. Rows follow the five illustrated sheets.
 const shots='檢方陳述 辯方發言 證人陳述 專業說明 法庭裁判 路邊攔查 拘捕帶離 物品檢查 室內搜索 檢體送驗 文書送達 遞狀收件 比對卷證 合議討論 醫療評估 被告陳述 夜間詢問 接見 走查現場 數位還原 發現失物 交接封袋 回看錄影 律師到場 核對筆錄'.split(' ');
 const rain=[
