@@ -28,9 +28,16 @@ export async function createCourtView(model) {
   const prosecutorIndex=castIndex81(prosecutorId);
   let rotatingSheet=null;
   if(prosecutorIndex>=0){try{const img=new Image();img.src='assets/prosecutors82.webp?v=82';await img.decode();rotatingSheet=img;}catch(e){console.warn('Prosecutor art unavailable',e);}}
+  let poseSheet=null;
+  if(prosecutorIndex>=0){try{const img=new Image();img.src='assets/prosecutor_poses83.webp?v=83';await img.decode();if(img.naturalWidth===1536&&img.naturalHeight===1024)poseSheet=img;}catch(e){console.warn('Prosecutor pose art unavailable',e);}}
+  let prosecutorPose=model.opts.get('pose')==='argument'||(!model.opts.has('pose')&&Number(model.opts.get('view'))===3)?'argument':'neutral';
   // Top row: full-color gallery portraits. Bottom row: independently masked transparent court sprites.
   // Use the source pixels, not the old 60x80 thumbnails or a polygon clip.
   function placeProsecutor(){
+    brush.clearRect(500,0,500,500);
+    if(poseSheet){const w=poseSheet.naturalWidth/4,h=poseSheet.naturalHeight/2,drawWidth=w*500/h;
+      brush.save();brush.imageSmoothingEnabled=true;brush.imageSmoothingQuality='high';
+      brush.drawImage(poseSheet,prosecutorIndex*w,prosecutorPose==='argument'?h:0,w,h,500+(500-drawWidth)/2,0,drawWidth,500);brush.restore();return;}
     const w=rotatingSheet.naturalWidth/4,h=rotatingSheet.naturalHeight/2;
     const sourceHeight=Math.round(h*.84),drawWidth=w*500/sourceHeight;
     brush.save();brush.translate(500,0);
@@ -52,7 +59,7 @@ export async function createCourtView(model) {
   for (let id = 0; id < 6; id++) {
     const react = mood.includes(String(id));
     const points = pointSeat === String(id);
-    if(criminal && id===1 && rotatingSheet) placeProsecutor();
+    if(criminal && id===1 && (rotatingSheet||poseSheet)) placeProsecutor();
     else if(criminal && id<2) place(id,pair,id+(react?2:0));
     else if (returns && id === 0) {
       place(id, gallery, react || points ? 5 : 4);
@@ -349,11 +356,20 @@ rgb=col;}`);
     }
     requestAnimationFrame(draw);
   }
+  // Update only the prosecutor's atlas cell; keep the courtroom and camera alive.
+  function setProsecutorPose(pose){
+    if(!poseSheet||!['neutral','argument'].includes(pose)||pose===prosecutorPose)return false;
+    prosecutorPose=pose;placeProsecutor();
+    const cell=brush.getImageData(500,0,500,500);
+    for(let y=0;y<500;y++)pixels.set(cell.data.subarray(y*2000,(y+1)*2000),(y*1500+500)*4);
+    if(g)g.texSubImage2D(g.TEXTURE_2D,0,500,0,g.RGBA,g.UNSIGNED_BYTE,cell);
+    previous=undefined;return true;
+  }
   function highlight(i) {
     document.querySelectorAll('nav button').forEach((b, j) => b.classList.toggle('on', i === j));
   }
   function mountControls(onSelect) {
-    const labels = ['全景', '合議庭', ...(criminal ? ['辯護人',rotatingSheet?castName81(prosecutorId)+' 檢察官':'檢察官'] : returns ? ['漢臨企業', '西瓜寮'] : ['西瓜寮', '第三河川局']), '審判長', '法警', '開庭', '主持', ...(returns ? ['參加人'] : []), '書記官', '通譯', '鑑定人', '證人', '＋', '－'];
+    const labels = ['全景', '合議庭', ...(criminal ? ['辯護人',(rotatingSheet||poseSheet)?castName81(prosecutorId)+' 檢察官':'檢察官'] : returns ? ['漢臨企業', '西瓜寮'] : ['西瓜寮', '第三河川局']), '審判長', '法警', '開庭', '主持', ...(returns ? ['參加人'] : []), '書記官', '通譯', '鑑定人', '證人', '＋', '－'];
     for (const [index, label] of labels.entries()) {
       const button = document.createElement('button');
       button.textContent = label;
@@ -366,6 +382,7 @@ rgb=col;}`);
     resize,
     draw,
     highlight,
-    mountControls
+    mountControls,
+    setProsecutorPose
   };
 }
