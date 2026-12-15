@@ -1,6 +1,6 @@
-import {rainStory} from './Rainport.js?v=72';
-import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=72';
-import { modeCards } from './CriminalTrial.js?v=72';
+import {rainStory} from './Rainport.js?v=75';
+import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=75';
+import { modeCards } from './CriminalTrial.js?v=75';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
@@ -586,7 +586,7 @@ export class GameView {
       return;
     }
     let h = this.renderHeader(m);
-    if(m.role==='criminalMenu'){this.r.innerHTML=h+criminalMenu();return;}
+    if(m.role==='criminalMenu'){this.r.innerHTML=h+criminalMenu(m.criminalSubject||'procedure');return;}
 
     // 1. 街機封面
     if (!m.role) {
