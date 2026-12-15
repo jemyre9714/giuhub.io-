@@ -1,9 +1,10 @@
-import {screening} from "./Hearings.js?v=70";
+import {general} from "./General.js?v=71";
+import {screening} from "./Hearings.js?v=71";
 import { enrich, desk } from './CaseDesk.js?v=70';
 import { organizeRecords } from './ChapterRecords.js?v=65';
 import { buildRoute, courses, phases, getProgress } from './Procedure.js?v=70';
 // [編章節、條號、爭點、背景、待反駁主張、教學摘要]
-import {rainCase,rainMenu} from './Rainport.js?v=70';
+import {rainCase,rainMenu} from './Rainport.js?v=71';
 const syllabus = [
 ["第一編總則","2","有利事項","卷內有一份對被告有利的訪談紀錄。","檢方只須注意不利資料。","實施刑事程序的公務員，對被告有利與不利的情形都應注意。"],
 ["第一章法例","1","程序法定","本案涉及刑事追訴。","雙方同意就能自行創設處罰程序。","追訴、處罰犯罪須遵守法定程序。"],
@@ -53,6 +54,7 @@ const single=n=>'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=C0010001&f
 const groups={evidence:'卷證',law:'法條',practice:'實務',theory:'學說'};
 const tracks={...courses,cases:['裁判研習'],theory:['學說攻防'],general:['總則・強制處分',0,15],proof:['證據與裁判',15,22],first:['第一審',22,28],appeal:['上訴與非常救濟',28,35],special:['特別程序與執行',35,41]};
 export function teaching(data,key){
+ if(key?.startsWith('pen-'))return general(data,key);
  if(key?.startsWith('rain'))return rainCase(teaching(data,'route'),key,syllabus);
  const {deck,scenes}=data;
  data.track=Object.hasOwn(tracks,key)?key:'route';
@@ -177,4 +179,5 @@ export function recap(m){
 }
 
 export function teachingRecord(m){return desk(m,teachingHint(m,true))}
+
 
