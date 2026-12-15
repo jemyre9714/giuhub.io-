@@ -11,7 +11,7 @@ const extra={cr4:'CMB',p737:'AMB',p762:'MAB',p752:'ELB',p14:'MNB',huang:'QMB',li
 export function screening(s){
  if(s.rain?.night||s.rain&&s.type!=='story'||!s.rain&&s.type!=='trial')return '';
  const r=s.rain,id=s.ans?.[0];
- const seq=r?rain[r.id]:s.phase?course[s.shot]:extra[id]||rain[Number(id.slice(1))];
+ const seq=s.sequence?s.sequence:r?rain[r.id]:s.phase?course[s.shot]:extra[id]||rain[Number(id.slice(1))];
  if(!seq)throw Error('Missing scene '+s.title+' '+id);
  const fact=r?s.text:s.hint.split('　從「')[0].split(' ｜ ').at(-1);
  const claim=r?r.exhibit:'模擬主張「'+s.statements[s.target].text+'」';
@@ -77,3 +77,4 @@ if(typeof customElements!=='undefined')customElements.define('hearing-strip',cla
  }
  disconnectedCallback(){cancelAnimationFrame(this.frame)}
 });
+
