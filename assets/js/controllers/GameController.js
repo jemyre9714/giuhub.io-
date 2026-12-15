@@ -1,12 +1,12 @@
 import { getProgress, saveProgress } from '../views/Procedure.js?v=67';
-import { defenseCase } from '../views/CriminalTrial.js?v=67';
+import { defenseCase } from '../views/CriminalTrial.js?v=68';
 import { markCleared } from '../services/Progress.js';
 import { fileArtwork } from '../views/Artwork.js?v=56';
 import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
-import { GameModel } from '../models/GameModel.js?v=67';
+import { GameModel } from '../models/GameModel.js?v=68';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=67';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=68';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -275,7 +275,7 @@ const presentSelectedEvidence = () => {
   if (m.caseNo==='criminal' && app.v.r.querySelector('[data-record-search]')?.value?.trim())return;
   const id = m.recordBag[m.selectedSlot];
   const evidence = m.evidence(id);
-  if (!evidence) return;
+  if (!evidence || (evidence.reading && !m.cur.ans?.includes(id))) return;
   if (evidence.danger) {
     m.pick(id);
     playReaction(m);
@@ -333,6 +333,8 @@ const updateInput = (type, val) => {
   }
 };
 document.addEventListener('keydown', e => {
+  if(document.querySelector('.film68[open]'))return;
+  if(e.key==='Enter' && e.target.closest?.('.cd68 button,.cd68 summary,.cd68 a,.reel68'))return;
   if (app.m.reaction || app.m.bailiffAnim) return;
   if (document.getElementById('gallery31').open || document.getElementById('case-chronicle').open || document.getElementById('evidence-cut-in').open) return;
   if (app.m.role === 'select' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
@@ -478,7 +480,12 @@ document.addEventListener('input', ({
       if(match)count++;
     }
     list.scrollTop=0;
-    list.nextElementSibling?.matches('[data-action="presentSelectedEvidence"]') && (list.nextElementSibling.disabled=!!query);
+    const submit=app.v.r.querySelector('.cd68 [data-action="presentSelectedEvidence"]');
+    if(submit){
+      submit.dataset.label??=submit.textContent;
+      submit.disabled=!!query || submit.dataset.label.startsWith('延伸閱讀');
+      submit.textContent=query?'請先點選搜尋結果':submit.dataset.label;
+    }
     target.setAttribute('aria-description',count+' 筆');
     target.nextElementSibling.dataset.count=count;
     return;
@@ -487,3 +494,4 @@ document.addEventListener('input', ({
 });
 app.start();
 export { app, actions };
+
