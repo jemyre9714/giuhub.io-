@@ -96,6 +96,7 @@ export function rainCase(data,key,syllabus){
   deck[id]={id,group,name,origin,desc,url,art:'book',category:group==='theory'?'學說導讀':'實務對照'};
  }
  const penal=key==='rainCode'||/^rain-(4[1-8])$/.test(key);
+
  if(penal)for(const row of references)add(...row);
  if(penal)for(const [n,[title,desc]] of Object.entries(code))add('c'+n,'law','刑法 §'+n+' '+title,'中華民國刑法',desc,'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=C0000001&flno='+n);
  for(const [n,t,d] of [['68','聲請方式','以書狀敘明並釋明非因過失的原因及其消滅的時期。聲請時應同時補行期間內應為的訴訟行為。'],['100-2','警詢準用','司法警察官或司法警察詢問犯罪嫌疑人，準用被告訊問章規定。'],['406','抗告期間','除特別規定外為十日，自送達裁定後起算。宣示後送達前亦可提出。'],['488','附民期間','刑事起訴後至第二審辯論終結前，排除第一審辯論終結後至提起上訴前。']])add('r'+n,'law','§'+n+' '+t,'刑事訴訟法',d,'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=C0010001&flno='+n);
@@ -156,7 +157,7 @@ const css=`<style>
 function face(i){
  return `<span class="face69" role="img" aria-label="${cast[i]}" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></span>`;
 }
-export function rainMenu(syllabus,more){
+export function rainMenu(syllabus,more,subject='procedure'){
  const btn=(key,title,sub,cls='')=>`<button class="${cls}" data-action='criminal' data-arg0="${key}"><small>${sub}</small>${title}　›</button>`;
  const index=list=>list.map(([id,title])=>btn('rain-'+id,title,syllabus[id]?.[0]||'刑法 §'+[19,19,19,19,57,59,62,25][id-41])).join('');
  const i=saved();
@@ -170,18 +171,17 @@ export function rainMenu(syllabus,more){
 .r69 .poster img{max-height:25vh;object-fit:cover;object-position:center 35%}
 .r69 .poster h2{position:absolute;bottom:6%;font-size:clamp(28px,5vw,54px)}
 </style>
-<nav class="subjects" aria-label="選擇科目"><label><input type="radio" name="subject" id="proc72" checked>刑事訴訟法<small>偵查・審判・救濟</small></label><label><input type="radio" name="subject" id="pen72">刑法<small>總則・分則</small></label></nav>
-<div class="proc72"><div class="poster"><img src="assets/rainport69.svg" alt="高雄港雨夜，林澈手握封袋與白飾帶辯護人並肩站立"><h2>雨港疑雲</h2></div>
+<nav class="subjects" aria-label="選擇科目"><button data-action="criminalSubject" data-arg0="procedure" aria-pressed="${subject==='procedure'}">刑事訴訟法</button><button data-action="criminalSubject" data-arg0="penal" aria-pressed="${subject==='penal'}">刑法</button></nav>
+${subject==='procedure'?`<div class="proc72"><div class="poster"><img src="assets/rainport69.svg" alt="高雄港雨夜，林澈手握封袋與白飾帶辯護人並肩站立"><h2>雨港疑雲</h2></div>
  <small>刑事訴訟法　／　DEFENSE FILE　・　B17</small>
  <p>一枚失蹤的晶片，兩個數字對調的袋號。你是林澈的辯護人，趕在監視器覆寫前，找回那九十秒。</p>
  <div class="grid69">${i?btn('rainResume','接續・'+script[Math.floor(i/2)][1],'本機存檔','lead'):''}${btn('rain','開始辯護','主線　29 幕','lead')}${btn('rainSide','程序分支','12 個獨立假設')}</div>
 <div class="grid69">${btn('force','強制處分','24 關')}${btn('evidence','證據法庭','24 關')}</div>
 ${library(btn,syllabus,true)}${advancedMenu(btn,true)}
  <details><summary>依刑訴法編章節選案　／　41 場</summary><div class="grid69">${index(script.slice(0,41).sort((a,b)=>a[0]-b[0]))}</div></details>
-<details><summary>全流程 67 關・裁判與學說研習</summary>${more}</details></div>
-<div class="pen72">${library(btn,syllabus)}${advancedMenu(btn,false)}
+<details><summary>全流程 67 關・裁判與學說研習</summary>${more}</details></div>`:`<div class="pen72">${library(btn,syllabus)}${advancedMenu(btn,false)}
  ${btn('rain-43','借酒壯膽・雨夜之前','劇情變例　刑法 §19 × §271')}<details><summary>刑法變例選案　／　8 場</summary><div class="grid69">${index(script.slice(41))}</div></details>
-</div> <p style="font-size:13px;color:#bcb8b7">虛構教學案。偵查、審判與救濟各階段均用模擬攻防複習，實際程序以場景標示為準。判決與文獻供比較，卷證為劇情設計。</p>
+</div>`} <p style="font-size:13px;color:#bcb8b7">虛構教學案。偵查、審判與救濟各階段均用模擬攻防複習，實際程序以場景標示為準。判決與文獻供比較，卷證為劇情設計。</p>
  <button data-action="showRoleSelect">‹ 返回主選單</button></section>`;
 }
 export function rainStory(m){
