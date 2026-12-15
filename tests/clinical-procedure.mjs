@@ -28,9 +28,8 @@ for(const key of ['route','force','evidence',...Array.from({length:10},(_,i)=>'u
   for(const id of pack.groups[t])assert(/^https?:/.test(m.deck[id].url),id)
  }
  const film=schoolHeader(m)
- assert.equal(film.split('<template>').length,4)
- assert(film.includes(s.statements[s.target].text))
- assert(film.includes(s.statements[s.target].pressQ))
+ assert(!film.includes("事件動畫"))
+ assert(film.includes("hearing-strip"))
  assert(!film.includes('undefined'))
  assert(!film.includes('</small></p>'))
  assert(teachingHint(m).includes(s.statements[s.target].pressQ))
@@ -65,4 +64,5 @@ for(const key of ['route','force','evidence',...Array.from({length:10},(_,i)=>'u
  }
  assert.equal(m.score,n*10);console.log(key,n,m.score)
 }
+
 
