@@ -42,3 +42,5 @@ export function desk76(m){
  if(state.answer!==null)h+='<p role="status"><b>'+(state.answer===q[4]?'分析正確':'請重新檢視')+'</b>　'+q[5]+'</p><button data-action="prosecutionNext">下一階段 ›</button>';
  return h+'</section>';
 }
+
+export function loadCastArt(root){if(!root.querySelector('.cast76'))return;const img=new Image();img.onload=()=>root.querySelectorAll('.cast76-portrait').forEach(el=>el.classList.add('has-art'));img.src='assets/cast76.webp';}
