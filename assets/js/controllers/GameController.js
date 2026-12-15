@@ -1,15 +1,15 @@
 import {recall} from "../views/Hearings.js?v=73";
 let penal72=false;
-import {saveRain} from '../views/Rainport.js?v=72';
+import {saveRain} from '../views/Rainport.js?v=75';
 import { getProgress, saveProgress } from '../views/Procedure.js?v=70';
-import { defenseCase } from '../views/CriminalTrial.js?v=73';
+import { defenseCase } from '../views/CriminalTrial.js?v=75';
 import { markCleared } from '../services/Progress.js';
 import { fileArtwork } from '../views/Artwork.js?v=56';
 import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=72';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=75';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -393,7 +393,8 @@ const actions = {
     app.start();
   },
   retryDefense(){const m=app.m;m.gameover=false;m.lives=5;m.res=null;m.statementIdx=0;m.closeBag();app.start();},
-  criminalMenu(){ if(app.m.role==="select")penal72=false;startMode("criminalMenu",[]);app.start();if(penal72)document.getElementById("pen72").checked=true; },
+  criminalMenu(){ if(app.m.role==="select")penal72=false;startMode("criminalMenu",[]);app.m.criminalSubject=penal72?"penal":"procedure";app.start(); },
+  criminalSubject(subject){penal72=subject==='penal';app.m.criminalSubject=penal72?'penal':'procedure';app.start();},
   criminal(track) {
     penal72=/^(pen-|adv-s$|rainCode$|rain-4[1-8]$)/.test(track)||(/^adv-\d+$/.test(track)&&Number(track.slice(4))<11);
     const data=defenseCase(track==='resume'?'route':track);
