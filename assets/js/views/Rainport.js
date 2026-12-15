@@ -1,3 +1,4 @@
+import {library} from "./General.js?v=71";
 // Fictional dossier. Numbers refer to the 41 headings of the procedure syllabus.
 // heading | title | place | scene | exhibit | move | trap | challenge | question | consequence | comparative sources
 const script=`
@@ -160,7 +161,8 @@ export function rainMenu(syllabus,more){
  return css+`<section class="r69"><div class="poster"><img src="assets/rainport69.svg" alt="高雄港雨夜，林澈手握封袋與白飾帶辯護人並肩站立"><h2>雨港疑雲</h2></div>
  <small>刑事訴訟法　／　DEFENSE FILE　・　B17</small>
  <p>一枚失蹤的晶片，兩個數字對調的袋號。你是林澈的辯護人，趕在監視器覆寫前，找回那九十秒。</p>
- <div class="grid69">${i?btn('rainResume','接續・'+script[Math.floor(i/2)][1],'本機存檔','lead'):''}${btn('rain','開始辯護','主線　29 幕','lead')}${btn('rainSide','程序分支','12 個獨立假設')}${btn('rainCode','刑法總則','責任能力與量刑　8 案')}</div>
+ <div class="grid69">${i?btn('rainResume','接續・'+script[Math.floor(i/2)][1],'本機存檔','lead'):''}${btn('rain','開始辯護','主線　29 幕','lead')}${btn('rainSide','程序分支','12 個獨立假設')}</div>
+ ${library(btn,syllabus)}
  <details><summary>依刑訴法編章節選案　／　41 場</summary><div class="grid69">${index(script.slice(0,41).sort((a,b)=>a[0]-b[0]))}</div></details>
  ${btn('rain-43','借酒壯膽・雨夜之前','劇情演示　刑法 §19 × §271')}<details><summary>刑法變例選案　／　8 場</summary><div class="grid69">${index(script.slice(41))}</div></details>
  <details><summary>專項研習　／　強制處分、證據與原有課程</summary>${more}</details>
@@ -246,3 +248,4 @@ if(typeof customElements!=='undefined'&&!customElements.get('night-hearing')){
   disconnectedCallback(){cancelAnimationFrame(this.frame)}
  });
 }
+
