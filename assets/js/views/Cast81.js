@@ -25,9 +25,9 @@ export function speaker81(speaker,id){
  if(!id||!speaker)return speaker;
  return speaker==='檢察官'||speaker==='協力檢察官'?castName81(id)+' 檢察官':speaker;
 }
-export function portrait81(id,cls=''){
+export function portrait81(id,cls='',pose='neutral'){
  const i=castIndex81(id);if(i<0)return '';
- return '<span role="img" aria-label="'+castName81(id)+'" class="cast81-portrait '+cls+'" style="display:block;width:100%;aspect-ratio:3/4;background-image:url(assets/prosecutors82.webp?v=82);background-size:400% auto;background-position:'+(i*100/3)+'% 0%"></span>';
+ return '<span role="img" aria-label="'+castName81(id)+'" class="cast81-portrait '+cls+'" style="display:block;width:100%;aspect-ratio:3/4;background-image:url(assets/prosecutor_poses83.webp?v=83);background-size:400% 200%;background-position:'+(i*100/3)+'% '+(pose==='argument'?'100%':'0%')+'"></span>';
 }
 const coverCSS=`<style>
 .subject-cover81{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/9;min-height:180px;border:1px solid #bf9f7a;border-radius:7px;margin:0 0 12px;background:radial-gradient(ellipse at 49% 26%,#e6bd7b 0%,#775565 34%,#242137 64%,#111827 100%);color:#fff}

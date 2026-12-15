@@ -118,3 +118,11 @@ test('V81 prosecutors rotate by subject and chapter; original cast remains in ci
  assert.equal(legacyProsecutor81({caseNo:'criminal',track:'rain'}),null);
  assert(penalMenu77().includes('subject-cover81 penal'));
 });
+
+test('V83 each speaking turn sets prosecutor pose independently from camera loading',()=>{
+ for(const [id,c] of allCases78.entries()){
+ const st=fresh77(id),m={prosecution77:st};
+ const check=()=>{const t=courtTurn78(m);assert.equal(t.pose,t.view===3?'argument':'neutral');};
+ check();assert(advanceDialogue79(st));for(const q of c.questions){check();assert(advanceDialogue79(st));check();assert(select77(st,'argument',q.correct)&&select77(st,'evidence',q.evidence)&&submit77(st));check();st.reviewed=true;check();assert(next77(st));}check();assert.equal(st.score,c.questions.length*10);
+ }
+});

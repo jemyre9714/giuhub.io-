@@ -1,4 +1,4 @@
-import {ensembleCover81,caseProsecutor81,castName81,speaker81} from './Cast81.js?v=82';
+import {ensembleCover81,caseProsecutor81,castName81,speaker81} from './Cast81.js?v=83';
 import {cards80,renderRecord80,recordCSS80} from './CourtRecord80.js?v=80';
 // V77 separate criminal substantive-law hearing engine; V76 roster/portraits retained.
 import {cases77,chaptersG,chaptersS,courseG,courseS,sources} from '../models/PenalCases77.js?v=77';
@@ -57,7 +57,7 @@ export function togglePanel79(st,panel){
  st.panel=panel==='close'||st.panel===panel?null:panel;
  if(st.panel==='law'||st.panel==='evidence'){st.recordTab=st.panel==='law'?'law':'evidence';st.recordIndex=0;st.panel='record';}return true;
 }
-export function courtTurn78(m){const turn=baseCourtTurn81(m),c=allCases78[(m.prosecution77||fresh77()).caseId],id=caseProsecutor81(c);return {...turn,speaker:speaker81(turn.speaker,id),prosecutor:id};}
+export function courtTurn78(m){const turn=baseCourtTurn81(m),c=allCases78[(m.prosecution77||fresh77()).caseId],id=caseProsecutor81(c);return {...turn,speaker:speaker81(turn.speaker,id),prosecutor:id,pose:turn.view===3?'argument':'neutral'};}
 function baseCourtTurn81(m){
  const st=m.prosecution77||fresh77(),c=allCases78[st.caseId],q=c.questions[st.step],p=c.group==='p';
  if(!q)return {speaker:'審判長',text:c.outcome,view:7,theme:'gold'};
