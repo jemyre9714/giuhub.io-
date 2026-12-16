@@ -3,7 +3,11 @@ import {cards80,renderRecord80,recordCSS80} from './CourtRecord80.js?v=80';
 // V77 separate criminal substantive-law hearing engine; V76 roster/portraits retained.
 import {cases77,chaptersG,chaptersS,courseG,courseS,sources} from '../models/PenalCases77.js?v=77';
 import {procCases,procSources,procChapters,linCourse} from '../models/ProcedureCases78.js?v=78';
-export const allCases78=[...cases77,...procCases];
+import {pairedCases} from '../models/PairedCases.js';
+// 保留原有案件的編號，新增卷宗只接在最後。
+export const allCases78=[...cases77,...procCases,...pairedCases];
+const procedureSections=[...procChapters,'偵查與起訴門檻','上訴期間與程序救濟'];
+const pairHelp='<p class="case77-note">對照卷每案有兩個版本。先判原案，再依變更的事實重判。兩版卷證放在同一卷內，請選當輪的直接依據。可隨時開啟「判斷方法」。</p>';
 export {cases77};
 export const fresh77=(caseId=0)=>({caseId,step:0,score:0,argument:null,evidence:null,results:[],submitted:false,reviewed:false,dialogue:'opening',panel:null,recordTab:'evidence',recordIndex:0,authorities:[]});
 export function select77(state,kind,id){
@@ -32,13 +36,13 @@ const ch=(g,n)=>g==='g'?(n===18?chaptersG[15]:chaptersG[n-1]):g==='s'?chaptersS[
 const css='<style>.p77{color:#f6ead7;background:#12131e;padding:clamp(12px,3vw,28px);line-height:1.7;text-align:left}.p77 h2,.p77 h3{color:#e6c8ff;line-height:1.35}.p77 small{color:#bbaed2}.p77 a{color:#b8d8ff;overflow-wrap:anywhere}.p77 button{background:#272738;color:#fff1de;border:1px solid #6a547b;border-left:4px solid #ba85dd;text-align:left;min-height:44px;padding:12px;cursor:pointer;font-weight:bold}.p77 button[aria-pressed=true]{background:#654286;outline:2px solid #e5b2ff}.p77 button:disabled{opacity:.55;cursor:default}.p77 .cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:8px}.p77 details{border-top:1px solid #584662;padding:10px 0}.p77 summary{cursor:pointer;font-weight:bold}.p77 .hearing{background:#242134;border-left:4px solid #e78991;padding:14px;margin:12px 0}.p77 .record{display:grid;gap:8px}.p77 .record button{font-weight:normal}.p77 .answer{background:#1e2a31;border-left:4px solid #7bc8c2;padding:12px}.p77 .case77-head{display:flex;align-items:center;gap:10px}.p77 .portrait77{flex:none;width:88px;aspect-ratio:3/4;background-image:url(assets/prosecutors82.webp?v=82);background-size:400% auto;background-position:var(--x) 0%;border:1px solid #80638e}.p77 .score77{font-variant-numeric:tabular-nums}.p77 .case77-step{height:6px;background:#343243;overflow:hidden;margin:9px 0}.p77 .case77-step span{display:block;height:100%;background:#bc87df}.p77 .source{padding:10px;border-bottom:1px solid #4a4358}.p77 .source strong{display:block}.p77 .case77-note{font-size:13px;color:#b8b0bc}.p77 .case77-recall{animation:reveal77 .4s ease-out}@keyframes reveal77{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.p77 .case77-recall{animation:none}}</style>';
 export function penalMenu77(selected){
  const sections=[['g','刑法總則',chaptersG,courseG],['s','刑法分則・個人專屬法益',chaptersS,courseS]];
- return css+'<section class="p77">'+ensembleCover81(false)+'<h3>案件選擇</h3>'+sections.map(([g,label,chapters,url])=>'<details open><summary>'+label+'　'+cases77.filter(c=>c.group===g).length+' 案已製作</summary>'+chapters.map((name,i)=>{
- const n=g==='g'&&i===15?18:i+1, rows=cases77.map((c,j)=>[c,j]).filter(([c])=>c.group===g&&c.chapter===n);
+ return css+'<section class="p77">'+ensembleCover81(false)+'<h3>案件選擇</h3>'+pairHelp+sections.map(([g,label,chapters,url])=>'<details open><summary>'+label+'　'+allCases78.filter(c=>c.group===g).length+' 案已製作</summary>'+chapters.map((name,i)=>{
+ const n=g==='g'&&i===15?18:i+1, rows=allCases78.map((c,j)=>[c,j]).filter(([c])=>c.group===g&&c.chapter===n);
  return '<details '+(rows.length?'open':'')+'><summary>第'+n+'章 '+esc(name)+'　'+(rows.length?rows.length+'案':'尚無可玩案例')+'</summary><div class="cases">'+rows.map(([c,j])=>button('prosecutionCase',j,c.title)).join('')+'</div></details>';
- }).join('')+'</details>').join('')+'<details open><summary>刑罰論及法益類型補充</summary><div class="cases">'+cases77.map((c,j)=>[c,j]).filter(([c])=>c.group==='x').map(([c,j])=>button('prosecutionCase',j,c.title)).join('')+'</div></details><details><summary>裁判資料庫・按來源區分</summary>'+Object.values(sources).filter(s=>s[0]!=='教材').map(s=>'<div class="source"><small>'+esc(s[0])+'</small><strong>'+href(s[2],s[1])+'</strong>'+esc(s[3])+'</div>').join('')+'</details><p class="case77-note">教學變例；舊判例效力依法院組織法第57條之1辨別。</p></section>';
+ }).join('')+'</details>').join('')+'<details open><summary>刑罰論及法益類型補充</summary><div class="cases">'+allCases78.map((c,j)=>[c,j]).filter(([c])=>c.group==='x').map(([c,j])=>button('prosecutionCase',j,c.title)).join('')+'</div></details><details><summary>裁判資料庫・按來源區分</summary>'+Object.values(sources).filter(s=>s[0]!=='教材').map(s=>'<div class="source"><small>'+esc(s[0])+'</small><strong>'+href(s[2],s[1])+'</strong>'+esc(s[3])+'</div>').join('')+'</details><p class="case77-note">教學變例；舊判例效力依法院組織法第57條之1辨別。</p></section>';
 }
 const lessonNotes={paper:['10','00:43:24 可罰違法性；00:54:00 實務見解'],chance:['10','01:05:47 偶然防衛；01:11:38 論罪方式'],risk:['8','02:25:24 義務違反關聯性'],object:['9','01:28:07 構成要件錯誤'],defend:['11','01:11:15 正當防衛'],legality:['3','00:44:41 禁止類推；01:44:01 禁止溯及'],act:['6','02:51:26 受意思支配'],attempt:['13','01:39:34 未遂要件；01:42:49 著手'],partners:['15','00:14:35 共同正犯要件；00:42:42 行為分擔'],concurrence:['16','00:11:07 競合區別；01:21:34 法律效果']};
-export function procedureMenu78(){return css+'<section class="p77">'+ensembleCover81(true)+'<h3>程序攻防案件</h3>'+procChapters.map((name,i)=>'<details open><summary>'+esc(name)+'</summary><div class="cases">'+allCases78.map((c,j)=>[c,j]).filter(([c])=>c.group==='p'&&c.chapter===i+1).map(([c,j])=>button('prosecutionCase',j,c.title)).join('')+'</div></details>').join('')+'<details><summary>裁判資料庫</summary>'+Object.values(procSources).filter(s=>/憲判字|釋字|判決|大法庭|判例/.test(s[0])).map(s=>'<div class="source"><small>'+esc(s[0])+'</small><strong>'+href(s[2],s[1])+'</strong>'+esc(s[3])+'</div>').join('')+'</details></section>'}
+export function procedureMenu78(){return css+'<section class="p77">'+ensembleCover81(true)+'<h3>程序攻防案件</h3>'+pairHelp+procedureSections.map((name,i)=>'<details open><summary>'+esc(name)+'</summary><div class="cases">'+allCases78.map((c,j)=>[c,j]).filter(([c])=>c.group==='p'&&c.chapter===i+1).map(([c,j])=>button('prosecutionCase',j,c.title)).join('')+'</div></details>').join('')+'<details><summary>裁判資料庫</summary>'+Object.values(procSources).filter(s=>/憲判字|釋字|判決|大法庭|判例/.test(s[0])).map(s=>'<div class="source"><small>'+esc(s[0])+'</small><strong>'+href(s[2],s[1])+'</strong>'+esc(s[3])+'</div>').join('')+'</details></section>'}
 function dossier(c){const records=cards80(c);return '<details><summary>法條與司法資料</summary>'+[...records.law,...records.practice].map(card=>'<div class="source"><strong>'+href(card.url,card.name)+'</strong>'+esc(card.desc)+'</div>').join('')+'</details>'}
 // V79: one speaker, one bubble; optional drawers are never part of the resting layout.
 export function advanceDialogue79(st){
@@ -49,10 +53,11 @@ export function advanceDialogue79(st){
  st.panel=null;return true;
 }
 export function togglePanel79(st,panel){
- if(!st||!['argument','evidence','record','law','recap','close'].includes(panel))return false;
+ if(!st||!['argument','evidence','record','law','recap','method','close'].includes(panel))return false;
  const c=allCases78[st.caseId],q=c?.questions[st.step];
  if(!c)return false;
  if(['argument','evidence'].includes(panel)&&(!q||st.submitted||st.dialogue!=='question'))return false;
+ if(panel==='method'&&!c.method)return false;
  if(panel==='recap'&&q)return false;
  st.panel=panel==='close'||st.panel===panel?null:panel;
  if(st.panel==='law'||st.panel==='evidence'){st.recordTab=st.panel==='law'?'law':'evidence';st.recordIndex=0;st.panel='record';}return true;
@@ -98,13 +103,14 @@ const panel79=(st,key,label)=>'<button type="button" data-action="courtPanel79" 
 function drawer79(st,c,q){
  if(!st.panel)return '';
  if(['record','law','evidence'].includes(st.panel))return renderRecord80(st,c);
- const titles={argument:'選擇本方主張',evidence:'選擇支持卷證',record:'案情及卷證',law:'法條、學說與實務',recap:'庭後複習'};
+ const titles={method:'判斷方法',argument:'選擇本方主張',evidence:'選擇支持卷證',record:'案情及卷證',law:'法條、學說與實務',recap:'庭後複習'};
  let content='';
  if(st.panel==='argument'&&q)content='<div class="drawer-list79">'+q.options.map((o,i)=>button('penalArgument77',i,o,st.argument===i)).join('')+'</div>';
  
  
  
- if(st.panel==='recap')content=c.questions.map((x,i)=>'<div class="source"><b>'+esc(x.stage)+' ｜ '+(st.results[i]?.earned??0)+' / 10</b><p>'+esc(x.reason)+'</p><p>卷證：'+esc(c.evidence[x.evidence].name)+'</p></div>').join('')+dossier(c);
+ if(st.panel==='method')content='<div class="source"><b>'+esc(c.method.split('｜')[0])+'</b><p>'+esc(c.method.split('｜')[1])+'</p></div>'+dossier(c);
+ if(st.panel==='recap')content=(c.method?'<p>'+esc(c.method)+'</p>':'')+c.questions.map((x,i)=>'<div class="source"><b>'+esc(x.stage)+' ｜ '+(st.results[i]?.earned??0)+' / 10</b><p>'+(c.method?esc(x.claim)+'<br>':'')+esc(x.reason)+'</p><p>卷證：'+esc(c.evidence[x.evidence].name)+'</p></div>').join('')+dossier(c);
  return '<aside class="drawer79" role="region" aria-label="'+titles[st.panel]+'"><div class="drawer-head79">'+titles[st.panel]+act79('courtPanel79','關閉 ×','close')+'</div>'+content+'</aside>';
 }
 export function courtroom77(m){
@@ -113,6 +119,7 @@ export function courtroom77(m){
  if(q&&st.submitted&&st.reviewed){const r=st.results.at(-1);h+='<div class="feedback79">論證 '+r.earned+' / 10　・　主張'+(r.arg?'✓':'待修正')+'　卷證'+(r.ev?'✓':'待修正')+'</div>';}
  h+='</div>'+drawer79(st,c,q)+'<div class="c79-controls">';
  h+=panel79(st,'record','法庭紀錄');
+ if(c.method&&q)h+=panel79(st,'method','判斷方法');
  if(!q)h+=panel79(st,'recap','庭後複習')+act79('prosecutionCase','重新開庭',st.caseId,'primary79');
  else if(st.submitted&&!st.reviewed)h+=act79('courtReview78','聽取評議 ›',undefined,'primary79');
  else if(st.submitted&&st.reviewed)h+=act79('penalNext77',st.step+1===c.questions.length?'結案 ›':'下一爭點 ›',undefined,'primary79');
