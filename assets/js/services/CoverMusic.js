@@ -12,7 +12,8 @@ function loop(file, volume) {
 const cover = loop('Sunlit_Pages.mp3', .55);
 const court = loop('Between_the_Lines.mp3', .38);
 let active, button;
-const preferences = new Map();
+// Cover pause applies only to this page visit. Court keeps its saved preference.
+const preferences = new Map([['cover-music', true]]);
 function pref() { return active === cover ? 'cover-music' : 'court-music'; }
 function enabled() {
   if (!preferences.has(pref())) {
@@ -67,7 +68,9 @@ export function syncMusic(root,m) {
     button.onclick = () => {
       const on = active.paused;
       preferences.set(pref(),on);
-      try { localStorage.setItem(pref(),on?'on':'off'); } catch {}
+      if (active === court) {
+        try { localStorage.setItem(pref(),on?'on':'off'); } catch {}
+      }
       on ? resume() : stop();
     };
   }
