@@ -1,7 +1,8 @@
-import {syncMusic} from '../services/CoverMusic.js?v=90';
+import {move94} from '../views/Civil94.js';
+import {syncMusic} from '../services/CoverMusic.js?v=94';
 import {recordArt80} from '../views/RecordArt80.js?v=80';
 import {selectedRecord80,changeRecord80,chooseRecord80,canPresent80,applyRecord80} from '../views/CourtRecord80.js?v=80';
-import {allCases78,fresh77,select77,submit77,next77,advanceDialogue79,togglePanel79} from '../views/PenalCourt77.js?v=93';
+import {allCases78,fresh77,select77,submit77,next77,advanceDialogue79,togglePanel79} from '../views/PenalCourt77.js?v=94';
 import {recall} from "../views/Hearings.js?v=83";
 let penal72=false, chosen76='shen';
 import {saveRain} from '../views/Rainport.js?v=83';
@@ -13,7 +14,7 @@ import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=93';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=94';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -391,6 +392,8 @@ document.addEventListener('keydown', e => {
 // The investigation iframe uses this single bridge to return to the menu.
 window.showRoleSelect = showRoleSelect;
 const actions = {
+  openCivil94(){startMode('civil94',[]);app.m.civil={subject:0,ch:null};app.start();},
+  civil94(op,i){if(app.m.role!=='civil94')return;move94(app.m.civil,op,i);app.start();},
   rainMove(choice){
     const m=app.m;
     if(!m.cur.rain||m.cur.type!=='story')return;

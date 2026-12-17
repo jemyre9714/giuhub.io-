@@ -1,6 +1,6 @@
 import {castIndex81} from './Cast81.js?v=83';
 const poses=['neutral','argument','read','think','notes','close','shock','counter'];
-const sheets=['prosecutor_poses83','dossier91','notes91','reaction91'];
+const sheets=['listen94','dossier94','notes94','reaction91'];
 export const validPose=p=>poses.includes(p);
 export function action91(st,c,turn,id) {
  const q=c.questions[st.step];
@@ -15,6 +15,7 @@ export function action91(st,c,turn,id) {
    if (!c.lesson&&!result.ev) return 'think';
    return c.lesson?'close':'counter';
  }
+ if (turn.view===3 && /異議/.test(turn.text)) return 'argument';
  if (st.dialogue==='reply') {
    if (turn.view===2) return /異議|質疑|等等/.test(turn.text)?'think':'notes';
    if (/異議/.test(turn.text)) return 'argument';
@@ -23,7 +24,7 @@ export function action91(st,c,turn,id) {
  if (st.submitted) {
    if (turn.view===2) return /異議|違法|排除|不得|不能|無效|撤銷/.test(turn.text)?'think':'notes';
    if (c.lesson) return 'think';
-   if (!c.lesson && /異議|反駁|矛盾|顯然|不能採|並非/.test(turn.text)) return 'counter';
+   if (!c.lesson && /反駁|矛盾|顯然|不能採|並非/.test(turn.text)) return 'counter';
    if (st.authorities?.length || /援引|依據第|依刑|依照|釋字/.test(turn.text)) return 'read';
    return /不應|不能|不得|不成立|排除|違反|駁回|應認|顯然/.test(turn.text)?'argument':'close';
  }
@@ -45,13 +46,23 @@ export function sprite91(id,pose){
 }
 async function loadCell(col,n){
  const img=new Image();
- img.src=new URL('../../'+sheets[n>>1]+'.webp',import.meta.url);
+ if(col===1 && n===7){
+   // The full ponytail needs a wider frame than the original grid cell.
+   img.src=new URL('../../hsu94.webp',import.meta.url);
+   await img.decode();
+   const frame=document.createElement('canvas');
+   frame.width=448;frame.height=512;
+   frame.getContext('2d').drawImage(img,0,164,img.width,img.height-164,4,0,440,520);
+   return frame;
+ }
+ const sheet=n===5 && (col===0||col===2)?'prosecutor_poses83':sheets[n>>1];
+ img.src=new URL('../../'+sheet+'.webp',import.meta.url);
  await img.decode();
  const canvas=document.createElement('canvas'),w=canvas.width=384,h=canvas.height=512;
  const ctx=canvas.getContext('2d');
- const x=col*w,y=(n%2)*h;
+ const x=col*w,y=(n===5 && col===0?0:n%2)*h;
  ctx.drawImage(img,x,y,w,h,0,0,w,h);
- if(n<2)return canvas;
+
  // Key only the light backdrop connected to the atlas edges. Keep white gloves and jabots.
  const frame=ctx.getImageData(0,0,w,h),a=frame.data;
  const queue=new Int32Array(w*h);

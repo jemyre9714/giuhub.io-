@@ -1,5 +1,5 @@
 import { createCourtModel } from '../models/CourtModel.js?v=44';
-import { createCourtView } from '../views/CourtView.js?v=91';
+import { createCourtView } from '../views/CourtView.js?v=94';
 async function start() {
   const model = createCourtModel(location.search, location.hash);
   const {
@@ -19,6 +19,11 @@ async function start() {
     model.select(index);
     view.highlight(index);
   }
+  if(opts.has('civil'))window.addEventListener('message',e=>{
+    if(e.origin===location.origin&&e.source===window.parent&&e.data?.type==='civil94'&&[2,3,7].includes(e.data.view)){
+      select(e.data.view);view.speakCivil(e.data.view);
+    }
+  });
   let beats=[];
   window.addEventListener('message',e=>{
     const data=e.data;
@@ -34,11 +39,13 @@ async function start() {
     const file=/卷內|卷證|證據|筆錄|援引|法條/;
     const verdict=/我的判斷|我主張|我選擇/;
     const pause=Math.max(850,Math.min(1850,(line.search(/[。？！；：]/)+1)*110));
-    if(verdict.test(line)){
+    if(/異議/.test(line)){
+      change(file.test(line)?'read':'close',Math.max(1500,pause));
+    }else if(verdict.test(line)){
       change(/是否|不成立|不得|違反|不能/.test(line)?'argument':'close',pause);
     }else if(emphasis.test(line)){
       if(file.test(line)&&data.pose!=='read')change('read',pause);
-      change(data.pose==='argument'?'counter':'argument',file.test(line)&&data.pose!=='read'?pause+1250:pause);
+      change(data.pose==='argument'?(opts.get('prosecutor')==='hsu'?'close':'counter'):'argument',file.test(line)&&data.pose!=='read'?pause+1250:pause);
     }else if(file.test(line)){
       change(data.pose==='read'?'close':'read',pause);
     }else if(line.length>=10){

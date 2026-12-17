@@ -1,4 +1,4 @@
-import {validPose,sprite91} from './Prosecutor91.js';
+import {validPose,sprite91} from './Prosecutor91.js?v=94';
 import {castIndex81,castName81} from './Cast81.js?v=82';
 export async function createCourtView(model) {
   const {
@@ -16,13 +16,26 @@ export async function createCourtView(model) {
   let brush = atlas.getContext('2d');
   const load = async name => {
     const img = new Image();
-    img.src = 'assets/' + name + (name === 'defense' ? '61.webp' : name === 'staff60' ? '.webp' : name === 'staff' ? '57.webp' : '56.webp');
+    img.src = 'assets/' + name + (name === 'agents' ? '94.webp' : name === 'defense' ? '61.webp' : name === 'staff60' ? '.webp' : name === 'staff' ? '57.webp' : '56.webp');
     await img.decode();
     return img;
   };
   const [court, counsel, gallery, reactions, staff, visitors] = await Promise.all([
     load('tribunal'), load('counsel'), load('gallery'), mood ? load('reactions') : null, load('staff'), load('staff60')
   ]);
+  const civil=model.opts.has('civil');
+  const agent=Number(model.opts.get('civil'))&3;
+  const team=['江以澄','林昭禾','周定遠','唐映秋'];
+  const agents=civil?await load('agents'):null;
+  function drawAgents(view){
+    for(let seat=0;seat<2;seat++){
+      const actor=(agent+seat)%4, speaking=view===seat+2;
+      const bounds=[0,384,768,1152,1536];
+      const x=bounds[actor],w=bounds[actor+1]-x;
+      brush.clearRect(seat*500,0,500,500);
+      brush.drawImage(agents,x,speaking?512:0,w,512,seat*500+(500-w)/2,0,w,500);
+    }
+  }
   const criminal=model.opts.has('criminal');
   const pair=criminal?await load('defense'):null;
   const prosecutorId=criminal?model.opts.get('prosecutor'):null;
@@ -38,7 +51,8 @@ export async function createCourtView(model) {
   function placeProsecutor(){
     if(portrait){
       brush.clearRect(500,0,500,500);
-      brush.drawImage(portrait,562,0,375,500);
+      const width=500*portrait.width/portrait.height;
+      brush.drawImage(portrait,750-width/2,0,width,500);
       return;
     }
     brush.clearRect(500,0,500,500);
@@ -66,6 +80,7 @@ export async function createCourtView(model) {
   for (let id = 0; id < 6; id++) {
     const react = mood.includes(String(id));
     const points = pointSeat === String(id);
+    if(civil && id<2)continue;
     if(criminal && id===1 && (rotatingSheet||poseSheet)) placeProsecutor();
     else if(criminal && id<2) place(id,pair,id+(react?2:0));
     else if (returns && id === 0) {
@@ -79,6 +94,7 @@ export async function createCourtView(model) {
   }
   if (returns) place(6, counsel, 1);
   for (let i = 0; i < 4; i++) place(9 + i, visitors, i);
+  if(civil)drawAgents(initial);
   let pixels = brush.getImageData(0, 0, 1500, 2500).data;
   const c = document.querySelector('canvas'),
     g = c.getContext('webgl', {
@@ -375,11 +391,19 @@ rgb=col;}`);
     if(g)g.texSubImage2D(g.TEXTURE_2D,0,500,0,g.RGBA,g.UNSIGNED_BYTE,cell);
     previous=undefined;return true;
   }
+  function speakCivil(view){
+    if(!civil)return;
+    drawAgents(view);
+    const both=brush.getImageData(0,0,1000,500);
+    for(let y=0;y<500;y++)pixels.set(both.data.subarray(y*4000,(y+1)*4000),y*6000);
+    if(g)g.texSubImage2D(g.TEXTURE_2D,0,0,0,g.RGBA,g.UNSIGNED_BYTE,both);
+    previous=undefined;
+  }
   function highlight(i) {
     document.querySelectorAll('nav button').forEach((b, j) => b.classList.toggle('on', i === j));
   }
   function mountControls(onSelect) {
-    const labels = ['全景', '合議庭', ...(criminal ? ['辯護人',(rotatingSheet||poseSheet)?castName81(prosecutorId)+' 檢察官':'檢察官'] : returns ? ['漢臨企業', '西瓜寮'] : ['西瓜寮', '第三河川局']), '審判長', '法警', '開庭', '主持', ...(returns ? ['參加人'] : []), '書記官', '通譯', '鑑定人', '證人', '＋', '－'];
+    const labels = ['全景', '合議庭', ...(civil?[team[agent]+' 律師',team[(agent+1)%4]+' 律師']:criminal ? ['辯護人',(rotatingSheet||poseSheet)?castName81(prosecutorId)+' 檢察官':'檢察官'] : returns ? ['漢臨企業', '西瓜寮'] : ['西瓜寮', '第三河川局']), '審判長', '法警', '開庭', '主持', ...(returns ? ['參加人'] : []), '書記官', '通譯', '鑑定人', '證人', '＋', '－'];
     for (const [index, label] of labels.entries()) {
       const button = document.createElement('button');
       button.textContent = label;
@@ -393,6 +417,6 @@ rgb=col;}`);
     draw,
     highlight,
     mountControls,
-    setProsecutorPose
+    speakCivil,setProsecutorPose
   };
 }

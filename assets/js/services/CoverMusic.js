@@ -41,7 +41,7 @@ export function syncMusic(root,m) {
   const civil = ['water','melon','ruling'].includes(m.role) && m.cur &&
     !['end','actual'].includes(m.cur.type) && !m.gameover && !m.bailiffAnim;
   const next = root.querySelector('.casePoster') ? cover :
-    (m.role === 'prosecutionDesk' || civil) ? court : null;
+    (m.role === 'prosecutionDesk' || (m.role==='civil94' && m.civil.ch!=null && m.civil.q<4) || civil) ? court : null;
   if (next !== active) {
     stop();
     if (active?.currentTime) active.currentTime = 0;
