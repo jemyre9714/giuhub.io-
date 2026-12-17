@@ -1,5 +1,5 @@
 import {legacyProsecutor81,castName81,speaker81,portrait81} from './Cast81.js?v=83';
-import {courtroom77,courtTurn78} from './PenalCourt77.js?v=83';
+import {courtroom77,courtTurn78} from './PenalCourt77.js?v=93';
 import {loadCastArt} from './Prosecution76.js?v=83';
 import {rainStory} from './Rainport.js?v=83';
 import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=83';

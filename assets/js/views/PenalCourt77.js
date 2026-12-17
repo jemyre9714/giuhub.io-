@@ -1,4 +1,4 @@
-import {action91} from './Prosecutor91.js?v=92';
+import {action91} from './Prosecutor91.js?v=93';
 import {drills} from '../models/ChapterDrills86.js';
 import {criminal,procedure,theory,extraSources,constitution} from '../models/LawNotes86.js';
 import {ensembleCover81,caseProsecutor81,castName81,speaker81} from './Cast81.js?v=83';
@@ -117,7 +117,7 @@ const compactCss79=`<style>
 .c79-top,.c79-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .c79-top{font-size:11px;color:#d5c7b6;justify-content:space-between;margin:0 0 3px}
 .c79-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.c79-bubble{display:flow-root;border:2px solid var(--ink);border-radius:8px;padding:9px 12px 10px;box-shadow:0 4px 16px #0007;background:#0d111b}
+.c79-bubble{display:block;border:2px solid var(--ink);border-radius:8px;padding:9px 12px 10px;box-shadow:0 4px 16px #0007;background:#0d111b}
 .c79-name{display:inline-block;background:var(--ink);color:#181019;font-weight:900;padding:1px 10px;margin:0 0 4px;border-radius:2px;transform:skew(-6deg)}
 .c79-text{max-height:24dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(14px,2.4vw,18px);line-height:1.5}
 .c79-controls{margin-top:7px}
