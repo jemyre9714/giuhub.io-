@@ -40,7 +40,7 @@ export function render94(root,header,s){
  let h=css+'<section class="l94">';
  if(s.ch==null){
   h+='<nav><strong>06　民事教學</strong><button data-action="showRoleSelect">返回模式</button></nav><div class="gallery">'+names.map((n,i)=>'<div><span style="--col:'+i*100/3+'%"></span>'+n+'</div>').join('')+'</div><div class="tools">'+titles.map((t,i)=>btn(t,'subject',i,a===i)).join('')+'</div><p>你是回應方的訴訟代理人。每案選一個理由和一份最有用的卷證，經對方追問後聽取評議。</p><div class="chapters">';
-  for(const [number,i] of (a?[6,7,8,9,10,11,12,13,14,15,16,17,18,19]:[0,1,2,3,4,5,20,21,22,23]).entries())h+=btn('<small>第 '+(number+1)+' 章　／　'+lessons[i][3].length+' 案</small><h3>'+lessons[i][0]+'</h3>'+lessons[i][1],'chapter',i);
+  for(const [number,i] of (a?[6,7,8,9,10,11,12,13,14,15,16,17,18,19]:[0,1,2,3,4,5,20,21,22,23]).entries())h+=btn('<small>第 '+(number+1)+' 章　／　'+lessons[i][3].length+' / 50 題（持續擴充）</small><h3>'+lessons[i][0]+'</h3>'+lessons[i][1],'chapter',i);
   h+='</div>'+books(a?[8,9]:[0,1,2,3,4,5,6,7]);
  }else{
   const [topic,method,refs,items]=lessons[s.ch],i=s.q,p=s.phase;
