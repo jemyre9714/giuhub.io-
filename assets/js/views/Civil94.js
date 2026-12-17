@@ -24,7 +24,7 @@ function order(a,k){return a.slice(k).concat(a.slice(0,k))}
 export function move94(s,op,i){
  if(op==='subject'){Object.assign(s,{subject:i,ch:null});return}
  if(op==='chapter'){Object.assign(s,{ch:i,q:0,phase:0,reason:null,doc:null,score:0,log:[]});return}
- if(s.ch==null||s.q>=4)return;
+ if(s.ch==null||s.q>=lessons[s.ch][3].length)return;
  if(op==='next'&&s.phase<2)s.phase++;
  else if(op==='reason'&&s.phase===2)s.reason=i;
  else if(op==='doc'&&s.phase===2)s.doc=i;
@@ -40,23 +40,23 @@ export function render94(root,header,s){
  let h=css+'<section class="l94">';
  if(s.ch==null){
   h+='<nav><strong>06　民事教學</strong><button data-action="showRoleSelect">返回模式</button></nav><div class="gallery">'+names.map((n,i)=>'<div><span style="--col:'+i*100/3+'%"></span>'+n+'</div>').join('')+'</div><div class="tools">'+titles.map((t,i)=>btn(t,'subject',i,a===i)).join('')+'</div><p>你是回應方的訴訟代理人。每案選一個理由和一份最有用的卷證，經對方追問後聽取評議。</p><div class="chapters">';
-  for(let i=a*4;i<a*4+4;i++)h+=btn('<small>第 '+(i%4+1)+' 章　／　4 案</small><h3>'+lessons[i][0]+'</h3>'+lessons[i][1],'chapter',i);
+  for(let i=(a?6:0);i<(a?12:6);i++)h+=btn('<small>第 '+(a?i-5:i+1)+' 章　／　'+lessons[i][3].length+' 案</small><h3>'+lessons[i][0]+'</h3>'+lessons[i][1],'chapter',i);
   h+='</div>'+books(a?[8,9]:[0,1,2,3,4,5,6,7]);
  }else{
   const [topic,method,refs,items]=lessons[s.ch],i=s.q,p=s.phase;
   h+='<nav><strong>'+title+' · '+topic+'</strong>'+btn('章節','subject',a)+'</nav>';
   if(i===items.length){
-   h+='<h2>庭後複習　'+s.score+' / 40</h2>'+items.map((q,j)=>'<details><summary>'+q[0]+'　'+s.log[j]+' / 10</summary><p>'+q[5]+'。'+q[9]+'</p>'+law(a,q)+'</details>').join('')+'<div class="tools">'+btn('重練本章','chapter',s.ch)+btn('返回章節','subject',a)+'</div>'+books(refs)
+   h+='<h2>庭後複習　'+s.score+' / '+(items.length*10)+'</h2>'+items.map((q,j)=>'<details><summary>'+q[0]+'　'+s.log[j]+' / 10</summary><p>'+q[5]+'。'+q[9]+'</p>'+law(a,q)+'</details>').join('')+'<div class="tools">'+btn('重練本章','chapter',s.ch)+btn('返回章節','subject',a)+'</div>'+books(refs)
   }else{
    const q=items[i],actor=(i+s.ch)%4,other=(actor+1)%4,view=[7,3,7,2,3,7][p];
    const docs=[q[8],items[(i+1)%4][8],items[(i+3)%4][8]];
    const speakers=['審判長',names[other]+' 律師','審判長',names[actor]+' 律師',names[other]+' 律師','審判長'];
    const lines=[q[1],q[2],'請回應「'+q[2]+'」並指出最能支持判斷的卷證。', '我方主張「'+q[5+s.reason]+'」，請看「'+docs[s.doc]+'」。', ['這份資料能證明哪個關鍵事實？','即使採信這份資料，法律效果就一定如你所說嗎？','請分清楚卷證能證明的事實和你的法律判斷。','若欠缺這項證明，剛才的主張還能成立嗎？'][i],q[9]];
-   h+='<iframe title="民事教學法庭" src="./court3d.html?v=94&civil='+actor+'&view='+view+'"></iframe><nav><small>'+ (i+1)+'/4　'+q[0]+' · 我方 '+names[actor]+'</small><span class="score">'+s.score+' / 40</span></nav><div class="box"><strong>'+speakers[p]+'</strong><p>'+lines[p]+'</p></div>';
+   h+='<iframe title="民事教學法庭" src="./court3d.html?v=94&civil='+actor+'&view='+view+'"></iframe><nav><small>'+ (i+1)+'/'+items.length+'　'+q[0]+' · 我方 '+names[actor]+'</small><span class="score">'+s.score+' / '+(items.length*10)+'</span></nav><div class="box"><strong>'+speakers[p]+'</strong><p>'+lines[p]+'</p></div>';
    if(p===2){
     h+='<details><summary>法庭紀錄 · 案情</summary>'+q[1]+'</details><h3>選擇理由</h3>'+law(a,q)+'<div class="answer">'+order([0,1,2],(i+2*s.ch+1)%3).map(j=>btn(q[5+j],'reason',j,s.reason===j)).join('')+'</div><h3>提出卷證</h3><div class="answer">'+order([0,1,2],(2*i+s.ch+2)%3).map(j=>btn(docs[j],'doc',j,s.doc===j)).join('')+'</div>'+btn('送出主張','send',0,true,s.doc===null||s.reason===null)
    }else if(p===5){
-    h+='<div class="box"><strong>理由 '+(s.reason===0?'✓ 6':'✗ 0')+'　卷證 '+(s.doc===0?'✓ 4':'✗ 0')+'</strong><p>適當理由：'+q[5]+'</p><p>關鍵資料：'+q[8]+'</p>'+law(a,q)+'</div>'+btn(i===3?'結案複習':'下一案','advance',0,true)
+    h+='<div class="box"><strong>理由 '+(s.reason===0?'✓ 6':'✗ 0')+'　卷證 '+(s.doc===0?'✓ 4':'✗ 0')+'</strong><p>適當理由：'+q[5]+'</p><p>關鍵資料：'+q[8]+'</p>'+law(a,q)+'</div>'+btn(i===items.length-1?'結案複習':'下一案','advance',0,true)
    }else h+=btn(['聽取對方主張','回應爭點','','對方追問','聽取評議'][p],p<2?'next':p===3?'reply':'judge',0,true);
    h+='<details><summary>判斷方法</summary><p>'+method+'</p></details>'+books(refs);
    if(old&&old.dataset.case===s.ch+'-'+i){
