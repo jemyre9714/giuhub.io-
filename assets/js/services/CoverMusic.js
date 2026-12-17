@@ -1,40 +1,76 @@
-// Sunlit Pages — piano samples adapted from Salamander Grand Piano V3,
-// Alexander Holm (CC BY 3.0), https://archive.org/details/SalamanderGrandPianoV3
-// https://creativecommons.org/licenses/by/3.0/
-const theme = new Audio(new URL('../../music/Sunlit_Pages.mp3', import.meta.url));
-theme.loop = true;
-theme.volume = 0.55;
-let enabled = true;
-try { enabled = localStorage.getItem('cover-music') !== 'off'; } catch {}
-let button;
+// Piano: Alexander Holm, Salamander Grand Piano V3, https://archive.org/details/SalamanderGrandPianoV3
+// Clarinet and bass: nbrosowsky / Makefully Studios, https://github.com/Makefully-Studios/tonejs-instruments
+// Samples pitched and mixed under CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+function loop(file, volume) {
+  const audio = new Audio();
+  audio.preload = 'none';
+  audio.src = new URL('../../music/' + file, import.meta.url);
+  audio.loop = true;
+  audio.volume = volume;
+  return audio;
+}
+const cover = loop('Sunlit_Pages.mp3', .55);
+const court = loop('Between_the_Lines.mp3', .38);
+let active, button;
+const preferences = new Map();
+function pref() { return active === cover ? 'cover-music' : 'court-music'; }
+function enabled() {
+  if (!preferences.has(pref())) {
+    let on = true;
+    try { on = localStorage.getItem(pref()) !== 'off'; } catch {}
+    preferences.set(pref(), on);
+  }
+  return preferences.get(pref());
+}
 function label() {
-  if (!button) return;
-  button.textContent = theme.paused ? '♫ 播放音樂' : '♫ 暫停音樂';
-  button.setAttribute('aria-pressed', String(!theme.paused));
+  if (!button || !active) return;
+  const playing = !active.paused;
+  const name = playing ? '暫停音樂' : '播放音樂';
+  button.textContent = active === cover ? '♫ ' + name : playing ? '♫ Ⅱ' : '♫ ▶';
+  button.setAttribute('aria-label', name);
+  button.setAttribute('aria-pressed', String(playing));
 }
 function resume() {
-  if (button?.isConnected && enabled && !document.hidden && theme.paused)
-    theme.play().catch(label);
+  if (active && enabled() && !document.hidden && active.paused)
+    active.play().catch(label);
 }
-function stop() { theme.pause(); label(); }
-theme.onplay = theme.onpause = label;
-export function syncCover(root) {
-  button = null;
-  if (!root.querySelector('.casePoster')) {
+function stop() { active?.pause(); label(); }
+for (const audio of [cover,court]) audio.onplay = audio.onpause = label;
+export function syncMusic(root,m) {
+  const civil = ['water','melon','ruling'].includes(m.role) && m.cur &&
+    !['end','actual'].includes(m.cur.type) && !m.gameover && !m.bailiffAnim;
+  const next = root.querySelector('.casePoster') ? cover :
+    (m.role === 'prosecutionDesk' || civil) ? court : null;
+  if (next !== active) {
     stop();
-    if (theme.currentTime) theme.currentTime = 0;
-    return;
+    if (active?.currentTime) active.currentTime = 0;
+    active = next;
   }
-  button = root.querySelector('.cps2-bar [data-action="title"]');
-  if (!button) return;
-  button.removeAttribute('data-action');
-  button.id = 'cover-music';
-  button.title = '紙頁間的晴天';
-  button.onclick = () => {
-    enabled = theme.paused;
-    try { localStorage.setItem('cover-music', enabled ? 'on' : 'off'); } catch {}
-    enabled ? resume() : stop();
-  };
+  button = null;
+  if (!active) return;
+  const title = root.querySelector('.cps2-bar [data-action="title"]');
+  button = root.querySelector('#'+pref());
+  if (!button && title) {
+    if (active === cover) button = title;
+    else {
+      button = title.cloneNode(false);
+      title.before(button);
+      const mute = root.querySelector('.cps2-bar [data-action="toggleMute"]');
+      if (mute) {
+        mute.setAttribute('aria-label',mute.textContent);
+        mute.textContent = mute.textContent.split(' ')[0];
+      }
+    }
+    button.removeAttribute('data-action');
+    button.id = pref();
+    button.title = active === cover ? '紙頁間的晴天' : '言詞之間';
+    button.onclick = () => {
+      const on = active.paused;
+      preferences.set(pref(),on);
+      try { localStorage.setItem(pref(),on?'on':'off'); } catch {}
+      on ? resume() : stop();
+    };
+  }
   label();
   resume();
 }
