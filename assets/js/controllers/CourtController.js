@@ -1,5 +1,5 @@
 import { createCourtModel } from '../models/CourtModel.js?v=44';
-import { createCourtView } from '../views/CourtView.js?v=83';
+import { createCourtView } from '../views/CourtView.js?v=91';
 async function start() {
   const model = createCourtModel(location.search, location.hash);
   const {
@@ -19,7 +19,7 @@ async function start() {
     model.select(index);
     view.highlight(index);
   }
-  window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===window.parent&&e.data?.type==='court78-speaker'&&[2,3,7].includes(e.data.view)){select(e.data.view);view.setProsecutorPose(e.data.pose==='argument'?'argument':'neutral');}});
+  window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===window.parent&&e.data?.type==='court78-speaker'&&[2,3,7].includes(e.data.view)){select(e.data.view);view.setProsecutorPose(e.data.pose);}});
   view.mountControls(index => {
     if ([2, 3].includes(index - guestView)) {
       location.search = '?v=56&guest=' + (9 + index - guestView) + '&front=' + Number(returns);

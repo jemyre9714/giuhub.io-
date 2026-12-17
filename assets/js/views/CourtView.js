@@ -1,3 +1,4 @@
+import {validPose,sprite91} from './Prosecutor91.js';
 import {castIndex81,castName81} from './Cast81.js?v=82';
 export async function createCourtView(model) {
   const {
@@ -30,10 +31,16 @@ export async function createCourtView(model) {
   if(prosecutorIndex>=0){try{const img=new Image();img.src='assets/prosecutors82.webp?v=82';await img.decode();rotatingSheet=img;}catch(e){console.warn('Prosecutor art unavailable',e);}}
   let poseSheet=null;
   if(prosecutorIndex>=0){try{const img=new Image();img.src='assets/prosecutor_poses83.webp?v=83';await img.decode();if(img.naturalWidth===1536&&img.naturalHeight===1024)poseSheet=img;}catch(e){console.warn('Prosecutor pose art unavailable',e);}}
-  let prosecutorPose=model.opts.get('pose')==='argument'||(!model.opts.has('pose')&&Number(model.opts.get('view'))===3)?'argument':'neutral';
+  let prosecutorPose=validPose(model.opts.get('pose'))?model.opts.get('pose'):model.opts.get('pose')==='argument'||(!model.opts.has('pose')&&Number(model.opts.get('view'))===3)?'argument':'neutral';
   // Top row: full-color gallery portraits. Bottom row: independently masked transparent court sprites.
   // Use the source pixels, not the old 60x80 thumbnails or a polygon clip.
+  let portrait=prosecutorIndex>=0?await sprite91(prosecutorId,prosecutorPose):null;
   function placeProsecutor(){
+    if(portrait){
+      brush.clearRect(500,0,500,500);
+      brush.drawImage(portrait,562,0,375,500);
+      return;
+    }
     brush.clearRect(500,0,500,500);
     if(poseSheet){const w=poseSheet.naturalWidth/4,h=poseSheet.naturalHeight/2,drawWidth=w*500/h;
       brush.save();brush.imageSmoothingEnabled=true;brush.imageSmoothingQuality='high';
@@ -357,9 +364,12 @@ rgb=col;}`);
     requestAnimationFrame(draw);
   }
   // Update only the prosecutor's atlas cell; keep the courtroom and camera alive.
-  function setProsecutorPose(pose){
-    if(!poseSheet||!['neutral','argument'].includes(pose)||pose===prosecutorPose)return false;
-    prosecutorPose=pose;placeProsecutor();
+  async function setProsecutorPose(pose){
+    if(prosecutorIndex<0||!validPose(pose)||pose===prosecutorPose)return false;
+    prosecutorPose=pose;
+    const next=await sprite91(prosecutorId,pose);
+    if(prosecutorPose!==pose||!next)return false;
+    portrait=next;placeProsecutor();
     const cell=brush.getImageData(500,0,500,500);
     for(let y=0;y<500;y++)pixels.set(cell.data.subarray(y*2000,(y+1)*2000),(y*1500+500)*4);
     if(g)g.texSubImage2D(g.TEXTURE_2D,0,500,0,g.RGBA,g.UNSIGNED_BYTE,cell);

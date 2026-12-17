@@ -1,3 +1,4 @@
+import {action91,reaction91} from './Prosecutor91.js';
 import {drills} from '../models/ChapterDrills86.js';
 import {criminal,procedure,theory,extraSources,constitution} from '../models/LawNotes86.js';
 import {ensembleCover81,caseProsecutor81,castName81,speaker81} from './Cast81.js?v=83';
@@ -67,7 +68,7 @@ export function togglePanel79(st,panel){
  st.panel=panel==='close'||st.panel===panel?null:panel;
  if(st.panel==='law'||st.panel==='evidence'){st.recordTab=st.panel==='law'?'law':'evidence';st.recordIndex=0;st.panel='record';}return true;
 }
-export function courtTurn78(m){const turn=baseCourtTurn81(m),c=allCases78[(m.prosecution77||fresh77()).caseId],id=caseProsecutor81(c);return {...turn,speaker:speaker81(turn.speaker,id),prosecutor:id,pose:turn.view===3?'argument':'neutral'};}
+export function courtTurn78(m){const turn=baseCourtTurn81(m),c=allCases78[(m.prosecution77||fresh77()).caseId],id=caseProsecutor81(c);return {...turn,speaker:speaker81(turn.speaker,id),prosecutor:id,pose:action91(m.prosecution77||fresh77(),c,turn,id)};}
 function baseCourtTurn81(m){
  const st=m.prosecution77||fresh77(),c=allCases78[st.caseId],q=c.questions[st.step],p=c.group==='p';
  if(!q)return {speaker:'審判長',text:c.outcome,view:7,theme:'gold'};
@@ -89,7 +90,7 @@ const compactCss79=`<style>
 .c79-top,.c79-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .c79-top{font-size:11px;color:#d5c7b6;justify-content:space-between;margin:0 0 3px}
 .c79-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.c79-bubble{border:2px solid var(--ink);border-radius:8px;padding:9px 12px 10px;box-shadow:0 4px 16px #0007;background:#0d111b}
+.c79-bubble{display:flow-root;border:2px solid var(--ink);border-radius:8px;padding:9px 12px 10px;box-shadow:0 4px 16px #0007;background:#0d111b}
 .c79-name{display:inline-block;background:var(--ink);color:#181019;font-weight:900;padding:1px 10px;margin:0 0 4px;border-radius:2px;transform:skew(-6deg)}
 .c79-text{max-height:24dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(14px,2.4vw,18px);line-height:1.5}
 .c79-controls{margin-top:7px}
@@ -147,7 +148,7 @@ function drawer79(st,c,q){
 }
 export function courtroom77(m){
  const st=m.prosecution77||fresh77(),c=allCases78[st.caseId],q=c.questions[st.step],p=c.group==='p',turn=courtTurn78(m);
- let h=compactCss79+recordCSS80+'<section class="c79" data-theme="'+turn.theme+'"><div class="c79-top"><span class="c79-title">'+esc(c.title)+' ・ '+esc(castName81(turn.prosecutor))+' 檢察官 ・ '+(q?esc(q.stage):'法庭評議・法律結論')+'</span><span>'+(q?(st.step+1)+'/'+c.questions.length:'結案')+'　'+st.score+'/'+c.questions.length*10+' 分</span>'+act79('criminalMenu','返回')+'</div><div class="c79-bubble" role="group" aria-label="角色對話"><div class="c79-name">'+esc(turn.speaker)+'</div><div class="c79-text" aria-live="polite">'+esc(turn.text)+'</div>';
+ let h=compactCss79+recordCSS80+'<section class="c79" data-theme="'+turn.theme+'"><div class="c79-top"><span class="c79-title">'+esc(c.title)+' ・ '+esc(castName81(turn.prosecutor))+' 檢察官 ・ '+(q?esc(q.stage):'法庭評議・法律結論')+'</span><span>'+(q?(st.step+1)+'/'+c.questions.length:'結案')+'　'+st.score+'/'+c.questions.length*10+' 分</span>'+act79('criminalMenu','返回')+'</div><div class="c79-bubble" role="group" aria-label="角色對話">'+reaction91(turn)+'<div class="c79-name">'+esc(turn.speaker)+'</div><div class="c79-text" aria-live="polite">'+esc(turn.text)+'</div>';
  if(q&&st.submitted&&st.reviewed){const r=st.results.at(-1);h+=c.lesson?'<div class="feedback79">'+(r.arg?'答對 +10':'再想想 · 0 / 10')+'</div>':'<div class="feedback79">論證 '+r.earned+' / 10　・　主張'+(r.arg?'✓':'待修正')+'　卷證'+(r.ev?'✓':'待修正')+'</div>';}
  h+='</div>'+drawer79(st,c,q)+'<div class="c79-controls">';
  if(!c.lesson)h+=panel79(st,'record','法庭紀錄');
