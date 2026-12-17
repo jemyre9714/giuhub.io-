@@ -1,4 +1,4 @@
-import {action91,reaction91} from './Prosecutor91.js';
+import {action91} from './Prosecutor91.js?v=92';
 import {drills} from '../models/ChapterDrills86.js';
 import {criminal,procedure,theory,extraSources,constitution} from '../models/LawNotes86.js';
 import {ensembleCover81,caseProsecutor81,castName81,speaker81} from './Cast81.js?v=83';
@@ -69,11 +69,38 @@ export function togglePanel79(st,panel){
  if(st.panel==='law'||st.panel==='evidence'){st.recordTab=st.panel==='law'?'law':'evidence';st.recordIndex=0;st.panel='record';}return true;
 }
 export function courtTurn78(m){const turn=baseCourtTurn81(m),c=allCases78[(m.prosecution77||fresh77()).caseId],id=caseProsecutor81(c);return {...turn,speaker:speaker81(turn.speaker,id),prosecutor:id,pose:action91(m.prosecution77||fresh77(),c,turn,id)};}
+function reply92(c,q,st){
+ const choice=q.options[st.argument];
+ const fact=q.claim.replace(/^[^：]*：/,'').replace(/[。？！]+$/,'');
+ if(c.lesson){
+   const example=q.contrast?.[st.argument];
+   const text=/救人.*破窗/.test(fact)
+     ? '檢方選了「'+choice+'」。請分開說明，破窗這個動作和救人的目的，分別影響哪一步判斷？'
+     : [
+       '檢方把「'+fact+'」歸在「'+choice+'」。請指出，哪個事實讓你排除其他選項？',
+       '等等。把「'+fact+'」和「'+example+'」放在一起看，兩者的判斷依據相同嗎？',
+       '我想追問的是「'+fact+'」。從這個事實到「'+choice+'」，中間還要做什麼判斷？',
+       '如果換成「'+example+'」，檢方還會主張「'+choice+'」嗎？請說明兩個例子的關鍵差別。'
+     ][example?(st.caseId+st.step)%4:0];
+   return {speaker:'辯護人',text,view:2,theme:'blue'};
+ }
+ const evidence=c.evidence[st.evidence].desc.replace(/[。]+$/,'');
+ const p=c.group==='p';
+ const point=String(q.stage||'本案爭點');
+ const text=[
+   '關於「'+point+'」，'+(p?'辯方':'檢方')+'引用了「'+evidence+'」。這份卷證能直接支持剛才的結論嗎？',
+   '請看卷內記載：「'+evidence+'」。我方質疑的是，從這裡怎麼推到「'+choice+'」？',
+   '異議！「'+choice+'」是對方的主張。請先說明「'+evidence+'」究竟證明了哪個事實。',
+   '我方請求釐清「'+point+'」。即使採信「'+evidence+'」，還有哪些條件必須審查？'
+ ][(st.step+st.caseId)%4];
+ return {speaker:p?'檢察官':'辯護人',text,view:p?3:2,theme:p?'red':'blue'};
+}
 function baseCourtTurn81(m){
  const st=m.prosecution77||fresh77(),c=allCases78[st.caseId],q=c.questions[st.step],p=c.group==='p';
  if(!q)return {speaker:'審判長',text:c.outcome,view:7,theme:'gold'};
  if(st.submitted&&st.reviewed)return {speaker:'審判長',text:assessment(c,q,st.results.at(-1)),view:7,theme:'gold'};
- if(c.lesson&&st.submitted)return {speaker:'檢察官',text:q.claim.slice(4)+' 我的判斷是「'+q.options[st.argument]+'」。',view:3,theme:'red'};
+ if(st.submitted&&st.dialogue==='reply')return reply92(c,q,st);
+ if(c.lesson&&st.submitted)return {speaker:'檢察官',text:q.claim.slice(4)+['就這個事實，我主張應從「','我的判斷是「','回到本題，我選擇「'][st.step%3]+q.options[st.argument]+(st.step%3===0?'」著手。':'」。'),view:3,theme:'red'};
  if(st.submitted)return {speaker:p?'辯護人':'檢察官',text:q.options[st.argument]+'。卷內依據：'+c.evidence[st.evidence].desc+((st.authorities||[]).length?'。援引：'+st.authorities.map(a=>a.name).join('、')+'。':''),view:p?2:3,theme:p?'blue':'red'};
  if(st.dialogue==='opening')return {speaker:'審判長',text:c.fact,view:7,theme:'gold'};
  if(c.lesson&&st.dialogue!=='opening')return {speaker:'審判長',text:q.ask,view:7,theme:'gold'};
@@ -148,14 +175,14 @@ function drawer79(st,c,q){
 }
 export function courtroom77(m){
  const st=m.prosecution77||fresh77(),c=allCases78[st.caseId],q=c.questions[st.step],p=c.group==='p',turn=courtTurn78(m);
- let h=compactCss79+recordCSS80+'<section class="c79" data-theme="'+turn.theme+'"><div class="c79-top"><span class="c79-title">'+esc(c.title)+' ・ '+esc(castName81(turn.prosecutor))+' 檢察官 ・ '+(q?esc(q.stage):'法庭評議・法律結論')+'</span><span>'+(q?(st.step+1)+'/'+c.questions.length:'結案')+'　'+st.score+'/'+c.questions.length*10+' 分</span>'+act79('criminalMenu','返回')+'</div><div class="c79-bubble" role="group" aria-label="角色對話">'+reaction91(turn)+'<div class="c79-name">'+esc(turn.speaker)+'</div><div class="c79-text" aria-live="polite">'+esc(turn.text)+'</div>';
+ let h=compactCss79+recordCSS80+'<section class="c79" data-theme="'+turn.theme+'"><div class="c79-top"><span class="c79-title">'+esc(c.title)+' ・ '+esc(castName81(turn.prosecutor))+' 檢察官 ・ '+(q?esc(q.stage):'法庭評議・法律結論')+'</span><span>'+(q?(st.step+1)+'/'+c.questions.length:'結案')+'　'+st.score+'/'+c.questions.length*10+' 分</span>'+act79('criminalMenu','返回')+'</div><div class="c79-bubble" role="group" aria-label="角色對話"><div class="c79-name">'+esc(turn.speaker)+'</div><div class="c79-text" aria-live="polite">'+esc(turn.text)+'</div>';
  if(q&&st.submitted&&st.reviewed){const r=st.results.at(-1);h+=c.lesson?'<div class="feedback79">'+(r.arg?'答對 +10':'再想想 · 0 / 10')+'</div>':'<div class="feedback79">論證 '+r.earned+' / 10　・　主張'+(r.arg?'✓':'待修正')+'　卷證'+(r.ev?'✓':'待修正')+'</div>';}
  h+='</div>'+drawer79(st,c,q)+'<div class="c79-controls">';
  if(!c.lesson)h+=panel79(st,'record','法庭紀錄');
  if(c.method&&q)h+=panel79(st,'method','判斷方法');
  if(q&&st.submitted&&st.reviewed)h+=panel79(st,'basis','本題法源');
  if(!q)h+=panel79(st,'recap','庭後複習')+act79('prosecutionCase','重新開庭',st.caseId,'primary79');
- else if(st.submitted&&!st.reviewed)h+=act79('courtReview78','聽取評議 ›',undefined,'primary79');
+ else if(st.submitted&&!st.reviewed)h+=act79('courtReview78',st.dialogue==='reply'?'聽取評議 ›':p&&!c.lesson?'檢方回應 ›':'辯方追問 ›',undefined,'primary79');
  else if(st.submitted&&st.reviewed)h+=act79('penalNext77',st.step+1===c.questions.length?'結案 ›':'下一爭點 ›',undefined,'primary79');
  else if(st.dialogue!=='question')h+=act79('courtDialogue79','下一句 ›',undefined,'primary79');
  else if(c.lesson)h+=panel79(st,'argument',st.argument===null?'選擇理由':'改選 · '+q.options[st.argument])+act79('penalSubmit77','送出理由',undefined,'primary79',st.argument===null);

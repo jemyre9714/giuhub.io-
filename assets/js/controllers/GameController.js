@@ -13,7 +13,7 @@ import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=91';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=92';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -410,7 +410,7 @@ const actions = {
   penalArgument77(id){if(app.m.role==='prosecutionDesk'&&app.m.prosecution77?.dialogue==='question'&&select77(app.m.prosecution77,'argument',id))app.start();},
   penalEvidence77(id){if(app.m.role==='prosecutionDesk'&&app.m.prosecution77?.dialogue==='question'&&select77(app.m.prosecution77,'evidence',id))app.start();},
   penalSubmit77(){if(app.m.role==='prosecutionDesk'&&app.m.prosecution77?.dialogue==='question'&&submit77(app.m.prosecution77))app.start();},
-  courtReview78(){const st=app.m.prosecution77;if(app.m.role==='prosecutionDesk'&&st?.submitted&&!st.reviewed){st.reviewed=true;st.panel=null;app.start();}},
+  courtReview78(){const st=app.m.prosecution77;if(app.m.role==='prosecutionDesk'&&st?.submitted&&!st.reviewed){if(st.dialogue==='reply')st.reviewed=true;else st.dialogue='reply';st.panel=null;app.start();}},
   penalNext77(){if(app.m.role==='prosecutionDesk'&&app.m.prosecution77?.reviewed&&next77(app.m.prosecution77))app.start();},
   criminal(track) {
     penal72=/^(pen-|adv-s$|rainCode$|rain-4[1-8]$)/.test(track)||(/^adv-\d+$/.test(track)&&Number(track.slice(4))<11);

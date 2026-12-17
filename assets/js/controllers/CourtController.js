@@ -19,7 +19,32 @@ async function start() {
     model.select(index);
     view.highlight(index);
   }
-  window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===window.parent&&e.data?.type==='court78-speaker'&&[2,3,7].includes(e.data.view)){select(e.data.view);view.setProsecutorPose(e.data.pose);}});
+  let beats=[];
+  window.addEventListener('message',e=>{
+    const data=e.data;
+    if(e.origin!==location.origin||e.source!==window.parent||data?.type!=='court78-speaker'||![2,3,7].includes(data.view))return;
+    beats.forEach(clearTimeout);
+    beats=[];
+    select(data.view);
+    view.setProsecutorPose(data.pose);
+    const line=typeof data.line==='string'?data.line:'';
+    if(!line||data.view!==3||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const change=(pose,delay)=>beats.push(setTimeout(()=>view.setProsecutorPose(pose),delay));
+    const emphasis=/異議|質疑|不能|矛盾|不得|究竟|怎麼|直接支持|必須|不可能|一律|違法|不成立/;
+    const file=/卷內|卷證|證據|筆錄|援引|法條/;
+    const verdict=/我的判斷|我主張|我選擇/;
+    const pause=Math.max(850,Math.min(1850,(line.search(/[。？！；：]/)+1)*110));
+    if(verdict.test(line)){
+      change(/是否|不成立|不得|違反|不能/.test(line)?'argument':'close',pause);
+    }else if(emphasis.test(line)){
+      if(file.test(line)&&data.pose!=='read')change('read',pause);
+      change(data.pose==='argument'?'counter':'argument',file.test(line)&&data.pose!=='read'?pause+1250:pause);
+    }else if(file.test(line)){
+      change(data.pose==='read'?'close':'read',pause);
+    }else if(line.length>=10){
+      change(data.pose==='argument'?'close':'argument',pause);
+    }
+  });
   view.mountControls(index => {
     if ([2, 3].includes(index - guestView)) {
       location.search = '?v=56&guest=' + (9 + index - guestView) + '&front=' + Number(returns);

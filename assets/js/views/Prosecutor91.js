@@ -1,4 +1,4 @@
-import {castIndex81,castName81} from './Cast81.js?v=83';
+import {castIndex81} from './Cast81.js?v=83';
 const poses=['neutral','argument','read','think','notes','close','shock','counter'];
 const sheets=['prosecutor_poses83','dossier91','notes91','reaction91'];
 export const validPose=p=>poses.includes(p);
@@ -15,8 +15,14 @@ export function action91(st,c,turn,id) {
    if (!c.lesson&&!result.ev) return 'think';
    return c.lesson?'close':'counter';
  }
+ if (st.dialogue==='reply') {
+   if (turn.view===2) return /異議|質疑|等等/.test(turn.text)?'think':'notes';
+   if (/異議/.test(turn.text)) return 'argument';
+   return /卷內|卷證/.test(turn.text)?'read':'think';
+ }
  if (st.submitted) {
    if (turn.view===2) return /異議|違法|排除|不得|不能|無效|撤銷/.test(turn.text)?'think':'notes';
+   if (c.lesson) return 'think';
    if (!c.lesson && /異議|反駁|矛盾|顯然|不能採|並非/.test(turn.text)) return 'counter';
    if (st.authorities?.length || /援引|依據第|依刑|依照|釋字/.test(turn.text)) return 'read';
    return /不應|不能|不得|不成立|排除|違反|駁回|應認|顯然/.test(turn.text)?'argument':'close';
@@ -77,19 +83,4 @@ async function loadCell(col,n){
  for(let i=0;i<group.length;i++)if(group[i]!==best)a[i*4+3]=0;
  ctx.putImageData(frame,0,0);
  return canvas;
-}
-export function reaction91(turn){
- if(!turn.prosecutor||turn.view===3)return '';
- const label=castName81(turn.prosecutor)+' 檢察官';
- return '<aside style="float:right;margin-left:9px;text-align:center;color:#edd7ff;font-size:11px"><court-face data-id="'+turn.prosecutor+'" data-pose="'+turn.pose+'" style="display:block;width:clamp(54px,10dvh,88px);aspect-ratio:3/4"></court-face>'+label+'</aside>';
-}
-if(typeof customElements!=='undefined'&&!customElements.get('court-face')){
- customElements.define('court-face',class extends HTMLElement{
-  async connectedCallback(){
-    const img=await sprite91(this.dataset.id,this.dataset.pose);
-    if(!this.isConnected||!img)return;
-    const c=document.createElement('canvas');c.width=384;c.height=512;c.style.width='100%';
-    c.getContext('2d').drawImage(img,0,0);this.replaceChildren(c);
-  }
- });
 }
