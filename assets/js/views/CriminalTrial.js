@@ -10,8 +10,8 @@ export function modeCards(){
  return `<section class="select60"><header><small>THE WEIGHT OF JUSTICE　／　MODE SELECT</small><h2>選擇模式</h2></header>
  <div class="modeCards">${cards.map(([side,name,task,act,arg],i)=>`<button data-action="${act}" ${arg?'data-arg0="'+arg+'"':''}>
  <span class="art60" style="--pos:${25*i}%"></span><span class="no60">0${i+1}</span>
- <span class="label60"><small>${side}</small><strong>${name}</strong><span>${task}</span></span></button>`).join('')}</div>
- <footer><button data-action="chooseHearing" data-arg0="melon">損害賠償案　／　歷審選案 →</button><button data-action="openGallery">庭內人物 →</button></footer></section>`;
+ <span class="label60"><small>${side}</small><strong>${name}</strong><span>${task}</span></span></button>`).join('')}<button data-action="openCivil94"><span class="art60 civilArt94"></span><span class="no60">06</span><span class="label60"><small>訴訟代理人</small><strong>民事教學</strong><span>民事訴訟法・民法</span></span></button></div>
+ </section>`;
 }
 
 export function defenseCase(track){

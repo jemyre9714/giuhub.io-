@@ -4,7 +4,7 @@ import {courtroom77,courtTurn78} from './PenalCourt77.js?v=94';
 import {loadCastArt} from './Prosecution76.js?v=83';
 import {rainStory} from './Rainport.js?v=83';
 import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=83';
-import { modeCards } from './CriminalTrial.js?v=83';
+import { modeCards } from './CriminalTrial.js?v=96';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
@@ -676,7 +676,7 @@ export class GameView {
       }
     }
     if (m.role === 'select') {
-      h += modeCards().replace('</div>\n <footer>', '<button data-action="openCivil94"><span class="art60 civilArt94"></span><span class="no60">06</span><span class="label60"><small>訴訟代理人</small><strong>民事教學</strong><span>民事訴訟法・民法</span></span></button></div>\n <footer>');
+      h += modeCards();
       this.r.innerHTML = h;
       return;
     }
