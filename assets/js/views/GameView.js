@@ -1,4 +1,4 @@
-import {render94} from './Civil94.js';
+import {render94} from './Civil94.js?v=95';
 import {legacyProsecutor81,castName81,speaker81,portrait81} from './Cast81.js?v=83';
 import {courtroom77,courtTurn78} from './PenalCourt77.js?v=94';
 import {loadCastArt} from './Prosecution76.js?v=83';
