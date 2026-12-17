@@ -116,7 +116,7 @@ export class GameView {
     return `
       <div class="cps2-bar">
         <div class="text-cyan-400">${m.caseNo==='criminal'||m.role==='criminalMenu'||m.role==='prosecutionDesk'?'刑事模擬法庭':'西瓜寮裁判所'}</div>
-        ${m.caseNo==='criminal'?'':m.caseNo < 0 ? '<button class="arcade-secondary" data-action="openReturn">返還案</button>' : ['melon', 'water', 'ruling'].includes(m.role) ? '<button class="arcade-secondary" data-action="openCaseChronicle">歷審檔案</button>' : ''}
+
         <div class="flex items-center gap-2">
           ${['melon', 'water', 'ruling'].includes(m.role) ? `<button data-action="openRecord" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded border border-blue-300 cursor-pointer">📁 法庭紀錄</button>` : ''}
           <button data-action="toggleMute" aria-pressed="${!sfx.muted}" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-600 cursor-pointer">${muteLabel}</button>
@@ -217,7 +217,7 @@ export class GameView {
       <div class="p-3 sm:p-4">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#ffd691;font-size:13px">
           <span>${counsel.map(row => row[0]==='water'&&this.activeProsecutor81?castName81(this.activeProsecutor81)+' 檢察官':row[1]).join('　／　')}${m.caseNo < 0 ? '　／　參加人・第三河川局' : ''}</span>
-          <button class="arcade-secondary" data-action="openGallery">庭內人物</button>
+
           ${three ? '<button class="arcade-secondary" data-action="toggleCamera">' + (settings.steadyCourt ? '啟用自動跟拍' : '固定中景') + '</button>' : ''}
           <button class="arcade-secondary" data-action="toggleDimension">切換至 ${three ? '2D' : '3D'} 法庭</button>
         </div>
