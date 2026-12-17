@@ -1,3 +1,4 @@
+import {syncCover} from '../services/CoverMusic.js';
 import {recordArt80} from '../views/RecordArt80.js?v=80';
 import {selectedRecord80,changeRecord80,chooseRecord80,canPresent80,applyRecord80} from '../views/CourtRecord80.js?v=80';
 import {allCases78,fresh77,select77,submit77,next77,advanceDialogue79,togglePanel79} from '../views/PenalCourt77.js?v=83';
@@ -49,6 +50,7 @@ class GameController {
       markCleared(m.role, m.cur.type === 'end' ? 7 : m.caseNo);
     }
     this.v.render(m);
+    syncCover(this.v.r);
     m.courtCue = null;
     this.bind();
     this.upgradeAvatarImages();
