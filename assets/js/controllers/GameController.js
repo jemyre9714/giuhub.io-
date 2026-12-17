@@ -1,4 +1,4 @@
-import {syncMusic} from '../services/CoverMusic.js?v=88';
+import {syncMusic} from '../services/CoverMusic.js?v=89';
 import {recordArt80} from '../views/RecordArt80.js?v=80';
 import {selectedRecord80,changeRecord80,chooseRecord80,canPresent80,applyRecord80} from '../views/CourtRecord80.js?v=80';
 import {allCases78,fresh77,select77,submit77,next77,advanceDialogue79,togglePanel79} from '../views/PenalCourt77.js?v=83';

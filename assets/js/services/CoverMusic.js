@@ -74,9 +74,21 @@ export function syncMusic(root,m) {
   label();
   resume();
 }
-document.addEventListener('click', e => {
-  if (!e.target.closest('button,a,input')) resume();
-});
+// Retry a blocked autoplay within a trusted gesture, including game controls.
+function retryPlayback(event) {
+  if (event.target?.closest?.('#cover-music, #court-music')) return;
+  resume();
+}
+for (const type of ['click', 'touchend', 'pointerup', 'keydown']) {
+  document.addEventListener(type, retryPlayback, {capture:true, passive:true});
+}
+for (const audio of [cover, court]) {
+  audio.addEventListener('ended', () => {
+    if (active !== audio || !enabled()) return;
+    audio.currentTime = 0;
+    resume();
+  });
+}
 document.addEventListener('visibilitychange', () => document.hidden ? stop() : resume());
 window.addEventListener('pagehide', stop);
 window.addEventListener('pageshow', resume);
