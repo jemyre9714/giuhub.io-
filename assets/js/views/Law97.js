@@ -46,9 +46,9 @@ function course(a,i){return 'https://app.wordup.com.tw/en/materials/'+courses[a]
 function lobby(s){
  const a=s.subject,sub=subjectNames[a],list=units.map((u,i)=>({...u,i})).filter(u=>u.name===sub);
  const count=list.reduce((n,u)=>n+u.cases.length,0);
- return (a?'<div class="poster98 '+(a===3?'ice98':a===2?'police99':'')+'"><span class="crest98"><i></i><i></i><i></i></span><b>'+sub+'</b><em>'+['','權力的界線','街頭的裁量','自由的尺度'][a]+'</em></div>':'')+'<header><small>西瓜寮裁判所　／　THE WEIGHT OF JUSTICE</small><h2>'+sub+'</h2><p>'+['犯罪階層與法益','行政決定與人民救濟','現場執法與權利界線','基本權與國家權力'][a]+'　·　'+list.length+' 章</p></header>'+
+ return (a?'<div class="poster98 '+(a===3?'ice98':a===2?'police99':'')+'"><span class="crest98"><i></i><i></i><i></i></span><b>'+sub+'</b><em>'+['','權力的界線','街頭的裁量','自由的尺度'][a]+'</em></div>':'')+(a?'':'<header><small>西瓜寮裁判所　／　THE WEIGHT OF JUSTICE</small><h2>'+sub+'</h2><p>'+['犯罪階層與法益','行政決定與人民救濟','現場執法與權利界線','基本權與國家權力'][a]+'　·　'+list.length+' 章</p></header>')+
  ([1,2].includes(a)?'<nav>'+button('行政法','subject',1,a===1)+button('警察法規','subject',2,a===2)+'</nav>':'')+
- '<p>'+count+' 件自編案例 · 五種練習共 '+count*5+' 題。法庭攻防需提出理由與卷證。</p><nav>'+[...modes,'全章練習'].map((x,i)=>button(x,'kind',i,s.k===i)).join('')+'</nav><div class="grid97">'+list.map((u,j)=>button('<small>卷 0'+(j+1)+'　／　'+(u.cases.length*(s.k===5?5:1))+' 題</small><h3>'+u.title+'</h3>'+(u.ref?'<small>新卷 · '+u.ref+'</small><br>':'')+u.path,'unit',u.i)).join('')+'</div>'
+ '<p>'+list.length+' 章 · '+count+' 件自編案例 · 五種練習共 '+count*5+' 題。法庭攻防需提出理由與卷證。</p><nav>'+[...modes,'全章練習'].map((x,i)=>button(x,'kind',i,s.k===i)).join('')+'</nav><div class="grid97">'+list.map((u,j)=>button('<small>卷 0'+(j+1)+'　／　'+(u.cases.length*(s.k===5?5:1))+' 題</small><h3>'+u.title+'</h3>'+(u.ref?'<small>新卷 · '+u.ref+'</small><br>':'')+u.path,'unit',u.i)).join('')+'</div>'
 }
 export function drawLaw(s){
  const back=s.subject===0?'<button data-action="criminalMenu">返回刑法</button>':'<button data-action="showRoleSelect">返回模式</button>';
