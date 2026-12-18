@@ -1,4 +1,4 @@
-import {units,laws,courses} from '../models/LawCases97.js?v=99';
+import {units,laws,courses} from '../models/LawCases97.js?v=100';
 const modes=['爭點辨識','法條定位','關鍵卷證','規範配對','法庭攻防'];
 const tasks=['本案應優先討論哪個爭點？','本案最直接的條文依據為何？','哪項卷證最能幫助判斷？','哪件事實最符合這項法律分析？','對造的理由能成立嗎？請選擇適當回應。'];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -58,7 +58,7 @@ export function drawLaw(s){
  h+='<small>'+u.name+'　／　'+u.title+'　·　答對 '+score+' 題</small>';
  if(!t)return h+'<h2>結案　'+score+' / '+s.deck.length+'</h2><nav>'+(score<s.deck.length?button('重練錯題','retry',0,true):'')+button('再練一次','unit',s.unit)+'</nav>'+s.deck.map(({q,k},i)=>'<details><summary>'+(s.log[i]===0?'✓ ':'✕ ')+modes[k]+' · '+q[1]+'</summary>'+q[2]+panel(u,q)+'</details>').join('')+'</section>';
  const {q,k,order,answers,stem}=t;
- const role=[['檢察官','辯護人'],['沈予衡','黎若棠'],['沈予衡','黎若棠'],['白知霜','岳廷川']][s.subject];
+ const role=[['檢察官','辯護人'],['葉澄夏','褚明謙'],['江凜','顧霜凌'],['陸宸之','方墨言']][s.subject];
  if(k===4&&s.answer===null&&s.phase<2){
  h+='<div class="brief97"><small>審判長　／　第 '+(s.pos+1)+' 案</small><h3>'+stem+'</h3></div>';
  if(!s.phase)return h+button('聽取對方主張','hear',0,true)+'</section>';
@@ -76,7 +76,7 @@ export function renderLaw(root,h,s){
  let frame=root.querySelector('.frame98');
  if(!t){root.innerHTML=h+html;root.querySelector('.law97').scrollIntoView({block:'start'});return}
  if(!frame){
- root.innerHTML=h+'<iframe class="frame98" title="模擬法庭" src="court3d.html?v=99&view=7&'+(cr?'criminal=1&prosecutor=shen':'public98=1&civil='+(s.subject===3?2:0))+'"></iframe>'+html;
+ root.innerHTML=h+'<iframe class="frame98" title="模擬法庭" src="court3d.html?v=100&view=7&'+(cr?'criminal=1&prosecutor=shen':'public98='+s.subject+'&civil=0')+'"></iframe>'+html;
  frame=root.querySelector('.frame98');
  frame.onload=()=>frame.send98?.()
  }else root.querySelector('.law97').outerHTML=html;
