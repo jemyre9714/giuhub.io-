@@ -16,7 +16,7 @@ export async function createCourtView(model) {
   let brush = atlas.getContext('2d');
   const load = async name => {
     const img = new Image();
-    img.src = 'assets/' + name + (name === 'agents' ? '94.webp' : name === 'defense' ? '61.webp' : name === 'staff60' ? '.webp' : name === 'staff' ? '57.webp' : '56.webp');
+    img.src = name==='agents'&&model.opts.has('public98')?'assets/public98.webp':'assets/' + name + (name === 'agents' ? '94.webp' : name === 'defense' ? '61.webp' : name === 'staff60' ? '.webp' : name === 'staff' ? '57.webp' : '56.webp');
     await img.decode();
     return img;
   };
@@ -25,7 +25,7 @@ export async function createCourtView(model) {
   ]);
   const civil=model.opts.has('civil');
   const agent=Number(model.opts.get('civil'))&3;
-  const team=['江以澄','林昭禾','周定遠','唐映秋'];
+  const team=model.opts.has('public98')?['沈予衡','黎若棠','白知霜','岳廷川']:['江以澄','林昭禾','周定遠','唐映秋'];
   const agents=civil?await load('agents'):null;
   function drawAgents(view){
     for(let seat=0;seat<2;seat++){
