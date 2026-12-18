@@ -1,10 +1,11 @@
+import {drawLaw} from './Law97.js';
 import {render94} from './Civil94.js?v=95';
 import {legacyProsecutor81,castName81,speaker81,portrait81} from './Cast81.js?v=83';
 import {courtroom77,courtTurn78} from './PenalCourt77.js?v=94';
 import {loadCastArt} from './Prosecution76.js?v=83';
 import {rainStory} from './Rainport.js?v=83';
 import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=83';
-import { modeCards } from './CriminalTrial.js?v=96';
+import { modeCards } from './CriminalTrial.js?v=97';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
@@ -599,8 +600,9 @@ export class GameView {
       return;
     }
     let h = this.renderHeader(m);
+    if(m.role==='law97'){this.r.innerHTML=h+drawLaw(m.law);this.r.querySelector('.law97').scrollIntoView({block:'start'});return;}
     if(m.role==='civil94'){render94(this.r,h.replace('西瓜寮裁判所','民事模擬法庭'),m.civil);return;}
-    if(m.role==='criminalMenu'){this.r.innerHTML=h+criminalMenu(m.criminalSubject||'procedure',m.prosecutor76);loadCastArt(this.r);return;}
+    if(m.role==='criminalMenu'){this.r.innerHTML=h+criminalMenu(m.criminalSubject||'procedure',m.prosecutor76);if(m.criminalSubject==='penal')this.r.querySelector('.pen72')?.insertAdjacentHTML('afterbegin','<button class="open97" data-action="openLaw97" data-arg0="0"><strong>刑法總則與分則　判斷實戰</strong><span>40 案 · 200 題　›</span></button>');loadCastArt(this.r);return;}
 
     if(m.role==='prosecutionDesk'){
       const turn=courtTurn78(m), url='./court3d.html?v=94&criminal=1&prosecutor='+encodeURIComponent(turn.prosecutor||'')+'&view='+turn.view+'&pose='+turn.pose;

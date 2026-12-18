@@ -475,7 +475,33 @@
 .select60 .modeCards{grid-template-columns:repeat(6,minmax(0,1fr))}
 .select60 .modeCards button .art60.civilArt94{background: url(assets/agents94.webp) 33.33% 100% / auto 200% no-repeat,linear-gradient(135deg,#855342,#23192e)}
 @media(max-width:800px){.select60 .modeCards button:nth-child(n){grid-column:span 2}.select60 .modeCards button:nth-child(n) .art60{aspect-ratio:1/1.62}}
-</style></head>
+</style><style>
+.select60 .modeCards{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.select60 .modeCards button:nth-child(n){grid-column:auto}
+.select60 .modeCards button:nth-child(n) .art60{aspect-ratio:1/.91;background-position:var(--pos) 14%}
+.select60 .modeCards button .art60.civilArt94{--pos:33.33%;background-position:33.33% 100%!important;background-size: auto 200%,cover}
+.select60 .modeCards button .art60.shield97,.select60 .modeCards button .art60.charter97{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 70%,#277a7d,#101929 82%)}
+.select60 .modeCards button .art60.charter97{background:radial-gradient(ellipse at 50% 70%,#8b3b56,#24182a 82%)}
+.select60 .art60 svg{width:65%;filter:drop-shadow(0 5px 3px #0006)}
+.law97,.open97{--accent:#ffc783;--base:#70303c;--art:0%}
+.tone1{--accent:#89e1d9;--base:#145862;--art:66.666%}.tone2{--accent:#a6cfff;--base:#29447c;--art:100%}.tone3{--accent:#ffce91;--base:#7c3650;--art:33.333%}
+.law97{padding:clamp(12px,3vw,28px);background:#101625;color:#edeaf1;text-align:left;font:16px/1.65 system-ui;min-height:65vh}
+.law97 nav{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}
+.law97 button,.open97{padding:10px 14px;background:#1c2537;color:#f3eef1;border:1px solid #566077;border-radius:8px;text-align:left;font:inherit;cursor:pointer;min-height:44px}
+.law97 button:is(:hover,:focus-visible,.hot),button.open97{background:var(--base);border-color:var(--accent)}
+button.open97{width:100%;display:flex;align-items:center;justify-content:space-between;margin:10px 0;color:#fff3df;font-weight:bold;flex-wrap:wrap}
+.law97 header,.brief97{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--accent);padding:clamp(14px,3vw,30px);background:linear-gradient(115deg,#111626 15%,var(--base));margin:12px 0;isolation:isolate}
+.law97 header{padding-right:34%;min-height:180px;display:flex;flex-direction:column;justify-content:center}
+.law97 header:after{content:"";position:absolute;width:min(43%,320px);aspect-ratio:3/4;background:url(assets/agents94.webp) var(--art) 0/400% 200%;right:0;top:0;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 25%)}
+.law97 h2{font:italic 950 clamp(28px,6vw,54px)/1.2 system-ui;color:#ffe5bb;letter-spacing:.05em;margin:8px 0}
+.law97 h3{font-weight:800;font-size:1.17em;color:#fff4db;margin:5px 0}
+.law97 p{margin:9px 0}.law97 :is(a,small,b,summary){color:var(--accent)}.law97 a{text-decoration:underline}
+.law97 details{border-top:1px solid #51617c;margin-top:12px;padding:10px 0}.law97 summary{cursor:pointer}
+.grid97,.opts97{display:grid;gap:12px}.grid97{grid-template-columns:repeat(2,minmax(0,1fr))}.grid97 button{border-left:4px solid var(--accent)}
+.file97{border:1px solid #425069;border-radius:9px;background:#172034;padding:14px;margin:10px 0}
+@media(max-width:750px){.select60 .modeCards,.grid97{gap:8px}.select60 .modeCards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid97{grid-template-columns:1fr}.law97 button{padding:9px 11px}.law97 header{min-height:150px}.law97 header small{font-size:10px}.law97 header:after{width:48%}}
+</style>
+</head>
 <body>
 
 <div id="app-frame"></div>
@@ -600,7 +626,7 @@
   #app-frame:has(iframe[title^="立體法庭"]) button[data-action="navStatement"]{grid-row:2;width:100%}
 }
 </style>
-<script type="module" src="./assets/js/controllers/GameController.js?v=96"></script>
+<script type="module" src="./assets/js/controllers/GameController.js?v=97"></script>
 </body>
 </html>
 
