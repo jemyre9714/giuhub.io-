@@ -1,11 +1,11 @@
-import {renderLaw} from './Law97.js?v=106';
+import {renderLaw} from './Law97.js?v=107';
 import {render94} from './Civil94.js?v=95';
 import {legacyProsecutor81,castName81,speaker81,portrait81} from './Cast81.js?v=83';
 import {courtroom77,courtTurn78} from './PenalCourt77.js?v=94';
 import {loadCastArt} from './Prosecution76.js?v=83';
 import {rainStory} from './Rainport.js?v=83';
 import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=83';
-import { modeCards } from './CriminalTrial.js?v=105';
+import { modeCards } from './CriminalTrial.js?v=107';
 import { partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';

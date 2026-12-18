@@ -61,7 +61,7 @@ function course(a,i){return 'https://app.wordup.com.tw/en/materials/'+courses[a]
 function lobby(s){
  const a=s.subject,sub=subjectNames[a],list=units.map((u,i)=>({...u,i})).filter(u=>u.name===sub);
  const count=list.reduce((n,u)=>n+u.cases.length,0);
- return (a===1||a===3?'<img style="display:block;width:100%;height:auto;border-radius:12px" width="1672" height="941" alt="'+(a===1?'行政法・權力的界線':'憲法・自由的尺度')+'" src="assets/cover106-'+a+'.webp">':a?'<div class="poster98 '+(a===3?'ice98':a===2?'police99':'')+'"><span class="crest98"><i></i><i></i><i></i></span><b>'+sub+'</b><em>'+['','權力的界線','街頭的裁量','自由的尺度'][a]+'</em></div>':'')+(a?'':'<header><small>西瓜寮裁判所　／　THE WEIGHT OF JUSTICE</small><h2>'+sub+'</h2><p>'+['犯罪階層與法益','行政決定與人民救濟','現場執法與權利界線','基本權與國家權力'][a]+'　·　'+list.length+' 章</p></header>')+
+ return (a?'<img style="display:block;width:min(100%,560px,66vh);height:auto;margin:0 auto 12px;border-radius:12px" width="1672" height="941" alt="'+['','行政法・權力的界線','警察法規・街頭的裁量','憲法・自由的尺度'][a]+'" src="assets/cover106-'+a+'.webp">':'')+(a?'':'<header><small>西瓜寮裁判所　／　THE WEIGHT OF JUSTICE</small><h2>'+sub+'</h2><p>'+['犯罪階層與法益','行政決定與人民救濟','現場執法與權利界線','基本權與國家權力'][a]+'　·　'+list.length+' 章</p></header>')+
  ([1,2].includes(a)?'<nav>'+button('行政法','subject',1,a===1)+button('警察法規','subject',2,a===2)+'</nav>':'')+
  '<p>'+list.length+(a===1||a===2?' 卷 · ':' 章 · ')+count+' 件自編案例 · 五種練習共 '+count*5+' 題。法庭攻防需提出理由與卷證。</p><nav>'+[...modes,'全章練習'].map((x,i)=>button(x,'kind',i,s.k===i)).join('')+'</nav><div class="grid97">'+list.map((u,j)=>'<div>'+button('<small>卷 '+String(j+1).padStart(2,'0')+'　／　'+(u.cases.length*(s.k===5?5:1))+' 題</small><h3>'+u.title+'</h3>'+(u.ref?'<small>新卷 · '+u.ref+'</small><br>':'')+u.path,'unit',u.i)+(u.cases[0][6]?'<details><summary>挑選單章練習（全章練習每章 50 題）</summary><nav>'+u.cases.map((q,i)=>i&&u.cases[i-1][6].n===q[6].n?'':button('第 '+q[6].n+' 章　'+q[6].title+' · '+(s.k===5?50:10)+' 題','lesson',100*u.i+i)).join('')+'</nav></details>':'')+'</div>').join('')+'</div>'
 }
@@ -91,7 +91,7 @@ export function renderLaw(root,h,s){
  let frame=root.querySelector('.frame98');
  if(!t){root.innerHTML=h+html;root.querySelector('.law97').scrollIntoView({block:'start'});return}
  if(!frame){
- root.innerHTML=h+'<iframe class="frame98" title="模擬法庭" src="court3d.html?v=105&view=7&'+(cr?'criminal=1&prosecutor=shen':'public98='+s.subject+'&civil=0')+'"></iframe>'+html;
+ root.innerHTML=h+'<iframe class="frame98" title="模擬法庭" src="court3d.html?v=107&view=7&'+(cr?'criminal=1&prosecutor=shen':'public98='+s.subject+'&civil=0')+'"></iframe>'+html;
  frame=root.querySelector('.frame98');
  frame.onload=()=>frame.send98?.()
  }else root.querySelector('.law97').outerHTML=html;

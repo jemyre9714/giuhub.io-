@@ -1,4 +1,4 @@
-import {robes} from './PublicCast105.js';
+import {robes} from './PublicCast107.js';
 robes.forEach((url,i)=>document.documentElement.style.setProperty('--robe'+i,'url("'+url+'")'));
 import { teaching } from './Teaching.js?v=83';
 const cards = [
