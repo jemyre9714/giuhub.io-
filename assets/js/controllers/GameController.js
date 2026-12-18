@@ -1,4 +1,4 @@
-import {freshLaw,playLaw} from '../views/Law97.js?v=105';
+import {freshLaw,playLaw} from '../views/Law97.js?v=106';
 import {move94} from '../views/Civil94.js?v=95';
 import {syncMusic} from '../services/CoverMusic.js?v=94';
 import {recordArt80} from '../views/RecordArt80.js?v=80';
@@ -15,7 +15,7 @@ import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=105';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=106';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
