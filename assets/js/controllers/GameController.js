@@ -1,6 +1,6 @@
 import {freshLaw,playLaw} from '../views/Law97.js?v=107';
 import {move94} from '../views/Civil94.js?v=95';
-import {syncMusic} from '../services/CoverMusic.js?v=108';
+import {syncMusic} from '../services/CoverMusic.js?v=109';
 import {recordArt80} from '../views/RecordArt80.js?v=80';
 import {selectedRecord80,changeRecord80,chooseRecord80,canPresent80,applyRecord80} from '../views/CourtRecord80.js?v=80';
 import {allCases78,fresh77,select77,submit77,next77,advanceDialogue79,togglePanel79} from '../views/PenalCourt77.js?v=94';
