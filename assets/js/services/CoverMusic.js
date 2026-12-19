@@ -38,7 +38,27 @@ function resume() {
 }
 function stop() { active?.pause(); label(); }
 for (const audio of [cover,court]) audio.onplay = audio.onpause = label;
+const preview = new URLSearchParams(location.search).get('music') === 'rain';
+let player;
+function showPreview(show) {
+  if (!show) { player?.remove(); player=null; return; }
+  if (player?.isConnected) return;
+  player=document.createElement('aside');
+  player.style.cssText='max-width:1040px;margin:10px auto;padding:12px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;background:#101827;border-radius:12px;color:#f6e4b9;font:15px/1.8 system-ui';
+  player.innerHTML=`<iframe title="Away from the rain 原曲試聽" style="border:0;width:min(100%,384px);height:auto;aspect-ratio:16/9;min-height:200px" src="https://www.youtube-nocookie.com/embed/iCcIghc73eY?playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    <div><strong>Away from the rain  ·  Chamber Chu</strong><br>點影片播放，再按 PRESS START。<br><a style="color:#8ee4ff" target="_blank" rel="noopener" href="https://youtu.be/iCcIghc73eY">在 YouTube 開啟 ↗</a>　<a style="color:white" href="./?v=111">回鋼琴版</a></div>`;
+  document.getElementById('app-frame').after(player);
+}
 export function syncMusic(root,m) {
+  if (preview) {
+    const menu = !!root.querySelector('.casePoster, .select60');
+    showPreview(menu);
+    if(menu) {
+      stop(); active=null; button=null;
+      if(root.querySelector('.casePoster')) root.querySelector('.cps2-bar [data-action="title"]')?.remove();
+      return;
+    }
+  }
   const civil = ['water','melon','ruling'].includes(m.role) && m.cur &&
     !['end','actual'].includes(m.cur.type) && !m.gameover && !m.bailiffAnim;
   const next = root.querySelector('.casePoster, .select60') ? cover :
