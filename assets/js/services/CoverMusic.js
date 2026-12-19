@@ -10,7 +10,7 @@ function loop(file, volume) {
   audio.volume = volume;
   return audio;
 }
-const cover = loop('Rain_Solo109.mp3', .68);
+const cover = loop('Rain_Clear110.mp3', .68);
 const court = loop('Between_the_Lines.mp3', .38);
 let active, button;
 // Cover pause applies only to this page visit. Court keeps its saved preference.
@@ -65,7 +65,7 @@ export function syncMusic(root,m) {
     }
     button.removeAttribute('data-action');
     button.id = pref();
-    button.title = active === cover ? '雨歇之前・獨奏版' : '言詞之間';
+    button.title = active === cover ? '雨歇之前・清音版' : '言詞之間';
     button.onclick = () => {
       const on = active.paused;
       preferences.set(pref(),on);
