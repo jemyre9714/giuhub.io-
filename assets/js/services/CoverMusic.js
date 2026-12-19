@@ -1,4 +1,3 @@
-// Original 24-bar solo, samples via https://github.com/Tonejs/audio/tree/master/salamander
 // Piano: Alexander Holm, Salamander Grand Piano V3, https://archive.org/details/SalamanderGrandPianoV3
 // Clarinet and bass: nbrosowsky / Makefully Studios, https://github.com/Makefully-Studios/tonejs-instruments
 // Samples pitched and mixed under CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
@@ -10,7 +9,7 @@ function loop(file, volume) {
   audio.volume = volume;
   return audio;
 }
-const cover = loop('Rain_Clear110.mp3', .68);
+const cover = loop('Sunlit_Pages.mp3', .55);
 const court = loop('Between_the_Lines.mp3', .38);
 let active, button;
 // Cover pause applies only to this page visit. Court keeps its saved preference.
@@ -41,7 +40,7 @@ for (const audio of [cover,court]) audio.onplay = audio.onpause = label;
 export function syncMusic(root,m) {
   const civil = ['water','melon','ruling'].includes(m.role) && m.cur &&
     !['end','actual'].includes(m.cur.type) && !m.gameover && !m.bailiffAnim;
-  const next = root.querySelector('.casePoster, .select60') ? cover :
+  const next = root.querySelector('.casePoster') ? cover :
     (m.role === 'prosecutionDesk' || (m.role==='civil94' && m.civil.ch!=null && m.civil.q<4) || civil) ? court : null;
   if (next !== active) {
     stop();
@@ -53,7 +52,7 @@ export function syncMusic(root,m) {
   const title = root.querySelector('.cps2-bar [data-action="title"]');
   button = root.querySelector('#'+pref());
   if (!button && title) {
-    if (active === cover && !root.querySelector('.select60')) button = title;
+    if (active === cover) button = title;
     else {
       button = title.cloneNode(false);
       title.before(button);
@@ -65,7 +64,7 @@ export function syncMusic(root,m) {
     }
     button.removeAttribute('data-action');
     button.id = pref();
-    button.title = active === cover ? '雨歇之前・清音版' : '言詞之間';
+    button.title = active === cover ? '紙頁間的晴天' : '言詞之間';
     button.onclick = () => {
       const on = active.paused;
       preferences.set(pref(),on);
