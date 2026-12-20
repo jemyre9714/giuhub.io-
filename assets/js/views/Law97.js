@@ -29,14 +29,14 @@ export function playLaw(s,op,n){
  }
  if(op==='retry'){start(s,s.deck.filter((_,i)=>s.log[i]!==0).map(t=>question(t.unit,t.i,t.k)));return}
  if(s.pos>=s.deck.length)return;
- if(op==='hear'){s.phase=1;return}
+ if(s.trialUnit&&op==='reply'){s.phase=4;return}if(s.trialUnit&&op==='judge'){s.phase=5;return}if(op==='hear'){s.phase=1;return}
  if(op==='object'){s.phase=2;return}
  if(op==='press'){s.pressed=true;return}
  if(op==='pick'&&s.answer===null){
   if(s.deck[s.pos].k===4){s.claim=n;return}
   s.answer=n;s.log.push(n)
  }else if(op==='proof'&&s.answer===null&&s.claim!=null){
-  const t=s.deck[s.pos];s.answer=s.claim;s.proof=t.proof[n];s.log.push(s.claim||Number(s.proof!==t.q[5]));s.claim=null
+  const t=s.deck[s.pos];if(s.trialUnit)s.phase=3;s.answer=s.claim;s.proof=t.proof[n];s.log.push(s.claim||Number(s.proof!==t.q[5]));s.claim=null
  }
  else if(op==='next'&&s.answer!==null){s.pos++;s.phase=0;s.pressed=false;s.answer=null;s.proof=null}
 }
@@ -55,7 +55,7 @@ function study(q,u){
  const point=a===1?({4:'附款的容許性及救濟 15:27',18:'國賠成立要件（一）13:24 · 委託與助手'})[m.n]:({4:'身分查證（二）10:36',5:'警職法救濟 11:53 · 當場異議'})[m.n];
  return '<p>第 '+m.n+' 章 · '+m.title+(pages?'　講義複習 p.'+pages:'')+'</p>'+(m.rule?'<h3>判斷依據</h3><p>'+citation(m.rule)+'</p><p>本案　'+q[2]+'</p><p>對照案　'+m.contrast+'。因此'+(m.positive?'不符合':'符合')+'「'+m.test+'」的判準。</p>':'')+'<p>'+m.theory+'</p><a target="_blank" rel="noopener" href="'+course(a,m.n-Number(a===2))+'">回看本章講義與影片'+(point?' · '+point:'')+' ↗</a>'
 }
-const panel=(u,q)=>'<div class="file97"><small>法條要旨與本案判斷</small><h3><a target="_blank" rel="noopener" href="'+url(q)+'">'+cite(q)+' ↗</a> · '+q[1]+'</h3><p>'+citation(q[4])+'。</p><p>應調查　'+q[5]+'</p><h3>要件審查順序</h3>'+(q[6]?.path||u.path)+(q[6]?study(q,u):'<details><summary>本章學理與實務延伸</summary><p>'+u.theory+'</p>'+citation(u.court)+'</details>')+'</div>';
+const panel=(u,q)=>q.basis115||'<div class="file97"><small>法條要旨與本案判斷</small><h3><a target="_blank" rel="noopener" href="'+url(q)+'">'+cite(q)+' ↗</a> · '+q[1]+'</h3><p>'+citation(q[4])+'。</p><p>應調查　'+q[5]+'</p><h3>要件審查順序</h3>'+(q[6]?.path||u.path)+(q[6]?study(q,u):'<details><summary>本章學理與實務延伸</summary><p>'+u.theory+'</p>'+citation(u.court)+'</details>')+'</div>';
 const subjectNames=['刑法','行政法','警察法規','憲法'];
 function course(a,i){return 'https://app.wordup.com.tw/en/materials/'+courses[a][0]+'/chapter/'+courses[a][1][i]}
 function lobby(s){
@@ -69,12 +69,12 @@ export function drawLaw(s){
  const back=s.subject===0?'<button data-action="criminalMenu">返回刑法</button>':'<button data-action="showRoleSelect">返回模式</button>';
  let h='<section class="law97 tone'+s.subject+'"><nav>'+back+(s.unit!==null?button('返回章節','home'):'')+'</nav>';
  if(s.unit===null)return h+lobby(s)+'</section>';
- const u=units[s.unit],score=s.log.filter(x=>x===0).length,t=s.deck[s.pos];
+ const u=s.trialUnit||units[s.unit],score=s.log.filter(x=>x===0).length,t=s.deck[s.pos];
  h+='<small>'+u.name+'　／　'+u.title+'　·　答對 '+score+' 題</small>';
  if(!t)return h+'<h2>結案　'+score+' / '+s.deck.length+'</h2><nav>'+(score<s.deck.length?button('重練錯題','retry',0,true):'')+button('再練一次',s.lesson!=null?'lesson':'unit',s.lesson??s.unit)+'</nav>'+s.deck.map(({q,k},i)=>'<details><summary>'+(s.log[i]===0?'✓ ':'✕ ')+modes[k]+' · '+q[1]+'</summary>'+q[2]+panel(u,q)+'</details>').join('')+'</section>';
  const {q,k,order,answers,stem}=t;
  const role=[['檢察官','辯護人'],['葉澄夏','褚明謙'],['江凜','顧霜凌'],['陸宸之','方墨言']][s.subject];
- if(k===4&&s.answer===null&&s.phase<2){
+ if(s.trialUnit&&s.answer!==null&&s.phase<5){return h+'<h3>'+ (s.phase===3?role[0]+'　我方主張「'+answers[s.answer]+'」，提出「'+s.proof+'」。':role[1]+'　這份卷證如何支持你對「'+q[1]+'」的判斷？')+'</h3>'+button(s.phase===3?'對方追問':'聽取評議',s.phase===3?'reply':'judge',0,true)+'</section>'} if(k===4&&s.answer===null&&s.phase<2){
  h+='<div class="brief97"><small>審判長　／　第 '+(s.pos+1)+' 案</small><h3>'+stem+'</h3></div>';
  if(!s.phase)return h+button('聽取對方主張','hear',0,true)+'</section>';
  return h+'<h3>'+role[1]+'　「'+q[3]+'」</h3>'+(s.pressed?'<p>審判長　請依序說明。'+(q[6]?.rule||q[6]?.path||u.path)+'</p><p>待查爭點　'+q[1]+'</p>':button('威懾','press'))+button('異議！','object',0,true)+'</section>'
@@ -95,8 +95,8 @@ export function renderLaw(root,h,s){
  frame=root.querySelector('.frame98');
  frame.onload=()=>frame.send98?.()
  }else root.querySelector('.law97').outerHTML=html;
- const view=t.k!==4||!s.phase||s.answer!==null?7:s.phase===1?(cr?2:3):(cr?3:2);
- frame.send98=()=>frame.contentWindow?.postMessage({type:cr?'court78-speaker':'civil94',view,line:view===7?t.stem:t.q[s.phase===1?3:4],pose:'argument'},location.origin);
+ const view=s.trialUnit&&s.phase===3?2:s.trialUnit&&s.phase===4?3:t.k!==4||!s.phase||s.answer!==null?7:s.phase===1?(cr?2:3):(cr?3:2);
+ frame.send98=()=>frame.contentWindow?.postMessage({type:cr?'court78-speaker':'civil94',view,line:s.trialUnit&&s.phase>=3?(s.phase===3?t.answers[s.answer]:s.phase===4?'這份卷證如何支持你的主張？':t.q[4]):view===7?t.stem:t.q[s.phase===1?3:4],pose:'argument'},location.origin);
  frame.send98();frame.scrollIntoView({block:'start'})
 }
 export function reason114(t){return "<p>"+t.q[2]+"</p>"+panel(units[t.unit],t.q)}

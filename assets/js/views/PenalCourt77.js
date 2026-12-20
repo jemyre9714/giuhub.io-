@@ -2,7 +2,7 @@ import {action91} from './Prosecutor91.js?v=94';
 import {drills} from '../models/ChapterDrills86.js';
 import {criminal,procedure,theory,extraSources,constitution} from '../models/LawNotes86.js';
 import {ensembleCover81,caseProsecutor81,castName81,speaker81} from './Cast81.js?v=83';
-import {renderRecord80,recordCSS80} from './CourtRecord80.js?v=80';
+import {renderRecord80,recordCSS80} from './CourtRecord80.js?v=115';
 // V77 separate criminal substantive-law hearing engine; V76 roster/portraits retained.
 import {cases77,chaptersG,chaptersS,courseG,courseS,sources} from '../models/PenalCases77.js?v=77';
 import {procCases,procSources,procChapters,linCourse} from '../models/ProcedureCases78.js?v=78';
@@ -92,7 +92,7 @@ function reply92(c,q,st){
    '請看卷內記載：「'+evidence+'」。我方質疑的是，從這裡怎麼推到「'+choice+'」？',
    '異議！「'+choice+'」是對方的主張。請先說明「'+evidence+'」究竟證明了哪個事實。',
    '我方請求釐清「'+point+'」。即使採信「'+evidence+'」，還有哪些條件必須審查？'
- ][(st.step+st.caseId)%4];
+ ][(st.step+(c.trialIndex??st.caseId))%4];
  return {speaker:p?'檢察官':'辯護人',text,view:p?3:2,theme:p?'red':'blue'};
 }
 function baseCourtTurn81(m){
@@ -137,7 +137,7 @@ const compactCss79=`<style>
 const act79=(action,label,arg,cls='',disabled=false)=>'<button type="button" class="'+cls+'" data-action="'+action+'"'+(arg===undefined?'':' data-arg0="'+esc(arg)+'"')+(disabled?' disabled':'')+'>'+esc(label)+'</button>';
 const panel79=(st,key,label)=>'<button type="button" data-action="courtPanel79" data-arg0="'+key+'" aria-expanded="'+(st.panel===key)+'" aria-pressed="'+(st.panel===key)+'">'+esc(label)+'</button>';
 const lawAddress=(code,n)=>'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode='+code+'&flno='+n;
-function sourcePanel(c){
+function sourcePanel(c){if(c.basis115)return c.basis115;
  const p=c.group==='p', table=p?procedure:criminal;
  const laws=c.law.map(n=>[(p?'刑訴法':'刑法')+'第'+n.replace('-','條之')+(n.includes('-')?'':'條'),p?'C0010001':'C0000001',n,table[n]]);
  if(c.group==='g'&&[2,3].includes(c.chapter))laws.push(...constitution);

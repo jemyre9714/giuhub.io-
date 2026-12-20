@@ -66,7 +66,7 @@ function build(ch,mode){
  });
  return out;
 }
-function review(a,ch,q){
+function review(a,ch,q){if(q.basis115)return q.basis115;
  return '<div class="box"><strong>'+q[0]+'</strong><p>'+q[1]+'</p>'+law(a,q)+'<h3>要件審查</h3>'+lessons[ch][1]+'<p>對照卷證 · '+q[8]+'</p><p>'+[...new Set([q[5],q[9]])].join(' ｜ ')+'</p><details><summary>章節學理與實務延伸</summary><p>'+guidance[ch]+'</p><p>'+practice(ch)+'</p></details></div>'
 }
 export function move94(s,op,i){
@@ -104,7 +104,7 @@ export function render94(root,header,s){
   h+='</div>'+books(a?[8,9]:[0,1,2,3,4,5,6,7]);
  }else{
   const [topic,method,refs]=lessons[s.ch],i=s.q,p=s.phase,items=s.items;
-  h+='<nav><strong>'+title+' · '+topic+'</strong>'+btn('章節','subject',a)+'</nav>';
+  h+='<nav><strong>'+title+' · '+(s.trialTitle||topic)+'</strong>'+btn('章節','subject',a)+'</nav>';
   if(i===items.length){
    h+='<h2>庭後複習　'+s.score+' / '+(items.length*10)+'</h2>'+items.map(({q,k},j)=>'<details><summary>'+drills[k]+' · '+q[0]+'　'+s.log[j]+' / 10</summary>'+review(a,s.ch,q)+'</details>').join('')+'<div class="tools">'+btn('重練本章','chapter',s.ch)+btn('返回章節','subject',a)+'</div>'+books(refs)
   }else{
@@ -117,7 +117,7 @@ export function render94(root,header,s){
     if(dual)h+='<h3>提出卷證</h3><div class="answer">'+order([0,1,2],(2*i+s.ch+2)%3).map(j=>btn(docs[j],'doc',j,s.doc===j)).join('')+'</div>';
     h+=btn('送出主張','send',0,true,(dual&&s.doc===null)||s.reason===null)
    }else if(p===5){
-    h+='<p>你的答案　'+choices[s.reason]+(dual?' ／ '+docs[s.doc]:'')+'</p><strong>參考答案　'+choices[0]+(dual?' ／ '+docs[0]:'')+'</strong>'+review(a,s.ch,q)+btn(i===items.length-1?'結案複習':'下一題','advance',0,true)+books(refs)
+    h+='<p>你的答案　'+choices[s.reason]+(dual?' ／ '+docs[s.doc]:'')+'</p><strong>參考答案　'+choices[0]+(dual?' ／ '+docs[0]:'')+'</strong>'+review(a,s.ch,q)+(s.trialTitle?'':btn(i===items.length-1?'結案複習':'下一題','advance',0,true)+books(refs))
    }else if(!p){
     if(dual&&q[2]&&!/只要提出|只要當事人|未見直接/.test(q[2]))h+='<p>對方律師　'+q[2]+'</p>';
     h+=btn('開始作答','next',0,true)

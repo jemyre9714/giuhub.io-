@@ -11,7 +11,7 @@ export function cards80(c){
  return {
  evidence:c.evidence.map((e,i)=>({kind:'evidence',key:'e'+i,name:e.name,desc:e.desc,index:i})),
  law:c.law.map(n=>({kind:'law',key:'l'+n,name:(p?'刑訴法':'刑法')+' §'+n,desc:(topics[p?'procedure':'law'][n]||'本案相關法規')+'（爭點索引）。請由下方連結查閱完整現行條文。',url:'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode='+(p?'C0010001':'C0000001')+'&flno='+n})),
- practice:c.refs.filter(k=>refs[k]&&/憲判字|釋字|判例|判決|大法庭/.test(refs[k][0])).map(k=>({kind:'practice',key:'p'+k,name:refs[k][1],desc:refs[k][3],url:refs[k][2],category:refs[k][0]}))
+ practice:c.practice115||c.refs.filter(k=>refs[k]&&/憲判字|釋字|判例|判決|大法庭/.test(refs[k][0])).map(k=>({kind:'practice',key:'p'+k,name:refs[k][1],desc:refs[k][3],url:refs[k][2],category:refs[k][0]}))
  };
 }
 export function selectedRecord80(st,c){
