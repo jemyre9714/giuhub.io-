@@ -111,7 +111,7 @@ export function render94(root,header,s){
    const {q,k,choices,docs,stem,ask}=items[i],dual=k===4,actor=(i+s.ch)%4,other=(actor+1)%4,view=[7,3,7,2,3,7][p];
    const speakers=['審判長','', '審判長',names[actor]+' 律師',names[other]+' 律師','審判長'];
    const lines=[stem,'',ask,'我方主張「'+choices[s.reason]+'」，請看「'+docs[s.doc]+'」。',['這份資料能證明哪個關鍵事實？','即使採信這份資料，法律效果就一定如你所說嗎？','請分清楚卷證能證明的事實和你的法律判斷。','若欠缺這項證明，剛才的主張還能成立嗎？'][i%4],'本題得分　'+(s.log[i]??0)+' / 10'];
-   h+='<iframe title="民事教學法庭" src="./court3d.html?v=94&civil='+actor+'&view='+view+'"></iframe><nav><small>'+ (i+1)+'/'+items.length+'　'+drills[k]+' · '+names[actor]+'</small><span class="score">'+s.score+' / '+(items.length*10)+'</span></nav><div class="box"><strong>'+speakers[p]+'</strong><p>'+lines[p]+'</p></div>';
+   h+='<iframe title="民事教學法庭" src="./court3d.html?v=117&civil='+actor+'&view='+view+'"></iframe><nav><small>'+ (i+1)+'/'+items.length+'　'+drills[k]+' · '+names[actor]+'</small><span class="score">'+s.score+' / '+(items.length*10)+'</span></nav><div class="box"><strong>'+speakers[p]+'</strong><p>'+lines[p]+'</p></div>';
    if(p===2){
     h+='<p>'+stem+'</p><div class="answer">'+order([0,1,2],(i+2*s.ch+1)%3).map(j=>btn(choices[j],'reason',j,s.reason===j)).join('')+'</div>';
     if(dual)h+='<h3>提出卷證</h3><div class="answer">'+order([0,1,2],(2*i+s.ch+2)%3).map(j=>btn(docs[j],'doc',j,s.doc===j)).join('')+'</div>';

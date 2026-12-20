@@ -14,11 +14,11 @@ export function createCourtModel(search, hash) {
   };
   const closeUp = id => {
     const [x,z,base,size,angle]=seats[id];
-    return [angle,.085,x,base+size*.54,z,Math.max(2.55,size*1.72)];
+    return [angle,.085,x,base+size*.54,z,Math.max(2.25,size*1.55)];
   };
   const presets = [
-    [.12,.58,0,1.6,2.3,22], [0,.11,0,2.4,-3.52,9.25],
-    closeUp(0),closeUp(1),closeUp(2),closeUp(5),[0,.24,0,2.06,-.45,16.95],closeUp(2)
+    [.09,.53,0,1.7,3.15,23.8], [0,.11,0,2.67,-3.52,8.95],
+    closeUp(0),closeUp(1),closeUp(2),closeUp(5),[0,.24,0,2.12,-.45,16.05],closeUp(2)
   ];
   if (returns) presets.push(closeUp(6));
   const guestView = presets.length;

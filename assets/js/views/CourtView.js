@@ -120,12 +120,51 @@ export async function createCourtView(model) {
     g.attachShader(P, s);
   }
   if (g) {
-    shader(g.VERTEX_SHADER, `attribute vec3 p,col; uniform vec3 center;uniform vec4 cam;varying vec3 rgb;
+    shader(g.VERTEX_SHADER, `attribute vec3 p,col; uniform vec3 center;uniform vec4 cam;varying vec3 rgb; varying vec3 world;
 void main(){vec3 a=p-center;float u=cam.x,t=cam.y;float d=a.z*cos(u)+a.x*sin(u);
 gl_Position=vec4((a.x*cos(u)-a.z*sin(u))*cam.z,(a.y*cos(t)-d*sin(t))*cam.w,-(a.y*sin(t)+d*cos(t))*.04,1.);
-rgb=col;}`);
-    shader(g.FRAGMENT_SHADER, 'precision highp float;uniform sampler2D sheet;varying vec3 rgb;void main(){if(rgb.x<0.){vec4 tex=texture2D(sheet,vec2(-rgb.x-1.,rgb.y));if(tex.a<0.48)discard;gl_FragColor=vec4(tex.rgb*rgb.z,1.);}else gl_FragColor=vec4(rgb,1.);}');
+world=p;rgb=col;}`);
+    shader(g.FRAGMENT_SHADER, `precision highp float;
+uniform sampler2D sheet;
+varying vec3 rgb;
+varying vec3 world;
+void main(){
+ if(rgb.x<0.){
+   vec4 tex=texture2D(sheet,vec2(-rgb.x-1.,rgb.y));
+   if(tex.a<0.48)discard;
+   gl_FragColor=vec4(tex.rgb*rgb.z,1.);return;
+ }
+ vec3 p=world;
+ vec3 c=rgb;
+ float edge=abs(p.x);
+ float band=sin(p.z*2.51+1.42);
+ float sunlight=0.5+0.5*band;
+ float ambient=0.89+0.13*smoothstep(0.,4.4,p.y);
+ float grain=p.y*88.+p.z*24.+sin(p.x*2.8+p.z)*1.75;
+ if(p.y<0.04)grain=p.x*106.+sin(p.z*2.+p.x*5.)*2.;
+ float timber=sin(grain)*.029+sin(grain*2.36)*.014;
+ c*=ambient+timber;
+ if(p.y>.04&&p.y<.09&&edge<1.8){
+   float motif=abs(abs(fract(p.z*1.7)-.5)+abs(edge-1.32)*1.7-.31);
+   c=mix(c,vec3(.82,.53,.26),.72*(1.-smoothstep(.016,.035,motif)));
+ }
+ if(p.y<.11){
+   float shaft=smoothstep(.35,.85,sin(2.51*p.z+edge*.72));
+   c+=vec3(.21,.132,.062)*shaft*smoothstep(2.,9.,edge);
+   vec2 delta=max(abs(vec2(edge-5.18,p.z-1.35))-vec2(.56,1.25),0.);
+   vec2 court=max(abs(vec2(edge-1.96,p.z+.11))-vec2(1.32,.54),0.);
+   c*=.48+.52*smoothstep(0.,.78,min(length(delta),length(court)));
+ }
+ if((p.z < -4.87 || edge>10.)&&p.y>1.8){
+   c+=vec3(.105,.071,.034)*smoothstep(2.,5.,p.y)*(.7+.3*sunlight);
+   if(rgb.r>.56&&rgb.g>.31&&rgb.b<.39)
+     c+=vec3(.18,.18,.13)*smoothstep(2.25,5.5,p.y);
+ }
+ if(rgb.g>.48&&rgb.r>rgb.g*1.2)c+=vec3(.095,.073,.043)*(.5+.5*sin(3.*p.x+4.*p.y));
+ gl_FragColor=vec4(c,1.);
+}`);
     g.linkProgram(P);
+    if(!g.getProgramParameter(P,g.LINK_STATUS))throw Error(g.getProgramInfoLog(P));
     g.useProgram(P);
     g.bindTexture(g.TEXTURE_2D, g.createTexture());
     g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, atlas);
@@ -166,36 +205,36 @@ rgb=col;}`);
     for (let y of [.16, .45, h - .5, h - .18]) B(x, y, z, .59, .17, .59, y < .2 || y > h - .3 ? dark : gold);
     B(x, h / 2, z + .225, .09, h - .95, .03, dark);
   }
-  B(0, -.32, 2.5, 18.4, .57, 16.4, dark);
-  B(0, -.21, 2.5, 18.48, .055, 16.48, gold);
-  for (let i = 0; i < 36; i++) B(i * .5 - 8.75, 0, 2.5, .493, .06, 16, ['773c36', '844138', '733635', '804038'][i % 4]);
-  B(0, .05, 4.35, 3.6, .04, 12.3, '922136');
-  for (let s of [-1, 1]) for (let x of [1.52, 1.68]) B(x * s, .077, 4.35, .04, .01, 12.3, gold);
-  B(0, 3, -5.55, 18, .6 * 10, .25, dark);
-  for (let i = -8; i <= 8; i++) {
+  B(0, -.32, 3.5, 21.4, .57, 18.4, dark);
+  B(0, -.21, 3.5, 21.48, .055, 18.48, gold);
+  for (let i = 0; i < 42; i++) B(i * .5 - 10.25, 0, 3.5, .493, .06, 18, ['773c36', '844138', '733635', '804038'][i % 4]);
+  B(0, .05, 5.35, 3.6, .04, 14.3, '922136');
+  for (let s of [-1, 1]) for (let x of [1.52, 1.68]) B(x * s, .077, 5.35, .04, .01, 14.3, gold);
+  B(0, 3, -5.55, 21, .6 * 10, .25, dark);
+  for (let i = -10; i <= 10; i++) {
     B(i, 3, -5.39, .96, 5.8, .1, '633035');
     B(i, 3, -5.32, .81, 5.55, .06, '51222b');
   }
-  for (let y of [.3, 2.1, 5.75, 6]) B(0, y, -5.3, 18.3, .18, .38, oak);
-  for (let x of [-8.7,-6.7, -4.3, -2.2, 2.2, 4.3, 6.7,8.7]) post(x, -5.07, 6);
+  for (let y of [.3, 2.1, 5.75, 6]) B(0, y, -5.3, 21.3, .18, .38, oak);
+  for (let x of [-10.34,-8.7,-6.7, -4.3, -2.2, 2.2, 4.3, 6.7,8.7,10.34]) post(x, -5.07, 6);
   for (let s of [-1, 1]) {
-    for (let x of [3.25, 5.5,7.68]) {
+    for (let x of [3.25, 5.5,7.68,9.55]) {
       B(s * x, 3.89, -5.2, 1.47, 3.04, .19, gold);
       B(s * x, 3.89, -5.08, 1.31, 2.9, .1, 'ffb361');
       for (let j of [-.35, 0, .35]) B(s * x + j, 3.89, -5, .06, 2.9, .08, dark);
       for (let y of [2.95, 4.6, 5]) B(s * x, y, -5, 1.35, .07, .08, dark);
     }
     // 側牆與窗櫺延伸至兩造席後方，保留側面特寫的背景。
-    B(9*s,2.98,-.55,.16,5.96,10,dark);
+    B(10.5*s,2.98,-.55,.16,5.96,10,dark);
     for(const z of [-4,-1.5,1,3.5]){
-      B(8.88*s,3.65,z,.12,3.35,1.96,oak);
-      B(8.8*s,3.65,z,.06,3.12,1.75,'cf8143');
-      for(const dz of [-.46,0,.46]) B(8.73*s,3.65,z+dz,.08,3.15,.065,dark);
-      for(const y of [2.75,4.55]) B(8.73*s,y,z,.08,.09,1.8,dark);
+      B(10.38*s,3.65,z,.12,3.35,1.96,oak);
+      B(10.3*s,3.65,z,.06,3.12,1.75,'cf8143');
+      for(const dz of [-.46,0,.46]) B(10.23*s,3.65,z+dz,.08,3.15,.065,dark);
+      for(const y of [2.75,4.55]) B(10.23*s,y,z,.08,.09,1.8,dark);
     }
-    B(8.9 * s, .78, 2.5, .23, 1.5, 16, dark);
-    B(8.9 * s, 1.55, 2.5, .34, .1, 16, gold);
-    for (let z of [-4, -2, 0, 2, 4,6,8,10]) post(8.88 * s, z, 1.65);
+    B(10.4 * s, .78, 3.5, .23, 1.5, 18, dark);
+    B(10.4 * s, 1.55, 3.5, .34, .1, 18, gold);
+    for (let z of [-4, -2, 0, 2, 4,6,8,10,12]) post(10.38 * s, z, 1.65);
     for (let i = 0; i < 7; i++) B(s * (1.12 + i * .136), 4, -5.01, .15, 3.7, .18, i % 2 ? red : '73162b');
   }
   B(0, 4.26, -5.13, 2.35, 3, .2, '281829');
@@ -219,6 +258,40 @@ rgb=col;}`);
     B(x, 4, -4.8, .39, .09, .08, gold);
   }
   B(0, 3.76, -4.8, .7, .09, .1, gold);
+  // Deep coffered cornice, brass fillets and recessed window sills.
+  for(const [y,w,h,color] of [[6.1,.4,.18,gold],[6.43,.32,.55,dark],[6.78,.56,.17,oak],[6.92,.64,.065,gold],[7.08,.68,.21,dark]]){
+    B(0,y,-5.31,21.25,h,w,color);
+    for(const s of [-1,1]) B(10.48*s,y,-.55,w,h,10,color);
+  }
+  for(let i=-20;i<=20;i++) B(i*.5,6.45,-5.11,.25,.23,.14,'915335');
+  for(const s of [-1,1]){
+    for(const x of [3.25,5.5,7.68,9.55]){
+      B(s*x,2.29,-5.01,1.68,.11,.38,'44202a');
+      B(s*x,2.36,-5.01,1.58,.035,.34,gold);
+      rod(s*x-.72,5.45,s*x,5.74,-4.94,.045,gold);
+      rod(s*x,5.74,s*x+.72,5.45,-4.94,.045,gold);
+    }
+    for(const z of [-4,-1.5,1,3.5]){
+      B(10.24*s,2.02,z,.39,.12,2.15,oak);
+      B(10.23*s,2.1,z,.4,.035,2.13,gold);
+      for(const h of [2.23,5.12])B(10.21*s,h,z,.08,.045,1.85,gold);
+    }
+    for(const z of [-2.75,-.25,2.25]){
+      post(10.26*s,z,6);
+      B(10*s,3.9,z,.25,.88,.32,'ffda90');
+      for(const y of [3.44,4.36])B(10*s,y,z,.34,.085,.39,gold);
+    }
+    for(const x of [1.03,2.09])B(s*x,4.08,-4.86,.035,3.51,.06,gold);
+    for(const z of [7.35,9.1,10.85]){
+      B(s*5,.635,z,5.72,.105,.55,'5e2030');
+      B(s*5,1.04,z+.19,5.74,.45,.07,'712039');
+    }
+  }
+  for(let i=0;i<32;i++){
+    const a=i*Math.PI/16;
+    const end=i%4===0?1.14:1.075;
+    rod(cos(a)*1.035,4.35+sin(a)*1.035,cos(a)*end,4.35+sin(a)*end,-4.84,.025,gold);
+  }
   const cast = [0,1,2,3,4,5,9,10];
   if (returns) cast.push(6);
   if (guest === 11 || guest === 12) cast.push(guest);
@@ -246,6 +319,13 @@ rgb=col;}`);
       B(u, y + .59, z + .5, w / n - .24, .64, .045, '54212a');
       B(u, y + .59, z + .54, .19, .19, .05, gold);
     }
+    B(x,y+1.236,z,w+.12,.018,1.04,'51252a');
+    B(x,y+1.188,z+.555,w+.16,.027,.015,gold);
+    B(x,y+1.25,z,.97,.012,.64,'193436');
+    B(x+.65,y+1.264,z,.22,.05,.21,ink);
+    B(x+.65,y+1.296,z,.17,.014,.16,gold);
+    B(x-.09,y+1.288,z+.06,.33,.018,.024,'55252a',-.3);
+    for(let j=0;j<4;j++) B(x,y+1.274,z-.165+j*.045,.49-j*.028,.006,.008,'95684b',.13);
     B(x, y + 1.25, z, .75, .04, .53, paper, .13);
     B(x + .65, y + 1.39, z, .035, .32, .035, ink);
     B(x + .65, y + 1.56, z, .08, .09, .22, ink);
@@ -280,16 +360,22 @@ rgb=col;}`);
   if(guest===11 || guest===12) station(guest,0,1.65);
   // 法警站在側邊欄杆內，不設辦公桌。
   for (const s of [-1,1]) {
-    for(let i=0;i<19;i++) B(s*(1.95+.36*i),.58,5.95,.085,1.11,.09,oak);
-    B(s*5.22,1.16,5.95,6.88,.14,.21,gold);
-    B(s*5.22,.28,5.95,6.88,.14,.16,oak);
-    for(const x of [1.8,8.58]) post(s*x,5.95,1.4);
-    for(const z of [7.35,9.1]){
+    for(let i=0;i<23;i++) B(s*(1.95+.36*i),.58,5.95,.085,1.11,.09,oak);
+    B(s*5.95,1.16,5.95,8.36,.14,.21,gold);
+    B(s*5.95,.28,5.95,8.36,.14,.16,oak);
+    for(const x of [1.8,10.12]) post(s*x,5.95,1.4);
+    for(const z of [7.35,9.1,10.85]){
       B(s*5,.49,z,5.95,.21,.71,oak);
       B(s*5,.97,z+.28,6,.75,.15,dark);
       B(s*5,1.36,z+.28,6.04,.09,.19,oak);
       for(const x of [2.3,5,7.7]) B(s*x,.25,z,.19,.5,.54,dark);
     }
+  }
+  for(const x of [-2.8,2.8]){
+    B(x,1.76,-2.55,.8,.06,.59,'203132');
+    B(x,1.8,-2.55,.64,.035,.48,paper,.06);
+    B(x+.58,1.91,-2.55,.036,.34,.036,ink);
+    B(x+.58,2.085,-2.55,.08,.08,.19,ink);
   }
   const fixed = v.length;
   sprites(0);
@@ -358,11 +444,11 @@ rgb=col;}`);
   }
   let now = [...goal];
   if ((initial >= 2 && initial <= 5 || initial === 7) && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) now[5] *= 1.12;
-  let framing = initial === 6 ? .49 : .91,
+  let framing = initial === 6 ? .49 : initial===0?.78:initial===1?.63:.91,
     previous;
   function draw() {
     let key = goal.join() + c.width + "," + c.height;
-    let ratio = goal[3] === presets[6][3] ? .49 : .91;
+    let ratio = goal[3] === presets[6][3] ? .49 : goal[3]===presets[0][3]?.78:goal[3]===presets[1][3]?.63:.91;
     framing += (ratio - framing) * .14;
     if (previous === key) {
       requestAnimationFrame(draw);

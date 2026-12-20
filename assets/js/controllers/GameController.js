@@ -16,7 +16,7 @@ import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=116';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=117';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -36,10 +36,10 @@ function handleEffect(kind, value, detail) {
   if (kind === 'change') app.start();
   if (kind === 'sound') sfx[value](detail);
   if (kind === 'burst') {
-    if (settings.useCourt3D) this.courtCue = {
+    this.courtCue = {
       text: value,
       cool: detail === 'burst-holdit'
-    };else showBurst(value, detail);
+    };
   }
 }
 class GameController {
@@ -484,10 +484,7 @@ const actions = {
     settings.steadyCourt = !settings.steadyCourt;
     app.start();
   },
-  toggleDimension() {
-    settings.useCourt3D = !settings.useCourt3D;
-    app.start();
-  },
+
   title() {
     location.reload();
   },

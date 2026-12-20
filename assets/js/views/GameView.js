@@ -1,5 +1,5 @@
-import {renderLaw} from './Law97.js?v=115';
-import {render94} from './Civil94.js?v=115';
+import {renderLaw} from './Law97.js?v=117';
+import {render94} from './Civil94.js?v=117';
 import {legacyProsecutor81,castName81,speaker81,portrait81} from './Cast81.js?v=83';
 import {courtroom77,courtTurn78} from './PenalCourt77.js?v=115';
 import {loadCastArt} from './Prosecution76.js?v=83';
@@ -15,7 +15,7 @@ import { ESCORT_DURATION } from '../models/GameModel.js?v=40';
 import { front, hearingsGuide } from '../models/Cases.js';
 import { ALL_EVIDENCE, STATUTES_DATA, galleryRoles, outtakes } from '../models/Evidence.js?v=39';
 export const settings = {
-  useCourt3D: true,
+
   steadyCourt: false
 };
 export function showBurst(text, cls) {
@@ -187,7 +187,7 @@ export class GameView {
     const pose91 = m.res?.ok ? 'shock' : m.res?.ok===false ? 'counter' :
       /檢察官/.test(activeSpeaker) ? (/筆錄|卷內|依據|條文/.test(line91)?'read':/結論|綜上|請求/.test(line91)?'close':'argument') :
       /辯護/.test(activeSpeaker)?'think':/審判長/.test(activeSpeaker)?'notes':'neutral';
-    const three = settings.useCourt3D !== false;
+
     const cue = m.courtCue;
     const player = (m.rulingSide ?? m.role) === 'water' ? 1 : 0;
     const opponent = 1 - player;
@@ -197,45 +197,21 @@ export class GameView {
     const novelty = m.effect || failed && !m.cur?.ruling && !m.res?.type;
     const view = settings.steadyCourt ? 6 : m.bailiffShock ? 5 : m.charPopup?.avatarKey === 'judge_left' ? 1 : novelty ? 4 : activeSpeaker === '審判長' ? 7 : failed || m.res?.ok || m.pressPopup?.step === 0 ? player + 2 : speaking;
     const moods = m.bailiffShock ? '2345' : novelty ? '234' : failed ? player + '4' : m.res?.ok ? opponent + '3' : pressed ? opponent + '4' : '';
-    const speaker = m.charPopup?.speaker ?? activeSpeaker;
-    const bench = [['judge_left', '左陪席法官'], ['judge', '審判長'], ['judge_right', '右陪席法官']];
     const ruling = m.cur?.ruling;
     const counsel = m.caseNames ? Object.entries(m.caseNames).map(([k, v]) => [k, v, v, k === "melon" ? "left" : "right"]) : ruling ? [['melon', 'left'], ['water', 'right']].map(([key, side]) => {
       const label = rulingCounsel(ruling, key);
       return [key, label, label, side];
     }) : [['melon', '西瓜寮代理人', '上訴人西瓜寮訴訟代理人', 'left'], ['water', '水利局代理人', '被上訴人水利局訴訟代理人', 'right']];
-    const seat = (key, label, name = label, side) => {
-      const active = name === speaker;
-      const displayed=key==='water'&&this.activeProsecutor81?castName81(this.activeProsecutor81)+' 檢察官':label;
-      const pose = active && m.res?.type === 'strong' && key === (m.rulingSide ?? m.role) ? `${key}_point` : key;
-      return `<figure class="ink-court-panel ink-panel-${key} ${active ? 'ink-speaking' : ''}">
-        <div class="court-seat-portrait">${key==='water'&&this.activeProsecutor81?portrait81(this.activeProsecutor81,'',/檢察官/.test(speaker)?'argument':'neutral'):renderAvatarTag(m.caseNo, pose, '', label)}</div>
-        <figcaption>${displayed}${side && m.deskItem?.side === side ? ` ${m.deskItem.icon}` : ''}</figcaption>
-      </figure>`;
-    };
     return `
       ${this.renderTopBar(m)}
       <div class="p-3 sm:p-4">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#ffd691;font-size:13px">
           <span>${counsel.map(row => row[0]==='water'&&this.activeProsecutor81?castName81(this.activeProsecutor81)+' 檢察官':row[1]).join('　／　')}${m.caseNo < 0 ? '　／　參加人・第三河川局' : ''}</span>
 
-          ${three ? '<button class="arcade-secondary" data-action="toggleCamera">' + (settings.steadyCourt ? '啟用自動跟拍' : '固定中景') + '</button>' : ''}
-          <button class="arcade-secondary" data-action="toggleDimension">切換至 ${three ? '2D' : '3D'} 法庭</button>
+          ${'<button class="arcade-secondary" data-action="toggleCamera">' + (settings.steadyCourt ? '啟用自動跟拍' : '固定中景')  + '</button>'}
         </div>
-        ${three ? `<iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=94&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&pose='+pose91+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>` : ''}
-        ${three && cue ? `<div role="status" class="court-cue ${cue.cool ? 'cool' : ''}">${cue.text}</div>` : ''}
-        <div ${three ? 'style="display:none!important"' : ''} class="courtroom-stage ink-court court-mode-${m.rulingSide ?? m.role} ${m.isDanger ? 'danger' : ''}">
-          ${this.renderEffects(m)}
-          <div class="court-bench-seats" role="group" aria-label="合議庭">
-            ${bench.map(args => seat(...args)).join('')}
-          </div>
-          <div class="court-bailiff-seat ${m.bailiffShock ? 'bailiff-shock' : ''}">
-            ${seat('bailiff', '法警')}
-          </div>
-          <div class="court-counsel-seats" role="group" aria-label="兩造代理人">
-            ${counsel.map(args => seat(...args)).join('')}
-          </div>
-        </div>
+        <iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=117&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&pose='+pose91+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>
+        ${cue ? `<div role="status" class="court-cue ${cue.cool ? 'cool' : ''}">${cue.text}</div>` : ''}
     `;
   }
   renderDialoguePanel(speaker, text, theme = 'gold') {
@@ -537,8 +513,7 @@ export class GameView {
       content = `${this.renderCourt(m, m.res?.ok ? scene.player : scene.speaker)}</div>
         ${this.renderRulingTestimony(m, ruling, scene.speaker)}`;
     } else {
-      const resultStage = settings.useCourt3D === false ? inkPortrait(2, '', '審判長') : '';
-      content = `${resultStage ? '' : this.renderCourt(m, '審判長') + '</div>'}<div class="ink-verdict" ${resultStage ? '' : 'style="display:block"'}>${resultStage}<div>
+      content = `${this.renderCourt(m, '審判長') + '</div>'}<div class="ink-verdict" style="display:block"><div>
         <p>史實裁判・${ruling.number}</p><h3>${ruling.result}</h3><p>${ruling.reason}</p>
         ${m.rulingIndex < 7 ? `<button class="arcade-secondary" data-action="selectRuling" data-arg0="${m.rulingIndex + 1}" data-arg1="${m.rulingSide}">下一審　→　${hearingsGuide[m.rulingIndex + 1][0]}</button>` : ''}
         <button class="arcade-secondary" data-action="selectRuling" data-arg0="${m.rulingIndex}" data-arg1="${m.rulingSide === 'melon' ? 'water' : 'melon'}">換邊挑戰</button>
@@ -583,12 +558,10 @@ export class GameView {
     const guest = actor >= 9;
     const tile = guest ? actor - 9 : actor;
     const camera = actor === 5 ? 'view=5&mood=2345' : actor === 3 ? 'view=1&left=1&mood=234' : guest ? 'guest='+actor : 'view=4&mood=234';
-    const scene = settings.useCourt3D !== false
-      ? `<iframe title="${speaker}發言" src="./court3d.html?v=94&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`
-      : `<div class="speaking-anim" style="height:100%;aspect-ratio:1;margin:auto;background:url(assets/${guest?'staff60':actor===5?'staff57':'reactions56'}.webp) ${guest?tile%2*100:tile%3*50}% ${tile<(guest?2:3)?0:100}% / ${guest?200:300}% 200%;"></div>`;
+    const scene = `<iframe title="${speaker}發言" src="./court3d.html?v=117&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`;
     return `<section style="max-width:960px;margin:auto;padding:12px;background:#100e19;color:#ffd691">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div style="width:52px;height:52px;overflow:hidden">${this.renderEvidenceVisual(ev,'w-full h-full')}</div><b>${ev.name}</b><small style="margin-left:auto">${reason?'命令退庭':m.trustChange}</small></div>
-      <div style="position:relative;overflow:hidden;height:min(45dvh,460px);border:1px solid #ac7246;background:radial-gradient(#82332c,#130d18)">${scene}${m.effect==='gun'?'':this.renderEffects(m)}</div>
+      <div style="position:relative;overflow:hidden;height:min(56dvh,640px);border:1px solid #ac7246;background:radial-gradient(#82332c,#130d18)">${scene}${m.effect==='gun'?'':this.renderEffects(m)}</div>
       ${this.renderDialoguePanel(speaker,text,reason?'red':'gold')}
       <div style="margin-top:12px;text-align:right">${reason ? '法警即將帶離法庭' : `<button class="arcade-secondary" style="min-height:48px" data-action="advanceReaction">${index+1<lines.length?'聽下一句 ›':'回到辯論'}</button>`}</div>
     </section>`;
@@ -606,7 +579,7 @@ export class GameView {
     if(m.role==='criminalMenu'){this.r.innerHTML=h+criminalMenu(m.criminalSubject||'procedure',m.prosecutor76);if(m.criminalSubject==='penal')this.r.querySelector('.pen72')?.insertAdjacentHTML('afterbegin','<button class="open97" data-action="openLaw97" data-arg0="0"><strong>刑法總則與分則　判斷實戰</strong><span>52 案 · 260 題　›</span></button>');loadCastArt(this.r);return;}
 
     if(m.role==='prosecutionDesk'){
-      const turn=courtTurn78(m), url='./court3d.html?v=94&criminal=1&prosecutor='+encodeURIComponent(turn.prosecutor||'')+'&view='+turn.view+'&pose='+turn.pose;
+      const turn=courtTurn78(m), url='./court3d.html?v=117&criminal=1&prosecutor='+encodeURIComponent(turn.prosecutor||'')+'&view='+turn.view+'&pose='+turn.pose;
       const existing=this.r.querySelector('.discussion78');
       const body=courtroom77(m);
       if(existing&&existing.dataset.prosecutor===String(turn.prosecutor||'')){
@@ -763,7 +736,7 @@ export class GameView {
       const st = s.statements[m.statementIdx];
       const activeSpk = !m.res || m.res.type !== 'strong' ? s.speaker : m.caseNames?.[m.role] || (m.role === 'melon' ? '上訴人西瓜寮訴訟代理人' : '被上訴人水利局訴訟代理人');
       h += this.renderCourt(m, activeSpk);
-      if (settings.useCourt3D !== false && m.pressPopup) {
+      if (m.pressPopup) {
         const p = m.pressPopup;
         h += this.renderDialoguePanel(p.step ? p.oppSpeaker : p.mySpeaker, p.step ? p.pressA : p.pressQ, 'blue');
         if (p.step) h += `<p class="mt-3 text-amber-200">${p.contradictionHint}</p>`;
@@ -771,7 +744,7 @@ export class GameView {
           <button class="arcade-secondary" data-action="advancePress">${p.step ? '返回證言' : '聽取對造辯解 ▶'}</button>
           ${p.step ? '<button class="arcade-secondary" data-action="objectFromPress">立即異議指證</button>' : ''}
         </div>`;
-      } else if (settings.useCourt3D !== false && m.charPopup && !m.res?.ok) {
+      } else if (m.charPopup && !m.res?.ok) {
         h += this.renderDialoguePanel(m.charPopup.speaker, m.charPopup.text);
         if (m.res?.retry) h += '<button id="btnRetry" class="arcade-secondary mt-3">重新開啟法庭紀錄</button>';
       } else if (!m.res || m.res.type !== 'strong') {
@@ -804,7 +777,7 @@ export class GameView {
       } else {
         h += this.renderDialoguePanel(activeSpk, `「${m.res.line}」`, m.role === 'melon' ? 'green' : 'red');
       }
-      if (m.res && !(settings.useCourt3D !== false && m.charPopup && !m.res.ok)) {
+      if (m.res && !(m.charPopup && !m.res.ok)) {
         h += `
           <div class="mt-4 p-4 rounded-xl border-2 text-sm sm:text-base font-bold ${m.res.ok ? 'bg-emerald-950/75 border-emerald-400 text-emerald-100' : 'bg-rose-950/75 border-rose-500 text-rose-100'}">
             <div class="font-black text-base mb-1">${m.res.ok ? '✔ 決定性反擊！動搖合議庭心證！' : m.caseNo==='criminal'?'請再對照本題爭點':'✘ 舉證不足或無關證物！'}</div>
@@ -823,10 +796,7 @@ export class GameView {
     }
     h += `</div>`;
     if (m.bag) h += this.renderCourtRecordModal(m);
-    if (settings.useCourt3D === false) {
-      if (m.pressPopup) h += this.renderPressModal(m);
-      if (m.charPopup) h += this.renderCharPopup(m);
-    }
+
     this.r.innerHTML = h;
   }
 }
