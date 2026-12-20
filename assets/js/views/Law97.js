@@ -99,3 +99,4 @@ export function renderLaw(root,h,s){
  frame.send98=()=>frame.contentWindow?.postMessage({type:cr?'court78-speaker':'civil94',view,line:view===7?t.stem:t.q[s.phase===1?3:4],pose:'argument'},location.origin);
  frame.send98();frame.scrollIntoView({block:'start'})
 }
+export function reason114(t){return "<p>"+t.q[2]+"</p>"+panel(units[t.unit],t.q)}

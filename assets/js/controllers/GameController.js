@@ -1,4 +1,4 @@
-import {record113} from '../views/Record113.js?v=113';
+import {record113} from '../views/Record114.js?v=114';
 import {freshLaw,playLaw} from '../views/Law97.js?v=107';
 import {move94} from '../views/Civil94.js?v=95';
 import {syncMusic} from '../services/CoverMusic.js?v=94';
@@ -54,7 +54,7 @@ class GameController {
     }
     this.v.render(m);
     syncMusic(this.v.r,m);
-    record113(this.v.r);
+    record113(this.v.r,m,()=>this.start());
     m.courtCue = null;
     this.bind();
     this.upgradeAvatarImages();

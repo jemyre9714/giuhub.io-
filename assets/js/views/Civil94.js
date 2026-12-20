@@ -145,3 +145,4 @@ export function render94(root,header,s){
 function law(a,q){
  return '<div><small>'+titles[a]+' · '+q[3].split('、').map(n=>'<a target="_blank" rel="noopener" href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode='+(a?'B0000001':'B0010001')+'&flno='+n+'">第 '+n+' 條 ↗</a>').join('、')+'　要旨</small><p>'+q[4]+'</p></div>'
 }
+export {review};
