@@ -600,6 +600,7 @@ export class GameView {
       return;
     }
     let h = this.renderHeader(m);
+    if(m.role==='hall116'){this.r.innerHTML=h+'<section class="hall116"></section>';return;}
     if(m.role==='law97'){renderLaw(this.r,h,m.law);return;}
     if(m.role==='civil94'){render94(this.r,h.replace('西瓜寮裁判所','民事模擬法庭'),m.civil);return;}
     if(m.role==='criminalMenu'){this.r.innerHTML=h+criminalMenu(m.criminalSubject||'procedure',m.prosecutor76);if(m.criminalSubject==='penal')this.r.querySelector('.pen72')?.insertAdjacentHTML('afterbegin','<button class="open97" data-action="openLaw97" data-arg0="0"><strong>刑法總則與分則　判斷實戰</strong><span>52 案 · 260 題　›</span></button>');loadCastArt(this.r);return;}
