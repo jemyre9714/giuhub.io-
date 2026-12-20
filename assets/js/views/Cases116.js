@@ -99,7 +99,8 @@ function openList(root,m,refresh,a,hub){
  const reason='本庭認為，'+r[4].replace(/。$/,'')+'。本案應對照「'+r[5]+'」。';
  const before={role:m.role,law:m.law,civil:m.civil,prosecution77:m.prosecution77};
  const back=()=>{Object.assign(m,before);delete m.trial115;delete allCases78[-1];};
- const trial={a,title,basis,labels:[label[left],label[right]],fact:stem+'　'+dispute+'　'+ask,
+ const hall=g===1||g===2?'constitutional':g===0||g===3?'supreme':g===4?'high':a===6?'constitutional':'district';
+ const trial={a,hall,admin:/最高行政法院|高等行政法院/.test(r[6]),title,basis,labels:[label[left],label[right]],fact:stem+'　'+dispute+'　'+ask,
  gavel:()=>sfx.gavel(),correct:[r[left],r[right]],finish(){
  wins.add(g+'-'+i);try{localStorage.setItem(key,JSON.stringify([...wins]));return true}catch{return false}
  },leave(){back();m.resume115=g;refresh()},again(){back();play(g,i)},next:i+1<groups[g].length?()=>{back();play(g,i+1)}:null};

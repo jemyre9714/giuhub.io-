@@ -1,5 +1,5 @@
 import { createCourtModel } from '../models/CourtModel.js?v=117';
-import { createCourtView } from '../views/CourtView.js?v=117';
+import { createCourtView } from '../views/CourtView.js?v=118';
 async function start() {
   const model = createCourtModel(location.search, location.hash);
   const {
@@ -12,6 +12,11 @@ async function start() {
     initial,
     zoom
   } = model;
+  const hall=opts.get('hall')||'district';
+  document.body.dataset.hall=hall;
+  const label={district:'一般法庭',high:'高等法院',supreme:'最高法院',constitutional:'憲法法庭'}[hall]||'一般法庭';
+  const badge=document.createElement('div');badge.id='venue118';badge.textContent=opts.get('admin')==='1'&&hall==='supreme'?'最高行政法院':opts.get('admin')==='1'&&hall==='high'?'高等行政法院':label;
+  document.body.append(badge);
   const view = await createCourtView(model);
   const c = view.canvas;
   let drag = null;
@@ -54,7 +59,7 @@ async function start() {
   });
   view.mountControls(index => {
     if ([2, 3].includes(index - guestView)) {
-      location.search = '?v=56&guest=' + (9 + index - guestView) + '&front=' + Number(returns);
+      const q=new URLSearchParams(opts);q.set('guest',9+index-guestView);q.set('v','118');location.search=q.toString();
     } else if (index < presets.length) select(index);else zoom(index === presets.length ? .82 : 1.22);
   });
   c.onpointerdown = e => {
@@ -78,7 +83,7 @@ async function start() {
     let b = document.createElement('button');
     b.textContent = mood ? '一般表情' : '反應預覽';
     b.onclick = () => {
-      location.search = mood ? '?v=56' : '?v=56&mood=012345';
+      const q=new URLSearchParams(opts);if(mood)q.delete('mood');else q.set('mood','012345');location.search=q.toString();
     };
     document.querySelector('nav').append(b);
   }

@@ -1,12 +1,12 @@
-import {renderLaw} from './Law97.js?v=117';
-import {render94} from './Civil94.js?v=117';
+import {renderLaw} from './Law97.js?v=118';
+import {render94} from './Civil94.js?v=118';
 import {legacyProsecutor81,castName81,speaker81,portrait81} from './Cast81.js?v=83';
-import {courtroom77,courtTurn78} from './PenalCourt77.js?v=115';
+import {allCases78,courtroom77,courtTurn78} from './PenalCourt77.js?v=115';
 import {loadCastArt} from './Prosecution76.js?v=83';
 import {rainStory} from './Rainport.js?v=83';
 import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=83';
 import { modeCards } from './CriminalTrial.js?v=107';
-import { partyNames } from '../models/Rulings.js';
+import { rulings, partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';
 import { advocatePortrait, courtStaffPortrait, evidenceArtwork, fileArtwork } from './Artwork.js?v=57';
@@ -210,7 +210,7 @@ export class GameView {
 
           ${'<button class="arcade-secondary" data-action="toggleCamera">' + (settings.steadyCourt ? '啟用自動跟拍' : '固定中景')  + '</button>'}
         </div>
-        <iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=117&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&pose='+pose91+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>
+        <iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=118&hall=${this.hall118}&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&pose='+pose91+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>
         ${cue ? `<div role="status" class="court-cue ${cue.cool ? 'cool' : ''}">${cue.text}</div>` : ''}
     `;
   }
@@ -558,7 +558,7 @@ export class GameView {
     const guest = actor >= 9;
     const tile = guest ? actor - 9 : actor;
     const camera = actor === 5 ? 'view=5&mood=2345' : actor === 3 ? 'view=1&left=1&mood=234' : guest ? 'guest='+actor : 'view=4&mood=234';
-    const scene = `<iframe title="${speaker}發言" src="./court3d.html?v=117&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`;
+    const scene = `<iframe title="${speaker}發言" src="./court3d.html?v=118&hall=${this.hall118}&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`;
     return `<section style="max-width:960px;margin:auto;padding:12px;background:#100e19;color:#ffd691">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div style="width:52px;height:52px;overflow:hidden">${this.renderEvidenceVisual(ev,'w-full h-full')}</div><b>${ev.name}</b><small style="margin-left:auto">${reason?'命令退庭':m.trustChange}</small></div>
       <div style="position:relative;overflow:hidden;height:min(56dvh,640px);border:1px solid #ac7246;background:radial-gradient(#82332c,#130d18)">${scene}${m.effect==='gun'?'':this.renderEffects(m)}</div>
@@ -567,6 +567,8 @@ export class GameView {
     </section>`;
   }
   render(m) {
+    const hall=courtroomStyle(m)+(m.trial115?.admin?'&admin=1':'');
+    this.hall118=hall;
     this.activeProsecutor81=legacyProsecutor81(m);
     if (m.reaction) {
       this.r.innerHTML = this.renderReaction(m);
@@ -574,20 +576,20 @@ export class GameView {
     }
     let h = this.renderHeader(m);
     if(m.role==='hall116'){this.r.innerHTML=h+'<section class="hall116"></section>';return;}
-    if(m.role==='law97'){renderLaw(this.r,h,m.law);return;}
-    if(m.role==='civil94'){render94(this.r,h.replace('西瓜寮裁判所','民事模擬法庭'),m.civil);return;}
+    if(m.role==='law97'){renderLaw(this.r,h,m.law,hall);return;}
+    if(m.role==='civil94'){render94(this.r,h.replace('西瓜寮裁判所','民事模擬法庭'),m.civil,hall);return;}
     if(m.role==='criminalMenu'){this.r.innerHTML=h+criminalMenu(m.criminalSubject||'procedure',m.prosecutor76);if(m.criminalSubject==='penal')this.r.querySelector('.pen72')?.insertAdjacentHTML('afterbegin','<button class="open97" data-action="openLaw97" data-arg0="0"><strong>刑法總則與分則　判斷實戰</strong><span>52 案 · 260 題　›</span></button>');loadCastArt(this.r);return;}
 
     if(m.role==='prosecutionDesk'){
-      const turn=courtTurn78(m), url='./court3d.html?v=117&criminal=1&prosecutor='+encodeURIComponent(turn.prosecutor||'')+'&view='+turn.view+'&pose='+turn.pose;
+      const turn=courtTurn78(m), url='./court3d.html?v=118&hall='+hall+'&criminal=1&prosecutor='+encodeURIComponent(turn.prosecutor||'')+'&view='+turn.view+'&pose='+turn.pose;
       const existing=this.r.querySelector('.discussion78');
       const body=courtroom77(m);
-      if(existing&&existing.dataset.prosecutor===String(turn.prosecutor||'')){
+      if(existing&&existing.dataset.hall===hall&&existing.dataset.prosecutor===String(turn.prosecutor||'')){
         const frame=existing.querySelector('iframe');
         if(existing.dataset.view!==String(turn.view)||existing.dataset.pose!==turn.pose||existing._line!==turn.text){existing.dataset.view=String(turn.view);existing.dataset.pose=turn.pose;}
         existing.querySelector('.discussion78-body').innerHTML=body;
       }else{
-        this.r.innerHTML=h+'<section class="discussion78" data-view="'+turn.view+'" data-prosecutor="'+(turn.prosecutor||'')+'" data-pose="'+turn.pose+'"><iframe title="3D刑事模擬法庭" src="'+url+'" style="display:block;width:100%;height:clamp(285px,49vh,540px);border:1px solid #ac7246"></iframe><div class="discussion78-body">'+body+'</div></section>';
+        this.r.innerHTML=h+'<section class="discussion78" data-hall="'+hall+'" data-view="'+turn.view+'" data-prosecutor="'+(turn.prosecutor||'')+'" data-pose="'+turn.pose+'"><iframe title="3D刑事模擬法庭" src="'+url+'" style="display:block;width:100%;height:clamp(285px,49vh,540px);border:1px solid #ac7246"></iframe><div class="discussion78-body">'+body+'</div></section>';
         const stage=this.r.querySelector('.discussion78');
         stage.querySelector('iframe').addEventListener('load',()=>stage._send?.());
       }
@@ -876,3 +878,20 @@ export function showAside(line) {
 
 
 
+
+export function courtroomStyle(m){
+ const trial=m.trial115;
+ if(trial)return trial.hall||'district';
+ const ruling=m.cur?.ruling||m.caseData||rulings[m.rulingIndex??m.caseNo];
+ const tag=[ruling?.court,ruling?.stage,ruling?.number].join(' ');
+ if(/憲法法庭|憲判字/.test(tag))return 'constitutional';
+ if(/最高|第三審|台上字|台抗字/.test(tag))return 'supreme';
+ if(/高等|第二審|更[一二三四五六七八九]|重上/.test(tag))return 'high';
+ if(m.role==='law97'&&m.law?.subject===3)return 'constitutional';
+ if((m.role==='melon'||m.role==='water')&&m.caseNo!=='criminal'&&m.caseNo==null)return 'high';
+ const item=m.role==='civil94'?m.civil?.items?.[m.civil.q]:m.role==='law97'?m.law?.deck?.[m.law.pos]:null;
+ const topic=m.role==='prosecutionDesk'?allCases78[m.prosecution77?.caseId]?.title:item?.q?.[m.role==='law97'?1:0];
+ if(/最高法院|最高行政法院|第三審|大法庭|非常上訴/.test(topic||''))return 'supreme';
+ if(/高等法院|高等行政法院|第二審|二審/.test(topic||''))return 'high';
+ return 'district'
+}

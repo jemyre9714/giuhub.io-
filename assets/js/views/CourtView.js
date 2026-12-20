@@ -144,6 +144,12 @@ void main(){
  if(p.y<0.04)grain=p.x*106.+sin(p.z*2.+p.x*5.)*2.;
  float timber=sin(grain)*.029+sin(grain*2.36)*.014;
  c*=ambient+timber;
+ if(p.y<.04 && rgb.b>.46){
+   float vein=p.x*2.9+p.z*1.4+sin(p.z*2.+sin(p.x*1.7))*.53+sin(p.x*6.2+p.z*4.)*.12;
+   c*=.89+.04*cos(vein)-.14*(1.-smoothstep(.015,.10,abs(sin(vein))));
+   vec2 joint=abs(fract(p.xz/1.5)-.5);
+   if(max(joint.x,joint.y)>.494)c*=.77;
+ }
  if(p.y>.04&&p.y<.09&&edge<1.8){
    float motif=abs(abs(fract(p.z*1.7)-.5)+abs(edge-1.32)*1.7-.31);
    c=mix(c,vec3(.82,.53,.26),.72*(1.-smoothstep(.016,.035,motif)));
@@ -173,6 +179,19 @@ void main(){
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
     g.enable(g.DEPTH_TEST);
   }
+  const hall=model.opts.get('hall')||'district';
+  const high=hall==='high', jade=hall==='constitutional', apex=jade||hall==='supreme', deluxe=high||apex;
+  const stone=jade?'e7e4cf':high?'a9764e':'e4c69e';
+  const jewel=jade?'146b69':high?'70223b':'213b64';
+  const metal=jade?'edd69c':high?'e9b76c':'ffcc70';
+  const trim=jade?'102e38':high?'351822':'11172b';
+  const palette=deluxe?{
+   'e9a455':metal,'411d26':trim,'8d422e':jade?'436968':high?'713533':'384257',
+   '633035':stone,'51222b':jewel,'281829':trim,'922136':jewel,'841f35':jewel,'741f32':jewel,
+   'aa2437':jewel,'73162b':trim,'54212a':trim,'51252a':trim,'712039':jewel,'5e2030':trim,
+   'ffb361':jade?'a9e4df':high?'ffc78e':'b1c6f0','cf8143':jade?'78bebb':high?'df985f':'809bd1',
+   '773c36':stone,'844138':stone,'733635':stone,'804038':stone
+  }:{};
   let ox = 0,
     oz = 0,
     r = 0;
@@ -180,7 +199,7 @@ void main(){
     return [ox + x * cos(r) + z * sin(r), y, oz + z * cos(r) - x * sin(r)];
   }
   function face(q, h, k) {
-    let n = parseInt(h, 16);
+    let n = parseInt(palette[h]||h, 16);
     for (let i of [0, 1, 2, 0, 2, 3]) v.push(...q[i], (n >> 16) * k / 255, (n >> 8 & 255) * k / 255, (n & 255) * k / 255);
   }
   function B(x, y, z, w, h, l, color, angle = 0) {
@@ -292,6 +311,87 @@ void main(){
     const end=i%4===0?1.14:1.075;
     rod(cos(a)*1.035,4.35+sin(a)*1.035,cos(a)*end,4.35+sin(a)*end,-4.84,.025,gold);
   }
+  if(deluxe){
+    function arc(x,y,z,radius,from,to,w,color,n=28){
+      for(let j=0;j<n;j++){
+        let a=from+(to-from)*j/n,b=from+(to-from)*(j+1)/n;
+        rod(x+radius*cos(a),y+radius*sin(a),x+radius*cos(b),y+radius*sin(b),z,w,color);
+      }
+    }
+    const pi=Math.PI;
+    for(const side of [-1,1]){
+      // Recessed pilasters with fluted shafts and stepped capitals.
+      for(const p of [2.2,4.3,6.7,8.7]){
+        const x=side*p;
+        B(x,3.57,-4.81,.37,4.84,.16,stone);
+        for(let j=-2;j<=2;j++)B(x+j*.068,3.69,-4.72,.031,4.02,.035,jade?'a9bcb1':high?'75402a':'b89875');
+        for(const [y,w,h] of [[1.58,.58,.23],[1.78,.47,.07],[5.68,.47,.07],[5.85,.57,.16],[6.01,.68,.07]])B(x,y,-4.79,w,h,.38,gold);
+      }
+      for(const p of [3.25,5.5,7.68,9.55]){
+        const x=side*p;
+        if(!jade){
+          arc(x,4.77,-4.9,.73,0,pi,.095,trim);
+          arc(x,4.77,-4.88,.73,0,pi,.032,gold);
+          for(let i=1;i<6;i++)rod(x,4.77,x+.7*cos(i*pi/6),4.77+.7*sin(i*pi/6),-4.91,.026,trim);
+          B(x,4.77,-4.89,1.46,.055,.05,gold);
+        }else{
+          B(x,3.9,-4.94,1.45,3.08,.075,'b8dbcf');
+          for(let i=-4;i<=4;i++)B(x+i*.158,3.9,-4.88,.043,3.1,.06,i%2?stone:trim);
+          for(let i=0;i<3;i++)B(x,2.6+i*1.3,-4.84,1.46,.04,.04,gold);
+        }
+      }
+      for(const z of [-4,-1.5,1,3.5]){
+        for(let i=-1;i<=1;i+=2){
+          B(side*10.12,3.53,z+i*.94,.22,3.8,.17,stone);
+          B(side*10,3.53,z+i*.94,.05,3.7,.04,gold);
+        }
+        B(side*10.14,1.04,z,.09,1.15,1.98,jewel);
+        for(const y of [.53,1.51,1.8,5.45])B(side*10.07,y,z,.11,.04,2.12,gold);
+        if(apex)for(let j=-2;j<=2;j++){
+          B(side*10.08,3.68,z+.26*j,.04,2.78,.027,gold);
+          B(side*10.04,2.01,z+.26*j,.06,.1,.1,stone);
+        }
+      }
+      for(const x of [1.02,1.1,1.19])B(side*x,.088,5.36,.025,.008,14.1,gold);
+      for(let j=0;j<13;j++){
+        const z=-.93+j*1.04;
+        B(side*.91,.094,z,.105,.012,.105,gold,pi/4);
+      }
+      if(apex){
+        // Side galleries; suspended bronze lanterns.
+        for(const x of [4.3,6.7]){
+          B(side*x,5.42,-4.31,.034,1.12,.034,gold);
+          B(side*x,4.72,-4.31,.29,.64,.29,'ffebbc',pi/4);
+          for(const y of [4.36,5.08])B(side*x,y,-4.31,.38,.09,.38,gold,pi/4);
+          for(const t of [-1,1])B(side*x+t*.199,4.72,-4.3,.026,.68,.026,trim);
+        }
+        for(let j=0;j<4;j++)B(side*(1.33+j*.21),3.86,-4.72,.12,3.26-j*.24,.13,j%2?gold:stone);
+      }
+    }
+    if(high){
+      arc(0,4.1,-4.65,1.66,0,pi,.15,trim);
+      arc(0,4.1,-4.63,1.66,0,pi,.046,gold);
+      for(const side of [-1,1])B(side*1.66,3.15,-4.64,.047,1.9,.06,gold);
+    }else if(jade){
+      for(let j=0;j<48;j++){
+        const a=j*pi/24,r=j%4===0?1.75:j%2===0?1.59:1.41;
+        rod(1.19*cos(a),4.35+1.19*sin(a),r*cos(a),4.35+r*sin(a),-4.56,j%4?.031:.06,j%2?stone:gold);
+      }
+      arc(0,4.35,-4.6,1.17,0,2*pi,.07,gold,64);
+      for(const y of [5.99,6.15,6.31])B(0,y,-4.88,20.6,.066,.26,stone);
+    }else{
+      for(const side of [-1,1]){
+        for(const j of [0,.17,.26])rod(0,6.62-j,side*3.97,5.64-j,-4.51,j===.17?.12:.045,j===.17?stone:gold);
+        for(let j=0;j<12;j++){
+          const a=-1.22+j*.202;
+          const x=side*1.25*cos(a),y=4.35+1.25*sin(a);
+          rod(x,y,x+side*.16*cos(a+.6),y+.21*sin(a+.6),-4.5,.078,gold);
+        }
+      }
+      arc(0,4.35,-4.52,1.13,0,2*pi,.055,stone,56);
+      B(0,5.82,-4.55,7.6,.08,.18,gold);
+    }
+  }
   const cast = [0,1,2,3,4,5,9,10];
   if (returns) cast.push(6);
   if (guest === 11 || guest === 12) cast.push(guest);
@@ -344,6 +444,12 @@ void main(){
     [ox,oz]=seats[id];
     r=angle;
     desk(0,.04,.83,width);
+    if(deluxe){
+      for(const side of [-1,1])B(.56*side,1.49,-.29,.055,.78,.05,gold);
+      B(0,1.83,-.29,1.16,.05,.06,gold);
+      for(const y of [.22,1.05])B(0,y,1.385,width,.025,.025,gold);
+      if(apex)for(const side of [-1,1])B(side*(width/2-.12),.64,1.385,.06,.84,.035,stone);
+    }
     B(0,1.16,-.39,1.13,1.28,.14,dark);
     B(0,1.2,-.3,1,.98,.08,'741f32');
     if(id===9 || id===10){
@@ -376,6 +482,31 @@ void main(){
     B(x,1.8,-2.55,.64,.035,.48,paper,.06);
     B(x+.58,1.91,-2.55,.036,.34,.036,ink);
     B(x+.58,2.085,-2.55,.08,.08,.19,ink);
+  }
+  if(deluxe){
+    for(const x of [-2.8,0,2.8]){
+      const h=x===0?3.07:2.82;
+      for(const side of [-1,1]){
+        B(x+side*.62,2.2,-3.91,.055,2*(h-2.2),.08,gold);
+        if(apex)B(x+side*.62,h+.05,-3.91,.12,.12,.12,gold,Math.PI/4);
+      }
+      B(x,h,-3.91,1.23,.057,.09,gold);
+      B(x,1.45,-1.985,1.54,.23,.045,trim);
+      for(const y of [1.345,1.555])B(x,y,-1.952,1.55,.018,.02,gold);
+      if(apex)for(let j=-3;j<=3;j++)B(x+j*.14,1.45,-1.95,.067,.067,.026,gold);
+    }
+    for(let i=-4;i<=4;i++){
+      const x=i*1.72/2;
+      B(x,1.07,-1.97,.033,.6,.06,stone);
+    }
+    for(const y of [.52,.61,1.68])B(0,y,-1.968,8.75,.024,.04,gold);
+    if(apex){
+      for(let i=-5;i<=5;i++){
+        const x=i*.17;
+        B(x,1.02,-1.89,.043,.53-.07*Math.abs(i),.04,gold);
+      }
+      for(const side of [-1,1])for(const y of [.35,.42])B(side*3,y,-1.96,3.9,.035,.05,gold);
+    }
   }
   const fixed = v.length;
   sprites(0);
@@ -461,6 +592,7 @@ void main(){
     now = now.map((n, i) => n + (goal[i] - n) * .14);
     let [a, b, x, y, z, w] = now,
       k = Math.min(c.width / w, c.height / (w * framing));
+    if(deluxe&&w>4){const blend=Math.min(1,(w-4)/4);y+=blend*(w>19?0:.42);k*=1-.08*blend}
     v.length = fixed;
     sprites(a, now);
     if (!g) cpu(a, b, x, y, z, k);else {

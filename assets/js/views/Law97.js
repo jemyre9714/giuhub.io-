@@ -86,14 +86,14 @@ export function drawLaw(s){
  else h+='<h3>'+(s.log[s.pos]===0?'✓ 判斷正確':'✕ 再看一次')+'</h3><p>你的答案　'+answers[s.answer]+(s.proof?' ／ '+s.proof:'')+'</p>'+(s.answer?'<p>參考答案　'+answers[0]+'</p>':'')+panel(u,q)+(u.ref?'<p><a style="color:#ffda91" target="_blank" rel="noopener" href="'+course(s.subject,u.chapter)+'">'+u.ref+' ↗</a></p>':'')+button(s.pos+1===s.deck.length?'結案複習':'下一題','next',0,true);
  return h+'</section>'
 }
-export function renderLaw(root,h,s){
+export function renderLaw(root,h,s,hall='district'){
  const t=s.unit===null?null:s.deck[s.pos],html=drawLaw(s),cr=s.subject===0;
  let frame=root.querySelector('.frame98');
  if(!t){root.innerHTML=h+html;root.querySelector('.law97').scrollIntoView({block:'start'});return}
- if(!frame){
- root.innerHTML=h+'<iframe class="frame98" title="模擬法庭" src="court3d.html?v=117&view=7&'+(cr?'criminal=1&prosecutor=shen':'public98='+s.subject+'&civil=0')+'"></iframe>'+html;
+ if(!frame||frame.dataset.hall!==hall){
+ root.innerHTML=h+'<iframe class="frame98" title="模擬法庭" src="court3d.html?v=118&hall='+hall+'&view=7&'+(cr?'criminal=1&prosecutor=shen':'public98='+s.subject+'&civil=0')+'"></iframe>'+html;
  frame=root.querySelector('.frame98');
- frame.onload=()=>frame.send98?.()
+ frame.dataset.hall=hall;frame.onload=()=>frame.send98?.()
  }else root.querySelector('.law97').outerHTML=html;
  const view=s.trialUnit&&s.phase===3?2:s.trialUnit&&s.phase===4?3:t.k!==4||!s.phase||s.answer!==null?7:s.phase===1?(cr?2:3):(cr?3:2);
  frame.send98=()=>frame.contentWindow?.postMessage({type:cr?'court78-speaker':'civil94',view,line:s.trialUnit&&s.phase>=3?(s.phase===3?t.answers[s.answer]:s.phase===4?'這份卷證如何支持你的主張？':t.q[4]):view===7?t.stem:t.q[s.phase===1?3:4],pose:'argument'},location.origin);
