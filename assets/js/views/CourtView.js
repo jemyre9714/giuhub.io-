@@ -18,7 +18,7 @@ export async function createCourtView(model) {
   const execution=model.opts.get("public98")==="4"&&model.opts.has("civil");
   const load = async name => {
     const img = new Image();
-    img.src = execution&&name==='agents'?'assets/execution119.webp':name==='agents'&&model.opts.has('public98')?robes[Number(model.opts.get('public98'))-1]:'assets/' + name + (name === 'agents' ? '94.webp' : name === 'defense' ? '61.webp' : name === 'staff60' ? '.webp' : name === 'staff' ? '57.webp' : '56.webp');
+    img.src = execution&&name==='agents'?'assets/execution121.webp':name==='agents'&&model.opts.has('public98')?robes[Number(model.opts.get('public98'))-1]:'assets/' + name + (name === 'agents' ? '94.webp' : name === 'defense' ? '61.webp' : name === 'staff60' ? '.webp' : name === 'staff' ? '57.webp' : '56.webp');
     await img.decode();
     return img;
   };

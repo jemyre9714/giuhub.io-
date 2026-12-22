@@ -1,5 +1,5 @@
 import { createCourtModel } from '../models/CourtModel.js?v=117';
-import { createCourtView } from '../views/CourtView.js?v=119';
+import { createCourtView } from '../views/CourtView.js?v=121';
 async function start() {
   const model = createCourtModel(location.search, location.hash);
   const {

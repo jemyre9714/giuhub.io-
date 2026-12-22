@@ -128,8 +128,8 @@ export function record113(root,m,refresh){
 
 import {allCases78,select77,submit77,sourcePanel} from './PenalCourt77.js?v=115';
 import {move94,review} from './Civil94.js?v=115';
-import {playLaw,reason114} from './Law97.js?v=119';
-import {mountCases} from './Cases116.js?v=119';
+import {playLaw,reason114} from './Law97.js?v=121';
+import {mountCases} from './Cases116.js?v=121';
 const style=document.createElement('style');
 style.textContent=`
 .r113 .dual114{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 16px}
