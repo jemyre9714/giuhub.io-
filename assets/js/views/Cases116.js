@@ -2,7 +2,7 @@ import {enforcementUnits} from '../models/Enforcement119.js';
 import {practice} from '../../field/practice.js';
 import {executionBanner} from './Execution119.js?v=122';
 import {allCases78,fresh77} from './PenalCourt77.js?v=115';
-import {freshLaw} from './Law97.js?v=122';
+import {freshLaw} from './Law97.js?v=123';
 import {sfx} from '../services/Audio.js';
 import {units,laws} from '../models/LawCases97.js?v=103';
 import {lessons} from '../models/CivilLessons94.js?v=95';

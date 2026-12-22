@@ -18,7 +18,7 @@ export async function createCourtView(model) {
   const execution=model.opts.get("public98")==="4"&&model.opts.has("civil");
   const load = async name => {
     const img = new Image();
-    img.src = execution&&name==='agents'?'assets/execution121.webp':name==='agents'&&model.opts.has('public98')?robes[Number(model.opts.get('public98'))-1]:'assets/' + name + (name === 'agents' ? '94.webp' : name === 'defense' ? '61.webp' : name === 'staff60' ? '.webp' : name === 'staff' ? '57.webp' : '56.webp');
+    img.src = execution&&name==='agents'?'assets/execution123.webp':name==='agents'&&model.opts.has('public98')?robes[Number(model.opts.get('public98'))-1]:'assets/' + name + (name === 'agents' ? '94.webp' : name === 'defense' ? '61.webp' : name === 'staff60' ? '.webp' : name === 'staff' ? '57.webp' : '56.webp');
     await img.decode();
     return img;
   };
@@ -32,9 +32,9 @@ export async function createCourtView(model) {
   const agents=civil?await load('agents'):null;
   function placeStaff(id,person,size=480){
     const x=id%3*500,y=Math.floor(id/3)*500;
-    const w=agents.naturalWidth/4,h=agents.naturalHeight,dw=size*w/h;
+    const w=agents.naturalWidth/2,h=agents.naturalHeight/2,dw=size*w/h;
     brush.clearRect(x,y,500,500);
-    brush.drawImage(agents,person*w,0,w,h,x+(500-dw)/2,y+500-size,dw,size);
+    brush.drawImage(agents,(person%2)*w,Math.floor(person/2)*h,w,h,x+(500-dw)/2,y+500-size,dw,size);
   }
   function drawAgents(view){
     for(let seat=0;seat<2;seat++){
@@ -42,7 +42,7 @@ export async function createCourtView(model) {
       const bounds=[0,384,768,1152,1536];
       const x=bounds[actor],w=bounds[actor+1]-x;
       brush.clearRect(seat*500,0,500,500);
-      if(execution){placeStaff(seat,seat,speaking?500:456);continue}
+      if(execution){placeStaff(seat,seat,speaking?492:456);continue}
       if(row100>=0){
         const size=speaking?500:456;
         const edges=[[5,436,870],[1,434,826],[0,414,830]][row100];
@@ -462,10 +462,10 @@ void main(){
     B(0,1.16,-.39,1.13,1.28,.14,dark);
     B(0,1.2,-.3,1,.98,.08,'741f32');
     if(id===9 || id===10){
-      B(-.47,1.52,.94,.74,.47,.08,ink);
-      B(-.47,1.36,.94,.06,.26,.06,dark);
+      B(execution?-.86:-.47,1.52,.94,execution?.58:.74,.47,.08,ink);
+      B(execution?-.86:-.47,1.36,.94,.06,.26,.06,dark);
     } else if(id<2) {
-      for(let i=0;i<4;i++) B(-.91,1.32+i*.09,.83,.56,.085,.59,i%2?paper:'ab3730',.04*i);
+      for(let i=0;i<4;i++) B(execution?-.98:-.91,1.32+i*.09,.83,execution?.42:.56,.085,.59,i%2?paper:'ab3730',.04*i);
     }
     ox=oz=r=0;
   }
