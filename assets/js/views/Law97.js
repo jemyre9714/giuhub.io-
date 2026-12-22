@@ -1,4 +1,7 @@
-import {units,laws,courses} from '../models/LawCases97.js?v=103';
+import {executionBanner} from './Execution119.js';
+import {units as baseUnits,laws as baseLaws,courses} from '../models/LawCases97.js?v=103';
+import {enforcementUnits} from '../models/Enforcement119.js';
+const units=[...baseUnits,...enforcementUnits],laws={...baseLaws,強:['強制執行法','B0010004']};
 const modes=['爭點辨識','法條定位','關鍵卷證','規範配對','法庭攻防'];
 const tasks=['本案應優先討論哪個爭點？','本案最直接的條文依據為何？','哪項卷證最能幫助判斷？','哪件事實最符合這項法律分析？','對造的理由能成立嗎？請選擇適當回應。'];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -55,13 +58,13 @@ function study(q,u){
  const point=a===1?({4:'附款的容許性及救濟 15:27',18:'國賠成立要件（一）13:24 · 委託與助手'})[m.n]:({4:'身分查證（二）10:36',5:'警職法救濟 11:53 · 當場異議'})[m.n];
  return '<p>第 '+m.n+' 章 · '+m.title+(pages?'　講義複習 p.'+pages:'')+'</p>'+(m.rule?'<h3>判斷依據</h3><p>'+citation(m.rule)+'</p><p>本案　'+q[2]+'</p><p>對照案　'+m.contrast+'。因此'+(m.positive?'不符合':'符合')+'「'+m.test+'」的判準。</p>':'')+'<p>'+m.theory+'</p><a target="_blank" rel="noopener" href="'+course(a,m.n-Number(a===2))+'">回看本章講義與影片'+(point?' · '+point:'')+' ↗</a>'
 }
-const panel=(u,q)=>q.basis115||'<div class="file97"><small>法條要旨與本案判斷</small><h3><a target="_blank" rel="noopener" href="'+url(q)+'">'+cite(q)+' ↗</a> · '+q[1]+'</h3><p>'+citation(q[4])+'。</p><p>應調查　'+q[5]+'</p><h3>要件審查順序</h3>'+(q[6]?.path||u.path)+(q[6]?study(q,u):'<details><summary>本章學理與實務延伸</summary><p>'+u.theory+'</p>'+citation(u.court)+'</details>')+'</div>';
-const subjectNames=['刑法','行政法','警察法規','憲法'];
+const panel=(u,q)=>q.basis115||'<div class="file97"><small>法條要旨與本案判斷</small><h3><a target="_blank" rel="noopener" href="'+url(q)+'">'+cite(q)+' ↗</a> · '+q[1]+'</h3><p>'+citation(q[4])+'。</p><p>應調查　'+q[5]+'</p><h3>要件審查順序</h3>'+(q[6]?.path||u.path)+(q[6]?study(q,u):'<details><summary>'+(u.name==='強制執行法'?'本章審查提示':'本章學理與實務延伸')+'</summary><p>'+u.theory+'</p>'+citation(u.court)+'</details>')+'</div>';
+const subjectNames=['刑法','行政法','警察法規','憲法','強制執行法'];
 function course(a,i){return 'https://app.wordup.com.tw/en/materials/'+courses[a][0]+'/chapter/'+courses[a][1][i]}
 function lobby(s){
  const a=s.subject,sub=subjectNames[a],list=units.map((u,i)=>({...u,i})).filter(u=>u.name===sub);
  const count=list.reduce((n,u)=>n+u.cases.length,0);
- return (a?'<img style="display:block;width:min(100%,560px,66vh);height:auto;margin:0 auto 12px;border-radius:12px" width="1672" height="941" alt="'+['','行政法・權力的界線','警察法規・街頭的裁量','憲法・自由的尺度'][a]+'" src="assets/cover106-'+a+'.webp">':'')+(a?'':'<header><small>西瓜寮裁判所　／　THE WEIGHT OF JUSTICE</small><h2>'+sub+'</h2><p>'+['犯罪階層與法益','行政決定與人民救濟','現場執法與權利界線','基本權與國家權力'][a]+'　·　'+list.length+' 章</p></header>')+
+ return (a===4?executionBanner(false):a?'<img style="display:block;width:min(100%,560px,66vh);height:auto;margin:0 auto 12px;border-radius:12px" width="1672" height="941" alt="'+['','行政法・權力的界線','警察法規・街頭的裁量','憲法・自由的尺度'][a]+'" src="assets/cover106-'+a+'.webp">':'')+(a?'':'<header><small>西瓜寮裁判所　／　THE WEIGHT OF JUSTICE</small><h2>'+sub+'</h2><p>'+['犯罪階層與法益','行政決定與人民救濟','現場執法與權利界線','基本權與國家權力'][a]+'　·　'+list.length+' 章</p></header>')+
  ([1,2].includes(a)?'<nav>'+button('行政法','subject',1,a===1)+button('警察法規','subject',2,a===2)+'</nav>':'')+
  '<p>'+list.length+(a===1||a===2?' 卷 · ':' 章 · ')+count+' 件自編案例 · 五種練習共 '+count*5+' 題。法庭攻防需提出理由與卷證。</p><nav>'+[...modes,'全章練習'].map((x,i)=>button(x,'kind',i,s.k===i)).join('')+'</nav><div class="grid97">'+list.map((u,j)=>'<div>'+button('<small>卷 '+String(j+1).padStart(2,'0')+'　／　'+(u.cases.length*(s.k===5?5:1))+' 題</small><h3>'+u.title+'</h3>'+(u.ref?'<small>新卷 · '+u.ref+'</small><br>':'')+u.path,'unit',u.i)+(u.cases[0][6]?'<details><summary>挑選單章練習（全章練習每章 50 題）</summary><nav>'+u.cases.map((q,i)=>i&&u.cases[i-1][6].n===q[6].n?'':button('第 '+q[6].n+' 章　'+q[6].title+' · '+(s.k===5?50:10)+' 題','lesson',100*u.i+i)).join('')+'</nav></details>':'')+'</div>').join('')+'</div>'
 }
@@ -73,10 +76,10 @@ export function drawLaw(s){
  h+='<small>'+u.name+'　／　'+u.title+'　·　答對 '+score+' 題</small>';
  if(!t)return h+'<h2>結案　'+score+' / '+s.deck.length+'</h2><nav>'+(score<s.deck.length?button('重練錯題','retry',0,true):'')+button('再練一次',s.lesson!=null?'lesson':'unit',s.lesson??s.unit)+'</nav>'+s.deck.map(({q,k},i)=>'<details><summary>'+(s.log[i]===0?'✓ ':'✕ ')+modes[k]+' · '+q[1]+'</summary>'+q[2]+panel(u,q)+'</details>').join('')+'</section>';
  const {q,k,order,answers,stem}=t;
- const role=[['檢察官','辯護人'],['葉澄夏','褚明謙'],['江凜','顧霜凌'],['陸宸之','方墨言']][s.subject];
+ const role=[['檢察官','辯護人'],['葉澄夏','褚明謙'],['江凜','顧霜凌'],['陸宸之','方墨言'],['岑知衡','夏拓（代讀）']][s.subject];
  if(s.trialUnit&&s.answer!==null&&s.phase<5){return h+'<h3>'+ (s.phase===3?role[0]+'　我方主張「'+answers[s.answer]+'」，提出「'+s.proof+'」。':role[1]+'　這份卷證如何支持你對「'+q[1]+'」的判斷？')+'</h3>'+button(s.phase===3?'對方追問':'聽取評議',s.phase===3?'reply':'judge',0,true)+'</section>'} if(k===4&&s.answer===null&&s.phase<2){
  h+='<div class="brief97"><small>審判長　／　第 '+(s.pos+1)+' 案</small><h3>'+stem+'</h3></div>';
- if(!s.phase)return h+button('聽取對方主張','hear',0,true)+'</section>';
+ if(!s.phase)return h+button(s.subject===4?'聽取爭議主張':'聽取對方主張','hear',0,true)+'</section>';
  return h+'<h3>'+role[1]+'　「'+q[3]+'」</h3>'+(s.pressed?'<p>審判長　請依序說明。'+(q[6]?.rule||q[6]?.path||u.path)+'</p><p>待查爭點　'+q[1]+'</p>':button('威懾','press'))+button('異議！','object',0,true)+'</section>'
  }
  h+='<strong>'+(k===4&&s.answer===null?role[0]:'審判長')+'</strong>';
@@ -91,7 +94,7 @@ export function renderLaw(root,h,s,hall='district'){
  let frame=root.querySelector('.frame98');
  if(!t){root.innerHTML=h+html;root.querySelector('.law97').scrollIntoView({block:'start'});return}
  if(!frame||frame.dataset.hall!==hall){
- root.innerHTML=h+'<iframe class="frame98" title="模擬法庭" src="court3d.html?v=118&hall='+hall+'&view=7&'+(cr?'criminal=1&prosecutor=shen':'public98='+s.subject+'&civil=0')+'"></iframe>'+html;
+ root.innerHTML=h+'<iframe class="frame98" title="模擬法庭" src="court3d.html?v=119&hall='+hall+'&view=7&'+(cr?'criminal=1&prosecutor=shen':'public98='+s.subject+'&civil=0')+'"></iframe>'+html;
  frame=root.querySelector('.frame98');
  frame.dataset.hall=hall;frame.onload=()=>frame.send98?.()
  }else root.querySelector('.law97').outerHTML=html;

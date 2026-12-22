@@ -1,5 +1,5 @@
 import { createCourtModel } from '../models/CourtModel.js?v=117';
-import { createCourtView } from '../views/CourtView.js?v=118';
+import { createCourtView } from '../views/CourtView.js?v=119';
 async function start() {
   const model = createCourtModel(location.search, location.hash);
   const {
@@ -15,7 +15,7 @@ async function start() {
   const hall=opts.get('hall')||'district';
   document.body.dataset.hall=hall;
   const label={district:'一般法庭',high:'高等法院',supreme:'最高法院',constitutional:'憲法法庭'}[hall]||'一般法庭';
-  const badge=document.createElement('div');badge.id='venue118';badge.textContent=opts.get('admin')==='1'&&hall==='supreme'?'最高行政法院':opts.get('admin')==='1'&&hall==='high'?'高等行政法院':label;
+  const badge=document.createElement('div');badge.id='venue118';badge.textContent=opts.get("public98")==="4"?"地方法院・民事執行處":opts.get('admin')==='1'&&hall==='supreme'?'最高行政法院':opts.get('admin')==='1'&&hall==='high'?'高等行政法院':label;
   document.body.append(badge);
   const view = await createCourtView(model);
   const c = view.canvas;

@@ -15,9 +15,10 @@ export async function createCourtView(model) {
   atlas.width = 1500;
   atlas.height = 2500;
   let brush = atlas.getContext('2d');
+  const execution=model.opts.get("public98")==="4"&&model.opts.has("civil");
   const load = async name => {
     const img = new Image();
-    img.src = name==='agents'&&model.opts.has('public98')?robes[Number(model.opts.get('public98'))-1]:'assets/' + name + (name === 'agents' ? '94.webp' : name === 'defense' ? '61.webp' : name === 'staff60' ? '.webp' : name === 'staff' ? '57.webp' : '56.webp');
+    img.src = execution&&name==='agents'?'assets/execution119.webp':name==='agents'&&model.opts.has('public98')?robes[Number(model.opts.get('public98'))-1]:'assets/' + name + (name === 'agents' ? '94.webp' : name === 'defense' ? '61.webp' : name === 'staff60' ? '.webp' : name === 'staff' ? '57.webp' : '56.webp');
     await img.decode();
     return img;
   };
@@ -29,12 +30,19 @@ export async function createCourtView(model) {
   const row100=Number(model.opts.get('public98'))-1;
   const team=row100>=0?[['葉澄夏','褚明謙'],['江凜','顧霜凌'],['陸宸之','方墨言']][row100]:['江以澄','林昭禾','周定遠','唐映秋'];
   const agents=civil?await load('agents'):null;
+  function placeStaff(id,person,size=480){
+    const x=id%3*500,y=Math.floor(id/3)*500;
+    const w=agents.naturalWidth/4,h=agents.naturalHeight,dw=size*w/h;
+    brush.clearRect(x,y,500,500);
+    brush.drawImage(agents,person*w,0,w,h,x+(500-dw)/2,y+500-size,dw,size);
+  }
   function drawAgents(view){
     for(let seat=0;seat<2;seat++){
       const actor=(agent+seat)%4, speaking=view===seat+2;
       const bounds=[0,384,768,1152,1536];
       const x=bounds[actor],w=bounds[actor+1]-x;
       brush.clearRect(seat*500,0,500,500);
+      if(execution){placeStaff(seat,seat,speaking?500:456);continue}
       if(row100>=0){
         const size=speaking?500:456;
         const edges=[[5,436,870],[1,434,826],[0,414,830]][row100];
@@ -102,6 +110,7 @@ export async function createCourtView(model) {
   if (returns) place(6, counsel, 1);
   for (let i = 0; i < 4; i++) place(9 + i, visitors, i);
   if(civil)drawAgents(initial);
+  if(execution){placeStaff(2,3);placeStaff(9,2)}
   let pixels = brush.getImageData(0, 0, 1500, 2500).data;
   const c = document.querySelector('canvas'),
     g = c.getContext('webgl', {
@@ -628,7 +637,7 @@ void main(){
     document.querySelectorAll('nav button').forEach((b, j) => b.classList.toggle('on', i === j));
   }
   function mountControls(onSelect) {
-    const labels = ['全景', '合議庭', ...(civil?[team[agent]+' 律師',team[(agent+1)%4]+' 律師']:criminal ? ['辯護人',(rotatingSheet||poseSheet)?castName81(prosecutorId)+' 檢察官':'檢察官'] : returns ? ['漢臨企業', '西瓜寮'] : ['西瓜寮', '第三河川局']), '審判長', '法警', '開庭', '主持', ...(returns ? ['參加人'] : []), '書記官', '通譯', '鑑定人', '證人', '＋', '－'];
+    const labels = ['全景', '合議庭', ...(execution?["岑知衡 司法事務官","夏拓 執達員"]:civil?[team[agent]+' 律師',team[(agent+1)%4]+' 律師']:criminal ? ['辯護人',(rotatingSheet||poseSheet)?castName81(prosecutorId)+' 檢察官':'檢察官'] : returns ? ['漢臨企業', '西瓜寮'] : ['西瓜寮', '第三河川局']), execution?'秦霜 法官':'審判長', '法警', '開庭', '主持', ...(returns ? ['參加人'] : []), execution?'林硯 書記官':'書記官', '通譯', '鑑定人', '證人', '＋', '－'];
     for (const [index, label] of labels.entries()) {
       const button = document.createElement('button');
       button.textContent = label;

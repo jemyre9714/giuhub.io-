@@ -1,5 +1,6 @@
+import {executionBanner} from './Execution119.js';
 import {allCases78,fresh77} from './PenalCourt77.js?v=115';
-import {freshLaw} from './Law97.js?v=115';
+import {freshLaw} from './Law97.js?v=119';
 import {sfx} from '../services/Audio.js';
 import {units,laws} from '../models/LawCases97.js?v=103';
 import {lessons} from '../models/CivilLessons94.js?v=95';
@@ -42,7 +43,7 @@ function build(a){
 }
 function shuffle(arr){for(let j=arr.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[arr[j],arr[k]]=[arr[k],arr[j]]}return arr}
 export function mountCases(root,m,refresh){if(m.trial115){renderTrial(root,m,refresh);return;}
- if(m.role==='select'){root.querySelector('.select60')?.insertAdjacentHTML('beforeend',banner116(true));return}
+ if(m.role==='select'){root.querySelector('.select60')?.insertAdjacentHTML('beforeend',executionBanner(true)+banner116(true));return}
  if(m.role==='hall116'){hall116(root,m,refresh);return}
  const a=m.role==='criminalMenu'?(m.criminalSubject==='penal'?1:0):m.role==='civil94'&&m.civil?.ch==null?(m.civil?.subject?2:3):m.role==='law97'&&m.law?.unit===null?[1,4,5,6][m.law.subject]:-1;
  if(!(a>=0))return;
@@ -189,13 +190,13 @@ hallCSS.textContent=`
 document.head.append(hallCSS);
 function banner116(button){
  const tag=button?'button':'div';
- return '<'+tag+' class="banner116" '+(button?'data-action="openHall116"':'')+'><span class="stage116">'+[1,3,0,0,2,1].map((x,i)=>'<i aria-hidden="true" style="--x:'+x*100/3+'%;--y:'+(i===2||i===5?100:0)+'%"></i>').join('')+'<span class="glow116"></span><small>09　／　CASE LAW</small><b>實務攻防庭</b><em>'+(button?'七科聯合開庭　›':'檢察官 × 律師')+'</em></span></'+tag+'>';
+ return '<'+tag+' class="banner116" '+(button?'data-action="openHall116"':'')+'><span class="stage116">'+[1,3,0,0,2,1].map((x,i)=>'<i aria-hidden="true" style="--x:'+x*100/3+'%;--y:'+(i===2||i===5?100:0)+'%"></i>').join('')+'<span class="glow116"></span><small>10　／　CASE LAW</small><b>實務攻防庭</b><em>'+(button?'七科聯合開庭　›':'檢察官 × 律師')+'</em></span></'+tag+'>';
 }
 const catNames=['大法庭','大法官解釋','憲法法庭判決','最高審法院見解','法律座談會','實務要件','學說與法理'];
 function hall116(root,m,refresh){
  const section=root.querySelector('.hall116');
  const g=m.category116??0;
- section.innerHTML='<nav><b>西瓜寮裁判所　／　09</b><button data-action="showRoleSelect">返回模式</button></nav>'+banner116(false)+'<h3>01　選擇類別</h3><div class="cats116"></div><h3>02　選擇科目</h3><div class="subjects116"></div>';
+ section.innerHTML='<nav><b>西瓜寮裁判所　／　10</b><button data-action="showRoleSelect">返回模式</button></nav>'+banner116(false)+'<h3>01　選擇類別</h3><div class="cats116"></div><h3>02　選擇科目</h3><div class="subjects116"></div>';
  catNames.forEach((name,j)=>{
  const btn=document.createElement('button');btn.textContent=name;btn.setAttribute('aria-pressed',j===g);
  btn.onclick=()=>{m.category116=j;hall116(root,m,refresh)};section.querySelector('.cats116').append(btn)
