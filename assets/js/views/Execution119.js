@@ -7,10 +7,10 @@ export function executionBanner(select){
 export function openField122(){
  const d=document.createElement('dialog');
  d.className='scene122';
- d.innerHTML='<iframe src="assets/field/index.html" title="查封現場"></iframe><button aria-label="關閉現場" style="position:absolute;left:-200vw">返回</button>';
+ d.innerHTML='<iframe src="assets/field/index.html" title="查封現場"></iframe><button class="scene122-close" type="button" aria-label="關閉查封現場，返回強制執行法章節">✕ 返回章節</button>';
  const close=e=>{if(e.origin===location.origin&&e.source===d.firstChild.contentWindow&&e.data==='closeField122')d.close()};
  window.addEventListener('message',close);
- d.lastChild.onclick=()=>d.close();
+ d.lastElementChild.onclick=()=>d.close();
  d.onclose=()=>{window.removeEventListener('message',close);d.remove()};
  document.body.append(d);d.showModal()
 }
