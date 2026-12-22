@@ -1,5 +1,6 @@
-import {record113} from '../views/Record116.js?v=121';
-import {freshLaw,playLaw} from '../views/Law97.js?v=121';
+import {openField122} from '../views/Execution119.js?v=122';
+import {record113} from '../views/Record116.js?v=122';
+import {freshLaw,playLaw} from '../views/Law97.js?v=122';
 import {move94} from '../views/Civil94.js?v=115';
 import {syncMusic} from '../services/CoverMusic.js?v=94';
 import {recordArt80} from '../views/RecordArt80.js?v=80';
@@ -16,7 +17,7 @@ import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=121';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=122';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -395,6 +396,7 @@ document.addEventListener('keydown', e => {
 // The investigation iframe uses this single bridge to return to the menu.
 window.showRoleSelect = showRoleSelect;
 const actions = {
+  openField122,
   openLaw97(subject){startMode('law97',[]);app.m.law=freshLaw(subject);app.start();},
   law97(op,n){if(app.m.role!=='law97')return;if(op==='object')sfx.objection();if(op==='press')sfx.holdIt();if(op==='proof')sfx.gavel();playLaw(app.m.law,op,n);app.start();},
   openHall116(){startMode('hall116',[]);app.m.category116=0;app.start();},

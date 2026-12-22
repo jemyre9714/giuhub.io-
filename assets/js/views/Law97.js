@@ -1,4 +1,4 @@
-import {executionBanner} from './Execution119.js';
+import {executionBanner} from './Execution119.js?v=122';
 import {units as baseUnits,laws as baseLaws,courses} from '../models/LawCases97.js?v=103';
 import {enforcementUnits} from '../models/Enforcement119.js';
 const units=[...baseUnits,...enforcementUnits],laws={...baseLaws,強:['強制執行法','B0010004']};

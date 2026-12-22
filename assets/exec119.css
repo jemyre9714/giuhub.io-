@@ -1,8 +1,15 @@
 .exec119.exec119{display:block;position:relative;overflow:hidden;width:min(100%,590px);aspect-ratio:auto;margin:12px auto;padding:0;background:#101015;color:white;border:3px solid #131218;border-radius:9px;container-type:inline-size}
 button.exec119.exec119{width:min(94%,680px);margin:14px auto;cursor:pointer;box-shadow:0 0 0 1px #c89f63}
 button.exec119:is(:hover,:focus-visible){outline:3px solid #ffe586}
-.staff119{display:block;aspect-ratio:2/1;background:url(cover121.webp) center/contain no-repeat}
+.staff119{display:block;aspect-ratio:1672/941;background:url(field/poster.webp) center/contain no-repeat}
 .staff119 span{display:none}
 .title119{display:block;position:relative;background:#0d0c11;border-top:2px solid #cc884f;font:italic bold 7cqw/1.3 sans-serif;text-align:left;padding:1cqw 4cqw;letter-spacing:.3cqw}
 .title119 em{color:#ffce30;margin-right:2cqw}
 .title119 small{float:right;font:bold 3cqw/3.2 sans-serif}
+.exec119 .title119{position:absolute;inset:auto 0 0;border:0;text-align:center;background:linear-gradient(transparent,#0b0921ee);font:900 8cqw/1.12 serif;color:#fff5d9;text-shadow:2px 3px 1px #160e1b,-1px -1px 1px #160e1b;padding:3cqw 0 1cqw}
+.exec119 .title119 small{display:block;float:none;line-height:1.5;color:#ffe0a0}
+.law97 button.field122{display:block;margin:auto;width:min(100%,590px);min-height:120px;text-align:left;padding:16px;background:linear-gradient(90deg,#101728f5,transparent),url(field/field.webp) center 39%/cover;color:white;border:1px solid #dba755;text-shadow:1px 1px 3px black}
+.field122 b{font:900 26px serif;color:#ffda82}
+dialog.scene122{width:100vw;height:100dvh;max-width:none;max-height:none;background:#0c1422;padding:0;margin:0;border:none;overflow:hidden}
+.scene122 iframe{width:100%;height:100%;border:0}
+body:has(.scene122[open]){overflow:hidden}
