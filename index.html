@@ -980,7 +980,7 @@ body #app-frame dialog.match127{inset:auto 2vw max(6px,env(safe-area-inset-botto
 <style id="court-viewport-145">
 body:has(#app-frame iframe[src*="court3d.html"]) #quick-dossier-trigger{top:max(6px,env(safe-area-inset-top))!important;bottom:auto!important;right:max(6px,env(safe-area-inset-right))!important}
 body:has(#app-frame :is(.art-court-record,.cps2-bar),dialog[open]) #quick-dossier-trigger{display:none!important}
-@media(orientation:landscape) and (max-height:600px){body:has(#app-frame iframe[src*="court3d.html"]) #quick-dossier-trigger{right:56%!important}}
+@media(orientation:landscape) and (max-height:600px){body:has(#app-frame iframe[src*="court3d.html"]) #quick-dossier-trigger{right:52%!important}}
 .orbit128 .orb128[hidden]{display:none!important}
 body:has(#app-frame iframe[src*="court3d.html"]){overflow:hidden!important;margin:0}
 body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]){
@@ -1026,10 +1026,27 @@ body #app-frame#app-frame#app-frame .discussion78 .discussion78-body{
 #app-frame#app-frame .art-court-record .recordItems{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));max-height:none!important;overflow:visible;gap:5px}
 #app-frame .art-court-record div:has(>button[data-action="presentSelectedEvidence"]){position:sticky;bottom:0;background:#11182d;padding:5px;z-index:3}
 @media(orientation:landscape) and (max-height:600px){
- body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]){--stage-h:100dvh;--stage-w:45%;--side:45%}
+ body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]){--stage-h:100dvh;--panel:min(51vw,max(40vw,300px) + env(safe-area-inset-right,0px));--stage-w:calc(100% - var(--panel));--side:var(--stage-w)}
  body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]):not(:has(.discussion78)){padding-top:max(5px,env(safe-area-inset-top))!important}
  body #app-frame#app-frame#app-frame .discussion78 .discussion78-body{inset:0 0 0 var(--side)}
  #app-frame#app-frame .court125>div:first-child{bottom:48px}
+ /* Let the transcript grow naturally. Only the surrounding column scrolls. */
+ body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]) :is(.court125,.l94,.law97,.reaction125,.ruling-play){
+   flex:0 0 auto;min-height:0!important;height:auto!important;margin-block:auto!important;padding:5px 10px!important;
+   font-size:14px;line-height:1.4;overflow-wrap:anywhere
+ }
+ #app-frame#app-frame .law97:has(.brief97) .brief97,#app-frame#app-frame .l94:has(iframe) .box{
+   max-height:none;overflow:visible
+ }
+ #app-frame#app-frame .law97:has(.brief97) :is(.brief97,h3,p,nav){
+   padding:1px 3px!important;margin:2px 0!important;font-size:14px;line-height:1.45
+ }
+ #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]) :is(.law97,.l94,.court125,.c79) button:not([data-action="jumpStatement"]){
+   padding:5px 12px!important;min-height:34px!important;white-space:normal;max-width:100%;font-size:13px!important
+ }
+ body #app-frame#app-frame#app-frame .discussion78 .discussion78-body{height:fit-content;max-height:100%;margin-block:auto}
+ body #app-frame#app-frame#app-frame .discussion78 .c79{padding:6px 10px!important}
+
  #app-frame#app-frame .art-court-record>div:nth-child(2):has(.recordItems){display:grid;grid-template-columns:40% 1fr;align-items:start;gap:6px}
  #app-frame#app-frame .art-court-record .recordItems{grid-column:2;grid-row:1/3;max-height:60dvh!important;overflow:auto}
  #app-frame#app-frame .art-court-record div:has(>button[data-action="presentSelectedEvidence"]){grid-column:1;align-self:end}
