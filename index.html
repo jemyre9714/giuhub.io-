@@ -1199,7 +1199,56 @@ body #app-frame:has(.casePoster){isolation:isolate}
  #app-frame:has(.casePoster) .cps2-bar{padding-block:8px;background:#080e20a6}
 }
 </style>
-<script type="module" src="./assets/js/controllers/GameController.js?v=146"></script>
+<style id="glass-147">
+body .orbit128{
+ --sphere:min(57dvh,34vw,670px);--spread:35vw;--flank:calc(var(--sphere)*.68);
+ --axis:47%;--gap:1.5dvh;
+ background-image:linear-gradient(180deg,#101b3840,transparent 38%,#0a163311 55%,#09102cbd 96%),url(assets/0a.webp);
+}
+body .orbit128.chapters{--sphere:min(48dvh,33vw,540px);--axis:50%}
+body .orbit128 header{display:flex;align-items:center;justify-content:center;top:max(3.3dvh,var(--safe-t));pointer-events:none}
+body .orbit128 header strong{font-size:clamp(15px,2.8dvh,24px);letter-spacing:.14em;font-weight:600}
+body .orbit128 header strong:after{inset:45% -25% -28%;border-width:1px}
+body .orbit128 nav{top:calc(max(3.3dvh,var(--safe-t)) + clamp(30px,5dvh,54px));gap:clamp(5px,1.5vw,26px);align-items:center}
+body .orbit128 nav button{font-size:clamp(13px,1.75dvh,17px);color:#eff6ffda;padding:4px 7px;border:0;border-radius:0;background:none;text-shadow:0 1px 4px #060b22,0 1px 10px #020616}
+body .orbit128 nav button:is(:hover,[aria-pressed=true]){color:white;background:linear-gradient(transparent 84%,#d4eeff38);box-shadow:inset 0 -1px #e4f6ffb3}
+body .orbit128 nav .field-link{color:#ffe6b7}
+body .orbit128.orbit128 .sky128{inset:var(--axis) 0 auto;height:0;touch-action:pan-y}
+body .orbit128 .sky128:before{content:'';position:absolute;inset:calc(var(--sphere)*-.51) 0;pointer-events:auto}
+body .orbit128 .sky128 .orb128{position:absolute;inset:auto;box-sizing:border-box;overflow:hidden;min-height:0;box-shadow:0 0 4px #defaff,0 0 32px #bfeaff69,inset 0 0 12px #d0eeff}
+body .orbit128 .sky128 .orb128[data-slot="-1"]{right:calc(50% + var(--spread) - var(--flank)*.5)}
+body .orbit128 .sky128 .orb128[data-slot="1"]{left:calc(50% + var(--spread) - var(--flank)*.5)}
+body .orbit128 .sky128 .orb128:not([data-slot="0"]){width:var(--flank);filter:saturate(.76) brightness(.91)}
+body .orbit128 .orb128 i[data-art=story]{inset:0;mask-image:radial-gradient(#000 49%,#000e 57%,#0006 68%,transparent 71%)}
+body .orbit128 .orb128:after{background:radial-gradient(ellipse 29% 9% at 39% 7%,#fff9,transparent),radial-gradient(circle at 50% 50%,transparent 45%,#b5dcff14 55%,#c7e8ffa1 65%,#e6fcff 71%);box-shadow:inset 0 5px 16px #d7f4ffce,inset 2px -5px 12px #88d1ff9c}
+body .orbit128 .orb128 span{display:none}
+body .orbit128 .caption128{top:calc(var(--axis) + var(--sphere)*.5 + var(--gap));bottom:auto;left:12%;right:12%;display:flex;flex-direction:column;align-items:center;gap:clamp(2px,.6dvh,8px);max-height:none;cursor:pointer}
+body .orbit128 .caption128 small{font-size:clamp(11px,1.9dvh,16px);letter-spacing:.08em;line-height:1.35;color:#ebf4ff}
+body .orbit128 .caption128 h2{font:650 clamp(17px,3.9dvh,36px)/1.26 system-ui;letter-spacing:.065em;max-height:2.65em;max-width:100%;margin:0;padding:0;color:white;text-shadow:0 2px 6px #090e22,0 0 16px #142146}
+body .orbit128 :is(.back128,.list128),body button.resume128{width:46px;height:46px;padding:11px;border:0;background:transparent;box-shadow:none;color:#e8f1ffbd;transition:color .2s;filter:drop-shadow(0 1px 4px #0b1639)}
+body .orbit128 :is(.back128,.list128){position:absolute;bottom:max(2dvh,var(--safe-b));z-index:4}
+body .orbit128 .back128{left:max(3vw,var(--safe-l))}
+body .orbit128 .list128{right:max(3vw,var(--safe-r))}
+body .orbit128 :is(.back128,.list128):hover,body .resume128:hover{color:#fff}
+body .orbit128 svg,body .resume128 svg{display:block;width:100%;height:100%}
+body button.resume128{margin:0 8px;float:left}
+#app-frame .select60 button[data-action="beginInspection"] .art60{background:url(assets/inspection147.webp) center/cover}
+@media(max-aspect-ratio:1/1){
+ body .orbit128,body .orbit128.chapters{--sphere:min(50vw,44dvh);--spread:38vw;--flank:min(22vw,23dvh);--axis:46%;--gap:3dvh}
+ body .orbit128 .caption128{left:5%;right:5%}
+ body .orbit128 .caption128 h2{font-size:clamp(19px,5.5vw,30px)}
+ body .orbit128 .caption128 small{font-size:12px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ body .orbit128{--axis:46%;--sphere:min(56dvh,32vw);--gap:1dvh}
+ body .orbit128.chapters{--axis:52%;--sphere:min(calc(100dvh - 143px),44dvh,30vw)}
+ body .orbit128 header{top:max(5px,var(--safe-t))}
+ body .orbit128 nav{top:calc(max(5px,var(--safe-t)) + 25px)}
+ body .orbit128 .caption128 h2{font-size:clamp(16px,4dvh,19px)}
+ body .orbit128 .caption128 small{font-size:11px}
+}
+</style>
+<script type="module" src="./assets/js/controllers/GameController.js?v=147"></script>
 </body>
 </html>
 

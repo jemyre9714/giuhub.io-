@@ -20,7 +20,9 @@ export function gallery128(root,m){
  }
  if(!items.length||root.querySelector('dialog[open],iframe')){return}
  const overlay=document.createElement('section');overlay.className=main?'orbit128':'orbit128 chapters';overlay.setAttribute('aria-label',title);
- overlay.innerHTML='<header><button class="back128">‹ 返回</button><strong></strong><button class="list128">全部清單</button></header><nav></nav><div class="sky128"></div><div class="caption128"><small></small><h2 aria-live="polite"></h2><p></p><button>進入　›</button></div><button class="prev128" aria-label="上一個">‹</button><button class="next128" aria-label="下一個">›</button>';
+ const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+ const grid=icon('M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z');
+ overlay.innerHTML='<header><strong></strong></header><nav></nav><div class="sky128"></div><div class="caption128"><small></small><h2 aria-live="polite"></h2></div><button class="back128" aria-label="返回上一層" title="返回上一層">'+icon('M15 5l-7 7 7 7')+'</button><button class="list128" aria-label="切換清單檢視" title="切換清單檢視">'+grid+'</button>';
  const q=s=>overlay.querySelector(s);
  q('header strong').textContent=title;
  if(!main)filters.push(...all('button.challenge114'));
@@ -48,38 +50,31 @@ export function gallery128(root,m){
  const selected=items[index],label=caption(selected);
  q('h2').textContent=label;
  q('small').textContent=[selected.dataset.action==='beginInspection'?'訪談檢察事務官 邵正興':selected.querySelector('small')?.textContent,(index+1)+' / '+items.length].filter(Boolean).join('　·　');
- const desc=selected.querySelector('.label60 span')?.textContent||selected.closest('.dockets')?.previousElementSibling?.matches('h3')&&selected.closest('.dockets').previousElementSibling.textContent||selected.closest('details')?.querySelector('summary')?.textContent||'';
- q('p').textContent=desc;
+ q('.caption128').onclick=enter;
  slots.forEach((b,j)=>{
  const n=(index+j-1+items.length)%items.length,src=items[n],name=caption(src),art=b.firstElementChild;
  b.hidden=items.length===1&&j!==1||items.length===2&&j===0;
  b.setAttribute('aria-label',(j===1?'進入 ':'切換至 ')+name);b.lastElementChild.textContent=j===1?'':name;
  const tile=tiles[n];
  art.replaceChildren();
+ art.dataset.art='story';
  if(src.dataset.action==='beginInspection'){
-   art.style.background='url(assets/daan-river.webp) center / cover';
-   const portrait=document.createElement('img');
-   portrait.alt='檢察事務官 邵正興';
-   portrait.style.cssText='display:block;width:71%;margin:6% auto 0';
-   art.append(portrait);
-   officerPortrait().then(url=>portrait.src=url).catch(()=>portrait.remove());
+   art.style.background='url(assets/inspection147.webp) center / cover';
    return;
  }
- art.dataset.art='story';
  art.style.background='url(assets/'+(tile<16?'56':'db')+'.webp) '+(tile%4*100/3)+'% '+(Math.floor(tile%16/4)*100/3)+'% / 400% 400% no-repeat';
  });
  }
- function move(delta){index=(index+delta+items.length)%items.length;draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)slots[1].animate([{opacity:.45,transform:'translateX('+delta*30+'px) scale(.92)'},{opacity:1,transform:'none'}],{duration:290,easing:'ease-out'})}
+ function move(delta){if(items.length<2)return;index=(index+delta+items.length)%items.length;draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)slots[1].animate([{opacity:.45,transform:'translateX('+delta*30+'px) scale(.92)'},{opacity:1,transform:'none'}],{duration:290,easing:'ease-out'})}
  function enter(){const b=items[index];hide();if(main&&index<2){b.dataset.action='chooseHearing'}b.click();if(m.role==="hall116"&&root.querySelector("dialog[open]"))root.prepend(resume)}
  function hide(){overlay.remove();root.inert=false;document.body.classList.remove('orbitsOpen');document.removeEventListener('keydown',keys,true)}
  function show(){document.body.append(overlay);root.inert=true;document.body.classList.add('orbitsOpen');document.addEventListener('keydown',keys,true);draw();
    const nav=q('nav'),active=nav.querySelector('[aria-pressed=true]');
    if(active&&!nav.querySelector('.field-link'))nav.scrollLeft=active.offsetLeft-(nav.clientWidth-active.offsetWidth)/2;
-   q('.caption128 button').focus({preventScroll:true})}
- const resume=document.createElement('button');resume.className='resume128';resume.textContent='◯　球形選單';resume.onclick=()=>{resume.remove();show()};
+   if(document.activeElement!==document.body)document.activeElement?.blur()}
+ const resume=document.createElement('button');resume.className='resume128';resume.innerHTML=icon('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M7 10q1-3 4-3');resume.title='切換玻璃球檢視';resume.setAttribute('aria-label',resume.title);resume.onclick=()=>{resume.remove();show()};
  q('.list128').onclick=()=>{hide();root.prepend(resume);window.scrollTo(0,0)};
  q('.back128').onclick=()=>{hide();if(main)root.querySelector('[data-action="title"]')?.click();else window.showRoleSelect()};
- q('.prev128').onclick=()=>move(-1);q('.next128').onclick=()=>move(1);q('.caption128 button').onclick=enter;
  for(const b of filters){const f=document.createElement('button');f.textContent=caption(b);f.setAttribute('aria-pressed',String(b.matches('.hot,.on,[aria-pressed=true]')||f.textContent===title));f.onclick=()=>{hide();b.click();if(m.role==="hall116")gallery128(root,m);else if(b.matches(".challenge114"))root.prepend(resume)};q('nav').append(f)}
  const field=root.querySelector('button.field122');
  if(field){
@@ -110,8 +105,4 @@ function allocate(preferred,offset){
    if(free==null)return pool[i%pool.length];
    used.add(free);return free;
  });
-}
-let officer;
-function officerPortrait(){
- return officer??=import('./InvestigationView.js?v=145').then(m=>m.officerPortrait());
 }
