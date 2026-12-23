@@ -121,7 +121,15 @@ class GameController {
     if (m.cur?.type === 'end' || m.cur?.type === 'actual') {
       markCleared(m.role, m.cur.type === 'end' ? 7 : m.caseNo);
     }
+    // Preserve the already-loaded civil courtroom across testimony, record and evidence UI changes.
+    // Recreating the iframe on every click resets the camera and flashes the stage.
+    const oldCourt = this.v.r.querySelector('.court125 > iframe[src*="court3d.html"]');
+    const oldCourtSrc = oldCourt?.getAttribute('src');
     this.v.render(m);
+    const nextCourt = this.v.r.querySelector('.court125 > iframe[src*="court3d.html"]');
+    if (oldCourt && nextCourt && oldCourtSrc === nextCourt.getAttribute('src')) {
+      nextCourt.replaceWith(oldCourt);
+    }
     syncQuickDossier(m);
     syncMusic(this.v.r,m);
     record113(this.v.r,m,()=>this.start());
