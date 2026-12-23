@@ -42,7 +42,11 @@ export function gallery128(root,m){
  if(main&&(n===6||n===7)||law&&m.law.subject>0&&m.law.subject<4){img='cover106-'+(main?n===6?1:3:m.law.subject);size='cover';pos=(32+n%3*18)+'% center'}
  if(cr||main&&n===9||m.role==="hall116"||law&&m.law.subject===0){img='prosecutors82';size='400% auto';pos=(n%4)*100/3+'% 0%'}
  if(main&&src.dataset.arg0==='4'||law&&m.law.subject===4){img='execution123';size='200% auto';pos=(n%2)*100+'% top'}
- art.style.background='url(assets/'+img+'.webp) '+pos+' / '+size+' no-repeat,linear-gradient(145deg,#5374a5,#162140)';
+ art.dataset.art=img.startsWith('cover')?'cover':img;
+ if(img==='modes60')pos=(n%5)*25+'% 0%';
+ if(img==='prosecutors82')pos=(n%4)*100/3+'% 100%';
+ if(img==='agents94')pos=(n%4)*100/3+'% top';
+ art.style.background='url(assets/'+img+'.webp) '+pos+' / '+size+' no-repeat';
  });
  }
  function move(delta){index=(index+delta+items.length)%items.length;draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)slots[1].animate([{opacity:.45,transform:'translateX('+delta*30+'px) scale(.92)'},{opacity:1,transform:'none'}],{duration:290,easing:'ease-out'})}
