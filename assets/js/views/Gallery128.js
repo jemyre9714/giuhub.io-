@@ -34,7 +34,7 @@ export function gallery128(root,m){
  const desc=selected.querySelector('.label60 span')?.textContent||selected.closest('.dockets')?.previousElementSibling?.matches('h3')&&selected.closest('.dockets').previousElementSibling.textContent||selected.closest('details')?.querySelector('summary')?.textContent||'';
  q('p').textContent=desc;
  slots.forEach((b,j)=>{
- const n=(index+j-1+items.length)%items.length,src=items[n],name=caption(src),art=b.firstElementChild;
+ const n=(index+j+items.length)%items.length,src=items[n],name=caption(src),art=b.firstElementChild;
  b.hidden=items.length===1&&j!==1;
  b.setAttribute('aria-label',(j===1?'進入 ':'切換至 ')+name);b.lastElementChild.textContent=j===1?'':name;
  let img='modes60',size='500% auto',pos=(n%5)*25+'% '+[26,18,24,23,20][n%5]+'%';
@@ -61,7 +61,7 @@ export function gallery128(root,m){
  function keys(e){if(!['ArrowRight','ArrowLeft','Escape','Enter'].includes(e.key))return;e.stopImmediatePropagation();if(e.key==='Enter'&&e.target.closest?.('button'))return;e.preventDefault();if(e.key==='Escape')q('.back128').click();else if(e.key==='Enter')enter();else move(e.key==='ArrowLeft'?-1:1)}
  let start=null,swiped=false;
  sky.onpointerdown=e=>{start=e.clientX;swiped=false};
- sky.onpointerup=e=>{if(start!=null&&Math.abs(e.clientX-start)>36){swiped=true;move(e.clientX<start?1:-1)}start=null};
+ sky.onpointerup=e=>{if(start!=null&&Math.abs(e.clientX-start)>Math.min(36,innerWidth*.08)){swiped=true;move(e.clientX<start?1:-1)}start=null};
  sky.addEventListener('click',e=>{if(swiped){e.stopImmediatePropagation();swiped=false}},true);
  cleanup=()=>{hide();resume.remove()};show();
 }
