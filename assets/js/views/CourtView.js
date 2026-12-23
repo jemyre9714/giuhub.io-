@@ -48,7 +48,7 @@ export async function createCourtView(model) {
   const agents=civil?await load('agents'):null;
   function placeStaff(id,person,size=480){
     const x=id%3*500,y=Math.floor(id/3)*500;
-    const w=agents.naturalWidth/2,h=agents.naturalHeight/2,dw=size*w/h;
+    const w=(agents.naturalWidth || agents.width)/2,h=(agents.naturalHeight || agents.height)/2,dw=size*w/h;
     brush.clearRect(x,y,500,500);
     brush.drawImage(agents,(person%2)*w,Math.floor(person/2)*h,w,h,x+(500-dw)/2,y+500-size,dw,size);
   }
