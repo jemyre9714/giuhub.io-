@@ -199,3 +199,22 @@ body:has(#app-frame .reaction125) #quick-dossier-trigger{display:none!important}
    font-size:clamp(15px,3.8vw,20px)!important;line-height:1.4!important;
  }
 }
+
+/* v140: critical courtroom visibility fix. The scene iframe must be painted above
+   the app-frame grid; dialogue remains above the scene. */
+body:has(#app-frame .discussion78){overflow:hidden!important}
+body #app-frame#app-frame:has(.discussion78){position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;overflow:hidden!important;isolation:isolate!important;background:#101321!important}
+#app-frame#app-frame .discussion78{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;overflow:hidden!important;isolation:isolate!important;background:#101321!important;z-index:100!important}
+#app-frame#app-frame .discussion78>iframe{display:block!important;position:absolute!important;inset:0!important;top:0!important;left:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;z-index:1!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;background:#111524!important;border:0!important}
+#app-frame#app-frame .discussion78 .discussion78-body{position:absolute!important;z-index:3!important;left:50%!important;bottom:max(8px,env(safe-area-inset-bottom))!important;top:auto!important;right:auto!important;transform:translateX(-50%)!important;width:min(96vw,1000px)!important;max-width:100%!important;max-height:48dvh!important;overflow-y:auto!important;box-sizing:border-box!important;padding:0!important;background:transparent!important}
+#app-frame#app-frame .discussion78 .c79{position:relative!important;z-index:3!important}
+@media(orientation:portrait) and (max-width:850px){
+ #app-frame#app-frame .discussion78{display:block!important}
+ #app-frame#app-frame .discussion78>iframe{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;z-index:1!important}
+ #app-frame#app-frame .discussion78 .discussion78-body{position:absolute!important;left:0!important;right:0!important;bottom:max(4px,env(safe-area-inset-bottom))!important;top:auto!important;transform:none!important;width:100%!important;max-height:46dvh!important;overflow-y:auto!important;padding:0 8px!important;background:transparent!important}
+ #app-frame#app-frame .discussion78 .c79{background:#101426f5!important}
+}
+@media(orientation:landscape) and (max-height:700px){
+ #app-frame#app-frame .discussion78>iframe{position:absolute!important;inset:0!important;height:100%!important;max-height:none!important;z-index:1!important}
+ #app-frame#app-frame .discussion78 .discussion78-body{bottom:6px!important;max-height:43dvh!important;overflow-y:auto!important}
+}
