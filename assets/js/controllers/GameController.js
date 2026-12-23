@@ -1,4 +1,4 @@
-import {installQuickDossier} from '../views/QuickDossier133.js?v=133';
+import {installQuickDossier,syncQuickDossier} from '../views/QuickDossier133.js?v=137';
 import {gallery128} from '../views/Gallery128.js?v=132';
 let timer124;
 const windows124=new WeakMap();
@@ -122,6 +122,7 @@ class GameController {
       markCleared(m.role, m.cur.type === 'end' ? 7 : m.caseNo);
     }
     this.v.render(m);
+    syncQuickDossier(m);
     syncMusic(this.v.r,m);
     record113(this.v.r,m,()=>this.start());
     m.courtCue = null;
@@ -606,6 +607,7 @@ installQuickDossier((action,arg)=>{
  if(action==='openLaw97' && arg===1){actions.openLaw97(1);return;}
  if(typeof actions[action]==='function')arg===null?actions[action]():actions[action](arg);
 });
+syncQuickDossier(app.m);
 export { app, actions };
 
 
