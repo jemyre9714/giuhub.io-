@@ -122,7 +122,15 @@ class GameController {
     // Move the civil court record out of the 39dvh courtroom HUD.
     // Document-level event delegation keeps all evidence actions working.
     document.querySelectorAll('body > .civil-record-portal').forEach(node => node.remove());
+    // Preserve the active courtroom across entering interrogation and changing testimony.
+    const priorFrame = this.v.r.querySelector('.court125 > iframe[src*="court3d.html"]');
+    const priorSource = priorFrame?.getAttribute('src');
     this.v.render(m);
+    const nextFrame = this.v.r.querySelector('.court125 > iframe[src*="court3d.html"]');
+    if (priorFrame && nextFrame && priorSource === nextFrame.getAttribute('src')) {
+      nextFrame.replaceWith(priorFrame);
+    }
+    this.v.r.classList.toggle('civil-interrogation', m.cur?.type === 'trial' && (m.role === 'melon' || m.role === 'water'));
     const record = this.v.r.querySelector('.art-court-record');
     const overlay = record?.parentElement;
     if (overlay?.classList.contains('fixed')) {
