@@ -1,3 +1,4 @@
+import {gallery128} from '../views/Gallery128.js?v=152';
 let timer124;
 const windows124=new WeakMap();
 function live124(app){
@@ -144,6 +145,7 @@ class GameController {
     m.courtCue = null;
     this.bind();live124(this);
     this.upgradeAvatarImages();
+    gallery128(this.v.r,m);
   }
   upgradeAvatarImages() {
     this.v.r.querySelectorAll('img[data-local]').forEach(img => {
