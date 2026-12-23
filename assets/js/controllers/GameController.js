@@ -83,7 +83,7 @@ import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=150';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=151';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -122,20 +122,22 @@ class GameController {
     // Move the civil court record out of the 39dvh courtroom HUD.
     // Document-level event delegation keeps all evidence actions working.
     document.querySelectorAll('body > .civil-record-portal').forEach(node => node.remove());
-    // Preserve the active courtroom across entering interrogation and changing testimony.
-    const priorFrame = this.v.r.querySelector('.court125 > iframe[src*="court3d.html"]');
-    const priorSource = priorFrame?.getAttribute('src');
-    this.v.render(m);
-    const nextFrame = this.v.r.querySelector('.court125 > iframe[src*="court3d.html"]');
-    if (priorFrame && nextFrame && priorSource === nextFrame.getAttribute('src')) {
-      nextFrame.replaceWith(priorFrame);
-    }
-    this.v.r.classList.toggle('civil-interrogation', m.cur?.type === 'trial' && (m.role === 'melon' || m.role === 'water'));
-    const record = this.v.r.querySelector('.art-court-record');
-    const overlay = record?.parentElement;
-    if (overlay?.classList.contains('fixed')) {
-      overlay.classList.add('civil-record-portal');
-      document.body.appendChild(overlay);
+    const classicCivil = (m.role === 'melon' || m.role === 'water') && m.caseNo !== 'criminal';
+    if (classicCivil) {
+      document.querySelectorAll('body > .civil-record-portal').forEach(node => node.remove());
+      this.v.render(m);
+      this.v.r.classList.remove('civil-interrogation');
+      this.v.r.classList.add('civil-classic');
+    } else {
+      this.v.r.classList.remove('civil-classic');
+      document.querySelectorAll('body > .civil-record-portal').forEach(node => node.remove());
+      this.v.render(m);
+      const record = this.v.r.querySelector('.art-court-record');
+      const overlay = record?.parentElement;
+      if (overlay?.classList.contains('fixed')) {
+        overlay.classList.add('civil-record-portal');
+        document.body.appendChild(overlay);
+      }
     }
     syncMusic(this.v.r,m);
     record113(this.v.r,m,()=>this.start());
