@@ -978,7 +978,33 @@ body #app-frame dialog.match127{inset:auto 2vw max(6px,env(safe-area-inset-botto
   #app-frame:has(iframe[title^="立體法庭"]) button[data-action="navStatement"]{grid-row:2;width:100%}
 }
 </style>
-<script type="module" src="./assets/js/controllers/GameController.js?v=138"></script>
+<style id="court-interrogation-layout-v141">
+/* Canonical interrogation layout: supersedes legacy stage positioning. */
+html:has(#app-frame>.discussion78),body:has(#app-frame>.discussion78){overflow:hidden!important}
+body #app-frame#app-frame:has(>.discussion78){
+ position:fixed!important;inset:0!important;display:block!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;isolation:isolate!important;background:#10111c!important;
+}
+body #app-frame#app-frame>.discussion78{
+ position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important;isolation:isolate!important;z-index:100!important;background:#10111c!important;
+}
+body #app-frame#app-frame>.discussion78>iframe{
+ position:absolute!important;inset:0!important;top:0!important;left:0!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;visibility:visible!important;opacity:1!important;z-index:1!important;pointer-events:auto!important;border:0!important;background:#201525!important;
+}
+body #app-frame#app-frame>.discussion78>.discussion78-body{
+ position:absolute!important;inset:auto auto max(7px,env(safe-area-inset-bottom)) 50%!important;transform:translateX(-50%)!important;display:block!important;width:min(96vw,1000px)!important;height:auto!important;max-height:min(47dvh,420px)!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;box-sizing:border-box!important;padding:0!important;margin:0!important;z-index:4!important;background:transparent!important;
+}
+body #app-frame#app-frame>.discussion78>.discussion78-body .c79{background:#101427f2!important}
+body:has(#app-frame>.discussion78) #quick-dossier-trigger{display:none!important}
+@media(orientation:portrait) and (max-width:850px){
+ body #app-frame#app-frame>.discussion78>.discussion78-body{left:0!important;right:0!important;bottom:max(5px,env(safe-area-inset-bottom))!important;transform:none!important;width:100%!important;max-height:48dvh!important;padding:0 7px!important}
+ body #app-frame#app-frame>.discussion78>.discussion78-body .c79-text{font-size:clamp(15px,3.6vw,19px)!important;line-height:1.4!important}
+}
+@media(orientation:landscape) and (max-height:650px){
+ body #app-frame#app-frame>.discussion78>.discussion78-body{max-height:43dvh!important}
+ body #app-frame#app-frame>.discussion78>.discussion78-body .c79-bubble{max-height:18dvh!important}
+}
+</style>
+<script type="module" src="./assets/js/controllers/GameController.js?v=141"></script>
 </body>
 </html>
 
