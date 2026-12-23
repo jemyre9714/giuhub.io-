@@ -102,3 +102,31 @@ body{overflow-x:hidden;min-width:280px}
  #app-frame>.frame98{width:51vw!important}
  #app-frame>.frame98+.law97{width:49vw!important;padding:6px 12px 12px!important}
 }
+
+/* v136: ensure question controls are reachable on every aspect ratio */
+#app-frame .law97,#app-frame .l94,#app-frame .discussion78{min-width:0;box-sizing:border-box}
+#app-frame .law97 :is(.opts97,.grid97){max-width:100%;min-width:0}
+#app-frame .law97 :is(.opts97 button,.grid97 button){min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+#app-frame .law97 .brief97{overflow-wrap:anywhere}
+#app-frame .law97 :is(a,button){-webkit-tap-highlight-color:transparent}
+@media(min-width:900px) and (min-height:651px) and (orientation:landscape){
+ #app-frame:has(>.frame98){display:grid!important;grid-template-columns:minmax(0,55fr) minmax(350px,45fr);grid-template-rows:minmax(0,1fr);height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;max-width:none!important;border:0!important;border-radius:0!important}
+ #app-frame>.frame98{grid-column:1;grid-row:1;width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;border:0!important}
+ #app-frame>.frame98+.law97{grid-column:2;grid-row:1;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain;padding:clamp(14px,2vw,26px)!important;border-left:2px solid #d7b97d!important}
+ #app-frame>.frame98+.law97>nav{position:sticky;top:0;z-index:3;background:#101625}
+}
+@media(max-width:699px) and (orientation:portrait){
+ #app-frame:has(>.frame98){min-height:100dvh!important;overflow-x:hidden}
+ #app-frame>.frame98{height:clamp(220px,40dvh,420px)!important;max-height:46dvh!important}
+ #app-frame>.frame98+.law97{padding:12px 14px calc(80px + env(safe-area-inset-bottom))!important;min-height:0!important}
+ #app-frame>.frame98+.law97 .opts97{grid-template-columns:1fr!important}
+ #app-frame>.frame98+.law97 .opts97 button{min-height:48px!important}
+}
+@media(min-width:700px) and (max-width:899px) and (orientation:portrait){
+ #app-frame>.frame98{height:clamp(320px,44dvh,560px)!important}
+ #app-frame>.frame98+.law97{padding-bottom:calc(65px + env(safe-area-inset-bottom))!important}
+}
+@media(pointer:coarse){
+ #app-frame .law97 .opts97 button{min-height:44px}
+ #app-frame .law97 button:active{filter:brightness(1.25)}
+}
