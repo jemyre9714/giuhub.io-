@@ -262,7 +262,7 @@ const chapter=g=>'第'+(g===5||g===6?numbers[g].replace('之','章之'):numbers[
 const link=(href,name)=>`<a style="color:#92dbed;text-decoration:underline;display:inline-block;padding:5px" target="_blank" rel="noopener" href="${href}">${name} ↗</a>`;
 const groupOf=i=>stories.map((s,j)=>s.group===i?j:-1).filter(j=>j>=0);
 export function library(btn,syllabus,procedure=false){
- if(procedure)return `<details><summary>刑訴總則　／　22 個爭點</summary><div class="grid69">${syllabus.slice(0,22).map(([name,n,t],i)=>btn('rain-'+i,t,name+' §'+n)).join('')}</div></details>`;
+ if(procedure)return `<details><summary>刑訴總則　／　22 個爭點</summary><div class="grid69">${syllabus.slice(0,22).map(([name,n,t],i)=>btn('issue-'+i,t,name+' §'+n)).join('')}</div></details>`;
  return `<details class="g71"  open><summary>刑法總則　／　14 章・${stories.length} 場攻防</summary>
  <small>先選章或單案。卷宗內的學理為教學整理，裁判與司法教材另標來源。案件為假設，延伸文章可能僅開放摘要。</small>
  <div class="grid69">${btn('pen-all','全編連續演練','刑法總則','lead')}${btn('pen-theory','學理辨析',stories.length+' 題・僅以學說作答')}${btn('pen-practice','實務援引',stories.filter(direct).length+' 題・司法資料對照')}${btn('rainCode','責任能力與量刑','原有 8 場變例')}</div>

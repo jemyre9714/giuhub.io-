@@ -91,7 +91,7 @@ export function gallery128(root,m){
  else sheet(file('agents94'),n%4,Math.floor(n/4)%2,4,2,98,.75);
  if(main&&[10,11].includes(tile)){fig.style.setProperty('width',tile===10?'29%':'36%','important');fig.style.left='34%';fig.style.top='-2%'}
  if(!main){fig.style.width='42%';fig.style.top='-3%'}
- const special=main?({2:'return155',3:'trial152',6:'admin153',8:'constitution153'})[tile]:null;
+ const special=main?({2:'return156',3:'trial152',6:'admin153',8:'constitution153'})[tile]:null;
  art.style.background=special?file(special)+' '+(tile===3?'78% 88% / 107% auto':'center / cover')+' no-repeat':'#151a30';
  if(special)art.replaceChildren();
  art.classList.toggle('key153',special && tile!==3);

@@ -1,6 +1,6 @@
 import {robes} from './PublicCast107.js';
 robes.forEach((url,i)=>document.documentElement.style.setProperty('--robe'+i,'url("'+url+'")'));
-import { teaching } from './Teaching.js?v=83';
+import { teaching } from './Teaching.js?v=156';
 const cards = [
  ['上訴人','西瓜寮開發','提出書證，反駁求償爭點','selectRole','melon'],
  ['被上訴人','第三河川局','比對契約與前案判決','selectRole','water'],

@@ -1,4 +1,4 @@
-import {gallery128} from '../views/Gallery128.js?v=155';
+import {gallery128} from '../views/Gallery128.js?v=156';
 let timer124;
 const windows124=new WeakMap();
 function live124(app){
@@ -73,18 +73,18 @@ import {syncMusic} from '../services/CoverMusic.js?v=94';
 import {recordArt80} from '../views/RecordArt80.js?v=80';
 import {selectedRecord80,changeRecord80,chooseRecord80,canPresent80,applyRecord80} from '../views/CourtRecord80.js?v=115';
 import {allCases78,fresh77,select77,submit77,next77,advanceDialogue79,togglePanel79} from '../views/PenalCourt77.js?v=125';
-import {recall} from "../views/Hearings.js?v=83";
+import {recall} from "../views/Hearings.js?v=156";
 let penal72=false, chosen76='shen';
-import {saveRain} from '../views/Rainport.js?v=83';
+
 import { getProgress, saveProgress } from '../views/Procedure.js?v=70';
-import { defenseCase } from '../views/CriminalTrial.js?v=83';
+import { defenseCase } from '../views/CriminalTrial.js?v=156';
 import { markCleared } from '../services/Progress.js';
 import { fileArtwork } from '../views/Artwork.js?v=56';
 import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=155';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=156';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -143,7 +143,7 @@ class GameController {
     const nBtn = document.getElementById('btnNext');
     if (nBtn) nBtn.onclick = () => {
       m.next();
-      saveProgress(m); saveRain(m);
+      saveProgress(m);
       this.start();
     };
     const oBtn = document.getElementById('btnObj');
@@ -491,6 +491,7 @@ const actions = {
   courtReview78(){const st=app.m.prosecution77;if(app.m.role==='prosecutionDesk'&&st?.submitted&&!st.reviewed){if(st.dialogue==='reply')st.reviewed=true;else st.dialogue='reply';st.panel=null;app.start();}},
   penalNext77(){if(app.m.role==='prosecutionDesk'&&app.m.prosecution77?.reviewed&&next77(app.m.prosecution77))app.start();},
   criminal(track) {
+    if(/^rain(?:Resume|Side|-[0-9]+)?$/.test(track)&&!/^rain-4[1-8]$/.test(track))return actions.criminalMenu('procedure');
     penal72=/^(pen-|adv-s$|rainCode$|rain-4[1-8]$)/.test(track)||(/^adv-\d+$/.test(track)&&Number(track.slice(4))<11);
     if(penal72){startMode('criminalMenu',[]);app.m.criminalSubject='penal';app.m.prosecutor76=chosen76;app.start();return;}
     const data=defenseCase(track==='resume'?'route':track);
