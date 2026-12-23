@@ -5,7 +5,7 @@ import {allCases78,courtroom77,courtTurn78} from './PenalCourt77.js?v=125';
 import {loadCastArt} from './Prosecution76.js?v=83';
 import {rainStory} from './Rainport.js?v=83';
 import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=83';
-import { modeCards } from './CriminalTrial.js?v=107';
+import { modeCards } from './CriminalTrial.js?v=155';
 import { rulings, partyNames } from '../models/Rulings.js';
 import { clearedCase } from '../services/Progress.js';
 import { rulingModes, rulingCounsel } from '../models/RulingEvents.js';

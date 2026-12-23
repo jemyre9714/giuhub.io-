@@ -1,4 +1,4 @@
-import {gallery128} from '../views/Gallery128.js?v=154';
+import {gallery128} from '../views/Gallery128.js?v=155';
 let timer124;
 const windows124=new WeakMap();
 function live124(app){
@@ -84,7 +84,7 @@ import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=128';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=155';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -467,7 +467,7 @@ const actions = {
   openLaw97(subject){startMode('law97',[]);app.m.law=freshLaw(subject);app.start();},
   law97(op,n){if(app.m.role!=='law97')return;if(op==='object')sfx.objection();if(op==='press')sfx.holdIt();if(op==='proof')sfx.gavel();playLaw(app.m.law,op,n);app.start();},
   openHall116(){startMode('hall116',[]);app.m.category116=0;app.start();},
-  openCivil94(){startMode('civil94',[]);app.m.civil={subject:1,ch:null};app.start();},
+  openCivil94(subject=1){startMode('civil94',[]);app.m.civil={subject:subject===0?0:1,ch:null};app.start();},
   civil94(op,i){if(app.m.role!=='civil94')return;move94(app.m.civil,op,i);app.start();},
   rainMove(choice){
     const m=app.m;
@@ -476,7 +476,7 @@ const actions = {
     app.start();
   },
   retryDefense(){const m=app.m;m.gameover=false;m.lives=5;m.res=null;m.statementIdx=0;m.closeBag();app.start();},
-  criminalMenu(){ if(app.m.role==="select")penal72=false;startMode("criminalMenu",[]);app.m.criminalSubject=penal72?"penal":"procedure";app.m.prosecutor76=chosen76;app.start(); },
+  criminalMenu(subject){ if(app.m.role==="select")penal72=subject==="penal";startMode("criminalMenu",[]);app.m.criminalSubject=penal72?"penal":"procedure";app.m.prosecutor76=chosen76;app.start(); },
   criminalSubject(subject){penal72=subject==='penal';app.m.criminalSubject=penal72?'penal':'procedure';app.start();},
   prosecutionDesk(){if(app.m.role!=='criminalMenu'||app.m.criminalSubject!=='penal')return;penal72=true;startMode('prosecutionDesk',[]);app.m.prosecutor76=chosen76;app.m.prosecution77=fresh77();app.start();},
   prosecutionCase(id){if(!Number.isInteger(id)||!allCases78[id])return;const m=app.m,p=allCases78[id].group==='p';if(m.role==='criminalMenu'&&m.criminalSubject===(p?'procedure':'penal')){penal72=!p;startMode('prosecutionDesk',[]);}else if(m.role!=='prosecutionDesk')return;penal72=!p;app.m.criminalSubject=p?'procedure':'penal';app.m.prosecution77=fresh77(id);app.start();},
