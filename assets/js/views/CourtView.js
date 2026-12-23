@@ -19,8 +19,24 @@ export async function createCourtView(model) {
   const load = async name => {
     const img = new Image();
     img.src = name==='staff124'?'assets/staff124.webp':execution&&name==='agents'?'assets/execution123.webp':name==='agents'&&model.opts.has('public98')?robes[Number(model.opts.get('public98'))-1]:'assets/' + name + (name === 'agents' ? '94.webp' : name === 'defense' ? '61.webp' : name === 'staff60' ? '.webp' : name === 'staff' ? '57.webp' : '56.webp');
-    await img.decode();
-    return img;
+    try {
+      await img.decode();
+      return img;
+    } catch (error) {
+      // A missing sprite must not prevent the entire 3D courtroom from rendering.
+      console.warn('Court sprite unavailable:', img.src, error);
+      const fallback = document.createElement('canvas');
+      fallback.width = 1500;
+      fallback.height = 1000;
+      const ctx = fallback.getContext('2d');
+      ctx.fillStyle = '#352d40';
+      ctx.fillRect(0, 0, fallback.width, fallback.height);
+      ctx.fillStyle = '#d6bd8c';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('法庭人物素材載入中', 750, 500);
+      return fallback;
+    }
   };
   const [court, counsel, gallery, reactions, staff, visitors] = await Promise.all([
     load('tribunal'), load('counsel'), load('gallery'), mood ? load('reactions') : null, load('staff'), execution?load('staff60'):load('staff124').catch(()=>load('staff60'))
@@ -84,7 +100,7 @@ export async function createCourtView(model) {
   const pointSeat = model.opts.get('point');
   function place(id, sheet, cell, flip = false) {
     const cols = sheet === counsel || sheet === visitors || sheet === pair ? 2 : 3;
-    const w = sheet.naturalWidth / cols, h = sheet.naturalHeight / (sheet === counsel ? 1 : 2);
+    const w = (sheet.naturalWidth || sheet.width) / cols, h = (sheet.naturalHeight || sheet.height) / (sheet === counsel ? 1 : 2);
     brush.save();
     brush.translate((id % 3 + Number(flip)) * 500, Math.floor(id / 3) * 500);
     if (flip) brush.scale(-1, 1);
