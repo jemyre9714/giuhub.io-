@@ -47,7 +47,31 @@ export function gallery128(root,m){
    return covers[item.dataset.action]??[/強制執行/,/行政/,/警察/,/憲法/,/實務/].reduce((v,re,j)=>re.test(caption(item))?[9,6,7,8,15][j]:v,undefined);
  });
  const tiles=allocate(preferred,civil?(m.civil.subject?7:3):cr?11:law?m.law.subject*3:0);
+ const shortcuts=document.createElement('div');
+ shortcuts.className='shortcuts158';
+ shortcuts.setAttribute('role','group');
+ shortcuts.setAttribute('aria-label',main?'直接進入模式':'直接進入章節');
+ overlay.append(shortcuts);
+ const shortNames={'西瓜寮開發':'西瓜寮','漢臨訴西瓜寮':'漢臨訴西瓜寮','勘驗模式':'現場勘驗'};
+ items.forEach((item,i)=>{
+   const button=document.createElement('button');
+   const name=caption(item);
+   button.type='button';
+   button.textContent=main?(shortNames[name]||name):name;
+   button.title=name;
+   button.onclick=()=>jump(i);
+   shortcuts.append(button);
+ });
+ function highlight(){
+  shortcuts.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  const active=shortcuts.children[index];
+  active.setAttribute('aria-current','true');
+  const x=active.offsetLeft-shortcuts.scrollLeft;
+  if(x<0||x+active.offsetWidth>shortcuts.clientWidth)
+   shortcuts.scrollLeft=active.offsetLeft-(shortcuts.clientWidth-active.offsetWidth)/2;
+ }
  function draw(){
+ highlight();
  positions.set(key,index);
  const selected=items[index],label=caption(selected);
  q('h2').textContent=label;
