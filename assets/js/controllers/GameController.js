@@ -119,7 +119,16 @@ class GameController {
     if (m.cur?.type === 'end' || m.cur?.type === 'actual') {
       markCleared(m.role, m.cur.type === 'end' ? 7 : m.caseNo);
     }
+    // Move the civil court record out of the 39dvh courtroom HUD.
+    // Document-level event delegation keeps all evidence actions working.
+    document.querySelectorAll('body > .civil-record-portal').forEach(node => node.remove());
     this.v.render(m);
+    const record = this.v.r.querySelector('.art-court-record');
+    const overlay = record?.parentElement;
+    if (overlay?.classList.contains('fixed')) {
+      overlay.classList.add('civil-record-portal');
+      document.body.appendChild(overlay);
+    }
     syncMusic(this.v.r,m);
     record113(this.v.r,m,()=>this.start());
     m.courtCue = null;
