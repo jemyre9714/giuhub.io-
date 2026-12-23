@@ -2,6 +2,7 @@ let timer124;
 const windows124=new WeakMap();
 function live124(app){
  clearInterval(timer124);
+ document.querySelector('.beat127')?.remove();
  const root=app.v.r, stage=root.querySelector('.discussion78');
  if(!stage)return;
  const st=app.m.prosecution77, q=s=>stage.querySelector(s), bar=q('.c79-controls'), line=q('.c79-text');
@@ -9,6 +10,26 @@ function live124(app){
  const full=line.textContent, reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const fresh=stage.lastSpeech!==full;
  stage.lastSpeech=full;
+ if(fresh&&!st.panel&&(st.dialogue==='opening'||st.dialogue==='claim'||st.reviewed)){
+  const judge=st.dialogue==='claim'&&!st.reviewed&&st.step%2===1;
+  if(st.dialogue!=='claim'||judge){
+   const aside=document.createElement('aside');
+   aside.className='beat127'+(judge?' judge127':'');
+   aside.innerHTML=judge?'<div><strong>審判長</strong>請針對這一點說明。</div>':'<i></i><div><strong>書記官</strong><span></span>　<em></em><em></em><em></em></div>';
+   document.body.append(aside);
+   const msg=st.reviewed?'評議結果已記錄。':'正在記錄庭訊內容…';
+   if(!judge){
+    const label=aside.querySelector('span');
+    if(reduced)label.textContent=msg;
+    else Array.from(msg).forEach((ch,i)=>setTimeout(()=>{
+     if(!aside.isConnected)return;
+     label.textContent+=ch;
+     if(!sfx.muted&&sfx.ctx&&sfx.output)sfx.note('triangle',580+i%3*65,.032,.025,130);
+    },i*88));
+   }
+   setTimeout(()=>aside.remove(),2350);
+  }
+ }
  const question=st.dialogue==='question'&&!st.submitted&&bar.querySelector('[data-arg0="argument"]');
  let w=windows124.get(st);
  if(!w||w.step!==st.step){w={step:st.step};windows124.set(st,w)}
@@ -44,7 +65,7 @@ function live124(app){
  }else open();
 }
 import {openField122} from '../views/Execution119.js?v=122';
-import {record113} from '../views/Record116.js?v=125';
+import {record113} from '../views/Record116.js?v=127';
 import {freshLaw,playLaw} from '../views/Law97.js?v=125';
 import {move94} from '../views/Civil94.js?v=125';
 import {syncMusic} from '../services/CoverMusic.js?v=94';
@@ -62,7 +83,7 @@ import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=125';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=127';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],

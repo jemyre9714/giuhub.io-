@@ -610,7 +610,7 @@ export class GameView {
     if (!m.role) {
       h += `
         <section class="casePoster" aria-labelledby="posterTitle">
-          <img src="assets/cover84.webp" fetchpriority="high" width="1672" height="941" alt="西瓜寮裁判所：四位檢察官與法庭群像" onload="if(this.getAttribute('src')==='assets/cover84.webp')this.closest('.casePoster').classList.add('cover84-ready')" onerror="this.onerror=null;this.width=1536;this.height=1024;this.alt='西瓜寮代理人站在十二人法庭群像前方，兩側為漫畫表情分鏡';this.src='assets/cover58.webp'">
+          <img src="assets/cover127.webp" fetchpriority="high" width="1672" height="941" alt="西瓜寮裁判所：檢察官、書記官、證人、鑑定人與通譯" onload="if(this.getAttribute('src')==='assets/cover127.webp')this.closest('.casePoster').classList.add('cover84-ready')" onerror="this.onerror=null;this.width=1536;this.height=1024;this.alt='西瓜寮代理人站在十二人法庭群像前方，兩側為漫畫表情分鏡';this.src='assets/cover58.webp'">
           <div class="posterBand">
             <div class="coverLogo"><h1 id="posterTitle">西瓜寮裁判所</h1>
             <svg aria-hidden="true" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="3"><circle cx="30" cy="30" r="27"/><path d="M30 9v37M15 18h30M19 46h22M16 18L8 34h16zM44 18l-8 16h16z"/><circle cx="30" cy="18" r="3" fill="currentColor"/></svg>

@@ -158,32 +158,74 @@ function basis(d,html){
  el.innerHTML='<summary>本題法源與理由書摘要　＋</summary><small>以下用來檢驗所選主張，展開可能提示答案。章節延伸資料僅供對照。</small>'+html;
  d.querySelector('.head113').after(el);
 }
+const drafts127=new WeakMap();
 export function pair114(host,data,done){
- const close=()=>{d.close();d.remove()};
- const d=modal(host,close);
- d.innerHTML='<div class="head113"><strong>主張與卷證</strong><button>✕ 關閉</button></div><div class="brief114"></div><div class="dual114"><section><h3>01　選擇主張</h3><div class="list113"></div></section><section><h3>02　搭配卷證</h3><div class="list113"></div></section></div><div class="duo114"><span></span>＋<span></span></div><div class="foot113"><button disabled>請選取主張與卷證</button></div>';
- d.querySelector('.head113 button').onclick=close;
- basis(d,data.basis);
- d.querySelector('.brief114').textContent=data.fact;
- const send=d.querySelector('.foot113 button'),pick=[null,null],preview=d.querySelectorAll('.duo114 span');
- d.querySelectorAll('.list113').forEach((list,k)=>{
-  const used=new Set();preview[k].textContent=k?'尚未選卷證':'尚未選主張';
-  data.rows[k].forEach(([id,label,desc])=>{
-   const b=document.createElement('button'),span=document.createElement('span');
-   span.textContent=label;b.append(pic(label,used),span);list.append(b);b.setAttribute('aria-pressed','false');
-   b.onclick=()=>{
-    for(const other of list.children)other.setAttribute('aria-pressed',other===b);
-    pick[k]=id;preview[k].textContent=label+(desc?' · '+desc:'');preview[k].scrollTop=0;
-    send.disabled=pick.includes(null);send.textContent=send.disabled?(k?'再選一項主張':'再選一份卷證'):'指證！一併提出主張與卷證';
-   };
-   if(data.initial?.[k]===id)b.click();
-  });
+ const names=data.labels||['主張','卷證'];
+ const key=data.owner, old=key&&drafts127.get(key);
+ const pick=data.rows.map((rows,k)=>{
+   const id=old?.fact===data.fact?old.ids[k]:data.initial?.[k];
+   return rows.some(r=>r[0]===id)?id:null;
  });
- if(data.labels){
- d.querySelectorAll('.dual114 h3').forEach((e,i)=>e.textContent=['01　','02　'][i]+data.labels[i]);
-}
-send.onclick=()=>{if(!pick.includes(null)){close();done(...pick)}};
- d.showModal();
+ let active=pick[0]===null?0:1,locked=false;
+ function close(){if(!locked){d.close();d.remove()}}
+ const d=modal(host,close);
+ d.classList.add('match127');d.setAttribute('aria-label',names.join('與'));
+ d.innerHTML=`<div class="crest127"><strong></strong><button type="button" aria-label="關閉配對">✕</button></div>
+ <div class="refs127"><details><summary>回看陳述</summary><p></p></details><details><summary>法源與解析</summary><div></div></details></div>
+ <div class="slots127"><button></button><b aria-hidden="true">×</b><button></button></div>
+ <div class="deck127"></div><div class="detail127" aria-live="polite"></div>
+ <div class="send127"><button disabled></button></div>`;
+ const one=s=>d.querySelector(s),tabs=[...d.querySelectorAll('.slots127 button')],deck=one('.deck127'),detail=one('.detail127'),send=one('.send127 button');
+ one('.crest127 strong').textContent=names.join(' × ');
+ one('.crest127 button').onclick=close;
+ one('.refs127 p').textContent=data.fact;
+ one('.refs127 details+details div').innerHTML=data.basis||'本題無附加資料';
+ for(const e of d.querySelectorAll('.refs127 details'))e.ontoggle=()=>{if(e.open)for(const other of d.querySelectorAll('.refs127 details'))if(other!==e)other.open=false};
+ const get=k=>data.rows[k].find(r=>r[0]===pick[k]);
+ function paint(){
+ d.dataset.side=active;
+ tabs.forEach((b,k)=>{
+  const item=get(k);
+  b.setAttribute('aria-pressed',String(k===active));b.classList.toggle('filled',!!item);
+  b.replaceChildren();
+  const head=document.createElement('strong'),small=document.createElement('span');
+  head.textContent=(item?'✓ ':'')+names[k];small.textContent=item?.[1]||'點選搭配';
+  b.append(head,small);b.title=small.textContent;
+  b.onclick=()=>{active=k;paint()};
+ });
+ deck.replaceChildren();const used=new Set();
+ data.rows[active].forEach(([id,label],i)=>{
+ const b=document.createElement('button'),t=document.createElement('span'),tag=document.createElement('b');
+ tag.textContent=String.fromCharCode(65+i);t.textContent=label;
+ b.append(tag);if(active)b.append(pic(label,used));b.append(t);
+ b.setAttribute('aria-pressed',String(pick[active]===id));
+ b.onclick=()=>{
+ if(locked)return;
+ pick[active]=id;
+ if(key)drafts127.set(key,{ids:pick.slice(),fact:data.fact});
+ const change=!active&&pick[1]===null;
+ if(change)active=1;
+ paint();
+ const target=deck.querySelector('[aria-pressed=true]')||deck.firstElementChild;
+ target?.focus({preventScroll:true});
+ };
+ deck.append(b);
+ });
+ const item=get(active);
+ detail.textContent=item?item[1]+(item[2]?'　'+item[2]:''):'';
+ detail.hidden=!item;detail.scrollTop=0;
+ send.disabled=pick.includes(null);
+ send.textContent=send.disabled?'請選擇'+names[pick.indexOf(null)]:'異議！　提出'+names.join('與');
+ deck.scrollTop=0;
+ const sel=deck.querySelector('[aria-pressed=true]');if(sel)deck.scrollTop=Math.max(0,sel.offsetTop-5);
+ }
+ send.onclick=()=>{
+ if(locked||pick.includes(null))return;
+ locked=true;send.disabled=true;if(key)drafts127.delete(key);
+ const hit=document.createElement('div');hit.className='hit127';hit.textContent='異議！';d.append(hit);
+ setTimeout(()=>{if(!d.isConnected)return;d.close();d.remove();done(...pick)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:430);
+ };
+ d.showModal();paint();tabs[active].focus({preventScroll:true});
 }
 function prepare(root,m,refresh){
  const law=m.role==='law97',civil=m.role==='civil94',pen=m.role==='prosecutionDesk';
@@ -197,7 +239,7 @@ function prepare(root,m,refresh){
  const notes=m.trial115?.basis||(law?reason114(t):civil?review(s.subject,s.ch,t.q):sourcePanel(c)+'<p>'+t.claim+'</p><p>'+t.reason+'</p>');
  if(pen?c.lesson:t.k!==4)return notes;
  const rows=sel=>Array.from(root.querySelectorAll(sel),b=>[Number(b.dataset.arg1),b.textContent.trim()]);
- const data={basis:notes,fact:pen?c.fact+'　'+t.claim+'　'+t.ask:law?t.stem+'　對方主張「'+t.q[3]+'」':t.stem+'　'+t.ask,
+ const data={owner:s,basis:notes,fact:pen?c.fact+'　'+t.claim+'　'+t.ask:law?t.stem+'　對方主張「'+t.q[3]+'」':t.stem+'　'+t.ask,
  rows:pen?[t.options.map((x,i)=>[i,x]),c.evidence.map((x,i)=>[i,x.name,x.desc])]:law?[rows('.opts97 button'),t.proof.map((x,i)=>[i,x])]:[rows('[data-action="civil94"][data-arg0="reason"]'),rows('[data-action="civil94"][data-arg0="doc"]')],
  initial:pen?[s.argument,s.evidence]:null};
  if(data.rows.some(r=>!r.length))return notes;
