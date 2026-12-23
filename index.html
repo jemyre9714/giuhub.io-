@@ -1105,7 +1105,75 @@ body #app-frame#app-frame:has(>.court125):not(:has(.discussion78)) [data-action=
  }
 }
 </style>
-<script type="module" src="./assets/js/controllers/GameController.js?v=143"></script>
+<style id="civil-court-layout-v144">
+/* Civil appellate courtroom. One stage, one bottom HUD, one independent record modal. */
+body:has(#app-frame > .court125){overflow:hidden!important}
+body #app-frame#app-frame:has(> .court125):not(:has(.discussion78)){
+ position:fixed!important;inset:0!important;isolation:isolate!important;
+ display:flex!important;flex-direction:column!important;justify-content:flex-end!important;
+ gap:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+ min-height:0!important;margin:0!important;padding:0 clamp(8px,2vw,24px) max(8px,env(safe-area-inset-bottom))!important;
+ overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;
+ background:#101321!important;
+}
+body #app-frame#app-frame:has(> .court125):not(:has(.discussion78)) > .court125{
+ position:static!important;z-index:auto!important;display:contents!important;
+}
+body #app-frame#app-frame:has(> .court125):not(:has(.discussion78)) > .court125 > iframe[src*="court3d.html"]{
+ position:fixed!important;inset:0!important;top:0!important;left:0!important;
+ width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+ display:block!important;visibility:visible!important;opacity:1!important;
+ z-index:0!important;pointer-events:auto!important;border:0!important;background:#171626!important;
+}
+body #app-frame#app-frame:has(> .court125):not(:has(.discussion78)) > .court125 > div:first-child{
+ position:fixed!important;top:8px!important;right:10px!important;left:auto!important;
+ z-index:5!important;pointer-events:auto!important;width:auto!important;max-width:96vw!important;
+}
+body #app-frame#app-frame:has(> .court125):not(:has(.discussion78)) > :not(.court125):not(.cps2-bar):not(.trust-bar-wrap){
+ position:relative!important;z-index:3!important;flex:0 0 auto!important;
+ width:min(100%,1000px)!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important;
+ pointer-events:auto!important;box-sizing:border-box!important;
+}
+body #app-frame#app-frame:has(> .court125):not(:has(.discussion78)) > .fixed.inset-0{
+ position:fixed!important;inset:0!important;z-index:50!important;
+ display:flex!important;width:100vw!important;height:100dvh!important;
+ margin:0!important;padding:clamp(6px,2vw,16px)!important;
+ overflow:hidden!important;align-items:center!important;justify-content:center!important;
+}
+body #app-frame#app-frame:has(> .court125):not(:has(.discussion78)) .art-court-record{
+ width:min(100%,960px)!important;max-width:960px!important;max-height:92dvh!important;
+ min-height:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;
+}
+body #app-frame#app-frame:has(> .court125):not(:has(.discussion78)) .art-court-record > div:nth-child(2){
+ min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+}
+body #app-frame#app-frame:has(> .court125):not(:has(.discussion78)) [data-action="presentSelectedEvidence"]{
+ display:block!important;position:relative!important;min-height:48px!important;z-index:2!important;
+}
+@media(orientation:portrait) and (max-width:850px){
+ body #app-frame#app-frame:has(> .court125):not(:has(.discussion78)){
+  padding:0 8px max(6px,env(safe-area-inset-bottom))!important;
+ }
+ body #app-frame#app-frame:has(> .court125):not(:has(.discussion78)) > :not(.court125):not(.cps2-bar):not(.trust-bar-wrap):not(.fixed){
+  max-height:52dvh!important;overflow-y:auto!important;
+ }
+ body #app-frame#app-frame:has(> .court125):not(:has(.discussion78)) .art-court-record{
+  max-height:88dvh!important;
+ }
+ body #app-frame#app-frame:has(> .court125):not(:has(.discussion78)) .recordItems{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;max-height:24dvh!important;
+ }
+}
+@media(orientation:landscape) and (max-height:650px){
+ body #app-frame#app-frame:has(> .court125):not(:has(.discussion78)) > :not(.court125):not(.cps2-bar):not(.trust-bar-wrap):not(.fixed){
+  max-height:49dvh!important;overflow-y:auto!important;
+ }
+ body #app-frame#app-frame:has(> .court125):not(:has(.discussion78)) .recordItems{
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;max-height:24dvh!important;
+ }
+}
+</style>
+<script type="module" src="./assets/js/controllers/GameController.js?v=144"></script>
 </body>
 </html>
 
