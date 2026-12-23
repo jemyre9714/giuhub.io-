@@ -1077,7 +1077,35 @@ body #app-frame#app-frame .discussion78 .record80-help{color:#f7dca9;text-align:
  body #app-frame#app-frame .discussion78 .record80-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 </style>
-<script type="module" src="./assets/js/controllers/GameController.js?v=142"></script>
+<style id="appellant-stage-v143">
+/* Appellant / respondent legacy court, scoped away from criminal discussion78. */
+body #app-frame#app-frame:has(>.court125):not(:has(.discussion78))>.court125{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:0!important;filter:none!important;backdrop-filter:none!important;
+}
+body #app-frame#app-frame:has(>.court125):not(:has(.discussion78))>.court125>iframe{
+ z-index:0!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;
+}
+body #app-frame#app-frame:has(>.court125):not(:has(.discussion78)) .recordItems{
+ max-height:min(35dvh,280px)!important;overflow-y:auto!important;
+ grid-template-columns:repeat(auto-fit,minmax(85px,1fr))!important;
+}
+body #app-frame#app-frame:has(>.court125):not(:has(.discussion78)) [data-action="presentSelectedEvidence"]{
+ min-height:48px!important;position:sticky!important;bottom:0!important;z-index:10!important;
+}
+@media(orientation:portrait) and (max-width:850px){
+ body #app-frame#app-frame:has(>.court125):not(:has(.discussion78)) .recordItems{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;max-height:26dvh!important;
+ }
+}
+@media(orientation:landscape) and (max-height:650px){
+ body #app-frame#app-frame:has(>.court125):not(:has(.discussion78)) .recordItems{
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;max-height:22dvh!important;
+ }
+}
+</style>
+<script type="module" src="./assets/js/controllers/GameController.js?v=143"></script>
 </body>
 </html>
 
