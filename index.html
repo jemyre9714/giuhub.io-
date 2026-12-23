@@ -1004,7 +1004,35 @@ body:has(#app-frame>.discussion78) #quick-dossier-trigger{display:none!important
  body #app-frame#app-frame>.discussion78>.discussion78-body .c79-bubble{max-height:18dvh!important}
 }
 </style>
-<script type="module" src="./assets/js/controllers/GameController.js?v=141"></script>
+<style id="court-evidence-access-v142">
+/* Evidence dossier must not be clipped by the dialogue scroll region. */
+body #app-frame#app-frame .discussion78 .c79:has(.record80){position:static!important;overflow:visible!important}
+body #app-frame#app-frame .discussion78 .discussion78-body:has(.record80){overflow:visible!important}
+body #app-frame#app-frame .discussion78 .record80{
+ position:fixed!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;
+ display:flex!important;flex-direction:column!important;box-sizing:border-box!important;
+ width:min(94vw,860px)!important;height:min(86dvh,680px)!important;max-height:86dvh!important;
+ margin:0!important;padding:12px!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ z-index:9999!important;background:#101626!important;border:2px solid #e4c48a!important;
+ box-shadow:0 0 0 100vmax #030610d9,0 16px 55px #000!important;border-radius:14px!important;
+}
+body #app-frame#app-frame .discussion78 .record80-head,
+body #app-frame#app-frame .discussion78 .record80-tabs{flex:0 0 auto!important}
+body #app-frame#app-frame .discussion78 .record80-grid{flex:1 1 auto!important;min-height:80px!important;overflow-y:auto!important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important}
+body #app-frame#app-frame .discussion78 .record80-footer{position:sticky!important;bottom:-12px!important;flex:0 0 auto!important;padding:12px 4px!important;z-index:2!important;background:#101626!important}
+body #app-frame#app-frame .discussion78 .record80-footer button{min-height:48px!important;font-size:clamp(15px,2vw,19px)!important;white-space:normal!important}
+body #app-frame#app-frame .discussion78 .record80-help{color:#f7dca9;text-align:center}
+@media(orientation:landscape) and (max-height:520px){
+ body #app-frame#app-frame .discussion78 .record80{width:min(95vw,950px)!important;height:94dvh!important;max-height:94dvh!important;padding:8px!important}
+ body #app-frame#app-frame .discussion78 .record80-preview{display:none!important}
+ body #app-frame#app-frame .discussion78 .record80-grid{grid-template-columns:repeat(auto-fill,minmax(95px,1fr))!important}
+}
+@media(orientation:portrait) and (max-width:600px){
+ body #app-frame#app-frame .discussion78 .record80{width:96vw!important;height:84dvh!important;max-height:84dvh!important;padding:10px!important}
+ body #app-frame#app-frame .discussion78 .record80-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
+<script type="module" src="./assets/js/controllers/GameController.js?v=142"></script>
 </body>
 </html>
 
