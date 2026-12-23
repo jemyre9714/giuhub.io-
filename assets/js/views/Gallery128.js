@@ -19,7 +19,7 @@ export function gallery128(root,m){
    root.querySelector('.grid97').before(field);
  }
  if(!items.length||root.querySelector('dialog[open],iframe')){return}
- const overlay=document.createElement('section');overlay.className=main?'orbit128':'orbit128 chapters';overlay.setAttribute('aria-label',title);
+ const overlay=document.createElement('section');overlay.className=main?'deck149':'deck149 chapters';overlay.setAttribute('aria-label',title);
  const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
  const grid=icon('M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z');
  overlay.innerHTML='<header><strong></strong></header><nav></nav><div class="sky128"></div><div class="caption128"><small></small><h2 aria-live="polite"></h2></div><button class="back128" aria-label="返回上一層" title="返回上一層">'+icon('M15 5l-7 7 7 7')+'</button><button class="list128" aria-label="切換清單檢視" title="切換清單檢視">'+grid+'</button>';
@@ -29,8 +29,8 @@ export function gallery128(root,m){
  const caption=b=>b.matches('.select60>button[data-arg0="4"]')?'強制執行法':b.matches('.challenge114')?'裁判與學理':(b.querySelector('.label60 strong,h3,strong,.folio b,.banner116 b,.subjects116 b')||b).textContent.trim().replace(/→|›/g,'').trim();
  const memory=positions.get(key)||0;let index=memory%items.length;
  const sky=q('.sky128'),slots=[];
- for(let j=-1;j<=1;j++){
-  const b=document.createElement('button');b.className='orb128';b.dataset.slot=j;
+ for(let j=-2;j<=2;j++){
+  const b=document.createElement('button');b.className='panel149';b.dataset.slot=j;b.style.setProperty('--step',j);
   b.innerHTML='<i></i><span></span>';sky.append(b);slots.push(b);
   b.onclick=()=>j?move(j):enter();
  }
@@ -38,7 +38,7 @@ export function gallery128(root,m){
  [/搜索|扣押|證據/,16],[/羈押|拘提|逮捕/,17],[/送達|文書/,18],[/管轄/,19],[/物權|房屋|不動產/,20],[/契約|債編/,21],[/親屬|繼承|婚姻/,22],[/辯護|代理/,23],[/查封/,24],[/拍賣|分配/,25],[/河|水利|清運/,26],[/倉庫|動產/,27],[/臨檢|盤查|交通/,28],[/處分|許可/,29],[/自由|基本權/,30],[/審判|裁判/,31]
  ];
 
- const covers={selectRole:0,openReturn:2,beginInspection:26,criminalMenu:3,openCivil94:4};
+ const covers={selectRole:0,openReturn:2,beginInspection:5,criminalMenu:3,openCivil94:4};
  const preferred=items.map((item,i)=>{
    if(!main)return rules.find(([pattern])=>pattern.test(caption(item)))?.[1];
    if(item.dataset.arg0==='water')return 1;
@@ -52,27 +52,62 @@ export function gallery128(root,m){
  q('small').textContent=[selected.dataset.action==='beginInspection'?'訪談檢察事務官 邵正興':selected.querySelector('small')?.textContent,(index+1)+' / '+items.length].filter(Boolean).join('　·　');
  q('.caption128').onclick=enter;
  slots.forEach((b,j)=>{
- const n=(index+j-1+items.length)%items.length,src=items[n],name=caption(src),art=b.firstElementChild;
- b.hidden=items.length===1&&j!==1||items.length===2&&j===0;
- b.setAttribute('aria-label',(j===1?'進入 ':'切換至 ')+name);b.lastElementChild.textContent=j===1?'':name;
+ const n=(index+j-2+items.length)%items.length,src=items[n],name=caption(src),art=b.firstElementChild;
+ b.hidden=j-2>Math.floor(items.length/2)||2-j>Math.floor((items.length-1)/2);
+ b.setAttribute('aria-label',(j===2?'進入 ':'切換至 ')+name);b.lastElementChild.textContent=j===2?'':name;
  const tile=tiles[n];
- art.replaceChildren();
- art.dataset.art='story';
- if(src.dataset.action==='beginInspection'){
-   art.style.background='url(assets/inspection147.webp) center / cover';
-   return;
+ const fig=document.createElement('b'),no=document.createElement('em');
+ art.replaceChildren(fig,no);
+ const num=String(n+1).padStart(2,'0');
+ no.textContent='#'+num;art.dataset.num=num;
+ art.style.setProperty('--tone',['#ed376e','#ffca28','#a677fa','#17c3c8','#fd7246','#9dd747','#729bff','#eb5388'][n%8]);
+ const sheet=(src,col,row,cols,rows,w,ratio)=>{
+ fig.style.width=w+'%';fig.style.aspectRatio=ratio;
+ fig.style.background=src+' '+(col*100/(cols-1))+'% '+(row*100/Math.max(1,rows-1))+'% / '+cols*100+'% '+rows*100+'% no-repeat';
+ };
+ const file=id=>'url("assets/'+id+'.webp?v=154")';
+
+ const scenes=[0,1,2,4,5,3,6,10,7,8,11,12,13,14,15,9,3,4,12,13,5,15,7,11,8,14,1,2,10,6,0,9];
+ const id=scenes[tile]??n%16;
+ const frame=document.createElement('div'),scene=document.createElement('u');
+ frame.className='case151';
+ scene.style.background=file('scene151')+' '+(id%4*100/3)+'% '+(Math.floor(id/4)*100/3)+'% / 400% 400% no-repeat';
+ frame.append(scene);art.append(frame);
+ if(!main && !cr && !law && !civil && n>=8)sheet(file('prosecutors82'),n%4,Math.floor(n/4)%2,4,2,77,.53);
+ else if(tile<2)sheet(file('counsel56'),tile,0,2,1,110,1);
+ else if(tile===5){
+ fig.style.width='114%';fig.style.aspectRatio='368/908';
+ officerPortrait().then(url=>fig.style.background='url('+url+') center top / contain no-repeat').catch(()=>sheet(file('modes60'),3,0,5,1,95,.3));
  }
- art.style.background='url(assets/'+(tile<16?'56':'db')+'.webp) '+(tile%4*100/3)+'% '+(Math.floor(tile%16/4)*100/3)+'% / 400% 400% no-repeat';
+ else if(tile===2||tile===15){sheet(file('modes60'),tile===2?2:4,0,5,1,100,.3);fig.style.top=tile===2?'-56%':'-36%';}
+ else if(tile===3||cr)sheet(file('prosecutors82'),n%4,main?1:Math.floor(n/4)%2,4,2,77,.53);
+ else if([6,7,8].includes(tile)||law&&m.law.subject>0&&m.law.subject<4)sheet('var(--robe'+(main?tile-6:m.law.subject-1)+')',n%3,0,3,1,94,1/3);
+ else if(tile===9||law&&m.law.subject===4)sheet(file('execution123'),n%2,Math.floor(n/2)%2,2,2,131,1);
+ else sheet(file('agents94'),n%4,Math.floor(n/4)%2,4,2,98,.75);
+ if(!main){fig.style.width='42%';fig.style.top='-3%'}
+ const special=main?({3:'trial152',6:'admin153',8:'constitution153'})[tile]:null;
+ art.style.background=special?file(special)+' '+(tile===3?'78% 88% / 107% auto':'center / cover')+' no-repeat':'#151a30';
+ if(special)art.replaceChildren();
+ art.classList.toggle('key153',special && tile!==3);
+ if(tile!==3||!main){
+ const foil=document.createElement('div');foil.className='foil';
+ const title=document.createElement('strong'),tag=document.createElement('small');
+ title.textContent=name; if(name.length>9)title.style.fontSize='5cqw';
+ const themes={0:'土石與契約之爭',1:'履約與抗辯',2:'所有物返還',5:'大安溪現場調查',4:'權利與救濟',6:'公權力的界線',8:'基本權與國家權力',9:'查封與債權實現',15:'裁判與學理'};
+ tag.textContent='— '+(main?themes[tile]||'法庭攻防':titleForChapter())+' —';
+ function titleForChapter(){return '研習 '+num}
+ foil.append('西瓜寮裁判所　 THE WEIGHT OF JUSTICE',title,tag);art.append(foil);
+ }
  });
  }
- function move(delta){if(items.length<2)return;index=(index+delta+items.length)%items.length;draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)slots[1].animate([{opacity:.45,transform:'translateX('+delta*30+'px) scale(.92)'},{opacity:1,transform:'none'}],{duration:290,easing:'ease-out'})}
+ function move(delta){if(items.length<2)return;index=(index+delta+items.length)%items.length;draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)sky.animate([{opacity:.45,transform:'translateX('+delta*30+'px)'},{opacity:1,transform:'none'}],{duration:185,easing:'ease-out'})}
  function enter(){const b=items[index];hide();if(main&&index<2){b.dataset.action='chooseHearing'}b.click();if(m.role==="hall116"&&root.querySelector("dialog[open]"))root.prepend(resume)}
  function hide(){overlay.remove();root.inert=false;document.body.classList.remove('orbitsOpen');document.removeEventListener('keydown',keys,true)}
  function show(){document.body.append(overlay);root.inert=true;document.body.classList.add('orbitsOpen');document.addEventListener('keydown',keys,true);draw();
    const nav=q('nav'),active=nav.querySelector('[aria-pressed=true]');
    if(active&&!nav.querySelector('.field-link'))nav.scrollLeft=active.offsetLeft-(nav.clientWidth-active.offsetWidth)/2;
    if(document.activeElement!==document.body)document.activeElement?.blur()}
- const resume=document.createElement('button');resume.className='resume128';resume.innerHTML=icon('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M7 10q1-3 4-3');resume.title='切換玻璃球檢視';resume.setAttribute('aria-label',resume.title);resume.onclick=()=>{resume.remove();show()};
+ const resume=document.createElement('button');resume.className='resume149';resume.innerHTML=icon('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M7 10q1-3 4-3');resume.title='切換分鏡檢視';resume.setAttribute('aria-label',resume.title);resume.onclick=()=>{resume.remove();show()};
  q('.list128').onclick=()=>{hide();root.prepend(resume);window.scrollTo(0,0)};
  q('.back128').onclick=()=>{hide();if(main)root.querySelector('[data-action="title"]')?.click();else window.showRoleSelect()};
  for(const b of filters){const f=document.createElement('button');f.textContent=caption(b);f.setAttribute('aria-pressed',String(b.matches('.hot,.on,[aria-pressed=true]')||f.textContent===title));f.onclick=()=>{hide();b.click();if(m.role==="hall116")gallery128(root,m);else if(b.matches(".challenge114"))root.prepend(resume)};q('nav').append(f)}
@@ -106,3 +141,6 @@ function allocate(preferred,offset){
    used.add(free);return free;
  });
 }
+
+let officer;
+function officerPortrait(){return officer??=import('./InvestigationView.js?v=145').then(m=>m.officerPortrait())}
