@@ -31,6 +31,22 @@ h2{margin:8px 0;font-size:clamp(21px,4.4dvh,38px);line-height:1.25;font-style:it
 @media(max-aspect-ratio:4/5){header{font-size:13px}#site{padding:5px 9px}small{letter-spacing:1px}#portrait{height:128%;top:1%;left:50%;transform:translateX(-50%);animation:none}#portrait:not([hidden])+article{margin:0 0 5dvh;width:92%;align-self:end;max-height:63dvh}footer{font-size:14px}.spot{width:12%}}
 @media(max-height:480px){header,footer,article{font-size:13px}#site{font-size:15px}p{margin:5px 0}#opts{margin-top:7px;gap:5px}#opts button{padding:6px}#portrait{left:0;height:140%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+header,footer{left:max(3%,env(safe-area-inset-left));right:max(3%,env(safe-area-inset-right))}
+header{top:max(3%,env(safe-area-inset-top))}
+footer{bottom:max(3%,env(safe-area-inset-bottom))}
+#site,#goal{min-width:0;overflow-wrap:anywhere}
+#notes,#exit,#prev,#next{flex:none;min-height:40px;min-width:40px}
+#stick{left:max(4%,env(safe-area-inset-left));bottom:max(16%,calc(75px + env(safe-area-inset-bottom)))}
+article{overscroll-behavior:contain;overflow-wrap:anywhere}
+#opts button{min-height:38px}
+@media(orientation:landscape) and (max-height:520px){
+ #stick{bottom:max(5%,env(safe-area-inset-bottom));width:76px}
+ footer{padding-left:88px}article{padding:12px;max-height:88dvh}
+ #portrait:not([hidden])+article{width:58%;margin-left:31%}
+ #opts button{padding:7px}h2{font-size:19px}
+}
+@media(max-width:430px){#site{font-size:14px}header button,footer button{padding:6px 8px}#goal{font-size:13px}}
 </style>
 <div id="world"></div>
 <div id="hud"><div id="pins"></div><div id="stick" aria-label="移動搖桿"><b></b></div><header><div id="site"></div><button id="notes">卷證</button><button id="exit">返回</button></header>

@@ -16,7 +16,12 @@ function guide(){
  modal('救濟手冊｜強制執行法','<p>先問誰的權利受影響，再分程序、實體或分配爭議，最後確認期限與停止執行。以下為條文摘要，點條號查原文。</p>'+Object.values(routes).map(([name,rule,ns])=>'<details><summary>'+name+'</summary>'+rule+'<br>'+laws(ns)+'</details>').join('')+'<article>動產現場｜核對執行人員、占有與公示、必要生活物資、筆錄與清單。<br>'+laws([3,46,47,48,50,'50-1',52,53,54])+'</article><article>不動產｜核對登記通知、現場措施、查封筆錄及保管。<br>'+laws([75,76,77,78])+'</article><p>本模式以執行法院裁定為例。司法事務官的終局處分另須辨明救濟程序。</p>')
 }
 $('#guide').onclick=guide;
-$('#exit').onclick=()=>window.parent===window?location.assign('../../index.html'):parent.postMessage('closeField122',location.origin);
+$('#exit').onclick=()=>{
+ if(parent===window){location.assign('../../index.html');return}
+ const dialog=window.frameElement?.closest('dialog.scene122');
+ if(dialog?.open)dialog.close();
+ else parent.postMessage('closeField122',location.origin);
+};
 const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 onkeydown=e=>{if(!d.open&&moves[e.key]){e.preventDefault();world?.move(...moves[e.key])}};
 ['←','→','↑','↓'].forEach((t,i)=>button($('#tools'),t,()=>world?.move(...Object.values(moves)[i])));

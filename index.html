@@ -1052,7 +1052,154 @@ body #app-frame#app-frame#app-frame .discussion78 .discussion78-body{
  #app-frame#app-frame .art-court-record div:has(>button[data-action="presentSelectedEvidence"]){grid-column:1;align-self:end}
 }
 </style>
-<script type="module" src="./assets/js/controllers/GameController.js?v=145"></script>
+<style id="responsive-146">
+/* Responsive court and carousel */
+:root{--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+body{ -webkit-text-size-adjust:100%;text-size-adjust:100% }
+button{touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #7ceaff;outline-offset:-3px}
+body:has(.casePoster){padding:0;margin:0;background:#070912}
+body #app-frame:has(.casePoster){box-sizing:border-box;display:flex;flex-direction:column;justify-content:safe center;min-height:100dvh;max-width:none;background:#070912;border:none;border-radius:0;padding:max(4px,var(--safe-t)) var(--safe-r) max(5px,var(--safe-b)) var(--safe-l)}
+#app-frame:has(.casePoster) .cps2-bar{flex:none;flex-wrap:wrap;justify-content:flex-end;padding:4px 8px;gap:4px}
+#app-frame:has(.casePoster) .cps2-bar>div:empty{display:none}
+#app-frame .casePoster{max-width:100%;width:min(100%,max(500px,calc(177dvh - 274px)));margin-inline:auto}
+#app-frame .casePoster footer{padding:8px 4px}
+#app-frame .casePoster .posterBand button{margin:10px auto 6px}
+@media(orientation:landscape) and (max-height:600px){
+ #app-frame .casePoster{width:100%;position:relative}
+ #app-frame .casePoster.cover84-ready img{height:calc(100dvh - 52px - var(--safe-t) - var(--safe-b));object-fit:contain}
+ #app-frame .casePoster.cover84-ready .posterBand{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#050715cf);padding:8px 0}
+ #app-frame .casePoster .posterBand button{min-height:38px;font-size:15px;margin:0 0 8px}
+ #app-frame .casePoster footer{display:none}
+}
+.orbit128 header,.orbit128 nav{left:max(3%,var(--safe-l));right:max(3%,var(--safe-r))}
+.orbit128 header strong{line-height:1.2;overflow-wrap:anywhere;text-align:center;min-width:0}
+.orbit128 nav{scroll-padding-inline:10px;padding:1px 2px 4px;overscroll-behavior-x:contain}
+.orbit128 nav button{min-height:36px}
+.orbit128 .caption128{max-height:calc(30dvh - var(--safe-b));grid-template-rows:auto minmax(0,auto) minmax(0,auto) auto}
+.orbit128 .caption128 button{min-height:40px}
+.orbit128 .caption128 h2,.orbit128 .caption128 small{overflow-wrap:anywhere;line-height:1.25}
+.orbit128 .prev128{left:max(4%,var(--safe-l))}
+.orbit128 .next128{right:max(4%,var(--safe-r))}
+@media(max-aspect-ratio:4/5){
+ .orbit128{--sphere:min(53vw,39dvh)}
+ .orbit128 .orb128:not([data-slot="0"]){width:calc(var(--sphere)*.41)}
+ .orbit128 .orb128[data-slot="-1"]{right:78%}
+ .orbit128 .orb128[data-slot="1"]{left:78%}
+ .orbit128 header{grid-template-columns:auto minmax(0,1fr) auto;gap:5px;top:max(8px,var(--safe-t))}
+ .orbit128 header strong{max-width:none;font-size:clamp(14px,4vw,18px)}
+ .orbit128 nav{top:calc(max(8px,var(--safe-t)) + 54px)}
+ .orbit128 .caption128{top:63%;left:4%;right:4%;max-height:calc(36dvh - var(--safe-b))}
+ .orbit128 .caption128 small{font-size:12px;letter-spacing:.04em}
+ .orbit128 :is(.prev128,.next128){bottom:max(3%,var(--safe-b));width:44px;height:44px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .orbit128 header{top:max(3px,var(--safe-t))}
+ .orbit128 header strong{font-size:16px}
+ .orbit128 nav{top:calc(max(3px,var(--safe-t)) + 35px)}
+ .orbit128 nav button{min-height:32px}
+ .orbit128.chapters{--sphere:min(38dvh,calc(100dvh - 163px - var(--safe-b)))}
+ .orbit128.chapters .sky128{inset:calc(76px + var(--safe-t)) 0 calc(83px + var(--safe-b))}
+ .orbit128 .caption128{top:auto;bottom:max(4px,var(--safe-b));gap:2px;max-height:none;grid-template-rows:auto auto auto}
+ .orbit128 .caption128 h2{font-size:16px;line-height:1.15;max-height:37px}
+ .orbit128 .caption128 button{min-height:34px;padding:3px 12px}
+ .orbit128 .caption128 small{line-height:1.12}
+ .orbit128 :is(.prev128,.next128){bottom:max(5%,var(--safe-b))}
+}
+@media(max-height:310px) and (orientation:landscape){.orbit128.chapters .orb128 span{display:none}}
+/* The viewport hosts the court. The transcript owns scrolling, not its paragraphs. */
+body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]){
+ scroll-padding-top:var(--stage-h);scroll-padding-bottom:8px;overflow-x:hidden!important;
+}
+body #app-frame#app-frame#app-frame .discussion78 .discussion78-body{
+ width:auto!important;max-width:none;min-width:0;margin-inline:auto;overscroll-behavior:contain;
+}
+#app-frame#app-frame .discussion78 :is(.c79,.c79-controls,.c79-bubble,.c79-text){min-width:0;overflow-wrap:anywhere;max-height:none!important}
+#app-frame#app-frame .discussion78 .c79-controls{overflow:visible}
+#app-frame#app-frame .law97 .brief97,#app-frame#app-frame .l94:has(iframe) .box{max-height:none;overflow:visible}
+#app-frame#app-frame:has(iframe[src*="court3d.html"]) .cps2-bar{max-width:calc(var(--stage-w) - 70px);top:max(4px,var(--safe-t));padding:2px;right:calc(100% - var(--stage-w) + 4px)}
+#app-frame#app-frame:has(iframe[src*="court3d.html"]) .cps2-bar .flex{gap:3px}
+#app-frame#app-frame:has(iframe[src*="court3d.html"]) .cps2-bar button{min-height:34px;padding:4px 6px}
+#app-frame#app-frame .court125>div:has(>button[data-action="navStatement"]){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:3px;margin:0;padding:3px}
+#app-frame#app-frame .court125 button[data-action="navStatement"]+div{grid-row:1;grid-column:2;gap:3px}
+#app-frame#app-frame .court125 button[data-action="navStatement"]+div span{font-size:12px}
+#app-frame#app-frame .court125 button[data-action="navStatement"]{padding:4px 7px!important;min-height:36px;font-size:13px;width:auto;grid-row:1}
+#app-frame#app-frame .court125>div:has(>#btnObj){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 0;gap:4px}
+#app-frame#app-frame .court125 :is(.speech125,.speech125+div){margin-top:5px!important}
+#app-frame#app-frame .court125 .speech125 p{margin:3px 0;line-height:1.5}
+#app-frame#app-frame .fixed.inset-0:has(.art-court-record){overscroll-behavior:contain}
+#app-frame#app-frame .art-court-record>div:nth-child(2){scroll-padding-bottom:72px}
+#app-frame#app-frame .art-court-record button{min-height:36px;overflow-wrap:anywhere}
+#app-frame#app-frame .art-court-record [data-action="presentSelectedEvidence"]{max-width:100%;min-height:42px;font-size:15px;line-height:1.25;padding:8px 14px}
+#app-frame#app-frame .art-court-record .recordItems{padding-bottom:9px}
+body #victory-overlay.show{justify-content:safe center;overflow-y:auto;padding:max(14px,var(--safe-t)) max(14px,var(--safe-r)) max(14px,var(--safe-b)) max(14px,var(--safe-l))}
+#victory-overlay #victory-title{font-size:clamp(28px,7vmin,72px);line-height:1.15}
+#victory-overlay #victory-sub{font-size:clamp(15px,3vmin,22px);margin-block:8px 16px}
+@media(orientation:portrait){
+ body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]){--stage-h:clamp(36dvh,calc(100dvh - 310px),60dvh)}
+}
+@media(orientation:landscape) and (max-height:600px){
+ body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]){scroll-padding-top:6px}
+ body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]) .court125 :is(#btnObj,[data-action="pressNow"]){font-size:12px!important;padding:5px 8px!important;line-height:1.3;min-height:38px!important}
+ #app-frame#app-frame .art-court-record>div:nth-child(2):has(.recordItems){display:flex;flex-direction:column;flex-wrap:wrap;align-items:stretch;height:calc(100dvh - 80px - var(--safe-b));gap:0}
+ #app-frame#app-frame .art-court-record>div:nth-child(2):has(.recordItems)>div{width:43%;margin:0;min-height:0;box-sizing:border-box}
+ #app-frame#app-frame .art-court-record>div:nth-child(2):has(.recordItems)>div:first-child{overflow:auto;flex:1 1 0;align-items:flex-start}
+ #app-frame#app-frame .art-court-record>div:nth-child(2):has(.recordItems)>div:last-child:not(.recordItems){position:static;flex:none;align-self:stretch}
+ #app-frame#app-frame .art-court-record>div:nth-child(2):has(.recordItems)>.recordItems{order:3;flex:0 0 100%;width:56%;max-height:100%!important;overflow-y:auto;grid-template-columns:repeat(auto-fit,minmax(75px,1fr))}
+ #app-frame#app-frame .art-court-record .evidence-preview{width:46px!important;height:46px!important}
+}
+@media(orientation:landscape) and (min-height:601px){
+ body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]){--stage-h:clamp(52dvh,calc(100dvh - 265px),72dvh)}
+}
+@media(min-height:601px),(orientation:portrait){
+ body #app-frame#app-frame#app-frame .discussion78 .discussion78-body{max-width:1120px}
+ body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]) :is(.court125,.l94,.law97,.reaction125,.ruling-play){max-width:1120px!important;flex:0 0 auto;margin-block:auto!important}
+}
+#app-frame#app-frame .art-court-record .recordItems{grid-auto-rows:max-content;align-content:start}
+#app-frame#app-frame .art-court-record .recordItems button{height:auto;min-height:84px}
+#app-frame#app-frame .art-court-record .recordItems button>div:last-child{display:block;overflow:visible;white-space:normal}
+#app-frame#app-frame .art-court-record>div:first-child>div{gap:4px;flex-wrap:wrap}
+#app-frame#app-frame .art-court-record>div:first-child button{padding:5px 9px}
+@media(orientation:landscape) and (max-height:600px){
+ #app-frame#app-frame .art-court-record>div:first-child>div:first-child{display:none}
+ #app-frame#app-frame .art-court-record>div:first-child>div:last-child{width:100%;justify-content:space-between}
+ #app-frame#app-frame .art-court-record .recordItems button{padding:4px}
+ #app-frame#app-frame .art-court-record .evidence-thumbnail{height:43px}
+}
+.orbit128 .orb128 span{width:110%;max-width:24vw}
+.orbit128 nav{touch-action:pan-x;scrollbar-width:thin;scrollbar-color:#d1eaff88 transparent}
+.orbit128 nav .field-link{border-color:#ffd68d;color:#ffe9b9}
+body .scene122 .scene122-close{display:none}
+#app-frame .law97 .field122{margin-block:10px}
+@media(prefers-reduced-motion:reduce){
+ .confetti,.beat127{display:none!important}
+ .orbit128 *{animation:none!important;transition:none!important}
+}
+body dialog.r113:not(.match127){max-height:calc(95dvh - var(--safe-t) - var(--safe-b))!important;overscroll-behavior:contain}
+body dialog.r113:not(.match127) :is(.list113,.record80-grid){max-height:35dvh;scroll-padding-bottom:10px}
+body dialog.r113 .foot113{flex-wrap:wrap;gap:5px}
+body dialog.r113 :is(.foot113,.head113) button{min-height:36px}
+@media(max-height:480px){
+ body dialog.r113:not(.match127) :is(.hero113,.record80-preview){padding:6px 9px}
+ body dialog.r113:not(.match127) :is(.hero113,.record80-preview)>div{max-height:none}
+ body dialog.r113:not(.match127) :is(.list113,.record80-grid){max-height:none;overflow:visible}
+}
+/* Extend the existing poster palette into letterboxed space without cropping the artwork. */
+body #app-frame:has(.casePoster){isolation:isolate}
+#app-frame:has(.casePoster)::before{content:"";position:absolute;inset:-35px;pointer-events:none;z-index:-1;background:linear-gradient(#0b1026a8,#070918ee),url(assets/cover127.webp) center/cover;filter:blur(23px)}
+#app-frame .casePoster{box-shadow:0 12px 46px #03051488}
+@media(orientation:landscape) and (max-height:600px){
+ #app-frame .casePoster.cover84-ready{background:transparent;box-shadow:none}
+}
+@media(orientation:portrait) and (max-width:600px){
+ #app-frame .casePoster{background:transparent;box-shadow:none}
+ #app-frame .casePoster .posterBand{background:transparent}
+ #app-frame .casePoster .posterBand button{margin:clamp(22px,5dvh,54px) auto 12px;min-height:50px}
+ #app-frame .casePoster footer{font-size:11px;letter-spacing:.03em}
+ #app-frame:has(.casePoster) .cps2-bar{padding-block:8px;background:#080e20a6}
+}
+</style>
+<script type="module" src="./assets/js/controllers/GameController.js?v=146"></script>
 </body>
 </html>
 

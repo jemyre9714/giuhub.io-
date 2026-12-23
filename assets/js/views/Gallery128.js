@@ -12,6 +12,12 @@ export function gallery128(root,m){
  else if(law&&m.law.unit==null){title=['刑法','行政法','警察法規','憲法','強制執行法'][m.law.subject];items=all('.grid97 button[data-arg0="unit"]');filters=all('button[data-arg0="subject"],button[data-arg0="kind"]')}
  else if(root.querySelector('.docket')){items=all('.docket .fullcase,.dockets button');title=root.querySelector('.dockrow h2')?.textContent||'選擇案件';filters=all('.docket [data-action="chooseHearing"]')}
  else if(root.querySelector('.cats116')){items=all('.subjects116 button');filters=all('.cats116 button');title='實務攻防庭'}
+ if(law&&m.law.subject===4&&m.law.unit==null&&items.length&&!root.querySelector('.field122')){
+   const field=document.createElement('button');
+   field.type='button';field.dataset.action='openField122';field.className='field122';
+   field.innerHTML='<b>查封現場</b><br>進入現場調查';
+   root.querySelector('.grid97').before(field);
+ }
  if(!items.length||root.querySelector('dialog[open],iframe')){return}
  const overlay=document.createElement('section');overlay.className=main?'orbit128':'orbit128 chapters';overlay.setAttribute('aria-label',title);
  overlay.innerHTML='<header><button class="back128">‹ 返回</button><strong></strong><button class="list128">全部清單</button></header><nav></nav><div class="sky128"></div><div class="caption128"><small></small><h2 aria-live="polite"></h2><p></p><button>進入　›</button></div><button class="prev128" aria-label="上一個">‹</button><button class="next128" aria-label="下一個">›</button>';
@@ -66,14 +72,25 @@ export function gallery128(root,m){
  function move(delta){index=(index+delta+items.length)%items.length;draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)slots[1].animate([{opacity:.45,transform:'translateX('+delta*30+'px) scale(.92)'},{opacity:1,transform:'none'}],{duration:290,easing:'ease-out'})}
  function enter(){const b=items[index];hide();if(main&&index<2){b.dataset.action='chooseHearing'}b.click();if(m.role==="hall116"&&root.querySelector("dialog[open]"))root.prepend(resume)}
  function hide(){overlay.remove();root.inert=false;document.body.classList.remove('orbitsOpen');document.removeEventListener('keydown',keys,true)}
- function show(){document.body.append(overlay);root.inert=true;document.body.classList.add('orbitsOpen');document.addEventListener('keydown',keys,true);draw()}
+ function show(){document.body.append(overlay);root.inert=true;document.body.classList.add('orbitsOpen');document.addEventListener('keydown',keys,true);draw();
+   const nav=q('nav'),active=nav.querySelector('[aria-pressed=true]');
+   if(active&&!nav.querySelector('.field-link'))nav.scrollLeft=active.offsetLeft-(nav.clientWidth-active.offsetWidth)/2;
+   q('.caption128 button').focus({preventScroll:true})}
  const resume=document.createElement('button');resume.className='resume128';resume.textContent='◯　球形選單';resume.onclick=()=>{resume.remove();show()};
  q('.list128').onclick=()=>{hide();root.prepend(resume);window.scrollTo(0,0)};
  q('.back128').onclick=()=>{hide();if(main)root.querySelector('[data-action="title"]')?.click();else window.showRoleSelect()};
  q('.prev128').onclick=()=>move(-1);q('.next128').onclick=()=>move(1);q('.caption128 button').onclick=enter;
  for(const b of filters){const f=document.createElement('button');f.textContent=caption(b);f.setAttribute('aria-pressed',String(b.matches('.hot,.on,[aria-pressed=true]')||f.textContent===title));f.onclick=()=>{hide();b.click();if(m.role==="hall116")gallery128(root,m);else if(b.matches(".challenge114"))root.prepend(resume)};q('nav').append(f)}
- function keys(e){if(!['ArrowRight','ArrowLeft','Escape','Enter'].includes(e.key))return;e.stopImmediatePropagation();if(e.key==='Enter'&&e.target.closest?.('button'))return;e.preventDefault();if(e.key==='Escape')q('.back128').click();else if(e.key==='Enter')enter();else move(e.key==='ArrowLeft'?-1:1)}
+ const field=root.querySelector('button.field122');
+ if(field){
+   const entry=document.createElement('button');
+   entry.className='field-link';entry.textContent='查封現場';
+   entry.onclick=()=>field.click();
+   q('nav').prepend(entry);
+ }
+ function keys(e){if(document.querySelector('dialog[open]'))return;if(!['ArrowRight','ArrowLeft','Escape','Enter'].includes(e.key))return;e.stopImmediatePropagation();if(e.key==='Enter'&&e.target.closest?.('button'))return;e.preventDefault();if(e.key==='Escape')q('.back128').click();else if(e.key==='Enter')enter();else move(e.key==='ArrowLeft'?-1:1)}
  let start=null,swiped=false;
+ sky.onpointercancel=()=>{start=null;swiped=false};
  sky.onpointerdown=e=>{start=e.clientX;swiped=false};
  sky.onpointerup=e=>{if(start!=null&&Math.abs(e.clientX-start)>36){swiped=true;move(e.clientX<start?1:-1)}start=null};
  sky.addEventListener('click',e=>{if(swiped){e.stopImmediatePropagation();swiped=false}},true);
