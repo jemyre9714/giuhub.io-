@@ -999,6 +999,11 @@ body > .civil-record-portal .recordItems{
  display:grid!important;grid-template-columns:repeat(auto-fill,minmax(95px,1fr))!important;
  max-height:none!important;overflow:visible!important;gap:8px!important;
 }
+body > .civil-record-portal .art-court-record div:has(> [data-action="presentSelectedEvidence"]){
+ position:sticky!important;bottom:-10px!important;z-index:10!important;
+ padding:8px 0!important;background:#101526!important;
+ border-top:1px solid #eabe7755!important;
+}
 body > .civil-record-portal [data-action="presentSelectedEvidence"]{
  display:block!important;min-height:48px!important;width:100%!important;
  white-space:normal!important;position:relative!important;
