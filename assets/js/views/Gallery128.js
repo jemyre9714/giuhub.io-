@@ -37,8 +37,8 @@ export function gallery128(root,m){
  const n=(index+j-1+items.length)%items.length,src=items[n],name=caption(src),art=b.firstElementChild;
  b.hidden=items.length===1&&j!==1;
  b.setAttribute('aria-label',(j===1?'進入 ':'切換至 ')+name);b.lastElementChild.textContent=j===1?'':name;
- let img='modes60',size='500% auto',pos=(n%5)*25+'% 14%';
- if(main&&n===5||civil){img='agents94';size='400% auto';pos=(n%4)*100/3+'% 0%'}
+ let img='modes60',size='500% auto',pos=(n%5)*25+'% '+[26,18,24,23,20][n%5]+'%';
+ if(main&&n===5||civil){img='agents94';size='400% auto';pos=(n%4)*100/3+'% 4%'}
  if(main&&(n===6||n===7)||law&&m.law.subject>0&&m.law.subject<4){img='cover106-'+(main?n===6?1:3:m.law.subject);size='cover';pos=(32+n%3*18)+'% center'}
  if(cr||main&&n===9||m.role==="hall116"||law&&m.law.subject===0){img='prosecutors82';size='400% auto';pos=(n%4)*100/3+'% 0%'}
  if(main&&src.dataset.arg0==='4'||law&&m.law.subject===4){img='execution123';size='200% auto';pos=(n%2)*100+'% top'}
