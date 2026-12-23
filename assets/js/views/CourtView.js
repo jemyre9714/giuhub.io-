@@ -176,6 +176,9 @@ void main(){
      c+=vec3(.18,.18,.13)*smoothstep(2.25,5.5,p.y);
  }
  if(rgb.g>.48&&rgb.r>rgb.g*1.2)c+=vec3(.095,.073,.043)*(.5+.5*sin(3.*p.x+4.*p.y));
+ float wash125=exp(-0.18*abs(p.z+4.4)-0.32*abs(p.y-4.6));
+ c+=vec3(.056,.034,.018)*wash125;
+ c*=.93+.09*smoothstep(.0,3.,p.y);
  gl_FragColor=vec4(c,1.);
 }`);
     g.linkProgram(P);
@@ -189,12 +192,12 @@ void main(){
     g.enable(g.DEPTH_TEST);
   }
   const hall=model.opts.get('hall')||'district';
-  const high=hall==='high', jade=hall==='constitutional', apex=jade||hall==='supreme', deluxe=high||apex;
+  const high=hall==='high', jade=hall==='constitutional', apex=jade||hall==='supreme', deluxe=true;
   const stone=jade?'e7e4cf':high?'a9764e':'e4c69e';
   const jewel=jade?'146b69':high?'70223b':'213b64';
   const metal=jade?'edd69c':high?'e9b76c':'ffcc70';
   const trim=jade?'102e38':high?'351822':'11172b';
-  const palette=deluxe?{
+  const palette=(!high&&!apex)?{'e9a455':'e8bd79','411d26':'301b2a','8d422e':'864331','633035':'63373a','51222b':'471e30','922136':'802443','741f32':'651f38','ffb361':'ffdb9c','cf8143':'d3945a'}:deluxe?{
    'e9a455':metal,'411d26':trim,'8d422e':jade?'436968':high?'713533':'384257',
    '633035':stone,'51222b':jewel,'281829':trim,'922136':jewel,'841f35':jewel,'741f32':jewel,
    'aa2437':jewel,'73162b':trim,'54212a':trim,'51252a':trim,'712039':jewel,'5e2030':trim,
@@ -366,7 +369,7 @@ void main(){
         const z=-.93+j*1.04;
         B(side*.91,.094,z,.105,.012,.105,gold,pi/4);
       }
-      if(apex){
+      if(apex||!high){
         // Side galleries; suspended bronze lanterns.
         for(const x of [4.3,6.7]){
           B(side*x,5.42,-4.31,.034,1.12,.034,gold);
@@ -377,7 +380,7 @@ void main(){
         for(let j=0;j<4;j++)B(side*(1.33+j*.21),3.86,-4.72,.12,3.26-j*.24,.13,j%2?gold:stone);
       }
     }
-    if(high){
+    if(high||!apex){
       arc(0,4.1,-4.65,1.66,0,pi,.15,trim);
       arc(0,4.1,-4.63,1.66,0,pi,.046,gold);
       for(const side of [-1,1])B(side*1.66,3.15,-4.64,.047,1.9,.06,gold);
@@ -609,6 +612,7 @@ void main(){
       k = Math.min(c.width / w, c.height / (w * framing));
     if(deluxe&&w>4){const blend=Math.min(1,(w-4)/4);y+=blend*(w>19?0:.42);k*=1-.08*blend}
     if(left>0){k*=1+.024*Math.min(1,left/260);y+=.018*Math.sin(left/180)}
+    if(window.parent!==window)y-=w*framing*.085;
     v.length = fixed;
     sprites(a, now);
     if (!g) cpu(a, b, x, y, z, k);else {

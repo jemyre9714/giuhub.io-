@@ -1,7 +1,7 @@
-import {renderLaw} from './Law97.js?v=123';
-import {render94} from './Civil94.js?v=118';
+import {renderLaw} from './Law97.js?v=125';
+import {render94} from './Civil94.js?v=125';
 import {legacyProsecutor81,castName81,speaker81,portrait81} from './Cast81.js?v=83';
-import {allCases78,courtroom77,courtTurn78} from './PenalCourt77.js?v=124';
+import {allCases78,courtroom77,courtTurn78} from './PenalCourt77.js?v=125';
 import {loadCastArt} from './Prosecution76.js?v=83';
 import {rainStory} from './Rainport.js?v=83';
 import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=83';
@@ -116,7 +116,7 @@ export class GameView {
     const muteLabel = sfx.muted ? '🔇 操作音效關閉' : '🔊 操作音效開啟';
     return `
       <div class="cps2-bar">
-        <div class="text-cyan-400">${m.caseNo==='criminal'||m.role==='criminalMenu'||m.role==='prosecutionDesk'?'刑事模擬法庭':'西瓜寮裁判所'}</div>
+        <div class="text-cyan-400">${m.caseNo==='criminal'||m.role==='criminalMenu'||m.role==='prosecutionDesk'?'刑事模擬法庭':''}</div>
 
         <div class="flex items-center gap-2">
           ${['melon', 'water', 'ruling'].includes(m.role) ? `<button data-action="openRecord" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded border border-blue-300 cursor-pointer">📁 法庭紀錄</button>` : ''}
@@ -204,13 +204,13 @@ export class GameView {
     }) : [['melon', '西瓜寮代理人', '上訴人西瓜寮訴訟代理人', 'left'], ['water', '水利局代理人', '被上訴人水利局訴訟代理人', 'right']];
     return `
       ${this.renderTopBar(m)}
-      <div class="p-3 sm:p-4">
+      <div class="court125">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#ffd691;font-size:13px">
           <span>${counsel.map(row => row[0]==='water'&&this.activeProsecutor81?castName81(this.activeProsecutor81)+' 檢察官':row[1]).join('　／　')}${m.caseNo < 0 ? '　／　參加人・第三河川局' : ''}</span>
 
           ${'<button class="arcade-secondary" data-action="toggleCamera">' + (settings.steadyCourt ? '啟用自動跟拍' : '固定中景')  + '</button>'}
         </div>
-        <iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=124&hall=${this.hall118}&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&pose='+pose91+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>
+        <iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=125&hall=${this.hall118}&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&pose='+pose91+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>
         ${cue ? `<div role="status" class="court-cue ${cue.cool ? 'cool' : ''}">${cue.text}</div>` : ''}
     `;
   }
@@ -229,7 +229,7 @@ export class GameView {
       blue: 'bg-sky-500 text-white'
     };
     return `
-      <div class="mt-4 bg-slate-950/95 border-4 ${borderMap[theme] || borderMap.gold} rounded-lg p-4 sm:p-5 relative shadow-2xl">
+      <div class="speech125 mt-4 bg-slate-950/95 border-4 ${borderMap[theme] || borderMap.gold} rounded-lg p-4 sm:p-5 relative shadow-2xl">
         <span class="absolute -top-3.5 left-4 px-3.5 py-0.5 text-xs sm:text-sm font-black border-2 border-slate-950 -skew-x-12 ${badgeMap[theme] || badgeMap.gold}">${speaker}</span>
         <div class="mt-2 text-sm sm:text-lg leading-relaxed font-bold text-slate-100 whitespace-pre-wrap">${text}</div>
       </div>
@@ -558,8 +558,8 @@ export class GameView {
     const guest = actor >= 9;
     const tile = guest ? actor - 9 : actor;
     const camera = actor === 5 ? 'view=5&mood=2345' : actor === 3 ? 'view=1&left=1&mood=234' : guest ? 'guest='+actor : 'view=4&mood=234';
-    const scene = `<iframe title="${speaker}發言" src="./court3d.html?v=124&hall=${this.hall118}&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`;
-    return `<section style="max-width:960px;margin:auto;padding:12px;background:#100e19;color:#ffd691">
+    const scene = `<iframe title="${speaker}發言" src="./court3d.html?v=125&hall=${this.hall118}&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`;
+    return `<section class="reaction125" style="max-width:960px;margin:auto;padding:12px;background:#100e19;color:#ffd691">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div style="width:52px;height:52px;overflow:hidden">${this.renderEvidenceVisual(ev,'w-full h-full')}</div><b>${ev.name}</b><small style="margin-left:auto">${reason?'命令退庭':m.trustChange}</small></div>
       <div style="position:relative;overflow:hidden;height:min(56dvh,640px);border:1px solid #ac7246;background:radial-gradient(#82332c,#130d18)">${scene}${m.effect==='gun'?'':this.renderEffects(m)}</div>
       ${this.renderDialoguePanel(speaker,text,reason?'red':'gold')}
@@ -581,7 +581,7 @@ export class GameView {
     if(m.role==='criminalMenu'){this.r.innerHTML=h+criminalMenu(m.criminalSubject||'procedure',m.prosecutor76);if(m.criminalSubject==='penal')this.r.querySelector('.pen72')?.insertAdjacentHTML('afterbegin','<button class="open97" data-action="openLaw97" data-arg0="0"><strong>刑法總則與分則　判斷實戰</strong><span>52 案 · 260 題　›</span></button>');loadCastArt(this.r);return;}
 
     if(m.role==='prosecutionDesk'){
-      const turn=courtTurn78(m), url='./court3d.html?v=124&hall='+hall+'&criminal=1&prosecutor='+encodeURIComponent(turn.prosecutor||'')+'&view='+turn.view+'&pose='+turn.pose;
+      const turn=courtTurn78(m), url='./court3d.html?v=125&hall='+hall+'&criminal=1&prosecutor='+encodeURIComponent(turn.prosecutor||'')+'&view='+turn.view+'&pose='+turn.pose;
       const existing=this.r.querySelector('.discussion78');
       const body=courtroom77(m);
       if(existing&&existing.dataset.hall===hall&&existing.dataset.prosecutor===String(turn.prosecutor||'')){

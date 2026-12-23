@@ -22,7 +22,7 @@ function live124(app){
  const btn=document.createElement('button');
  btn.className='challenge124';
  const meter=document.createElement('progress');meter.max=10;
- bar.replaceChildren(btn,meter);
+ const pairButton=bar.querySelector('.open113');bar.replaceChildren(btn,meter);if(pairButton){pairButton.hidden=true;pairButton.style.setProperty("display","none","important");bar.append(pairButton)}
  w.end??=performance.now()+10000;
  const tick=()=>{
  const left=Math.max(0,(w.end-performance.now())/1000);
@@ -33,24 +33,24 @@ function live124(app){
  st.submitted=st.reviewed=true;st.panel=null;app.start();
  }
  };
- btn.onclick=()=>{if(performance.now()>=w.end)return tick();w.accepted=true;st.panel='argument';app.start()};
+ btn.onclick=()=>{if(performance.now()>=w.end)return tick();clearInterval(timer124);w.accepted=true;const pair=bar.querySelector('.open113');if(pair){bar.replaceChildren(pair);pair.hidden=false;pair.style.removeProperty("display");pair.click();return}st.panel='argument';app.start()};
  timer124=setInterval(tick,100);tick();
  }
  if(fresh&&!reduced&&!st.panel){
  let i=0;line.textContent='';bar.hidden=true;
  const finish=()=>{clearInterval(timer124);line.onclick=null;line.textContent=full;bar.hidden=false;open()};
  line.onclick=finish;
- timer124=setInterval(()=>{line.textContent=full.slice(0,++i);if(i>=full.length)finish()},27);
+ timer124=setInterval(()=>{line.textContent=full.slice(0,++i);line.scrollTop=line.scrollHeight;if(i>=full.length)finish()},27);
  }else open();
 }
 import {openField122} from '../views/Execution119.js?v=122';
-import {record113} from '../views/Record116.js?v=123';
-import {freshLaw,playLaw} from '../views/Law97.js?v=123';
-import {move94} from '../views/Civil94.js?v=115';
+import {record113} from '../views/Record116.js?v=125';
+import {freshLaw,playLaw} from '../views/Law97.js?v=125';
+import {move94} from '../views/Civil94.js?v=125';
 import {syncMusic} from '../services/CoverMusic.js?v=94';
 import {recordArt80} from '../views/RecordArt80.js?v=80';
 import {selectedRecord80,changeRecord80,chooseRecord80,canPresent80,applyRecord80} from '../views/CourtRecord80.js?v=115';
-import {allCases78,fresh77,select77,submit77,next77,advanceDialogue79,togglePanel79} from '../views/PenalCourt77.js?v=124';
+import {allCases78,fresh77,select77,submit77,next77,advanceDialogue79,togglePanel79} from '../views/PenalCourt77.js?v=125';
 import {recall} from "../views/Hearings.js?v=83";
 let penal72=false, chosen76='shen';
 import {saveRain} from '../views/Rainport.js?v=83';
@@ -62,7 +62,7 @@ import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=124';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=125';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],

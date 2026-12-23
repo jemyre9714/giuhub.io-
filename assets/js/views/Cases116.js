@@ -1,8 +1,8 @@
 import {enforcementUnits} from '../models/Enforcement119.js';
 import {practice} from '../../field/practice.js';
 import {executionBanner} from './Execution119.js?v=122';
-import {allCases78,fresh77} from './PenalCourt77.js?v=115';
-import {freshLaw} from './Law97.js?v=123';
+import {allCases78,fresh77} from './PenalCourt77.js?v=125';
+import {freshLaw} from './Law97.js?v=125';
 import {sfx} from '../services/Audio.js';
 import {units,laws} from '../models/LawCases97.js?v=103';
 import {lessons} from '../models/CivilLessons94.js?v=95';
@@ -205,7 +205,7 @@ const catNames=['大法庭','大法官解釋','憲法法庭判決','最高審法
 function hall116(root,m,refresh){
  const section=root.querySelector('.hall116');
  const g=m.category116??0;
- section.innerHTML='<nav><b>西瓜寮裁判所　／　10</b><button data-action="showRoleSelect">返回模式</button></nav>'+banner116(false)+'<h3>01　選擇類別</h3><div class="cats116"></div><h3>02　選擇科目</h3><div class="subjects116"></div>';
+ section.innerHTML='<nav><b>綜合實戰</b><button data-action="showRoleSelect">返回模式</button></nav>'+banner116(false)+'<h3>01　選擇類別</h3><div class="cats116"></div><h3>02　選擇科目</h3><div class="subjects116"></div>';
  catNames.forEach((name,j)=>{
  const btn=document.createElement('button');btn.textContent=name;btn.setAttribute('aria-pressed',j===g);
  btn.onclick=()=>{m.category116=j;hall116(root,m,refresh)};section.querySelector('.cats116').append(btn)

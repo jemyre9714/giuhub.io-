@@ -96,7 +96,7 @@ export function record113(root,m,refresh){
   const labels=buttons.map(b=>b.textContent.trim());
   const used=new Set(),arts=labels.map(l=>pic(l,used));
   const launch=document.createElement('button');launch.className='open113';launch.type='button';
-  launch.append(arts[Math.max(0,chosen)].cloneNode(),chosen<0?'法庭紀錄檔案櫃　／　'+title+' ›':'改選　'+labels[chosen]);
+  launch.append(arts[Math.max(0,chosen)].cloneNode(),chosen<0?title+' ›':'改選　'+labels[chosen]);
   group.style.setProperty('display','none','important');group.before(launch);
   function open(){
    const close=()=>{d.close();d.remove();if(drawer)drawer.querySelector('.drawer-head79 button').click();else launch.focus()};
@@ -122,14 +122,14 @@ export function record113(root,m,refresh){
    if(notes)basis(d,notes);select(Math.max(0,chosen));d.showModal();
   }
   launch.onclick=open;
-  if(drawer||op==='proof'||(op==='pick'&&root.querySelector('.brief97 p')))open();
+  if(drawer)open();
  });
 }
 
-import {allCases78,select77,submit77,sourcePanel} from './PenalCourt77.js?v=115';
-import {move94,review} from './Civil94.js?v=115';
-import {playLaw,reason114} from './Law97.js?v=123';
-import {mountCases} from './Cases116.js?v=123';
+import {allCases78,select77,submit77,sourcePanel} from './PenalCourt77.js?v=125';
+import {move94,review} from './Civil94.js?v=125';
+import {playLaw,reason114} from './Law97.js?v=125';
+import {mountCases} from './Cases116.js?v=125';
 const style=document.createElement('style');
 style.textContent=`
 .r113 .dual114{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 16px}
@@ -201,7 +201,7 @@ function prepare(root,m,refresh){
  rows:pen?[t.options.map((x,i)=>[i,x]),c.evidence.map((x,i)=>[i,x.name,x.desc])]:law?[rows('.opts97 button'),t.proof.map((x,i)=>[i,x])]:[rows('[data-action="civil94"][data-arg0="reason"]'),rows('[data-action="civil94"][data-arg0="doc"]')],
  initial:pen?[s.argument,s.evidence]:null};
  if(data.rows.some(r=>!r.length))return notes;
- const launch=document.createElement('button');launch.className='open113';launch.append(pic('卷宗'),'主張 ＋ 卷證　／　搭配提出 ›');
+ const launch=document.createElement('button');launch.className='open113';launch.append(pic('卷宗'),'選擇主張與卷證 ›');
  opts.before(launch);
  for(const e of root.querySelectorAll('.opts97,.l94 .answer,.l94 [data-arg0="send"],.c79-controls [data-arg0="argument"],.c79-controls [data-arg0="evidence"],.c79-controls [data-action="penalSubmit77"]')){
   if(e.previousElementSibling?.textContent==='提出卷證')e.previousElementSibling.hidden=true;
@@ -213,6 +213,6 @@ function prepare(root,m,refresh){
   else{select77(s,'argument',a);select77(s,'evidence',b);submit77(s)}
   refresh();
  });
- if(!pen)launch.click();
+ 
  return null;
 }
