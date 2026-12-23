@@ -1124,7 +1124,58 @@ body #app-frame#app-frame.civil-interrogation button{
  }
 }
 </style>
-<script type="module" src="./assets/js/controllers/GameController.js?v=149"></script>
+<style id="civil-interrogation-hud-v150">
+/* Interrogation: one bottom HUD, independent of 3D court scene and top status. */
+body #app-frame#app-frame.civil-interrogation{
+ position:fixed!important;inset:0!important;display:block!important;
+ width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+ overflow:hidden!important;margin:0!important;padding:0!important;isolation:isolate!important;
+}
+body #app-frame#app-frame.civil-interrogation>.court125{display:contents!important}
+body #app-frame#app-frame.civil-interrogation>.court125>iframe[src*="court3d.html"]{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+ z-index:0!important;display:block!important;opacity:1!important;visibility:visible!important;
+ border:0!important;pointer-events:auto!important;
+}
+body #app-frame#app-frame.civil-interrogation>.civil-trial-hud{
+ position:fixed!important;left:50%!important;right:auto!important;
+ bottom:max(8px,env(safe-area-inset-bottom))!important;top:auto!important;
+ transform:translateX(-50%)!important;z-index:12!important;
+ display:block!important;box-sizing:border-box!important;
+ width:min(96vw,920px)!important;max-width:96vw!important;
+ height:auto!important;max-height:min(49dvh,420px)!important;min-height:0!important;
+ margin:0!important;padding:8px 12px!important;overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior:contain!important;background:#111526ed!important;
+ border:1px solid #e5c18b!important;border-radius:12px!important;
+ box-shadow:0 8px 35px #000b!important;pointer-events:auto!important;
+}
+body #app-frame#app-frame.civil-interrogation>.civil-trial-hud .speech125{
+ position:relative!important;margin-top:8px!important;padding:8px 12px!important;
+}
+body #app-frame#app-frame.civil-interrogation>.civil-trial-hud button{
+ pointer-events:auto!important;min-height:34px!important;
+}
+body #app-frame#app-frame.civil-interrogation>.civil-trial-hud .mt-3{margin-top:6px!important}
+body #app-frame#app-frame.civil-interrogation>.civil-trial-hud .mt-4{margin-top:8px!important}
+body #app-frame#app-frame.civil-interrogation>.civil-trial-hud .grid.grid-cols-2{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+@media(orientation:landscape) and (max-height:550px){
+ body #app-frame#app-frame.civil-interrogation>.civil-trial-hud{
+  width:min(94vw,850px)!important;max-height:46dvh!important;
+  padding:6px 10px!important;bottom:5px!important;
+ }
+ body #app-frame#app-frame.civil-interrogation>.civil-trial-hud .speech125{
+  margin-top:6px!important;padding:5px 10px!important;
+ }
+}
+@media(orientation:portrait) and (max-width:650px){
+ body #app-frame#app-frame.civil-interrogation>.civil-trial-hud{
+  width:96vw!important;max-height:53dvh!important;padding:8px!important;
+ }
+}
+</style>
+<script type="module" src="./assets/js/controllers/GameController.js?v=150"></script>
 </body>
 </html>
 
