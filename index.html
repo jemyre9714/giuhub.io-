@@ -908,6 +908,70 @@ body dialog.match127 .send127 button:disabled{background:#303044;color:#d6d6e6;o
   #app-frame:has(iframe[title^="立體法庭"]) button[data-action="navStatement"]{grid-row:2;width:100%}
 }
 </style>
+<style id="civil-record-landscape-repair-v145">
+/* The civil evidence record is a viewport-level dialog, not part of the 39dvh courtroom HUD. */
+body:has(#app-frame > .fixed .art-court-record){overflow:hidden!important}
+body #app-frame#app-frame:has(> .fixed .art-court-record){
+ position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+ max-width:none!important;max-height:none!important;min-height:0!important;
+ margin:0!important;padding:0!important;overflow:visible!important;isolation:isolate!important;
+}
+body #app-frame#app-frame > .fixed:has(.art-court-record){
+ position:fixed!important;inset:0!important;z-index:9999!important;
+ width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:clamp(6px,2dvh,14px)!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;overflow:hidden!important;
+ background:rgba(3,6,17,.91)!important;
+}
+body #app-frame#app-frame > .fixed > .art-court-record{
+ display:flex!important;flex-direction:column!important;position:relative!important;
+ width:min(96vw,980px)!important;max-width:980px!important;
+ height:min(94dvh,700px)!important;max-height:94dvh!important;min-height:0!important;
+ margin:auto!important;overflow:hidden!important;box-sizing:border-box!important;
+ border:2px solid #eabe77!important;border-radius:12px!important;
+}
+body #app-frame#app-frame > .fixed > .art-court-record > div:first-child{
+ flex:0 0 auto!important;padding:8px 12px!important;
+}
+body #app-frame#app-frame > .fixed > .art-court-record > div:nth-child(2){
+ flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;
+ overscroll-behavior:contain!important;padding:10px!important;
+}
+body #app-frame#app-frame > .fixed > .art-court-record .recordItems{
+ display:grid!important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;
+ max-height:none!important;overflow:visible!important;gap:8px!important;
+}
+body #app-frame#app-frame > .fixed > .art-court-record [data-action="presentSelectedEvidence"]{
+ display:block!important;position:relative!important;min-height:44px!important;
+ width:100%!important;margin-top:8px!important;white-space:normal!important;
+}
+@media(orientation:landscape) and (max-height:550px){
+ body #app-frame#app-frame > .fixed > .art-court-record{
+  height:calc(100dvh - 12px)!important;max-height:calc(100dvh - 12px)!important;
+ }
+ body #app-frame#app-frame > .fixed > .art-court-record > div:first-child{
+  padding:4px 9px!important;gap:4px!important;
+ }
+ body #app-frame#app-frame > .fixed > .art-court-record > div:nth-child(2){
+  padding:6px 10px!important;
+ }
+ body #app-frame#app-frame > .fixed > .art-court-record .evidence-preview{
+  width:58px!important;height:58px!important;flex-shrink:0!important;
+ }
+ body #app-frame#app-frame > .fixed > .art-court-record .recordItems{
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px!important;
+ }
+ body #app-frame#app-frame > .fixed > .art-court-record .recordItems button{
+  min-width:0!important;padding:4px!important;
+ }
+}
+@media(orientation:portrait) and (max-width:650px){
+ body #app-frame#app-frame > .fixed > .art-court-record .recordItems{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+}
+</style>
 <script type="module" src="./assets/js/controllers/GameController.js?v=127"></script>
 </body>
 </html>
