@@ -4,7 +4,7 @@ export function gallery128(root,m){
  cleanup();cleanup=()=>{};
  const all=s=>[...root.querySelectorAll(s)].filter(b=>!b.disabled);
  const main=m.role==='select',cr=m.role==='criminalMenu',civil=m.role==='civil94',law=m.role==='law97';
- const key=m.role+'-'+(m.criminalSubject||'')+'-'+(m.law?.subject??m.civil?.subject??m.rulingSide??'');
+ const key=m.role+'-'+(cr?m.criminalSubject:law?m.law.subject:civil?m.civil.subject:m.role==='docket'?m.rulingSide:'');
  let items=[],title='選擇模式',filters=[];
  if(main){items=all('.modeCards>button,.select60>button');items.forEach((b,i)=>{const n=b.querySelector('.no60,.title119 em,.stage116 small');if(n)n.textContent=n.textContent.replace(/^[0-9]+/,String(i+1).padStart(2,'0'))})}
  else if(cr){title=m.criminalSubject==='penal'?'刑法':'刑事訴訟法';items=all('button[data-action="prosecutionCase"],button[data-action="openLaw97"],button.open116,button.entry116,button[data-action="criminal"]');filters=all('[data-action="criminalSubject"]')}
@@ -18,11 +18,11 @@ export function gallery128(root,m){
    field.innerHTML='<b>查封現場</b><br>進入現場調查';
    root.querySelector('.grid97').before(field);
  }
- if(!items.length||root.querySelector('dialog[open],iframe')){return}
+ if(!items.length||root.querySelector('iframe')){return}
  const overlay=document.createElement('section');overlay.className=main?'deck149':'deck149 chapters';overlay.setAttribute('aria-label',title);
  const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
  const grid=icon('M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z');
- overlay.innerHTML='<header><strong></strong></header><nav></nav><div class="sky128"></div><div class="caption128"><small></small><h2 aria-live="polite"></h2></div><button class="back128" aria-label="返回上一層" title="返回上一層">'+icon('M15 5l-7 7 7 7')+'</button><button class="list128" aria-label="切換清單檢視" title="切換清單檢視">'+grid+'</button>';
+ overlay.innerHTML='<header><strong></strong></header><nav></nav><div class="sky128"></div><div class="caption128"><small></small><h2 aria-live="polite"></h2></div><button class="back128" aria-label="返回上一層" title="返回上一層">'+icon('M15 5l-7 7 7 7')+'</button><button class="list128" aria-label="快捷選擇" title="快捷選擇">'+grid+'</button>';
  const q=s=>overlay.querySelector(s);
  q('header strong').textContent=title;
  if(!main)filters.push(...all('button.challenge114'));
@@ -107,16 +107,76 @@ export function gallery128(root,m){
  });
  }
  function move(delta){if(items.length<2)return;index=(index+delta+items.length)%items.length;draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)sky.animate([{opacity:.45,transform:'translateX('+delta*30+'px)'},{opacity:1,transform:'none'}],{duration:185,easing:'ease-out'})}
- function enter(){const b=items[index];hide();if(main&&index<2){b.dataset.action='chooseHearing'}b.click();if(m.role==="hall116"&&root.querySelector("dialog[open]"))root.prepend(resume)}
+ // Rendering a new view calls cleanup. Modal actions leave the carousel mounted.
+ function enter(){
+  const b=items[index];
+  if(main&&index<2)b.dataset.action='chooseHearing';
+  b.click();
+ }
  function hide(){overlay.remove();root.inert=false;document.body.classList.remove('orbitsOpen');document.removeEventListener('keydown',keys,true)}
  function show(){document.body.append(overlay);root.inert=true;document.body.classList.add('orbitsOpen');document.addEventListener('keydown',keys,true);draw();
    const nav=q('nav'),active=nav.querySelector('[aria-pressed=true]');
    if(active&&!nav.querySelector('.field-link'))nav.scrollLeft=active.offsetLeft-(nav.clientWidth-active.offsetWidth)/2;
-   if(document.activeElement!==document.body)document.activeElement?.blur()}
- const resume=document.createElement('button');resume.className='resume149';resume.innerHTML=icon('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M7 10q1-3 4-3');resume.title='切換分鏡檢視';resume.setAttribute('aria-label',resume.title);resume.onclick=()=>{resume.remove();show()};
- q('.list128').onclick=()=>{hide();root.prepend(resume);window.scrollTo(0,0)};
+   if(!document.querySelector('dialog[open]')&&document.activeElement!==document.body)document.activeElement?.blur()}
+ const quick=document.createElement('dialog');
+ quick.className='quick157';
+ quick.setAttribute('aria-label','快捷選擇');
+ quick.innerHTML='<div><strong>快捷選擇</strong><button class="details157">詳細清單</button><button type="button" aria-label="關閉快捷選擇">×</button></div><input type="search" placeholder="搜尋模式或章節" aria-label="搜尋模式或章節"><section></section>';
+ overlay.append(quick);
+ const gridButton=q('.list128'),search=quick.querySelector('input'),list=quick.querySelector('section');
+ gridButton.setAttribute('aria-label','快捷選擇');
+ gridButton.title='快捷選擇 Q ｜ 1–9、0、-、= 直達前 12 項';
+ gridButton.setAttribute('aria-keyshortcuts','Q');
+ gridButton.onclick=()=>{
+  if(quick.open)return;
+  if(!list.childElementCount){
+   items.forEach((item,i)=>{
+    const option=document.createElement('button');
+    const num=document.createElement('small');
+    num.textContent=String(i+1).padStart(2,'0');
+    option.append(num,caption(item));
+    option.onclick=()=>jump(i);
+    list.append(option);
+   });
+  }
+  search.value='';search.oninput();
+  [...list.children].forEach((o,i)=>o.setAttribute('aria-current',String(i===index)));
+  quick.showModal();
+  list.children[index].focus({preventScroll:true});
+  list.children[index].scrollIntoView({block:'nearest'});
+ };
+ search.oninput=()=>{
+  const term=search.value.trim().toLowerCase();
+  for(const o of list.children)o.hidden=!o.textContent.toLowerCase().includes(term);
+  list.scrollTop=0;
+ };
+ quick.querySelector('[aria-label]').onclick=()=>quick.close();
+ // Keep the original reference links and extended course notes available on request.
+ const resume=document.createElement('button');
+ resume.className='resume149';resume.innerHTML=grid;
+ resume.setAttribute('aria-label','返回封面選單');
+ resume.onclick=()=>{resume.remove();show()};
+ quick.querySelector('.details157').onclick=()=>{
+  quick.close();hide();root.prepend(resume);window.scrollTo(0,0);
+ };
+ quick.onclick=e=>{if(e.target===quick)quick.close()};
+ quick.onkeydown=e=>{
+  e.stopPropagation();
+  if(e.isComposing)return;
+  if(e.key==='Enter'&&e.target===search){e.preventDefault();list.querySelector('button:not([hidden])')?.click()}
+  if(e.target!==search){
+   if(e.key.toLowerCase()==='q')quick.close();
+   const key='1234567890-='.indexOf(e.key);
+   if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&key>=0&&!e.repeat)jump(key);
+  }
+ };
+ function jump(i){
+  if(i<0||i>=items.length)return;
+  if(quick.open)quick.close();
+  index=i;positions.set(key,i);draw();enter();
+ }
  q('.back128').onclick=()=>{hide();if(main)root.querySelector('[data-action="title"]')?.click();else window.showRoleSelect()};
- for(const b of filters){const f=document.createElement('button');f.textContent=caption(b);f.setAttribute('aria-pressed',String(b.matches('.hot,.on,[aria-pressed=true]')||f.textContent===title));f.onclick=()=>{hide();b.click();if(m.role==="hall116")gallery128(root,m);else if(b.matches(".challenge114"))root.prepend(resume)};q('nav').append(f)}
+ for(const b of filters){const f=document.createElement('button');f.textContent=caption(b);f.setAttribute('aria-pressed',String(b.matches('.hot,.on,[aria-pressed=true]')||f.textContent===title));f.onclick=()=>{b.click();if(overlay.isConnected&&m.role==='hall116'&&!b.isConnected)gallery128(root,m)};q('nav').append(f)}
  const field=root.querySelector('button.field122');
  if(field){
    const entry=document.createElement('button');
@@ -124,13 +184,19 @@ export function gallery128(root,m){
    entry.onclick=()=>field.click();
    q('nav').prepend(entry);
  }
- function keys(e){if(document.querySelector('dialog[open]'))return;if(!['ArrowRight','ArrowLeft','Escape','Enter'].includes(e.key))return;e.stopImmediatePropagation();if(e.key==='Enter'&&e.target.closest?.('button'))return;e.preventDefault();if(e.key==='Escape')q('.back128').click();else if(e.key==='Enter')enter();else move(e.key==='ArrowLeft'?-1:1)}
+ function keys(e){if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.matches?.('input,textarea,select,[contenteditable=true]'))return;
+ const shortcut='1234567890-='.indexOf(e.key);
+ if(e.key.toLowerCase()==='q'||shortcut>=0){
+  e.stopImmediatePropagation();e.preventDefault();if(e.repeat)return;
+  if(e.key.toLowerCase()==='q')gridButton.click();else jump(shortcut);return;
+ }
+ if(!['ArrowRight','ArrowLeft','Escape','Enter'].includes(e.key))return;e.stopImmediatePropagation();if(e.key==='Enter'&&e.target.closest?.('button'))return;e.preventDefault();if(e.key==='Escape')q('.back128').click();else if(e.key==='Enter')enter();else move(e.key==='ArrowLeft'?-1:1)}
  let start=null,swiped=false;
  sky.onpointercancel=()=>{start=null;swiped=false};
  sky.onpointerdown=e=>{start=e.clientX;swiped=false};
  sky.onpointerup=e=>{if(start!=null&&Math.abs(e.clientX-start)>36){swiped=true;move(e.clientX<start?1:-1)}start=null};
  sky.addEventListener('click',e=>{if(swiped){e.stopImmediatePropagation();swiped=false}},true);
- cleanup=()=>{hide();resume.remove()};show();
+ cleanup=()=>{if(quick.open)quick.close();resume.remove();hide()};show();
 }
 // Reserve topic matches first. Never let a generic chapter consume a later match.
 function allocate(preferred,offset){
