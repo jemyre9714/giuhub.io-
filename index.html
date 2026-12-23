@@ -1049,7 +1049,31 @@ body #app-frame#app-frame:has(>.court125):not(:has(.discussion78))>:not(.court12
  }
 }
 </style>
-<script type="module" src="./assets/js/controllers/GameController.js?v=146"></script>
+<style id="court-stage-layer-repair-v147">
+/* The scene is a viewport background at layer zero, never behind the app stacking context. */
+body #app-frame#app-frame:has(>.court125):not(:has(.discussion78)){
+ isolation:isolate!important;background:transparent!important;
+}
+body #app-frame#app-frame:has(>.court125):not(:has(.discussion78))>.court125{
+ z-index:auto!important;display:contents!important;
+}
+body #app-frame#app-frame:has(>.court125):not(:has(.discussion78))>.court125>iframe[src*="court3d.html"]{
+ position:fixed!important;inset:0!important;z-index:0!important;
+ width:100vw!important;height:100dvh!important;visibility:visible!important;opacity:1!important;
+}
+body #app-frame#app-frame:has(>.court125):not(:has(.discussion78))>.court125>div:first-child{
+ position:fixed!important;top:6px!important;right:8px!important;left:auto!important;
+ z-index:4!important;pointer-events:auto!important;width:auto!important;
+}
+body #app-frame#app-frame:has(>.court125):not(:has(.discussion78))>:not(.court125){
+ position:relative!important;z-index:3!important;pointer-events:auto!important;
+}
+body #app-frame#app-frame:has(>.court125):not(:has(.discussion78))::before,
+body #app-frame#app-frame:has(>.court125):not(:has(.discussion78))::after{
+ pointer-events:none!important;z-index:1!important;
+}
+</style>
+<script type="module" src="./assets/js/controllers/GameController.js?v=147"></script>
 </body>
 </html>
 
