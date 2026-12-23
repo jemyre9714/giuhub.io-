@@ -26,7 +26,7 @@ function live124(app){
  w.end??=performance.now()+10000;
  const tick=()=>{
  const left=Math.max(0,(w.end-performance.now())/1000);
- meter.value=left;btn.textContent=(ev?'異議！':'作答')+'　'+Math.ceil(left)+' 秒';
+ meter.value=left;meter.toggleAttribute('data-urgent',left<=3);btn.textContent=(ev?'異議！':'作答')+'　'+Math.ceil(left)+' 秒';
  if(left===0){
  clearInterval(timer124);
  st.results.push({arg:false,ev:false,earned:0,argument:null,evidence:null,authorities:[],missed:true});
@@ -37,10 +37,10 @@ function live124(app){
  timer124=setInterval(tick,100);tick();
  }
  if(fresh&&!reduced&&!st.panel){
- let i=0;line.textContent='';bar.hidden=true;
+ const started=performance.now();let i=0;line.textContent='';bar.hidden=true;
  const finish=()=>{clearInterval(timer124);line.onclick=null;line.textContent=full;bar.hidden=false;open()};
  line.onclick=finish;
- timer124=setInterval(()=>{line.textContent=full.slice(0,++i);line.scrollTop=line.scrollHeight;if(i>=full.length)finish()},27);
+ timer124=setInterval(()=>{i=Math.max(i+1,Math.floor((performance.now()-started)/27));line.textContent=full.slice(0,i);line.scrollTop=line.scrollHeight;if(i>=full.length)finish()},27);
  }else open();
 }
 import {openField122} from '../views/Execution119.js?v=122';
