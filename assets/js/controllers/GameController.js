@@ -1,3 +1,48 @@
+let timer124;
+const windows124=new WeakMap();
+function live124(app){
+ clearInterval(timer124);
+ const root=app.v.r, stage=root.querySelector('.discussion78');
+ if(!stage)return;
+ const st=app.m.prosecution77, q=s=>stage.querySelector(s), bar=q('.c79-controls'), line=q('.c79-text');
+ if(!st||!bar||!line)return;
+ const full=line.textContent, reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const fresh=stage.lastSpeech!==full;
+ stage.lastSpeech=full;
+ const question=st.dialogue==='question'&&!st.submitted&&bar.querySelector('[data-arg0="argument"]');
+ let w=windows124.get(st);
+ if(!w||w.step!==st.step){w={step:st.step};windows124.set(st,w)}
+ const record=bar.querySelector('[data-arg0="record"]');
+ if(!st.submitted&&record)record.remove();
+ const ev=bar.querySelector('[data-arg0="evidence"]');
+ if(ev)ev.textContent='挑選卷證'+(st.evidence!==null?' ✓':'');
+ function open(){
+ if(!question||w.accepted)return;
+ bar.hidden=false;
+ const btn=document.createElement('button');
+ btn.className='challenge124';
+ const meter=document.createElement('progress');meter.max=10;
+ bar.replaceChildren(btn,meter);
+ w.end??=performance.now()+10000;
+ const tick=()=>{
+ const left=Math.max(0,(w.end-performance.now())/1000);
+ meter.value=left;btn.textContent=(ev?'異議！':'作答')+'　'+Math.ceil(left)+' 秒';
+ if(left===0){
+ clearInterval(timer124);
+ st.results.push({arg:false,ev:false,earned:0,argument:null,evidence:null,authorities:[],missed:true});
+ st.submitted=st.reviewed=true;st.panel=null;app.start();
+ }
+ };
+ btn.onclick=()=>{if(performance.now()>=w.end)return tick();w.accepted=true;st.panel='argument';app.start()};
+ timer124=setInterval(tick,100);tick();
+ }
+ if(fresh&&!reduced&&!st.panel){
+ let i=0;line.textContent='';bar.hidden=true;
+ const finish=()=>{clearInterval(timer124);line.onclick=null;line.textContent=full;bar.hidden=false;open()};
+ line.onclick=finish;
+ timer124=setInterval(()=>{line.textContent=full.slice(0,++i);if(i>=full.length)finish()},27);
+ }else open();
+}
 import {openField122} from '../views/Execution119.js?v=122';
 import {record113} from '../views/Record116.js?v=123';
 import {freshLaw,playLaw} from '../views/Law97.js?v=123';
@@ -5,7 +50,7 @@ import {move94} from '../views/Civil94.js?v=115';
 import {syncMusic} from '../services/CoverMusic.js?v=94';
 import {recordArt80} from '../views/RecordArt80.js?v=80';
 import {selectedRecord80,changeRecord80,chooseRecord80,canPresent80,applyRecord80} from '../views/CourtRecord80.js?v=115';
-import {allCases78,fresh77,select77,submit77,next77,advanceDialogue79,togglePanel79} from '../views/PenalCourt77.js?v=115';
+import {allCases78,fresh77,select77,submit77,next77,advanceDialogue79,togglePanel79} from '../views/PenalCourt77.js?v=124';
 import {recall} from "../views/Hearings.js?v=83";
 let penal72=false, chosen76='shen';
 import {saveRain} from '../views/Rainport.js?v=83';
@@ -17,7 +62,7 @@ import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=123';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=124';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -57,7 +102,7 @@ class GameController {
     syncMusic(this.v.r,m);
     record113(this.v.r,m,()=>this.start());
     m.courtCue = null;
-    this.bind();
+    this.bind();live124(this);
     this.upgradeAvatarImages();
   }
   upgradeAvatarImages() {

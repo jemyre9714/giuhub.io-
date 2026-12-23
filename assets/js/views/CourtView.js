@@ -18,12 +18,12 @@ export async function createCourtView(model) {
   const execution=model.opts.get("public98")==="4"&&model.opts.has("civil");
   const load = async name => {
     const img = new Image();
-    img.src = execution&&name==='agents'?'assets/execution123.webp':name==='agents'&&model.opts.has('public98')?robes[Number(model.opts.get('public98'))-1]:'assets/' + name + (name === 'agents' ? '94.webp' : name === 'defense' ? '61.webp' : name === 'staff60' ? '.webp' : name === 'staff' ? '57.webp' : '56.webp');
+    img.src = name==='staff124'?'assets/staff124.webp':execution&&name==='agents'?'assets/execution123.webp':name==='agents'&&model.opts.has('public98')?robes[Number(model.opts.get('public98'))-1]:'assets/' + name + (name === 'agents' ? '94.webp' : name === 'defense' ? '61.webp' : name === 'staff60' ? '.webp' : name === 'staff' ? '57.webp' : '56.webp');
     await img.decode();
     return img;
   };
   const [court, counsel, gallery, reactions, staff, visitors] = await Promise.all([
-    load('tribunal'), load('counsel'), load('gallery'), mood ? load('reactions') : null, load('staff'), load('staff60')
+    load('tribunal'), load('counsel'), load('gallery'), mood ? load('reactions') : null, load('staff'), execution?load('staff60'):load('staff124').catch(()=>load('staff60'))
   ]);
   const civil=model.opts.has('civil');
   const agent=Number(model.opts.get('civil'))&3;
@@ -582,12 +582,18 @@ void main(){
     c.style.height = innerHeight + 'px';
     if (g) g.viewport(0, 0, c.width, c.height);
   }
+  let speakingUntil=0;
+  window.addEventListener('message',e=>{
+    if(e.source!==parent||e.origin!==location.origin||!['court78-speaker','civil94'].includes(e.data?.type)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    speakingUntil=performance.now()+(e.data.type==='civil94'?1300:(e.data.line||'').length*27);
+  });
   let now = [...goal];
   if ((initial >= 2 && initial <= 5 || initial === 7) && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) now[5] *= 1.12;
   let framing = initial === 6 ? .49 : initial===0?.78:initial===1?.63:.91,
     previous;
   function draw() {
-    let key = goal.join() + c.width + "," + c.height;
+    const left=speakingUntil-performance.now();
+    let key = (left>0?Math.floor(left/33):'idle')+':'+goal.join() + c.width + "," + c.height;
     let ratio = goal[3] === presets[6][3] ? .49 : goal[3]===presets[0][3]?.78:goal[3]===presets[1][3]?.63:.91;
     framing += (ratio - framing) * .14;
     if (previous === key) {
@@ -602,6 +608,7 @@ void main(){
     let [a, b, x, y, z, w] = now,
       k = Math.min(c.width / w, c.height / (w * framing));
     if(deluxe&&w>4){const blend=Math.min(1,(w-4)/4);y+=blend*(w>19?0:.42);k*=1-.08*blend}
+    if(left>0){k*=1+.024*Math.min(1,left/260);y+=.018*Math.sin(left/180)}
     v.length = fixed;
     sprites(a, now);
     if (!g) cpu(a, b, x, y, z, k);else {

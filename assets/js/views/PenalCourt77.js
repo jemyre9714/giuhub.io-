@@ -146,7 +146,7 @@ function sourcePanel(c){if(c.basis115)return c.basis115;
  laws.map(([name,code,n,desc])=>'<div class="source"><b>'+href(lawAddress(code,n),name+' 全文')+'</b><p>'+esc(desc)+'</p></div>').join('')+
  '</details>'+refs.map(([type,name,url,desc])=>'<details><summary>'+esc(type)+' · '+esc(name)+'</summary><p>'+esc(desc)+'</p>'+href(url,'查閱來源')+'</details>').join('')+'</div>';
 }
-function assessment(c,q,r){
+function assessment(c,q,r){if(r.missed)return '未在時間內回應，本題 0 分。'+q.reason;
  if(!c.lesson)return q.reason;
  const j=r.arg?(q.correct+1)%q.options.length:r.argument;
  return q.reason+'\n對照「'+q.options[j]+'」的例子是「'+q.contrast[j]+'」。';
@@ -155,7 +155,7 @@ function review86(c,st){
  return (c.method?'<p>'+esc(c.method)+'</p>':'')+sourcePanel(c)+c.questions.map((x,i)=>{
   const r=st.results[i];
   return '<div class="source"><b>'+esc(x.stage)+' ｜ '+(r?.earned??0)+' / 10</b><p>'+esc(x.claim)+'</p>'+
-  (r?'<p>你的選擇　'+esc(x.options[r.argument])+'</p>':'')+'<p>'+esc(r?assessment(c,x,r):x.reason)+'</p>'+
+  (r?'<p>你的選擇　'+esc(r.missed?'逾時':x.options[r.argument])+'</p>':'')+'<p>'+esc(r?assessment(c,x,r):x.reason)+'</p>'+
   (c.lesson?'':'<p>卷證　'+esc(c.evidence[x.evidence].name)+'</p>')+'</div>';
  }).join('');
 }
