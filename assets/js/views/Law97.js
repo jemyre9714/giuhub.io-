@@ -94,7 +94,7 @@ export function renderLaw(root,h,s,hall='district'){
  let frame=root.querySelector('.frame98');
  if(!t){root.innerHTML=h+html;root.querySelector('.law97').scrollIntoView({block:'start'});return}
  if(!frame||frame.dataset.hall!==hall){
- root.innerHTML=h+'<iframe class="frame98" title="模擬法庭" src="court3d.html?v=125&hall='+hall+'&view=7&'+(cr?'criminal=1&prosecutor=shen':'public98='+s.subject+'&civil=0')+'"></iframe>'+html;
+ root.innerHTML=h+'<iframe class="frame98" title="模擬法庭" src="court3d.html?v=128&hall='+hall+'&view=7&'+(cr?'criminal=1&prosecutor=shen':'public98='+s.subject+'&civil=0')+'"></iframe>'+html;
  frame=root.querySelector('.frame98');
  frame.dataset.hall=hall;frame.onload=()=>frame.send98?.()
  }else root.querySelector('.law97').outerHTML=html;

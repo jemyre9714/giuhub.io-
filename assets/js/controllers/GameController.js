@@ -1,3 +1,4 @@
+import {gallery128} from '../views/Gallery128.js?v=128';
 let timer124;
 const windows124=new WeakMap();
 function live124(app){
@@ -66,8 +67,8 @@ function live124(app){
 }
 import {openField122} from '../views/Execution119.js?v=122';
 import {record113} from '../views/Record116.js?v=127';
-import {freshLaw,playLaw} from '../views/Law97.js?v=125';
-import {move94} from '../views/Civil94.js?v=125';
+import {freshLaw,playLaw} from '../views/Law97.js?v=128';
+import {move94} from '../views/Civil94.js?v=128';
 import {syncMusic} from '../services/CoverMusic.js?v=94';
 import {recordArt80} from '../views/RecordArt80.js?v=80';
 import {selectedRecord80,changeRecord80,chooseRecord80,canPresent80,applyRecord80} from '../views/CourtRecord80.js?v=115';
@@ -83,7 +84,7 @@ import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=127';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=128';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -124,7 +125,7 @@ class GameController {
     record113(this.v.r,m,()=>this.start());
     m.courtCue = null;
     this.bind();live124(this);
-    this.upgradeAvatarImages();
+    this.upgradeAvatarImages();gallery128(this.v.r,m);
   }
   upgradeAvatarImages() {
     this.v.r.querySelectorAll('img[data-local]').forEach(img => {

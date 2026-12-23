@@ -19,14 +19,27 @@ async function start() {
   document.body.append(badge);
   const view = await createCourtView(model);
   const c = view.canvas;
-  let drag = null;
+  let speaker=initial,manual=false;
+ const panel=document.createElement('div');panel.className='camera128';
+ panel.innerHTML='<button aria-expanded="false">視角</button><div hidden><button>全景</button><button>合議庭</button><button>跟拍</button><button aria-label="拉近">＋</button><button aria-label="拉遠">－</button></div>';
+ document.body.append(panel);
+ const [toggle,wide,bench,follow,near,far]=panel.querySelectorAll('button'),menu=panel.querySelector('div');
+ toggle.onclick=()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))};
+ function frame128(n){manual=true;select(n);toggle.textContent=n===0?'全景':n===1?'合議庭':'視角'}
+ wide.onclick=()=>frame128(0);bench.onclick=()=>frame128(1);
+ follow.onclick=()=>{manual=false;select(speaker);toggle.textContent='視角';if(!menu.hidden)toggle.click()};
+ near.onclick=()=>{manual=true;zoom(.82)};far.onclick=()=>{manual=true;zoom(1.22)};
+ function talk128(n){speaker=n;if(!manual)select(n)}
+ const fingers=new Map();
+ const gap=()=>{const [a,b]=fingers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
+ 
   function select(index) {
     model.select(index);
     view.highlight(index);
   }
   if(opts.has('civil'))window.addEventListener('message',e=>{
     if(e.origin===location.origin&&e.source===window.parent&&e.data?.type==='civil94'&&[2,3,7].includes(e.data.view)){
-      select(e.data.view);view.speakCivil(e.data.view);
+      talk128(e.data.view);view.speakCivil(e.data.view);
     }
   });
   let beats=[];
@@ -35,7 +48,7 @@ async function start() {
     if(e.origin!==location.origin||e.source!==window.parent||data?.type!=='court78-speaker'||![2,3,7].includes(data.view))return;
     beats.forEach(clearTimeout);
     beats=[];
-    select(data.view);
+    talk128(data.view);
     view.setProsecutorPose(data.pose);
     const line=typeof data.line==='string'?data.line:'';
     if(!line||data.view!==3||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -62,23 +75,16 @@ async function start() {
       const q=new URLSearchParams(opts);q.set('guest',9+index-guestView);q.set('v','118');location.search=q.toString();
     } else if (index < presets.length) select(index);else zoom(index === presets.length ? .82 : 1.22);
   });
-  c.onpointerdown = e => {
-    drag = e;
-    c.setPointerCapture(e.pointerId);
+  c.onpointerdown=e=>{fingers.set(e.pointerId,e);c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{
+   const p=fingers.get(e.pointerId);if(!p)return;
+   const before=fingers.size===2?gap():0;fingers.set(e.pointerId,e);
+   if(before>0){zoom(before/Math.max(1,gap()));manual=true}
+   else if(fingers.size===1){model.rotate(e.clientX-p.clientX,e.clientY-p.clientY);manual=true}
   };
-  c.onpointermove = e => {
-    if (!drag) return;
-    model.rotate(e.clientX - drag.clientX, e.clientY - drag.clientY);
-    drag = e;
-  };
-  c.onpointerup = c.onpointercancel = () => drag = null;
-  c.ondblclick = () => select(6);
-  c.onwheel = e => {
-    if (window === window.top || e.ctrlKey) {
-      e.preventDefault();
-      zoom(Math.exp(e.deltaY * .001));
-    }
-  };
+  c.onlostpointercapture=c.onpointerup=c.onpointercancel=e=>fingers.delete(e.pointerId);
+  c.ondblclick=()=>frame128(0);
+  c.onwheel=e=>{if(e.ctrlKey)return;e.preventDefault();manual=true;zoom(Math.exp(Math.max(-.25,Math.min(.25,e.deltaY*.001))))};
   if (!opts.has('view') && !guest) {
     let b = document.createElement('button');
     b.textContent = mood ? '一般表情' : '反應預覽';
