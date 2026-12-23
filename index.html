@@ -598,13 +598,58 @@ body #app-frame:not(:has(.casePoster)){max-width:none;width:100%;min-height:100d
 #app-frame:not(:has(.casePoster)) .cps2-bar>.text-cyan-400{display:none}
 #app-frame .cps2-bar{justify-content:flex-end}
 body:has(iframe[src*="court3d.html"]){overflow:hidden}
+/* Civil appellant courtroom: full-height stage and readable foreground HUD. */
 body #app-frame#app-frame:has(iframe[src*="court3d.html"]):not(:has(.discussion78)){
- position:fixed!important;inset:auto 0 max(10px,env(safe-area-inset-bottom))!important;margin:auto!important;isolation:isolate;
- width:min(94vw,890px)!important;height:auto!important;min-height:0!important;max-height:39dvh!important;overflow:auto!important;
- background:none!important;scrollbar-width:thin;padding:0!important;overscroll-behavior:contain;scrollbar-color:#ef456b #111124}
+ position:fixed!important;inset:0!important;display:block!important;
+ width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+ min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;
+ isolation:isolate!important;background:#101321!important;
+}
 #app-frame:has(iframe[src*="court3d.html"]):not(:has(.discussion78))::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(transparent 55%,#07091890 100%)}
 #app-frame#app-frame :is(.l94,.law97,.ruling-play,.reaction125,.court125):has(iframe){background:none!important;border:none!important;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;transform:none!important;filter:none!important;backdrop-filter:none!important;overflow:visible!important}
-#app-frame#app-frame:not(:has(.discussion78)) iframe[src*="court3d.html"]{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;border:0!important;z-index:-2!important;margin:0!important;max-width:none!important}
+#app-frame#app-frame:not(:has(.discussion78)) iframe[src*="court3d.html"]{
+ display:block!important;position:fixed!important;inset:0!important;
+ width:100vw!important;height:100dvh!important;max-height:none!important;
+ border:0!important;z-index:0!important;margin:0!important;max-width:none!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+}
+#app-frame#app-frame:not(:has(.discussion78))>.court125{
+ position:relative!important;z-index:2!important;pointer-events:none!important;
+}
+#app-frame#app-frame:not(:has(.discussion78))>.court125 button{
+ pointer-events:auto!important;
+}
+#app-frame#app-frame:has(>.court125):not(:has(.discussion78))>:not(.court125):not(.cps2-bar):not(.trust-bar-wrap){
+ position:relative!important;z-index:3!important;pointer-events:auto!important;
+}
+#app-frame#app-frame:has(>.court125):not(:has(.discussion78)){
+ display:flex!important;flex-direction:column!important;justify-content:flex-end!important;
+ padding:0 clamp(8px,2vw,28px) max(8px,env(safe-area-inset-bottom))!important;
+ overflow-y:auto!important;overscroll-behavior:contain!important;
+}
+#app-frame#app-frame:has(>.court125):not(:has(.discussion78))>.court125{
+ flex:0 0 auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;
+}
+#app-frame#app-frame:has(>.court125):not(:has(.discussion78))>.court125>iframe{
+ position:fixed!important;inset:0!important;z-index:0!important;
+}
+#app-frame#app-frame:has(>.court125):not(:has(.discussion78))>:not(.court125):not(.cps2-bar):not(.trust-bar-wrap){
+ flex:0 0 auto!important;width:min(100%,1000px)!important;margin-left:auto!important;margin-right:auto!important;
+}
+@media(orientation:portrait) and (max-width:850px){
+ #app-frame#app-frame:has(>.court125):not(:has(.discussion78)){
+  justify-content:flex-end!important;padding:0 8px max(8px,env(safe-area-inset-bottom))!important;
+ }
+ #app-frame#app-frame:has(>.court125):not(:has(.discussion78))>:not(.court125):not(.cps2-bar):not(.trust-bar-wrap){
+  max-height:55dvh!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ }
+}
+@media(orientation:landscape) and (max-height:650px){
+ #app-frame#app-frame:has(>.court125):not(:has(.discussion78))>:not(.court125):not(.cps2-bar):not(.trust-bar-wrap){
+  max-height:53dvh!important;overflow-y:auto!important;
+ }
+}
+
 #app-frame:has(iframe[src*="court3d.html"]) .cps2-bar{position:fixed;top:6px;right:8px;z-index:12;background:#111222e8;padding:4px;border:none;border-radius:3px;font-size:12px;max-width:96vw}
 #app-frame:has(.discussion78) .cps2-bar{display:none}
 #app-frame:has(iframe[src*="court3d.html"]) .trust-bar-wrap{position:fixed;top:52px;left:10px;width:min(410px,92vw);padding:4px 10px;background:#111124da;z-index:6}
