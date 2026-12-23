@@ -1,4 +1,4 @@
-import {installQuickDossier,syncQuickDossier} from '../views/QuickDossier133.js?v=137';
+import {installQuickDossier,syncQuickDossier} from '../views/QuickDossier133.js?v=138';
 import {gallery128} from '../views/Gallery128.js?v=132';
 let timer124;
 const windows124=new WeakMap();
