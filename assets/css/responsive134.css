@@ -130,3 +130,26 @@ body{overflow-x:hidden;min-width:280px}
  #app-frame .law97 .opts97 button{min-height:44px}
  #app-frame .law97 button:active{filter:brightness(1.25)}
 }
+
+/* v138: portrait courtroom — keep character stage and dialogue together. */
+#quick-dossier-trigger[hidden],#quick-dossier[hidden]{display:none!important}
+body:has(#app-frame .discussion78) #quick-dossier-trigger,
+body:has(#app-frame .court125) #quick-dossier-trigger,
+body:has(#app-frame .frame98) #quick-dossier-trigger,
+body:has(#app-frame .c79) #quick-dossier-trigger,
+body:has(#app-frame .reaction125) #quick-dossier-trigger{display:none!important}
+@media(orientation:portrait) and (max-width:850px){
+ #app-frame .discussion78{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;background:#0b0d1b!important}
+ #app-frame .discussion78>iframe{position:relative!important;inset:auto!important;display:block!important;flex:1 1 auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;object-fit:cover!important;border:0!important}
+ #app-frame .discussion78 .discussion78-body{position:relative!important;inset:auto!important;left:auto!important;bottom:auto!important;transform:none!important;flex:0 0 auto!important;width:100%!important;max-width:none!important;max-height:48dvh!important;overflow-y:auto!important;overscroll-behavior:contain!important;box-sizing:border-box!important;padding:0 8px calc(6px + env(safe-area-inset-bottom))!important;background:#0b0d1b!important}
+ #app-frame .discussion78 .c79{margin:0!important;padding:8px 10px!important;box-sizing:border-box!important}
+ #app-frame .discussion78 .c79-bubble{max-height:22dvh!important;overflow-y:auto!important;padding:3px!important}
+ #app-frame .discussion78 .c79-text{font-size:clamp(15px,3.7vw,19px)!important;line-height:1.45!important}
+ #app-frame .discussion78 .c79-controls{max-height:24dvh!important;overflow-y:auto!important}
+ #app-frame .discussion78 .c79-top{flex-wrap:wrap!important}
+ #app-frame .discussion78 .drawer79{max-height:70dvh!important;overflow-y:auto!important}
+}
+@media(orientation:portrait) and (max-height:680px){
+ #app-frame .discussion78 .discussion78-body{max-height:54dvh!important}
+ #app-frame .discussion78 .c79-bubble{max-height:18dvh!important}
+}
