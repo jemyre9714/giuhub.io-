@@ -212,6 +212,7 @@ export class GameView {
         </div>
         <iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=147&hall=${this.hall118}&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&pose='+pose91+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>
         ${cue ? `<div role="status" class="court-cue ${cue.cool ? 'cool' : ''}">${cue.text}</div>` : ''}
+      </div>
     `;
   }
   renderDialoguePanel(speaker, text, theme = 'gold') {
@@ -506,14 +507,14 @@ export class GameView {
           </button>
         </div>`;
     } else if (scene.type === 'ruling_opening') {
-      content = `${this.renderCourt(m, scene.speaker)}</div>
+      content = `${this.renderCourt(m, scene.speaker)}
         ${this.renderDialoguePanel(scene.speaker, scene.statement, 'gold')}
         <button class="arcade-secondary" id="btnNext">${scene.next}</button>`;
     } else if (scene.type === 'ruling_testimony') {
-      content = `${this.renderCourt(m, m.res?.ok ? scene.player : scene.speaker)}</div>
+      content = `${this.renderCourt(m, m.res?.ok ? scene.player : scene.speaker)}
         ${this.renderRulingTestimony(m, ruling, scene.speaker)}`;
     } else {
-      content = `${this.renderCourt(m, '審判長') + '</div>'}<div class="ink-verdict" style="display:block"><div>
+      content = `${this.renderCourt(m, '審判長')}<div class="ink-verdict" style="display:block"><div>
         <p>史實裁判・${ruling.number}</p><h3>${ruling.result}</h3><p>${ruling.reason}</p>
         ${m.rulingIndex < 7 ? `<button class="arcade-secondary" data-action="selectRuling" data-arg0="${m.rulingIndex + 1}" data-arg1="${m.rulingSide}">下一審　→　${hearingsGuide[m.rulingIndex + 1][0]}</button>` : ''}
         <button class="arcade-secondary" data-action="selectRuling" data-arg0="${m.rulingIndex}" data-arg1="${m.rulingSide === 'melon' ? 'water' : 'melon'}">換邊挑戰</button>
@@ -646,7 +647,7 @@ export class GameView {
         return;
       }
       if(m.gameover||scene.type==='criminalJudgment'){
-        h+=this.renderCourt(m,'審判長')+'</div>'+this.renderDialoguePanel('審判長',m.gameover?'本次演練機會用盡。請重試本爭點，這不影響史實判決。':'本組演練完成。展開庭後複習，對照當時的主張、法律依據及裁判理由。');
+        h+=this.renderCourt(m,'審判長')+this.renderDialoguePanel('審判長',m.gameover?'本次演練機會用盡。請重試本爭點，這不影響史實判決。':'本組演練完成。展開庭後複習，對照當時的主張、法律依據及裁判理由。');
         h+=`<div class="trial60">${m.gameover?'<button data-action="retryDefense">重試本爭點</button>':''}<button data-action="criminal" data-arg0="${m.track}">重新辯護</button><button data-action="criminalMenu">返回子模式</button></div>`;
         if(!m.gameover)h+=recap(m);
         if(m.bag)h+=this.renderCourtRecordModal(m);
@@ -698,7 +699,7 @@ export class GameView {
       if (s.type === 'actual') {
         const n = m.caseNo,
           other = m.role === 'melon' ? 'water' : 'melon';
-        h += this.renderCourt(m, '審判長') + '</div>' + this.renderDialoguePanel('史實裁判', m.caseData.result + '　' + m.caseData.reason, 'gold') + `<div class="p-4">${n < 0 ? '<button class="arcade-secondary" data-action="openReturn">返回返還案選單</button>' : `<button class="arcade-secondary" data-action="fullTrial" data-arg0="${n + 1}" data-arg1="${m.role}">下一審</button>`}<button class="arcade-secondary" data-action="fullTrial" data-arg0="${n}" data-arg1="${other}">換邊</button></div>`;
+        h += this.renderCourt(m, '審判長') + this.renderDialoguePanel('史實裁判', m.caseData.result + '　' + m.caseData.reason, 'gold') + `<div class="p-4">${n < 0 ? '<button class="arcade-secondary" data-action="openReturn">返回返還案選單</button>' : `<button class="arcade-secondary" data-action="fullTrial" data-arg0="${n + 1}" data-arg1="${m.role}">下一審</button>`}<button class="arcade-secondary" data-action="fullTrial" data-arg0="${n}" data-arg1="${other}">換邊</button></div>`;
         if (m.bag) h += this.renderCourtRecordModal(m);
         this.r.innerHTML = h;
         return;
