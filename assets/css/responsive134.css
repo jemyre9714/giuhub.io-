@@ -1,0 +1,64 @@
+/* Responsive comfort pass v134 — desktop, tablet, portrait and landscape phones */
+:root{--ui-safe-bottom:env(safe-area-inset-bottom,0px);--ui-safe-top:env(safe-area-inset-top,0px)}
+html{min-width:280px;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden;min-width:280px}
+#app-frame{width:100%;min-width:0}
+#app-frame :is(img,video,canvas){max-width:100%}
+#app-frame :is(button,a,input,select,textarea){touch-action:manipulation}
+#app-frame :is(button,a,[role="button"]):focus-visible,#quick-dossier :is(button,input):focus-visible{outline:3px solid #8eeaff;outline-offset:3px}
+#app-frame :is(.modeCards,.record80-grid){min-width:0}
+#app-frame :is(.modeCards,.record80-grid) > *{min-width:0}
+#app-frame .discussion78-body{min-width:0}
+#app-frame .discussion78-body :is(p,span,strong){overflow-wrap:anywhere}
+#app-frame .record80-tabs{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+#app-frame iframe{max-width:100%;display:block}
+#app-frame .orbit128{width:100%;max-width:100vw;overflow:hidden}
+#app-frame .orbit128 .caption128{overflow-y:auto;overscroll-behavior:contain}
+#app-frame .orbit128 button{touch-action:manipulation}
+#app-frame :is(.modeCards button,.record80-tabs button,.record80-grid button){min-height:42px}
+@media(min-width:1200px){
+ body{padding:0}
+ #app-frame{max-width:none!important;width:100%!important;min-height:100dvh;margin:0 auto;border-radius:0}
+ #app-frame .discussion78 iframe{height:min(58dvh,680px)!important}
+}
+@media(min-width:700px) and (max-width:1199px){
+ body{padding:0}
+ #app-frame{max-width:100%!important;border-radius:0;min-height:100dvh}
+ #app-frame .discussion78 iframe{height:clamp(310px,51dvh,600px)!important}
+}
+@media(max-width:699px){
+ body{padding:0!important;background-attachment:scroll}
+ #app-frame{max-width:100%!important;width:100%!important;min-height:100dvh;border:0!important;border-radius:0!important;box-shadow:none!important}
+ #app-frame .arcade-cover{padding:clamp(12px,4vw,24px)}
+ #app-frame .arcade-main-title{font-size:clamp(29px,9vw,52px);letter-spacing:.04em;overflow-wrap:anywhere}
+ #app-frame .modeCards{max-width:100%;gap:10px}
+ #app-frame .discussion78 iframe{height:clamp(235px,42dvh,450px)!important}
+ #app-frame .discussion78-body{padding-bottom:calc(10px + var(--ui-safe-bottom))}
+ #app-frame :is(.record80-head,.record80-preview){max-width:100%;overflow-wrap:anywhere}
+ #app-frame .orbit128 .caption128{max-height:30dvh}
+ #app-frame .orbit128 header strong{font-size:clamp(13px,3.5vw,18px)}
+ #quick-dossier-trigger{bottom:calc(10px + var(--ui-safe-bottom));right:calc(10px + env(safe-area-inset-right,0px))}
+}
+@media(max-width:380px){
+ #app-frame .modeCards{grid-template-columns:minmax(0,1fr)!important}
+ #app-frame .arcade-main-title{font-size:clamp(25px,8vw,34px)}
+ #app-frame .orbit128 .caption128{max-height:27dvh}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #app-frame{min-height:100dvh}
+ #app-frame .arcade-cover{padding:8px 14px}
+ #app-frame .arcade-main-title{font-size:clamp(26px,6vh,40px);margin:5px 0}
+ #app-frame .discussion78 iframe{height:51dvh!important;min-height:170px}
+ #app-frame .orbit128 .caption128{max-height:37dvh;overflow:auto}
+ #app-frame .orbit128 .caption128 h2{font-size:clamp(13px,3.8vh,20px)}
+ #app-frame .orbit128 .caption128 p{font-size:12px}
+ #quick-dossier-trigger{padding:7px 11px}
+}
+@media(pointer:coarse){
+ #app-frame :is(.modeCards button,.record80-tabs button,.record80-grid button){min-height:44px}
+ #quick-dossier .qd-close,#quick-dossier .qd-tabs button{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ #app-frame *,#quick-dossier *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
