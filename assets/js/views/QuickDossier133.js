@@ -52,6 +52,9 @@ export function installQuickDossier(run){
   overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
   overlay.querySelector('input').oninput=e=>{search=e.target.value.trim();draw()};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden){e.stopImmediatePropagation();close()}},true);
+  const refresh=()=>{const playing=!!document.querySelector('#app-frame :is(.discussion78,.court125,.frame98,.l94 iframe,.law97 .brief97,.c79,.reaction125)');if(playing){trigger.hidden=true;overlay.hidden=true;}};
+  new MutationObserver(refresh).observe(document.getElementById('app-frame')||document.body,{childList:true,subtree:true});
+  refresh();
  }
 }
 
@@ -59,9 +62,9 @@ export function syncQuickDossier(m){
  const trigger=document.getElementById('quick-dossier-trigger');
  const overlay=document.getElementById('quick-dossier');
  if(!trigger||!overlay)return;
- const menu=['select','criminalMenu','returnPicker','hall116'].includes(m?.role)||
-  (m?.role==='law97'&&m.law?.unit==null)||
-  (m?.role==='civil94'&&m.civil?.ch==null);
+ // Never display this launcher over a playable scene, even if model role lags.
+ const playing=!!document.querySelector('#app-frame :is(.discussion78,.court125,.frame98,.l94 iframe,.law97 .brief97,.c79,.prosecutionDesk,.reaction125)');
+ const menu=!playing&&['select','criminalMenu','returnPicker','hall116'].includes(m?.role);
  trigger.hidden=!menu;
  if(!menu)overlay.hidden=true;
 }
