@@ -26,24 +26,39 @@ export function gallery128(root,m){
   b.innerHTML='<i></i><span></span>';sky.append(b);slots.push(b);
   b.onclick=()=>j?move(j):enter();
  }
+ const rules=[
+ [/搜索|扣押|證據/,16],[/羈押|拘提|逮捕/,17],[/送達|文書/,18],[/管轄/,19],[/物權|房屋|不動產/,20],[/契約|債編/,21],[/親屬|繼承|婚姻/,22],[/辯護|代理/,23],[/查封/,24],[/拍賣|分配/,25],[/河|水利|清運/,26],[/倉庫|動產/,27],[/臨檢|盤查|交通/,28],[/處分|許可/,29],[/自由|基本權/,30],[/審判|裁判/,31]
+ ];
+
+ const covers={selectRole:0,openReturn:2,beginInspection:26,criminalMenu:3,openCivil94:4};
+ const preferred=items.map((item,i)=>{
+   if(!main)return rules.find(([pattern])=>pattern.test(caption(item)))?.[1];
+   if(item.dataset.arg0==='water')return 1;
+   return covers[item.dataset.action]??[/強制執行/,/行政/,/警察/,/憲法/,/實務/].reduce((v,re,j)=>re.test(caption(item))?[9,6,7,8,15][j]:v,undefined);
+ });
+ const tiles=allocate(preferred,civil?(m.civil.subject?7:3):cr?11:law?m.law.subject*3:0);
  function draw(){
  positions.set(key,index);
  const selected=items[index],label=caption(selected);
  q('h2').textContent=label;
- q('small').textContent=[selected.querySelector('small')?.textContent,(index+1)+' / '+items.length].filter(Boolean).join('　·　');
+ q('small').textContent=[selected.dataset.action==='beginInspection'?'訪談檢察事務官 邵正興':selected.querySelector('small')?.textContent,(index+1)+' / '+items.length].filter(Boolean).join('　·　');
  const desc=selected.querySelector('.label60 span')?.textContent||selected.closest('.dockets')?.previousElementSibling?.matches('h3')&&selected.closest('.dockets').previousElementSibling.textContent||selected.closest('details')?.querySelector('summary')?.textContent||'';
  q('p').textContent=desc;
  slots.forEach((b,j)=>{
  const n=(index+j-1+items.length)%items.length,src=items[n],name=caption(src),art=b.firstElementChild;
- b.hidden=items.length===1&&j!==1;
+ b.hidden=items.length===1&&j!==1||items.length===2&&j===0;
  b.setAttribute('aria-label',(j===1?'進入 ':'切換至 ')+name);b.lastElementChild.textContent=j===1?'':name;
- const rules=main?[
- [/強制執行/,9],[/勘驗|調查/,1],[/代理/,0],[/刑事訴訟|刑訴/,2],[/刑法/,3],[/民事訴訟|民訴/,4],[/民法/,5],[/行政/,6],[/警察/,7],[/憲法/,8],[/實務/,15]
- ]:[
- [/搜索|扣押|證據/,16],[/羈押|拘提|逮捕/,17],[/送達|文書/,18],[/管轄/,19],[/物權|房屋|不動產/,20],[/契約|債編/,21],[/親屬|繼承|婚姻/,22],[/辯護|代理/,23],[/查封/,24],[/拍賣|分配/,25],[/河|水利|清運/,26],[/倉庫|動產/,27],[/臨檢|盤查|交通/,28],[/處分|許可/,29],[/自由|基本權/,30],[/審判|裁判/,31]
- ];
- const pool=main?[0,1,2,3,8,4,6,7,8,15,9]:civil?[4,21,5,13,23,14]:cr?[3,10,12,11,16,15]:law?[[11,3,10,12],[6,29,15,19],[7,28,16,12],[8,30,31,6],[9,24,25,27]][m.law.subject]:[0,26,1,27,14,15];
- const tile=rules.find(([pattern])=>pattern.test(name))?.[1]??pool[n%pool.length];
+ const tile=tiles[n];
+ art.replaceChildren();
+ if(src.dataset.action==='beginInspection'){
+   art.style.background='url(assets/daan-river.webp) center / cover';
+   const portrait=document.createElement('img');
+   portrait.alt='檢察事務官 邵正興';
+   portrait.style.cssText='display:block;width:71%;margin:6% auto 0';
+   art.append(portrait);
+   officerPortrait().then(url=>portrait.src=url).catch(()=>portrait.remove());
+   return;
+ }
  art.dataset.art='story';
  art.style.background='url(assets/'+(tile<16?'56':'db')+'.webp) '+(tile%4*100/3)+'% '+(Math.floor(tile%16/4)*100/3)+'% / 400% 400% no-repeat';
  });
@@ -63,4 +78,23 @@ export function gallery128(root,m){
  sky.onpointerup=e=>{if(start!=null&&Math.abs(e.clientX-start)>36){swiped=true;move(e.clientX<start?1:-1)}start=null};
  sky.addEventListener('click',e=>{if(swiped){e.stopImmediatePropagation();swiped=false}},true);
  cleanup=()=>{hide();resume.remove()};show();
+}
+// Reserve topic matches first. Never let a generic chapter consume a later match.
+function allocate(preferred,offset){
+ const pool=[...Array.from({length:16},(_,i)=>16+(i+offset)%16),10,11,12,13,14,5,7,9,6,8,15,4,3,2,1,0];
+ const used=new Set();
+ const tiles=preferred.map(id=>{
+   if(id==null||used.has(id))return;
+   used.add(id);return id;
+ });
+ return tiles.map((id,i)=>{
+   if(id!=null)return id;
+   const free=pool.find(t=>!used.has(t));
+   if(free==null)return pool[i%pool.length];
+   used.add(free);return free;
+ });
+}
+let officer;
+function officerPortrait(){
+ return officer??=import('./InvestigationView.js?v=145').then(m=>m.officerPortrait());
 }

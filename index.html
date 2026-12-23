@@ -977,7 +977,65 @@ body #app-frame dialog.match127{inset:auto 2vw max(6px,env(safe-area-inset-botto
   #app-frame:has(iframe[title^="立體法庭"]) button[data-action="navStatement"]{grid-row:2;width:100%}
 }
 </style>
-<script type="module" src="./assets/js/controllers/GameController.js?v=132"></script>
+<style id="court-viewport-145">
+body:has(#app-frame iframe[src*="court3d.html"]) #quick-dossier-trigger{top:max(6px,env(safe-area-inset-top))!important;bottom:auto!important;right:max(6px,env(safe-area-inset-right))!important}
+body:has(#app-frame :is(.art-court-record,.cps2-bar),dialog[open]) #quick-dossier-trigger{display:none!important}
+@media(orientation:landscape) and (max-height:600px){body:has(#app-frame iframe[src*="court3d.html"]) #quick-dossier-trigger{right:56%!important}}
+.orbit128 .orb128[hidden]{display:none!important}
+body:has(#app-frame iframe[src*="court3d.html"]){overflow:hidden!important;margin:0}
+body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]){
+ --stage-h:56dvh;--stage-w:100%;--side:0px;
+ position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;
+ height:100dvh!important;max-height:none!important;min-height:0!important;
+ margin:0!important;box-sizing:border-box!important;isolation:isolate;
+ transform:none!important;filter:none!important;backdrop-filter:none!important;contain:none!important;
+ overflow:hidden!important;background:#101222!important;
+}
+body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]):not(:has(.discussion78)){
+ display:flex!important;flex-direction:column;align-items:stretch;
+ padding:var(--stage-h) max(6px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(6px,var(--side))!important;
+ overflow-y:auto!important;
+}
+#app-frame#app-frame:has(iframe[src*="court3d.html"])::before{display:none}
+body #app-frame#app-frame#app-frame iframe[src*="court3d.html"]{
+ display:block!important;position:fixed!important;inset:0 auto auto 0!important;
+ height:var(--stage-h)!important;width:var(--stage-w)!important;max-width:none!important;max-height:none!important;
+ z-index:2!important;pointer-events:auto!important;margin:0!important;border:0!important
+}
+body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]) :is(.court125,.l94,.law97,.reaction125,.ruling-play){
+ flex:1 0 auto;min-width:0!important;width:100%!important;box-sizing:border-box;
+ margin:0 auto!important;padding:6px 12px!important;transform:none!important;filter:none!important;contain:none!important;backdrop-filter:none!important;
+}
+body #app-frame#app-frame:has(iframe[src*="court3d.html"]) .trust-bar-wrap{top:auto;bottom:calc(100dvh - var(--stage-h));width:min(45%,310px);left:0}
+body #app-frame#app-frame:has(iframe[src*="court3d.html"]) .cps2-bar{right:calc(100% - var(--stage-w) + 4px);max-width:calc(var(--stage-w) - 8px)}
+#app-frame#app-frame .court125>div:first-child{position:fixed;right:calc(100% - var(--stage-w) + 5px);bottom:calc(100dvh - var(--stage-h) + 4px);z-index:8}
+body #app-frame#app-frame#app-frame .discussion78 .discussion78-body{
+ position:absolute;inset:var(--stage-h) 0 0;transform:none;width:100%;overflow-y:auto;box-sizing:border-box;
+ padding:4px max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom));filter:none
+}
+#app-frame#app-frame .discussion78 .c79{max-height:none!important;height:auto!important;overflow:visible!important}
+#app-frame#app-frame .discussion78 :is(.c79-bubble,.c79-controls){max-height:none!important}
+#app-frame#app-frame .discussion78 .c79-controls{flex-wrap:wrap}
+#app-frame#app-frame#app-frame .fixed.inset-0:has(.art-court-record){
+ position:fixed!important;inset:0!important;z-index:9999!important;display:flex;align-items:center;justify-content:center;
+ width:100%;height:100dvh;box-sizing:border-box;background:#06091be8;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))
+}
+#app-frame#app-frame .art-court-record{display:flex;flex-direction:column;width:min(100%,960px);max-height:100%!important;overflow:hidden;background:#11182d;color:white}
+#app-frame#app-frame .art-court-record>div:first-child{flex:none;display:flex;justify-content:space-between;flex-wrap:wrap;padding:6px}
+#app-frame#app-frame .art-court-record>div:nth-child(2){min-height:0;overflow-y:auto!important;overscroll-behavior:contain}
+#app-frame#app-frame .art-court-record .recordItems{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));max-height:none!important;overflow:visible;gap:5px}
+#app-frame .art-court-record div:has(>button[data-action="presentSelectedEvidence"]){position:sticky;bottom:0;background:#11182d;padding:5px;z-index:3}
+@media(orientation:landscape) and (max-height:600px){
+ body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]){--stage-h:100dvh;--stage-w:45%;--side:45%}
+ body #app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]):not(:has(.discussion78)){padding-top:max(5px,env(safe-area-inset-top))!important}
+ body #app-frame#app-frame#app-frame .discussion78 .discussion78-body{inset:0 0 0 var(--side)}
+ #app-frame#app-frame .court125>div:first-child{bottom:48px}
+ #app-frame#app-frame .art-court-record>div:nth-child(2):has(.recordItems){display:grid;grid-template-columns:40% 1fr;align-items:start;gap:6px}
+ #app-frame#app-frame .art-court-record .recordItems{grid-column:2;grid-row:1/3;max-height:60dvh!important;overflow:auto}
+ #app-frame#app-frame .art-court-record div:has(>button[data-action="presentSelectedEvidence"]){grid-column:1;align-self:end}
+}
+</style>
+<script type="module" src="./assets/js/controllers/GameController.js?v=145"></script>
 </body>
 </html>
 

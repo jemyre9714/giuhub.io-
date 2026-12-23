@@ -377,3 +377,5 @@ function softwareRenderer(T,canvas){
  }
  return {domElement:canvas,setSize,render,setPixelRatio(){},shadowMap:{}};
 }
+
+export async function officerPortrait(){return cutout(await loadCast(),0).toDataURL()}
