@@ -92,7 +92,7 @@ export function drawLaw(s){
 export function renderLaw(root,h,s,hall='district'){
  const t=s.unit===null?null:s.deck[s.pos],html=drawLaw(s),cr=s.subject===0;
  let frame=root.querySelector('.frame98');
- if(!t){root.innerHTML=h+html;root.querySelector('.law97').scrollIntoView({block:'start'});return}
+ if(!t){root.innerHTML=h+html;if(!matchMedia('(orientation:landscape) and (max-height:650px)').matches)root.querySelector('.law97').scrollIntoView({block:'start'});return}
  if(!frame||frame.dataset.hall!==hall){
  root.innerHTML=h+'<iframe class="frame98" title="模擬法庭" src="court3d.html?v=128&hall='+hall+'&view=7&'+(cr?'criminal=1&prosecutor=shen':'public98='+s.subject+'&civil=0')+'"></iframe>'+html;
  frame=root.querySelector('.frame98');
@@ -100,6 +100,6 @@ export function renderLaw(root,h,s,hall='district'){
  }else root.querySelector('.law97').outerHTML=html;
  const view=s.trialUnit&&s.phase===3?2:s.trialUnit&&s.phase===4?3:t.k!==4||!s.phase||s.answer!==null?7:s.phase===1?(cr?2:3):(cr?3:2);
  frame.send98=()=>frame.contentWindow?.postMessage({type:cr?'court78-speaker':'civil94',view,line:s.trialUnit&&s.phase>=3?(s.phase===3?t.answers[s.answer]:s.phase===4?'這份卷證如何支持你的主張？':t.q[4]):view===7?t.stem:t.q[s.phase===1?3:4],pose:'argument'},location.origin);
- frame.send98();frame.scrollIntoView({block:'start'})
+ frame.send98();if(!matchMedia('(orientation:landscape) and (max-height:650px)').matches)frame.scrollIntoView({block:'start'})
 }
 export function reason114(t){return "<p>"+t.q[2]+"</p>"+panel(units[t.unit],t.q)}
