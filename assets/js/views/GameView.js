@@ -739,6 +739,7 @@ export class GameView {
       const st = s.statements[m.statementIdx];
       const activeSpk = !m.res || m.res.type !== 'strong' ? s.speaker : m.caseNames?.[m.role] || (m.role === 'melon' ? '上訴人西瓜寮訴訟代理人' : '被上訴人水利局訴訟代理人');
       h += this.renderCourt(m, activeSpk);
+      h += '<section class="civil-trial-hud" aria-label="尋問操作區">';
       if (m.pressPopup) {
         const p = m.pressPopup;
         h += this.renderDialoguePanel(p.step ? p.oppSpeaker : p.mySpeaker, p.step ? p.pressA : p.pressQ, 'blue');
@@ -793,6 +794,7 @@ export class GameView {
           h += `<div class="mt-4 flex justify-center"><button id="btnRetry" class="px-8 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-xl border-2 border-white cursor-pointer">重新開啟法庭紀錄</button></div>`;
         }
       }
+      h += '</section>';
     } else if (s.type === 'calc') {
       h += this.renderCourt(m, '審判長');
       h += this.renderCalc(m, s);
