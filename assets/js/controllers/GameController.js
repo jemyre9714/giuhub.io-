@@ -1,3 +1,4 @@
+import {installQuickDossier} from '../views/QuickDossier133.js?v=133';
 import {gallery128} from '../views/Gallery128.js?v=132';
 let timer124;
 const windows124=new WeakMap();
@@ -600,6 +601,11 @@ document.addEventListener('input', ({
   if (target.dataset.input) updateInput(target.dataset.input, target.value);
 });
 app.start();
+installQuickDossier((action,arg)=>{
+ if(action==='criminalSubject'){actions.criminalMenu();actions.criminalSubject(arg);return;}
+ if(action==='openLaw97' && arg===1){actions.openLaw97(1);return;}
+ if(typeof actions[action]==='function')arg===null?actions[action]():actions[action](arg);
+});
 export { app, actions };
 
 
