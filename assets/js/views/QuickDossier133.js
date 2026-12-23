@@ -13,7 +13,7 @@ const entries=[
 ];
 const css=`
 #quick-dossier-trigger{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:8000;padding:11px 17px;border:1px solid #f7dc8c;border-radius:14px;background:linear-gradient(125deg,#202342,#12152d);color:#fff0bd;font:900 14px "Noto Sans TC",sans-serif;box-shadow:0 5px 22px #000a,0 0 17px #f5bf6240;cursor:pointer}
-#quick-dossier[hidden]{display:none!important}
+#quick-dossier[hidden],#quick-dossier-trigger[hidden]{display:none!important}
 #quick-dossier{position:fixed;inset:0;z-index:8100;background:#030612d9;backdrop-filter:blur(10px);display:grid;place-items:center;padding:12px}
 #quick-dossier .qd-panel{position:relative;width:min(860px,96vw);max-height:min(88dvh,720px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #e8c47d;border-radius:18px;background:radial-gradient(ellipse at 90% 0%,#3a315b 0%,transparent 45%),linear-gradient(145deg,#151a32,#090d1e);box-shadow:0 25px 90px #000,0 0 30px #e8b7663b}
 #quick-dossier .qd-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 10px;border-bottom:1px solid #c6b2a244}
@@ -53,4 +53,15 @@ export function installQuickDossier(run){
   overlay.querySelector('input').oninput=e=>{search=e.target.value.trim();draw()};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden){e.stopImmediatePropagation();close()}},true);
  }
+}
+
+export function syncQuickDossier(m){
+ const trigger=document.getElementById('quick-dossier-trigger');
+ const overlay=document.getElementById('quick-dossier');
+ if(!trigger||!overlay)return;
+ const menu=['select','criminalMenu','returnPicker','hall116'].includes(m?.role)||
+  (m?.role==='law97'&&m.law?.unit==null)||
+  (m?.role==='civil94'&&m.civil?.ch==null);
+ trigger.hidden=!menu;
+ if(!menu)overlay.hidden=true;
 }
