@@ -621,11 +621,11 @@ body #app-frame#app-frame:has(iframe[src*="court3d.html"]):not(:has(.discussion7
 #app-frame .discussion78 .c79-text,#app-frame .speech125>div{font-size:clamp(15px,1.25vw,18px);line-height:1.55;margin:3px 0;max-height:19dvh;overflow:auto}
 #app-frame .discussion78 .c79-top{margin:0;font-size:11px;color:#c5c3d9}
 #app-frame .discussion78 .c79-top button{min-height:28px}
-#app-frame#app-frame :is(.c79-name,.speech125>span,.l94:has(iframe) .box>strong,.law97:has(.brief97)>strong,.brief97 small){
+#app-frame#app-frame :is(.c79-name,.speech125>span,:is(.l94:has(iframe),.civil-stage ~ .l94) .box>strong,.law97:has(.brief97)>strong,.brief97 small){
  position:static;display:inline-block;width:auto;transform:none;color:white!important;background:linear-gradient(110deg,#a41649,#ec2953)!important;clip-path:polygon(7px 0,100% 0,calc(100% - 10px) 100%,0 100%);border:0;padding:2px 20px 2px 14px;font:bold 14px/1.5 system-ui;letter-spacing:.07em;margin:0}
-#app-frame#app-frame :is(.l94:has(iframe),.frame98+.law97,.law97:has(.brief97)) :is(.box,.brief97,p,h3,nav){margin:3px 0!important;padding:2px 4px!important;border:none;background:none;font-size:15px;line-height:1.45}
+#app-frame#app-frame :is(:is(.l94:has(iframe),.civil-stage ~ .l94),.frame98+.law97,.law97:has(.brief97)) :is(.box,.brief97,p,h3,nav){margin:3px 0!important;padding:2px 4px!important;border:none;background:none;font-size:15px;line-height:1.45}
 #app-frame:has(.frame98) .law97{background:#101326f5!important;min-height:0!important;padding:9px 14px!important;border-left:4px solid #ff3964}
-#app-frame:has(.frame98) .law97>nav,#app-frame .l94:has(iframe)>nav{display:flex;justify-content:flex-end;gap:5px;font-size:12px;align-items:center}
+#app-frame:has(.frame98) .law97>nav,#app-frame :is(.l94:has(iframe),.civil-stage ~ .l94)>nav{display:flex;justify-content:flex-end;gap:5px;font-size:12px;align-items:center}
 #app-frame:has(iframe[src*="court3d.html"]) :is(.mt-3,.mt-4){margin-top:5px}
 #app-frame#app-frame:has(iframe[src*="court3d.html"]) :is(.open113,.c79-controls button,.law97 button,.l94 button,#btnNext,#btnObj,[data-action="pressNow"],.arcade-secondary,.testimony-object){
  width:auto!important;min-height:35px!important;padding:5px 14px!important;font:800 14px/1.4 system-ui!important;letter-spacing:.03em;border:1px solid #a6a0c3!important;border-radius:2px 9px 2px 2px!important;background:#27283f!important;color:#fff!important;box-shadow:inset 3px 0 #6bdefa!important;cursor:pointer;white-space:normal}
@@ -668,7 +668,7 @@ body dialog.r113{max-height:71dvh!important}
 #app-frame:has(.court125) .court125>div:has(>[data-action="navStatement"]){padding:3px 6px;background:#10122980;gap:3px}
 #app-frame:has(.court125) .court125>div:has(>#btnObj){display:flex;justify-content:flex-end;gap:7px}
 #app-frame .court125 .speech125+div.bg-blue-950\/75{padding:4px 8px;font-size:12px}
-#app-frame .law97:has(.brief97) .brief97,.l94:has(iframe) .box{max-height:17dvh;overflow:auto}
+#app-frame .law97:has(.brief97) .brief97,:is(.l94:has(iframe),.civil-stage ~ .l94) .box{max-height:17dvh;overflow:auto}
 #app-frame:has(.frame98) .law97>small{font-size:12px}
 #app-frame:has(iframe[src*="court3d.html"]) .cps2-bar button{min-height:30px;padding:4px 7px;font-size:12px}
 #app-frame .discussion78 .c79-text:after{content:' ▾';color:#ffce68}
@@ -697,7 +697,7 @@ body dialog.r113{max-height:71dvh!important}
  background:linear-gradient(108deg,#0a0a15fa 12%,#101222ed 74%,transparent),radial-gradient(#65628477 1px,transparent 1.5px) 0 0/5px 5px,#161328ed!important;
  border:none!important;border-top:2px solid #fff!important;border-bottom:4px solid var(--pink126)!important;border-radius:0!important;box-shadow:inset 5px 0 var(--pink126)!important;padding:10px 20px!important}
 #app-frame#app-frame#app-frame :is(.court125,.reaction125,.ruling-play) .speech125{background:transparent!important;border:none!important;box-shadow:none!important;padding:3px!important}
-#app-frame#app-frame#app-frame :is(.c79-name,.speech125>span,.l94:has(iframe) .box>strong,.law97:has(.brief97)>strong,.brief97 small){
+#app-frame#app-frame#app-frame :is(.c79-name,.speech125>span,:is(.l94:has(iframe),.civil-stage ~ .l94) .box>strong,.law97:has(.brief97)>strong,.brief97 small){
  clip-path:polygon(10px 0,100% 0,calc(100% - 14px) 100%,0 100%);background:linear-gradient(115deg,var(--pink126) 0 8px,#0c0b12 8px 12px,var(--lime126) 12px)!important;color:#0a0b12!important;font:italic 1000 16px/1.45 system-ui;letter-spacing:.06em;text-shadow:none;padding:3px 29px 3px 23px}
 #app-frame .discussion78 .c79[data-theme=blue] .c79-name{--lime126:var(--cyan126)}
 #app-frame .discussion78 .c79[data-theme=red] .c79-name{--lime126:#ff729b}
@@ -1137,7 +1137,7 @@ body #app-frame#app-frame#app-frame .discussion78 .discussion78-body{
    flex:0 0 auto;min-height:0!important;height:auto!important;margin-block:auto!important;padding:5px 10px!important;
    font-size:14px;line-height:1.4;overflow-wrap:anywhere
  }
- #app-frame#app-frame .law97:has(.brief97) .brief97,#app-frame#app-frame .l94:has(iframe) .box{
+ #app-frame#app-frame .law97:has(.brief97) .brief97,#app-frame#app-frame :is(.l94:has(iframe),.civil-stage ~ .l94) .box{
    max-height:none;overflow:visible
  }
  #app-frame#app-frame .law97:has(.brief97) :is(.brief97,h3,p,nav){
@@ -1218,7 +1218,7 @@ body #app-frame#app-frame#app-frame .discussion78 .discussion78-body{
 }
 #app-frame#app-frame .discussion78 :is(.c79,.c79-controls,.c79-bubble,.c79-text){min-width:0;overflow-wrap:anywhere;max-height:none!important}
 #app-frame#app-frame .discussion78 .c79-controls{overflow:visible}
-#app-frame#app-frame .law97 .brief97,#app-frame#app-frame .l94:has(iframe) .box{max-height:none;overflow:visible}
+#app-frame#app-frame .law97 .brief97,#app-frame#app-frame :is(.l94:has(iframe),.civil-stage ~ .l94) .box{max-height:none;overflow:visible}
 #app-frame#app-frame:has(iframe[src*="court3d.html"]) .cps2-bar{max-width:calc(var(--stage-w) - 70px);top:max(4px,var(--safe-t));padding:2px;right:calc(100% - var(--stage-w) + 4px)}
 #app-frame#app-frame:has(iframe[src*="court3d.html"]) .cps2-bar .flex{gap:3px}
 #app-frame#app-frame:has(iframe[src*="court3d.html"]) .cps2-bar button{min-height:34px;padding:4px 6px}
@@ -1357,15 +1357,29 @@ body button.resume128{margin:0 8px;float:left}
   --court-width:min(840px,86vw,calc(100vw - 2 * max(env(safe-area-inset-left),env(safe-area-inset-right))));
   padding:0!important;
   /* Some views nest the fixed camera inside the transcript. Keep it behind the panel. */
-  &:not(:has(.discussion78)) iframe[src*="court3d.html"]{z-index:-1!important}
-  &:not(:has(.discussion78)),& .discussion78 .discussion78-body{
+  &:not(:has(.discussion78,.civil-stage,.frame98)) iframe[src*="court3d.html"]{z-index:-1!important}
+  &:not(:has(.discussion78,.civil-stage,.frame98)),& .civil-stage ~ .l94,& .frame98 ~ .law97,& .discussion78 .discussion78-body{
    position:fixed!important;inset:auto 0 max(5px,env(safe-area-inset-bottom))!important;
    margin:0 auto!important;width:var(--court-width)!important;
    height:auto!important;min-height:0!important;max-height:42dvh!important;
    display:block!important;overflow:auto!important;overscroll-behavior:contain;
    padding:0!important;background:none!important;transform:none!important;
   }
-  & .discussion78 .discussion78-body{z-index:4}
+  & .discussion78 .discussion78-body,& .civil-stage ~ .l94,& .frame98 ~ .law97{z-index:4}
+  &:has(.civil-stage,.frame98){overflow:hidden!important;padding:0!important}
+  & .civil-stage ~ .l94{
+   display:flex!important;align-items:center;flex-wrap:wrap;gap:3px 8px;
+   min-height:0!important;
+   & > nav{width:auto!important;flex:0 1 auto;gap:6px;margin:0!important;padding:0!important;font-size:12px!important}
+   & > nav:first-child{margin-right:auto!important}
+   & > nav+nav{margin-left:auto!important}
+   & > .box{display:flex;align-items:flex-start;gap:8px;flex:1 0 100%;margin:0!important;padding:0!important;min-width:0}
+   & > .box strong{white-space:nowrap;font-size:13px!important;padding:2px 18px!important;margin:0!important}
+   & > .box p,& > p{margin:0!important;padding:2px 0!important;line-height:1.35!important}
+   & > p{flex:1 1 52%;min-width:0}
+   & > button{margin-left:auto!important}
+   & > :is(details,.answer,div:not(.box)){flex-basis:100%}
+  }
   & .trust-bar-wrap{top:48px;bottom:auto;left:max(6px,env(safe-area-inset-left));width:min(42vw,310px)}
   & .court125>div:first-child{top:48px;bottom:auto;right:max(6px,env(safe-area-inset-right))}
   & :is(.law97,.l94,.court125,.reaction125,.ruling-play,.discussion78-body .c79){
@@ -1396,6 +1410,9 @@ body button.resume128{margin:0 8px;float:left}
  }
 }
 </style>
+<script type="importmap">
+{"imports":{"./assets/js/views/Civil94.js?v=128":"./assets/js/views/Civil94.js?v=161","./assets/js/views/Civil94.js?v=125":"./assets/js/views/Civil94.js?v=161"}}
+</script>
 <script type="module" src="./assets/js/controllers/GameController.js?v=159"></script>
 </body>
 </html>
