@@ -14,7 +14,7 @@ const css=`<style>
 .l94 .gallery div{border-bottom:2px solid #deaf6c;background:linear-gradient(135deg,#452636,#22283e)}
 .l94 .box{border:1px solid #c18b50;padding:12px;background:#101220;border-radius:6px;margin:8px 0;overflow-wrap:anywhere}
 .l94 .answer{display:grid;gap:6px;margin:7px 0}.l94 strong{color:#ffe0a5}
-.l94 iframe{width:100%;height:clamp(190px,38dvh,390px);border:1px solid #9c714f}
+iframe.civil-stage{width:100%;height:clamp(190px,38dvh,390px);border:1px solid #9c714f}
 .l94 details{margin-top:8px}.l94 p{margin:6px 0}.l94 .score{color:#97e4cd}
 @media(max-width:520px){.l94 .chapters{grid-template-columns:1fr}.l94 button{font-size:14px;padding:8px}.l94 .gallery{font-size:12px}}
 .l94 .covers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
@@ -92,8 +92,9 @@ function grade(s,dual){
  s.score+=points;s.log.push(points)
 }
 export function render94(root,header,s,hall='district'){
- const old=root.querySelector('.l94 iframe');
+ const old=root.querySelector('iframe.civil-stage');
  const a=s.subject||0,title=titles[a],mode=s.mode??-1;
+ let camera='';
  let h=css+'<section class="l94">';
  if(s.ch==null){
   h+='<nav><strong>06　民事教學</strong><button data-action="showRoleSelect">返回模式</button></nav><div class="covers">'+cover(1,a===1)+cover(0,a===0)+'</div><h2>'+title+'　練習方式</h2><div class="tools">'+['全章練習',...drills].map((t,i)=>btn(t,'mode',i-1,mode===i-1)).join('')+'</div><p>每案 5 種練習，可選一種專練。法庭攻防要同時選理由和卷證。題目為自編，法條要旨附原文連結。</p><div class="chapters">';
@@ -111,7 +112,8 @@ export function render94(root,header,s,hall='district'){
    const {q,k,choices,docs,stem,ask}=items[i],dual=k===4,actor=(i+s.ch)%4,other=(actor+1)%4,view=[7,3,7,2,3,7][p];
    const speakers=['審判長','', '審判長',names[actor]+' 律師',names[other]+' 律師','審判長'];
    const lines=[stem,'',ask,'我方主張「'+choices[s.reason]+'」，請看「'+docs[s.doc]+'」。',['這份資料能證明哪個關鍵事實？','即使採信這份資料，法律效果就一定如你所說嗎？','請分清楚卷證能證明的事實和你的法律判斷。','若欠缺這項證明，剛才的主張還能成立嗎？'][i%4],'本題得分　'+(s.log[i]??0)+' / 10'];
-   h+='<iframe title="民事教學法庭" src="./court3d.html?v=128&hall='+hall+'&civil='+actor+'&view='+view+'"></iframe><nav><small>'+ (i+1)+'/'+items.length+'　'+drills[k]+' · '+names[actor]+'</small><span class="score">'+s.score+' / '+(items.length*10)+'</span></nav><div class="box"><strong>'+speakers[p]+'</strong><p>'+lines[p]+'</p></div>';
+   camera='<iframe class="civil-stage" title="民事教學法庭" src="./court3d.html?v=128&hall='+hall+'&civil='+actor+'&view='+view+'"></iframe>';
+   h+='<nav><small>'+ (i+1)+'/'+items.length+'　'+drills[k]+' · '+names[actor]+'</small><span class="score">'+s.score+' / '+(items.length*10)+'</span></nav><div class="box"><strong>'+speakers[p]+'</strong><p>'+lines[p]+'</p></div>';
    if(p===2){
     h+='<p>'+stem+'</p><div class="answer">'+order([0,1,2],(i+2*s.ch+1)%3).map(j=>btn(choices[j],'reason',j,s.reason===j)).join('')+'</div>';
     if(dual)h+='<h3>提出卷證</h3><div class="answer">'+order([0,1,2],(2*i+s.ch+2)%3).map(j=>btn(docs[j],'doc',j,s.doc===j)).join('')+'</div>';
@@ -125,17 +127,16 @@ export function render94(root,header,s,hall='district'){
    if(old&&old.dataset.hall===hall&&old.dataset.case===s.ch+'-'+i){
      const temp=document.createElement('template');temp.innerHTML=h+'</section>';
      const section=root.querySelector('.l94');
-     while(old.nextSibling)old.nextSibling.remove();
-     const marker=temp.content.querySelector('iframe');while(marker.nextSibling)section.append(marker.nextSibling);
+     section.replaceWith(temp.content.querySelector('.l94'));
      old.dataset.view=view;
      old.contentWindow?.postMessage({type:'civil94',view},location.origin);
-     if(p!==2)section.scrollIntoView({block:'start'});
+     root.scrollTop=0;
      return
    }
   }
  }
- root.innerHTML=header+h+'</section>';
- const frame=root.querySelector('.l94 iframe');
+ root.innerHTML=header+camera+h+'</section>';
+ const frame=root.querySelector('iframe.civil-stage');
  if(frame){
   frame.dataset.hall=hall;frame.dataset.case=s.ch+'-'+s.q;frame.dataset.view='7';
   frame.onload=()=>frame.contentWindow?.postMessage({type:'civil94',view:Number(frame.dataset.view)},location.origin)
