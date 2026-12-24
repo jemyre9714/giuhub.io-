@@ -617,7 +617,6 @@ export class GameView {
             <p>THE WEIGHT OF JUSTICE</p></div>
             <button type="button" data-action="showRoleSelect">PRESS START</button>
           </div>
-          <footer>臺灣高等法院臺中分院　107 年度重上更三字第 17 號</footer>
         </section>
       `;
       this.r.innerHTML = h;
