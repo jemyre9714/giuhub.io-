@@ -191,6 +191,22 @@ export function gallery128(root,m){
   if(e.key.toLowerCase()==='q')gridButton.click();else jump(shortcut);return;
  }
  if(!['ArrowRight','ArrowLeft','Escape','Enter'].includes(e.key))return;e.stopImmediatePropagation();if(e.key==='Enter'&&e.target.closest?.('button'))return;e.preventDefault();if(e.key==='Escape')q('.back128').click();else if(e.key==='Enter')enter();else move(e.key==='ArrowLeft'?-1:1)}
+ // Wheel navigation belongs to the visible deck, never the game or shortcut dialog.
+ let wheelSum=0,lastWheel=-Infinity,lastStep=-Infinity,direction=0;
+ overlay.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented||!e.deltaY||
+     Math.abs(e.deltaX)>Math.abs(e.deltaY)||items.length<2||document.querySelector('dialog[open]'))return;
+  e.preventDefault();
+  const now=e.timeStamp,sign=Math.sign(e.deltaY);
+  if(now-lastWheel>160||sign!==direction)wheelSum=0;
+  lastWheel=now;
+  if(sign===direction&&now-lastStep<150)return;
+  direction=sign;
+  wheelSum+=e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?800:1);
+  if(Math.abs(wheelSum)<32)return;
+  wheelSum=0;lastStep=now;
+  move(sign);
+ },{passive:false});
  let start=null,swiped=false;
  sky.onpointercancel=()=>{start=null;swiped=false};
  sky.onpointerdown=e=>{start=e.clientX;swiped=false};
