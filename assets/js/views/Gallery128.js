@@ -1,3 +1,4 @@
+import {poster} from './Covers164.js';
 const positions=new Map();
 let cleanup=()=>{};
 export function gallery128(root,m){
@@ -82,21 +83,8 @@ export function gallery128(root,m){
  const tile=tiles[n];
  const num=String(n+1).padStart(2,'0');
  art.replaceChildren();
- const atlas=main?'main162':tile<12?'cases162':'issues162';
- const cell=main?({0:0,1:1,2:2,5:3,10:4,4:5,11:6,6:7,7:8,8:9,9:10,15:11})[tile]:tile%12;
- art.classList.toggle('key153',main);
- if(main&&tile===3)art.style.background='url(assets/trial152.webp) 78% 88% / 107% auto no-repeat';
- else{
-   const x=(cell%3+.5)/3,y=(Math.floor(cell/3)+.5)/4;
-   art.style.background='url(assets/'+atlas+'.webp) '+((309*x-50)/2.09)+'% '+((412*y-50)/3.12)+'% / 309% 412% no-repeat';
- const foil=document.createElement('div');foil.className='foil';
- const title=document.createElement('strong'),tag=document.createElement('small');
- title.textContent=name; if(name.length>9)title.style.fontSize=name.length>22?'3.4cqw':'4.6cqw';
- const themes={0:'土石與契約之爭',1:'履約與抗辯',2:'所有物返還',5:'大安溪現場調查',4:'權利與救濟',10:'犯罪與刑罰',11:'訴訟與證明',7:'警察職權與界限',6:'公權力的界線',8:'基本權與國家權力',9:'查封與債權實現',15:'裁判與學理'};
- tag.textContent='— '+(main?themes[tile]||'法庭攻防':titleForChapter())+' —';
- function titleForChapter(){return '研習 '+num}
- foil.append('西瓜寮裁判所　 THE WEIGHT OF JUSTICE',title,tag);art.append(foil);
- }
+ const themes={3:'偵查與審判',0:'土石與契約之爭',1:'履約與抗辯',2:'所有物返還',5:'大安溪現場調查',4:'權利與救濟',10:'犯罪與刑罰',11:'訴訟與證明',7:'警察職權與界限',6:'公權力的界線',8:'基本權與國家權力',9:'查封與債權實現',15:'裁判與學理'};
+ if(!b.hidden)poster(art,m,src,tile,n,name,main?themes[tile]||'法庭攻防':'研習 '+num);
  });
  }
  function move(delta){if(items.length<2)return;index=(index+delta+items.length)%items.length;draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)sky.animate([{opacity:.45,transform:'translateX('+delta*30+'px)'},{opacity:1,transform:'none'}],{duration:185,easing:'ease-out'})}
