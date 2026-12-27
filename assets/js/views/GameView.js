@@ -210,7 +210,7 @@ export class GameView {
 
           ${'<button class="arcade-secondary" data-action="toggleCamera">' + (settings.steadyCourt ? '啟用自動跟拍' : '固定中景')  + '</button>'}
         </div>
-        <iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=128&hall=${this.hall118}&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&pose='+pose91+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>
+        <iframe title="立體法庭，可拖曳旋轉" src="./court3d.html?v=162&hall=${this.hall118}&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&pose='+pose91+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&view=${view}&mood=${moods}&point=${m.res?.type==='strong'?player:''}" style="display:block;width:100%;height:clamp(285px,44vh,480px);border:1px solid #ac7246"></iframe>
         ${cue ? `<div role="status" class="court-cue ${cue.cool ? 'cool' : ''}">${cue.text}</div>` : ''}
     `;
   }
@@ -558,13 +558,39 @@ export class GameView {
     const guest = actor >= 9;
     const tile = guest ? actor - 9 : actor;
     const camera = actor === 5 ? 'view=5&mood=2345' : actor === 3 ? 'view=1&left=1&mood=234' : guest ? 'guest='+actor : 'view=4&mood=234';
-    const scene = `<iframe title="${speaker}發言" src="./court3d.html?v=128&hall=${this.hall118}&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`;
+    const scene = `<iframe title="${speaker}發言" src="./court3d.html?v=162&hall=${this.hall118}&${m.caseNo==='criminal'?'criminal=1&'+(this.activeProsecutor81?'prosecutor='+this.activeProsecutor81+'&':''):''}front=${m.caseNo < 0 ? 1 : 0}&${camera}" style="display:block;width:100%;height:100%;border:0"></iframe>`;
     return `<section class="reaction125" style="max-width:960px;margin:auto;padding:12px;background:#100e19;color:#ffd691">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div style="width:52px;height:52px;overflow:hidden">${this.renderEvidenceVisual(ev,'w-full h-full')}</div><b>${ev.name}</b><small style="margin-left:auto">${reason?'命令退庭':m.trustChange}</small></div>
       <div style="position:relative;overflow:hidden;height:min(56dvh,640px);border:1px solid #ac7246;background:radial-gradient(#82332c,#130d18)">${scene}${m.effect==='gun'?'':this.renderEffects(m)}</div>
       ${this.renderDialoguePanel(speaker,text,reason?'red':'gold')}
       <div style="margin-top:12px;text-align:right">${reason ? '法警即將帶離法庭' : `<button class="arcade-secondary" style="min-height:48px" data-action="advanceReaction">${index+1<lines.length?'聽下一句 ›':'回到辯論'}</button>`}</div>
     </section>`;
+  }
+  paintCourt(html) {
+    const frame=this.r.querySelector('.court125 > iframe');
+    if(frame && html.includes('court3d.html')){
+      const template=document.createElement('template');
+      template.innerHTML=html;
+      const next=template.content.querySelector('.court125 > iframe');
+      if(next && frame.isEqualNode(next)){
+        // Preserve the connected iframe and every ancestor. Detaching one reloads WebGL.
+        const chain=[[frame,next]];
+        let a=frame.parentNode,b=next.parentNode;
+        while(a!==this.r && b!==template.content && a.cloneNode(false).isEqualNode(b.cloneNode(false))){
+          chain.push([a,b]);a=a.parentNode;b=b.parentNode;
+        }
+        if(a===this.r && b===template.content){
+          for(const [oldNode,newNode] of chain){
+            while(oldNode.previousSibling)oldNode.previousSibling.remove();
+            while(oldNode.nextSibling)oldNode.nextSibling.remove();
+            while(newNode.previousSibling)oldNode.before(newNode.parentNode.firstChild);
+            while(newNode.nextSibling)oldNode.parentNode.append(newNode.nextSibling);
+          }
+          return;
+        }
+      }
+    }
+    this.r.innerHTML=html;
   }
   render(m) {
     const hall=courtroomStyle(m)+(m.trial115?.admin?'&admin=1':'');
@@ -581,7 +607,7 @@ export class GameView {
     if(m.role==='criminalMenu'){this.r.innerHTML=h+criminalMenu(m.criminalSubject||'procedure',m.prosecutor76);if(m.criminalSubject==='penal')this.r.querySelector('.pen72')?.insertAdjacentHTML('afterbegin','<button class="open97" data-action="openLaw97" data-arg0="0"><strong>刑法總則與分則　判斷實戰</strong><span>52 案 · 260 題　›</span></button>');loadCastArt(this.r);return;}
 
     if(m.role==='prosecutionDesk'){
-      const turn=courtTurn78(m), url='./court3d.html?v=128&hall='+hall+'&criminal=1&prosecutor='+encodeURIComponent(turn.prosecutor||'')+'&view='+turn.view+'&pose='+turn.pose;
+      const turn=courtTurn78(m), url='./court3d.html?v=162&hall='+hall+'&criminal=1&prosecutor='+encodeURIComponent(turn.prosecutor||'')+'&view='+turn.view+'&pose='+turn.pose;
       const existing=this.r.querySelector('.discussion78');
       const body=courtroom77(m);
       if(existing&&existing.dataset.hall===hall&&existing.dataset.prosecutor===String(turn.prosecutor||'')){
@@ -619,7 +645,7 @@ export class GameView {
           </div>
         </section>
       `;
-      this.r.innerHTML = h;
+      this.paintCourt(h);
       return;
     }
     if (m.role === 'inspect') {
@@ -649,12 +675,12 @@ export class GameView {
         h+=`<div class="trial60">${m.gameover?'<button data-action="retryDefense">重試本爭點</button>':''}<button data-action="criminal" data-arg0="${m.track}">重新辯護</button><button data-action="criminalMenu">返回子模式</button></div>`;
         if(!m.gameover)h+=recap(m);
         if(m.bag)h+=this.renderCourtRecordModal(m);
-        this.r.innerHTML=h;return;
+        this.paintCourt(h);return;
       }
     }
     if (m.role === 'select') {
       h += modeCards();
-      this.r.innerHTML = h;
+      this.paintCourt(h);
       return;
     }
 
@@ -667,7 +693,7 @@ export class GameView {
           <button data-action="title" class="px-8 py-3 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-xl border-2 border-white cursor-pointer">重新開始審理</button>
         </div>
       `;
-      this.r.innerHTML = h;
+      this.paintCourt(h);
       return;
     }
     if (m.bailiffAnim) {
@@ -680,14 +706,14 @@ export class GameView {
           <p role="status">${m.res?.reason}。法警：「請跟我離開法庭。」</p>
         </section>
       `;
-      this.r.innerHTML = h;
+      this.paintCourt(h);
       return;
     }
     const s = m.cur;
     if (m.role === 'ruling') {
       h += this.renderRuling(m, s);
       if (m.bag) h += this.renderCourtRecordModal(m);
-      this.r.innerHTML = h;
+      this.paintCourt(h);
       return;
     }
 
@@ -699,7 +725,7 @@ export class GameView {
           other = m.role === 'melon' ? 'water' : 'melon';
         h += this.renderCourt(m, '審判長') + '</div>' + this.renderDialoguePanel('史實裁判', m.caseData.result + '　' + m.caseData.reason, 'gold') + `<div class="p-4">${n < 0 ? '<button class="arcade-secondary" data-action="openReturn">返回返還案選單</button>' : `<button class="arcade-secondary" data-action="fullTrial" data-arg0="${n + 1}" data-arg1="${m.role}">下一審</button>`}<button class="arcade-secondary" data-action="fullTrial" data-arg0="${n}" data-arg1="${other}">換邊</button></div>`;
         if (m.bag) h += this.renderCourtRecordModal(m);
-        this.r.innerHTML = h;
+        this.paintCourt(h);
         return;
       }
     }
@@ -724,7 +750,7 @@ export class GameView {
         h += `<div class="mt-4 flex justify-center"><button data-action="playVictory" data-arg0="false" class="px-8 py-3 bg-rose-600 hover:bg-rose-500 text-white font-black text-lg rounded-xl border-2 border-white shadow-xl cursor-pointer">觀看水利局勝訴結果</button></div>`;
       }
       h += `</div>`;
-      this.r.innerHTML = h;
+      this.paintCourt(h);
       return;
     }
 
@@ -798,7 +824,7 @@ export class GameView {
     h += `</div>`;
     if (m.bag) h += this.renderCourtRecordModal(m);
 
-    this.r.innerHTML = h;
+    this.paintCourt(h);
   }
 }
 function returnPicker() {

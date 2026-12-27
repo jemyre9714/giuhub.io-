@@ -114,7 +114,7 @@ export async function createCourtView(model) {
   let pixels = brush.getImageData(0, 0, 1500, 2500).data;
   const c = document.querySelector('canvas'),
     g = c.getContext('webgl', {
-      antialias: true,
+      antialias: devicePixelRatio < 1.5,
       alpha: true
     });
   const P = g && g.createProgram(),
@@ -578,7 +578,8 @@ void main(){
     ctx.putImageData(im, 0, 0);
   }
   function resize() {
-    let d = Math.min(devicePixelRatio, g ? (criminal ? 3 : 2) : 1.25);
+    const d=Math.min(devicePixelRatio,g?1.75:1,Math.sqrt((g?2100000:480000)/Math.max(1,innerWidth*innerHeight)));
+    if(c.width===Math.floor(innerWidth*d)&&c.height===Math.floor(innerHeight*d)&&c.style.width===innerWidth+'px'&&c.style.height===innerHeight+'px')return;
     c.width = innerWidth * d;
     c.height = innerHeight * d;
     c.style.width = innerWidth + 'px';
@@ -594,7 +595,11 @@ void main(){
   if ((initial >= 2 && initial <= 5 || initial === 7) && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) now[5] *= 1.12;
   let framing = initial === 6 ? .49 : initial===0?.78:initial===1?.63:.91,
     previous;
+  let lastFrame=-Infinity;
   function draw() {
+    const stamp=performance.now();
+    if(stamp-lastFrame<(g?14:39)){requestAnimationFrame(draw);return}
+    lastFrame=stamp;
     const left=speakingUntil-performance.now();
     let key = (left>0?Math.floor(left/33):'idle')+':'+goal.join() + c.width + "," + c.height;
     let ratio = goal[3] === presets[6][3] ? .49 : goal[3]===presets[0][3]?.78:goal[3]===presets[1][3]?.63:.91;

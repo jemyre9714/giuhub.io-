@@ -101,7 +101,7 @@ export function rainMenu(syllabus,more,subject='procedure',selected='shen'){
 .r69 .poster img{max-height:25vh;object-fit:cover;object-position:center 35%}
 .r69 .poster h2{position:absolute;bottom:6%;font-size:clamp(28px,5vw,54px)}
 </style>
-<nav class="subjects" aria-label="選擇科目"><button data-action="criminalSubject" data-arg0="procedure" aria-pressed="${subject==='procedure'}">刑事訴訟法</button><button data-action="criminalSubject" data-arg0="penal" aria-pressed="${subject==='penal'}">刑法</button></nav>
+<h2>${subject==="procedure"?"刑事訴訟法":"刑法"}</h2>
 ${subject==='procedure'?`<div class="proc72">${procedureMenu78()}
 <div class="grid69">${btn('force','強制處分','24 關')}${btn('evidence','證據法庭','24 關')}</div>
 ${library(btn,syllabus,true)}${advancedMenu(btn,true)}
