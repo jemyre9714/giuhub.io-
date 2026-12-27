@@ -33,9 +33,9 @@ export function syncMusic(root,m) {
   const civil = ['water','melon','ruling'].includes(m.role) && m.cur &&
     !['end','actual'].includes(m.cur.type) && !m.gameover && !m.bailiffAnim;
   const inCourt = m.role === 'prosecutionDesk' || (m.role === 'civil94' && m.civil?.ch != null && m.civil.q < 4) || civil || (['water','melon','ruling'].includes(m.role) && m.cur);
-  const inModes = m.role != null && !root.querySelector('.casePoster');
-  const next = root.querySelector('.casePoster') ? cover :
-    (inCourt || inModes) ?
+  const selectingMode = m.role === 'select' || m.role === 'returnPicker';
+  const next = selectingMode ? null : root.querySelector('.casePoster') ? cover :
+    inCourt ?
       ((m.gameover || m.cur?.type === 'end') ? finale :
        (m.cur?.type === 'objection' || m.cur?.type === 'rebuttal' || m.cur?.type === 'climax' || m.cur?.type === 'final') ? rebuttal : court) : null;
   if (next !== active) {
