@@ -1,17 +1,6 @@
 import { RebuttalMusic } from './RebuttalMusic.js';
-// Piano: Alexander Holm, Salamander Grand Piano V3, https://archive.org/details/SalamanderGrandPianoV3
-// Clarinet and bass: nbrosowsky / Makefully Studios, https://github.com/Makefully-Studios/tonejs-instruments
-// Samples pitched and mixed under CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
-function loop(file, volume) {
-  const audio = new Audio();
-  audio.preload = 'none';
-  audio.src = new URL('../../music/' + file, import.meta.url);
-  audio.loop = true;
-  audio.volume = volume;
-  return audio;
-}
-const cover = loop('Sunlit_Pages.mp3', .55);
-const court = loop('Between_the_Lines.mp3', .38);
+const cover = new RebuttalMusic('cover');
+const court = new RebuttalMusic('court');
 const rebuttal = new RebuttalMusic('faultline');
 const finale = new RebuttalMusic('verdict');
 let active, button;
@@ -44,8 +33,9 @@ export function syncMusic(root,m) {
   const civil = ['water','melon','ruling'].includes(m.role) && m.cur &&
     !['end','actual'].includes(m.cur.type) && !m.gameover && !m.bailiffAnim;
   const inCourt = m.role === 'prosecutionDesk' || (m.role === 'civil94' && m.civil?.ch != null && m.civil.q < 4) || civil || (['water','melon','ruling'].includes(m.role) && m.cur);
+  const inModes = m.role != null && !root.querySelector('.casePoster');
   const next = root.querySelector('.casePoster') ? cover :
-    inCourt ?
+    (inCourt || inModes) ?
       ((m.gameover || m.cur?.type === 'end') ? finale :
        (m.cur?.type === 'objection' || m.cur?.type === 'rebuttal' || m.cur?.type === 'climax' || m.cur?.type === 'final') ? rebuttal : court) : null;
   if (next !== active) {
@@ -74,7 +64,7 @@ export function syncMusic(root,m) {
     button.onclick = () => {
       const on = active.paused;
       preferences.set(pref(),on);
-      if (active === court) {
+      if (active !== cover) {
         try { localStorage.setItem(pref(),on?'on':'off'); } catch {}
       }
       on ? resume() : stop();
@@ -90,13 +80,6 @@ function retryPlayback(event) {
 }
 for (const type of ['click', 'touchend', 'pointerup', 'keydown']) {
   document.addEventListener(type, retryPlayback, {capture:true, passive:true});
-}
-for (const audio of [cover, court]) {
-  audio.addEventListener('ended', () => {
-    if (active !== audio || !enabled()) return;
-    audio.currentTime = 0;
-    resume();
-  });
 }
 document.addEventListener('visibilitychange', () => document.hidden ? stop() : resume());
 window.addEventListener('pagehide', stop);
