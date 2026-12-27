@@ -1,6 +1,5 @@
 import { RebuttalMusic } from './RebuttalMusic.js';
 const cover = new RebuttalMusic('cover');
-const court = new RebuttalMusic('court');
 const rebuttal = new RebuttalMusic('faultline');
 const finale = new RebuttalMusic('verdict');
 let active, button;
@@ -28,16 +27,14 @@ function resume() {
     active.play().catch(label);
 }
 function stop() { active?.pause(); label(); }
-for (const audio of [cover,court,rebuttal,finale]) audio.onplay = audio.onpause = label;
+for (const audio of [cover,rebuttal,finale]) audio.onplay = audio.onpause = label;
 export function syncMusic(root,m) {
   const civil = ['water','melon','ruling'].includes(m.role) && m.cur &&
     !['end','actual'].includes(m.cur.type) && !m.gameover && !m.bailiffAnim;
   const inCourt = m.role === 'prosecutionDesk' || (m.role === 'civil94' && m.civil?.ch != null && m.civil.q < 4) || civil || (['water','melon','ruling'].includes(m.role) && m.cur);
   const selectingMode = m.role === 'select' || m.role === 'returnPicker';
   const next = selectingMode ? null : root.querySelector('.casePoster') ? cover :
-    inCourt ?
-      ((m.gameover || m.cur?.type === 'end') ? finale :
-       (m.cur?.type === 'objection' || m.cur?.type === 'rebuttal' || m.cur?.type === 'climax' || m.cur?.type === 'final') ? rebuttal : court) : null;
+    inCourt ? ((m.gameover || m.cur?.type === 'end') ? finale : rebuttal) : null;
   if (next !== active) {
     stop();
     if (active?.currentTime) active.currentTime = 0;
@@ -60,7 +57,7 @@ export function syncMusic(root,m) {
     }
     button.removeAttribute('data-action');
     button.id = pref();
-    button.title = active === cover ? '紙頁間的晴天' : active === rebuttal ? 'FaultLine：關鍵論破' : active === finale ? 'Final Rebuttal：終局論破' : '言詞之間';
+    button.title = active === cover ? '紙頁間的晴天' : active === rebuttal ? 'FaultLine：遊戲背景音樂' : active === finale ? 'Final Rebuttal：終局論破' : '言詞之間';
     button.onclick = () => {
       const on = active.paused;
       preferences.set(pref(),on);
