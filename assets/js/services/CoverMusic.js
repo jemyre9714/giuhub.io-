@@ -1,3 +1,4 @@
+import { RebuttalMusic } from './RebuttalMusic.js';
 // Piano: Alexander Holm, Salamander Grand Piano V3, https://archive.org/details/SalamanderGrandPianoV3
 // Clarinet and bass: nbrosowsky / Makefully Studios, https://github.com/Makefully-Studios/tonejs-instruments
 // Samples pitched and mixed under CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
@@ -11,6 +12,8 @@ function loop(file, volume) {
 }
 const cover = loop('Sunlit_Pages.mp3', .55);
 const court = loop('Between_the_Lines.mp3', .38);
+const rebuttal = new RebuttalMusic('faultline');
+const finale = new RebuttalMusic('verdict');
 let active, button;
 // Cover pause applies only to this page visit. Court keeps its saved preference.
 const preferences = new Map([['cover-music', true]]);
@@ -36,12 +39,14 @@ function resume() {
     active.play().catch(label);
 }
 function stop() { active?.pause(); label(); }
-for (const audio of [cover,court]) audio.onplay = audio.onpause = label;
+for (const audio of [cover,court,rebuttal,finale]) audio.onplay = audio.onpause = label;
 export function syncMusic(root,m) {
   const civil = ['water','melon','ruling'].includes(m.role) && m.cur &&
     !['end','actual'].includes(m.cur.type) && !m.gameover && !m.bailiffAnim;
   const next = root.querySelector('.casePoster') ? cover :
-    (m.role === 'prosecutionDesk' || (m.role==='civil94' && m.civil.ch!=null && m.civil.q<4) || civil) ? court : null;
+    (m.role === 'prosecutionDesk' || (m.role==='civil94' && m.civil?.ch!=null && m.civil.q<4) || civil) ?
+      ((m.gameover || m.cur?.type === 'end') ? finale :
+       (m.cur?.type === 'objection' || m.cur?.type === 'rebuttal' || m.cur?.type === 'climax' || m.cur?.type === 'final') ? rebuttal : court) : null;
   if (next !== active) {
     stop();
     if (active?.currentTime) active.currentTime = 0;
@@ -64,7 +69,7 @@ export function syncMusic(root,m) {
     }
     button.removeAttribute('data-action');
     button.id = pref();
-    button.title = active === cover ? '紙頁間的晴天' : '言詞之間';
+    button.title = active === cover ? '紙頁間的晴天' : active === rebuttal ? 'FaultLine：關鍵論破' : active === finale ? 'Final Rebuttal：終局論破' : '言詞之間';
     button.onclick = () => {
       const on = active.paused;
       preferences.set(pref(),on);
