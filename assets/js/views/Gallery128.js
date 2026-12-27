@@ -1,3 +1,5 @@
+import {sections165,guide165} from '../models/Special165.js';
+let topic165=-1;
 import {poster} from './Covers164.js';
 const positions=new Map();
 let cleanup=()=>{};
@@ -5,7 +7,8 @@ export function gallery128(root,m){
  cleanup();cleanup=()=>{};
  const all=s=>[...root.querySelectorAll(s)].filter(b=>!b.disabled);
  const main=m.role==='select',cr=m.role==='criminalMenu',civil=m.role==='civil94',law=m.role==='law97';
- const key=m.role+'-'+(cr?m.criminalSubject:law?m.law.subject:civil?m.civil.subject:m.role==='docket'?m.rulingSide:'');
+ const special=cr&&m.criminalSubject==="penal";
+ const key=(special?topic165+":":"")+m.role+'-'+(cr?m.criminalSubject:law?m.law.subject:civil?m.civil.subject:m.role==='docket'?m.rulingSide:'');
  let items=[],title='選擇模式',filters=[];
  if(main){items=all('.modeCards>button,.select60>button');items.forEach((b,i)=>{const n=b.querySelector('.no60,.title119 em,.stage116 small');if(n)n.textContent=n.textContent.replace(/^[0-9]+/,String(i+1).padStart(2,'0'))})}
  else if(cr){title=m.criminalSubject==='penal'?'刑法':'刑事訴訟法';items=all('button[data-action="prosecutionCase"],button[data-action="openLaw97"],button.open116,button.entry116,button[data-action="criminal"]');filters=[]}
@@ -18,6 +21,10 @@ export function gallery128(root,m){
    field.type='button';field.dataset.action='openField122';field.className='field122';
    field.innerHTML='<b>查封現場</b><br>進入現場調查';
    root.querySelector('.grid97').before(field);
+ }
+ if(special&&topic165>=0){
+   const subset=items.filter(b=>b.dataset.topic165===String(topic165));
+   if(subset.length){items=subset;title='刑法分則 · '+sections165[topic165]}
  }
  if(!items.length||root.querySelector('iframe')){return}
  const overlay=document.createElement('section');overlay.className=main?'deck149':'deck149 chapters';overlay.setAttribute('aria-label',title);
@@ -56,6 +63,7 @@ export function gallery128(root,m){
  [/學說|理論|法例|原則|法定/,18],[/上訴|再審|抗告|救濟|異議/,19],[/拍賣|分配|變價/,20],
  [/集會|言論|基本權|自由|憲法/,21],[/處分|行政|許可證|公務/,22],[/親屬|婚姻|繼承|遺囑/,23]];
  const tiles=items.map(item=>{
+   if(item.dataset.icon165!=null)return Number(item.dataset.icon165);
    const {action,arg0}=item.dataset;
    if(main){
      if(action==='selectRole')return arg0==='water'?1:0;
@@ -115,7 +123,7 @@ export function gallery128(root,m){
     const option=document.createElement('button');
     const num=document.createElement('small');
     num.textContent=String(i+1).padStart(2,'0');
-    option.append(num,caption(item));
+    option.append(num,caption(item)+(item.dataset.topic165!=null?' · '+item.querySelector('small').textContent:''));
     option.onclick=()=>jump(i);
     list.append(option);
    });
@@ -158,6 +166,19 @@ export function gallery128(root,m){
  }
  q('.back128').onclick=()=>{hide();if(main)root.querySelector('[data-action="title"]')?.click();else window.showRoleSelect()};
  for(const b of filters){const f=document.createElement('button');f.textContent=caption(b);f.setAttribute('aria-pressed',String(b.matches('.hot,.on,[aria-pressed=true]')||f.textContent===title));f.onclick=()=>{b.click();if(overlay.isConnected&&m.role==='hall116'&&!b.isConnected)gallery128(root,m)};q('nav').append(f)}
+ if(special){
+   const nav=q('nav');
+   nav.classList.add('nav165');
+   const group=document.createDocumentFragment();
+   ['刑法全部',...sections165].forEach((label,j)=>{
+     const chip=document.createElement('button');
+     chip.textContent=label;chip.type='button';
+     chip.setAttribute('aria-pressed',String(j-1===topic165));
+     chip.onclick=()=>{topic165=j-1;gallery128(root,m)};
+     group.append(chip);
+   });
+   const guide=document.createElement('button');guide.textContent='分則索引';guide.className='guide165';guide.onclick=()=>guide165(root);nav.prepend(guide,group);
+ }
  const field=root.querySelector('button.field122');
  if(field){
    const entry=document.createElement('button');

@@ -1,3 +1,4 @@
+import {cases165,sections165} from '../models/Special165.js';
 import {action91} from './Prosecutor91.js?v=94';
 import {drills} from '../models/ChapterDrills86.js';
 import {criminal,procedure,theory,extraSources,constitution} from '../models/LawNotes86.js';
@@ -8,7 +9,7 @@ import {cases77,chaptersG,chaptersS,courseG,courseS,sources} from '../models/Pen
 import {procCases,procSources,procChapters,linCourse} from '../models/ProcedureCases78.js?v=78';
 import {pairedCases} from '../models/PairedCases.js';
 // 保留原有案件的編號，新增卷宗只接在最後。
-export const allCases78=[...cases77,...procCases,...pairedCases,...drills];
+export const allCases78=[...cases77,...procCases,...pairedCases,...drills,...cases165];
 const procedureSections=[...procChapters,'偵查與起訴門檻','上訴期間與程序救濟'];
 const pairHelp='<p class="case77-note">對照卷每案有兩個版本。先判原案，再依變更的事實重判。兩版卷證放在同一卷內，請選當輪的直接依據。可隨時開啟「判斷方法」。</p>';
 export {cases77};
@@ -35,6 +36,12 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const button=(action,arg,label,active=false)=>'<button type="button" data-action="'+action+'" data-arg0="'+arg+'" aria-pressed="'+active+'">'+esc(label)+'</button>';
 const href=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+' ↗</a>';
 const css='<style>.p77{color:#f6ead7;background:#12131e;padding:clamp(12px,3vw,28px);line-height:1.7;text-align:left}.p77 h2,.p77 h3{color:#e6c8ff;line-height:1.35}.p77 small{color:#bbaed2}.p77 a{color:#b8d8ff;overflow-wrap:anywhere}.p77 button{background:#272738;color:#fff1de;border:1px solid #6a547b;border-left:4px solid #ba85dd;text-align:left;min-height:44px;padding:12px;cursor:pointer;font-weight:bold}.p77 button[aria-pressed=true]{background:#654286;outline:2px solid #e5b2ff}.p77 button:disabled{opacity:.55;cursor:default}.p77 .cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:8px}.p77 details{border-top:1px solid #584662;padding:10px 0}.p77 summary{cursor:pointer;font-weight:bold}.p77 .hearing{background:#242134;border-left:4px solid #e78991;padding:14px;margin:12px 0}.p77 .record{display:grid;gap:8px}.p77 .record button{font-weight:normal}.p77 .answer{background:#1e2a31;border-left:4px solid #7bc8c2;padding:12px}.p77 .case77-head{display:flex;align-items:center;gap:10px}.p77 .portrait77{flex:none;width:88px;aspect-ratio:3/4;background-image:url(assets/prosecutors82.webp?v=82);background-size:400% auto;background-position:var(--x) 0%;border:1px solid #80638e}.p77 .score77{font-variant-numeric:tabular-nums}.p77 .case77-step{height:6px;background:#343243;overflow:hidden;margin:9px 0}.p77 .case77-step span{display:block;height:100%;background:#bc87df}.p77 .source{padding:10px;border-bottom:1px solid #4a4358}.p77 .source strong{display:block}.p77 .case77-note{font-size:13px;color:#b8b0bc}.p77 .case77-recall{animation:reveal77 .4s ease-out}@keyframes reveal77{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.p77 .case77-recall{animation:none}}</style>';
+function specialMenu165(){
+ const start=allCases78.length-cases165.length;
+ return '<h3>刑法分則 · 法益別攻防</h3><p>五區共 50 案，每案 5 題。選一項主張及相符卷證，再聽取辯方與審判長意見。</p>'+
+ sections165.map((name,j)=>'<details data-block165="'+j+'"><summary>'+name+' · 10 案／50 題</summary><div class="cases">'+
+ cases165.map((c,i)=>c.section165===j?'<button data-action="prosecutionCase" data-arg0="'+(start+i)+'" data-topic165="'+j+'" data-icon165="'+c.icon165+'"><small>刑法分則 · '+name+' · §'+c.law[0]+'</small><strong>'+esc(c.title)+'</strong></button>':'').join('')+'</div></details>').join('');
+}
 export function penalMenu77(selected){
  const sections=[['g','刑法總則',chaptersG],['s','刑法分則',chaptersS],['x','刑罰與其他法益',['刑罰及沒收','財產犯罪','文書犯罪','偽證及誣告']]];
  const groups=sections.map(([g,label,chapters])=>'<details open><summary>'+label+'　'+chapters.length+' 章</summary>'+chapters.map((name,i)=>{
@@ -44,7 +51,7 @@ export function penalMenu77(selected){
   const count=rows.reduce((sum,[c])=>sum+(c.lesson?c.questions.length:0),0);
   return '<details><summary>第'+n+'章 '+esc(name)+'　研習 '+count+' 題</summary><p>'+esc(theory[g+n])+'</p><b>法庭攻防</b><div class="cases">'+list(false)+'</div><b>分卷練習 · 每卷 10 題</b><div class="cases">'+list(true)+'</div></details>';
  }).join('')+'</details>').join('');
- return css+'<section class="p77">'+ensembleCover81(false)+'<h3>案件與理論研習</h3><p class="case77-note">展開章節，先讀理論再選卷。研習題只選理由，法庭攻防另須提出卷證。選項上方可展開條文與實務來源。</p>'+groups+pairHelp+
+ return css+'<section class="p77">'+ensembleCover81(false)+specialMenu165()+'<h3>案件與理論研習</h3><p class="case77-note">展開章節，先讀理論再選卷。研習題只選理由，法庭攻防另須提出卷證。選項上方可展開條文與實務來源。</p>'+groups+pairHelp+
  '<details><summary>教材與命題參考</summary><p>章節及爭點參考 '+href(courseG,'臺大刑法總則')+'、'+href(courseS,'臺大刑法分則')+'。未繳回款項的案例參照 '+href('https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?c=201&code=114120&q=1&s=0504&t=Q','考選部114年四等法院書記官刑法概要')+' 的爭點。研習題為自擬，並非官方試題或標準答案。</p></details>'+
  '<details><summary>實務與解釋索引</summary>'+Object.values({...sources,...extraSources}).filter(s=>s[0]!=='教材').map(s=>'<div class="source"><small>'+esc(s[0])+'</small><strong>'+href(s[2],s[1])+'</strong>'+esc(s[3])+'</div>').join('')+'</details><p class="case77-note">舊判例效力依法院組織法第57條之1辨別。條文摘要僅供學習，全文請查官方連結。</p></section>';
 }
