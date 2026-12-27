@@ -32,9 +32,11 @@ export function syncMusic(root,m) {
   const civil = ['water','melon','ruling'].includes(m.role) && m.cur &&
     !['end','actual'].includes(m.cur.type) && !m.gameover && !m.bailiffAnim;
   const inCourt = m.role === 'prosecutionDesk' || (m.role === 'civil94' && m.civil?.ch != null && m.civil.q < 4) || civil || (['water','melon','ruling'].includes(m.role) && m.cur);
-  const selectingMode = m.role === 'select' || m.role === 'returnPicker';
-  const next = selectingMode ? null : root.querySelector('.casePoster') ? cover :
-    inCourt ? ((m.gameover || m.cur?.type === 'end') ? finale : rebuttal) : null;
+  const selectingMode = ['select','returnPicker','criminalMenu','hall116','docket'].includes(m.role);
+  const isCover = !!root.querySelector('.casePoster');
+  const isGameplay = !!m.role && !selectingMode && !isCover && (inCourt || ['inspect','law97','civil94'].includes(m.role));
+  const next = isCover ? cover : selectingMode ? null :
+    isGameplay ? ((m.gameover || m.cur?.type === 'end') ? finale : rebuttal) : null;
   if (next !== active) {
     stop();
     if (active?.currentTime) active.currentTime = 0;
