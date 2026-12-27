@@ -923,10 +923,13 @@ body button.resume149{background:#101018;z-index:999}
 .quick157::backdrop{background:#040612c9}
 .quick157>div{display:flex;align-items:center;justify-content:space-between;flex:none}
 .deck149 .quick157>div button{width:44px;height:36px;font-size:24px}
-.quick157 input{flex:none;background:#090d18;color:white;border:1px solid #50586c;padding:9px 12px;width:100%;border-radius:6px;font:inherit}
-.quick157 section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));overflow:auto;overscroll-behavior:contain;gap:6px;min-height:0}
+.quick157 select,.quick157 input{flex:none;background:#090d18;color:white;border:1px solid #50586c;padding:9px 12px;width:100%;border-radius:6px;font:inherit}
+.quick157 select{max-width:100%;flex:none}.quick157 section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));overflow:auto;overscroll-behavior:contain;gap:6px;min-height:0}
 .deck149 .quick157 section button{display:flex;align-items:center;gap:10px;padding:10px;min-height:44px;text-align:left;background:#20273b;border-radius:6px;font-size:15px;overflow-wrap:anywhere}
 .deck149 .quick157 button[hidden]{display:none}
+.deck149 .quick157 section h3{grid-column:1/-1;font-size:15px;line-height:1.4;font-weight:700;color:#f8d498;margin:12px 0 2px;padding:5px 0;border-bottom:1px solid #a7885159;text-align:left}
+.quick157 section h3[hidden]{display:none}
+.quick157 section.empty166:after{content:"找不到符合的章節";color:#e6d8c8}
 .quick157 small{color:#edcf93;font:700 13px monospace}
 .deck149 .quick157 section button:is(:focus-visible,:hover,[aria-current=true]){color:#ffdfa6;background:#493c30;outline:1px solid #ddbc80;outline-offset:-1px}
 </style>
@@ -1288,7 +1291,7 @@ body dialog.r113 :is(.foot113,.head113) button{min-height:36px}
 }
 /* Extend the existing poster palette into letterboxed space without cropping the artwork. */
 body #app-frame:has(.casePoster){isolation:isolate}
-#app-frame:has(.casePoster)::before{content:"";position:absolute;inset:-35px;pointer-events:none;z-index:-1;background:linear-gradient(#0b1026a8,#070918ee),url(assets/cover127.webp) center/cover;filter:blur(23px)}
+#app-frame:has(.casePoster)::before{content:"";position:absolute;inset:-35px;pointer-events:none;z-index:-1;background:linear-gradient(#0b1026a8,#070918ee),url(assets/cover168.webp) center/cover;filter:blur(23px)}
 #app-frame .casePoster{box-shadow:0 12px 46px #03051488}
 @media(orientation:landscape) and (max-height:600px){
  #app-frame .casePoster.cover84-ready{background:transparent;box-shadow:none}
@@ -1443,9 +1446,9 @@ body .deck149 button.panel149[data-slot="0"]{border-color:#f6eede}
 @media(max-width:600px){.deck149 nav.nav165 button{padding:6px 9px;font-size:13px}}
 </style>
 <script type="importmap">
-{"imports":{"./assets/js/views/PenalCourt77.js?v=125":"./assets/js/views/PenalCourt77.js?v=165","./assets/js/views/PenalCourt77.js?v=83":"./assets/js/views/PenalCourt77.js?v=165","./assets/js/views/CourtRecord80.js?v=115":"./assets/js/views/CourtRecord80.js?v=165","./assets/js/views/Rainport.js?v=156":"./assets/js/views/Rainport.js?v=162","./assets/js/views/GameView.js?v=156":"./assets/js/views/GameView.js?v=162","./assets/js/views/Gallery128.js?v=159":"./assets/js/views/Gallery128.js?v=165","./assets/js/views/Civil94.js?v=128":"./assets/js/views/Civil94.js?v=161","./assets/js/views/Civil94.js?v=125":"./assets/js/views/Civil94.js?v=161"}}
+{"imports":{"./assets/js/views/PenalCourt77.js?v=125":"./assets/js/views/PenalCourt77.js?v=168","./assets/js/views/PenalCourt77.js?v=83":"./assets/js/views/PenalCourt77.js?v=168","./assets/js/views/CourtRecord80.js?v=115":"./assets/js/views/CourtRecord80.js?v=165","./assets/js/views/Rainport.js?v=156":"./assets/js/views/Rainport.js?v=162","./assets/js/views/GameView.js?v=156":"./assets/js/views/GameView.js?v=168","./assets/js/views/Gallery128.js?v=159":"./assets/js/views/Gallery128.js?v=168","./assets/js/views/Civil94.js?v=128":"./assets/js/views/Civil94.js?v=168","./assets/js/views/Civil94.js?v=125":"./assets/js/views/Civil94.js?v=168","./assets/js/views/Covers164.js":"./assets/js/views/Covers164.js?v=168","./assets/js/views/Law97.js?v=125":"./assets/js/views/Law97.js?v=168","./assets/js/views/Law97.js?v=128":"./assets/js/views/Law97.js?v=168"}}
 </script>
-<script type="module" src="./assets/js/controllers/GameController.js?v=167"></script>
+<script type="module" src="./assets/js/controllers/GameController.js?v=168"></script>
 </body>
 </html>
 

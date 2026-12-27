@@ -49,7 +49,7 @@ export function penalMenu77(selected){
   const rows=allCases78.map((c,j)=>[c,j]).filter(([c])=>c.group===g&&c.chapter===n);
   const list=study=>rows.filter(([c])=>!!c.lesson===study).map(([c,j])=>button('prosecutionCase',j,c.title)).join('');
   const count=rows.reduce((sum,[c])=>sum+(c.lesson?c.questions.length:0),0);
-  return '<details><summary>第'+n+'章 '+esc(name)+'　研習 '+count+' 題</summary><p>'+esc(theory[g+n])+'</p><b>法庭攻防</b><div class="cases">'+list(false)+'</div><b>分卷練習 · 每卷 10 題</b><div class="cases">'+list(true)+'</div></details>';
+  return '<details><summary>第'+(i+1)+'章 '+esc(name)+'　研習 '+count+' 題</summary><p>'+esc(theory[g+n])+'</p><b>法庭攻防</b><div class="cases">'+list(false)+'</div><b>分卷練習 · 每卷 10 題</b><div class="cases">'+list(true)+'</div></details>';
  }).join('')+'</details>').join('');
  return css+'<section class="p77">'+ensembleCover81(false)+specialMenu165()+'<h3>案件與理論研習</h3><p class="case77-note">展開章節，先讀理論再選卷。研習題只選理由，法庭攻防另須提出卷證。選項上方可展開條文與實務來源。</p>'+groups+pairHelp+
  '<details><summary>教材與命題參考</summary><p>章節及爭點參考 '+href(courseG,'臺大刑法總則')+'、'+href(courseS,'臺大刑法分則')+'。未繳回款項的案例參照 '+href('https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?c=201&code=114120&q=1&s=0504&t=Q','考選部114年四等法院書記官刑法概要')+' 的爭點。研習題為自擬，並非官方試題或標準答案。</p></details>'+

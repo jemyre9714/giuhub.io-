@@ -98,7 +98,7 @@ export function render94(root,header,s,hall='district'){
  let h=css+'<section class="l94">';
  if(s.ch==null){
   h+='<nav><strong>06　民事教學</strong><button data-action="showRoleSelect">返回模式</button></nav><div class="covers">'+cover(1,a===1)+cover(0,a===0)+'</div><h2>'+title+'　練習方式</h2><div class="tools">'+['全章練習',...drills].map((t,i)=>btn(t,'mode',i-1,mode===i-1)).join('')+'</div><p>每案 5 種練習，可選一種專練。法庭攻防要同時選理由和卷證。題目為自編，法條要旨附原文連結。</p><div class="chapters">';
-  for(const [number,i] of (a?[6,7,8,9,10,11,12,13,14,15,16,17,18,19]:[0,1,2,3,4,5,20,21,22,23]).entries()){
+  for(const [number,i] of (a?[12,6,10,13,14,15,7,16,8,11,9,17,18,19]:[4,0,20,21,1,22,2,23,3,5]).entries()){
    const [t,m,,qs]=lessons[i];
    h+=btn('<small>第 '+(number+1)+' 章　'+qs.length+' 案 · '+qs.length*(mode<0?5:1)+' 題</small><h3>'+t+'</h3>'+m,'chapter',i);
   }

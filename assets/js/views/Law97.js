@@ -66,14 +66,14 @@ function lobby(s){
  const count=list.reduce((n,u)=>n+u.cases.length,0);
  return (a===4?executionBanner(false):a?'<img style="display:block;width:min(100%,560px,66vh);height:auto;margin:0 auto 12px;border-radius:12px" width="1672" height="941" alt="'+['','行政法・權力的界線','警察法規・街頭的裁量','憲法・自由的尺度'][a]+'" src="assets/cover106-'+a+'.webp">':'')+(a?'':'<header><small>西瓜寮裁判所　／　THE WEIGHT OF JUSTICE</small><h2>'+sub+'</h2><p>'+['犯罪階層與法益','行政決定與人民救濟','現場執法與權利界線','基本權與國家權力'][a]+'　·　'+list.length+' 章</p></header>')+
  ([1,2].includes(a)?'<nav>'+button('行政法','subject',1,a===1)+button('警察法規','subject',2,a===2)+'</nav>':'')+
- '<p>'+list.length+(a===1||a===2?' 卷 · ':' 章 · ')+count+' 件自編案例 · 五種練習共 '+count*5+' 題。法庭攻防需提出理由與卷證。</p><nav>'+[...modes,'全章練習'].map((x,i)=>button(x,'kind',i,s.k===i)).join('')+'</nav><div class="grid97">'+list.map((u,j)=>'<div>'+button('<small>卷 '+String(j+1).padStart(2,'0')+'　／　'+(u.cases.length*(s.k===5?5:1))+' 題</small><h3>'+u.title+'</h3>'+(u.ref?'<small>新卷 · '+u.ref+'</small><br>':'')+u.path,'unit',u.i)+(u.cases[0][6]?'<details><summary>挑選單章練習（全章練習每章 50 題）</summary><nav>'+u.cases.map((q,i)=>i&&u.cases[i-1][6].n===q[6].n?'':button('第 '+q[6].n+' 章　'+q[6].title+' · '+(s.k===5?50:10)+' 題','lesson',100*u.i+i)).join('')+'</nav></details>':'')+'</div>').join('')+'</div>'
+ '<p>'+list.length+(a===1||a===2?' 卷 · ':' 章 · ')+count+' 件自編案例 · 五種練習共 '+count*5+' 題。法庭攻防需提出理由與卷證。</p><nav>'+[...modes,'全章練習'].map((x,i)=>button(x,'kind',i,s.k===i)).join('')+'</nav><div class="grid97">'+list.map((u,j)=>'<div>'+button('<small>卷 '+String(j+1).padStart(2,'0')+'　／　'+(u.cases.length*(s.k===5?5:1))+' 題</small><h3>'+u.title+'</h3>'+(u.ref?'<small>新卷 · '+u.ref+'</small><br>':'')+u.path,'unit',u.i)+(u.cases[0][6]?'<details><summary>挑選單章練習（全章練習每章 50 題）</summary><nav>'+u.cases.map((q,i)=>i&&u.cases[i-1][6].n===q[6].n?'':button((q[6].n===0?'導讀　':'第 '+q[6].n+' 章　')+q[6].title+' · '+(s.k===5?50:10)+' 題','lesson',100*u.i+i)).join('')+'</nav></details>':'')+'</div>').join('')+'</div>'
 }
 export function drawLaw(s){
  const back=s.subject===0?'<button data-action="criminalMenu">返回刑法</button>':'<button data-action="showRoleSelect">返回模式</button>';
  let h='<section class="law97 tone'+s.subject+'"><nav>'+back+(s.unit!==null?button('返回章節','home'):'')+'</nav>';
  if(s.unit===null)return h+lobby(s)+'</section>';
  const u=s.trialUnit||units[s.unit],score=s.log.filter(x=>x===0).length,t=s.deck[s.pos];
- h+='<small>'+u.name+'　／　'+u.title+'　·　答對 '+score+' 題</small>';
+ h+='<small>'+u.name+'　／　'+u.title+(s.lesson!=null?' ／ '+u.cases[s.lesson%100][6].title:'')+'　·　答對 '+score+' 題</small>';
  if(!t)return h+'<h2>結案　'+score+' / '+s.deck.length+'</h2><nav>'+(score<s.deck.length?button('重練錯題','retry',0,true):'')+button('再練一次',s.lesson!=null?'lesson':'unit',s.lesson??s.unit)+'</nav>'+s.deck.map(({q,k},i)=>'<details><summary>'+(s.log[i]===0?'✓ ':'✕ ')+modes[k]+' · '+q[1]+'</summary>'+q[2]+panel(u,q)+'</details>').join('')+'</section>';
  const {q,k,order,answers,stem}=t;
  const role=[['檢察官','辯護人'],['葉澄夏','褚明謙'],['江凜','顧霜凌'],['陸宸之','方墨言'],['岑知衡','夏拓（代讀）']][s.subject];

@@ -190,7 +190,21 @@ const beginInspection = () => {
   startMode('inspect', []);
   app.start();
 };
+let storyTest=new URLSearchParams(location.search).get('story')==='168';
 const showRoleSelect = () => {
+  if(storyTest){
+    storyTest=false;
+    const id=allCases78.findIndex(c=>c.id==='p-search'&&c.group==='p');
+    if(id>=0){
+      startMode('prosecutionDesk',[]);penal72=false;app.m.criminalSubject='procedure';app.m.prosecution77=fresh77(id);
+      const state=app.m.prosecution77;
+      app.start();
+      import('../views/Story168.js').then(({playStory168})=>{
+        if(app.m.prosecution77===state&&state.dialogue==='opening')playStory168();
+      }).catch(e=>console.error('案情回憶載入失敗',e));
+      return;
+    }
+  }
   startMode('select', []);
   app.start();
 };

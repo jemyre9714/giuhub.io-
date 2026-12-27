@@ -10,7 +10,7 @@ export function gallery128(root,m){
  const special=cr&&m.criminalSubject==="penal";
  const key=(special?topic165+":":"")+m.role+'-'+(cr?m.criminalSubject:law?m.law.subject:civil?m.civil.subject:m.role==='docket'?m.rulingSide:'');
  let items=[],title='選擇模式',filters=[];
- if(main){items=all('.modeCards>button,.select60>button');items.forEach((b,i)=>{const n=b.querySelector('.no60,.title119 em,.stage116 small');if(n)n.textContent=n.textContent.replace(/^[0-9]+/,String(i+1).padStart(2,'0'))})}
+ if(main){topic165=-1;items=all('.modeCards>button,.select60>button');items.forEach((b,i)=>{const n=b.querySelector('.no60,.title119 em,.stage116 small');if(n)n.textContent=n.textContent.replace(/^[0-9]+/,String(i+1).padStart(2,'0'))})}
  else if(cr){title=m.criminalSubject==='penal'?'刑法':'刑事訴訟法';items=all('button[data-action="prosecutionCase"],button[data-action="openLaw97"],button.open116,button.entry116,button[data-action="criminal"]');filters=[]}
  else if(civil&&m.civil.ch==null){title=m.civil.subject?'民法':'民事訴訟法';const label=root.querySelector('.l94 nav strong');if(label)label.textContent=title;items=all('button[data-arg0="chapter"]');filters=all('.covers button,.tools button')}
  else if(law&&m.law.unit==null){title=['刑法','行政法','警察法規','憲法','強制執行法'][m.law.subject];items=all('.grid97 button[data-arg0="unit"]');filters=all('button[data-arg0="subject"],button[data-arg0="kind"]')}
@@ -26,6 +26,58 @@ export function gallery128(root,m){
    const subset=items.filter(b=>b.dataset.topic165===String(topic165));
    if(subset.length){items=subset;title='刑法分則 · '+sections165[topic165]}
  }
+ if(law&&m.law.unit==null){
+  items=items.flatMap(b=>[b,...b.parentElement.querySelectorAll('button[data-arg0="lesson"]')]);
+ }
+ const headings=new Map();
+ const summary=b=>b?.querySelector(':scope > summary')?.textContent?.trim().split('　')[0]||'';
+ const proc=['法院及公平審判','辯護權與人身自由','偵查與起訴門檻','強制處分與基本權','證據法與證據禁止','訴訟客體與起訴','上訴期間與程序救濟'];
+ for(const b of items){
+  const d=b.closest('details'),sub=summary(d),parent=summary(d?.parentElement?.closest('details'));
+  let name='';
+  if(cr)name=b.dataset.topic165!=null?'分則實戰 · '+sections165[b.dataset.topic165]:[parent,sub].filter(Boolean).join(' ／ ')||(special?'綜合實戰':'專題訓練');
+  if(civil){
+   const i=+b.dataset.arg1;
+   name=m.civil.subject?([12,6,10,13].includes(i)?'民法總則':[14,15,7,16,8,11].includes(i)?'債編':[9,17].includes(i)?'物權':'親屬與繼承'):
+    ([4,0,20,21].includes(i)?'管轄、當事人與起訴':[1,22,2].includes(i)?'證據與判決':'特別程序、保全與救濟');
+  }
+  
+  if(m.role==='hall116')name='實務攻防 · 選擇科目';
+  if(m.role==='docket')name=b.matches('.fullcase')?'全案演練':'分段攻防';
+  if(m.role==='returnPicker')name=b.parentElement.previousElementSibling.textContent;
+  if(law){
+   const unit=b.closest('.grid97 > div'), subject=m.law.subject;
+   name=unit?.querySelector('details')?unit.querySelector('h3').textContent:
+     subject===4?(+b.dataset.arg1<24?'聲請與程序':'查封與執行'):subject===3?'憲法專題':'綜合案例';
+  }
+  if(cr&&!special&&b.dataset.action==='criminal'){
+    const key=b.dataset.arg0;
+    if(/^issue-/.test(key)){
+      const i=+key.slice(6);
+      name='法條單題 · '+(i<15?'總則與強制處分':i<22?'證據與裁判':i<28?'第一審':i<35?'上訴與非常救濟':'特別程序與執行');
+    }else if(/^unit/.test(key))name='全流程 · 分章練習';
+    else if(/^adv-/.test(key))name='進階攻防'+(key==='adv-p'?' · 全卷':' · '+sub);
+    else name=['route','resume'].includes(key)?'全流程 · 連續演練':['cases','theory'].includes(key)?'裁判與學說':['force','evidence'].includes(key)?'跨章訓練':'法條合卷';
+  }
+  headings.set(b,name);
+ }
+ if(cr){
+  const rank=b=>{
+   const h=headings.get(b);
+   if(special)return h.startsWith('刑法總則')?0:h.startsWith('刑法分則')?1:h.startsWith('刑罰')?2:h.startsWith('分則實戰')?3:4;
+   const i=proc.indexOf(h);if(i>=0)return i;
+   return h.startsWith('全流程')?8:h==='跨章訓練'?9:h.startsWith('法條單題')?10:h==='法條合卷'?11:h.startsWith('進階')?12:13;
+  };
+  items.sort((a,b)=>rank(a)-rank(b));
+ }
+ if(law)items.sort((a,b)=>Number(!a.closest('.grid97 > div').querySelector('details'))-Number(!b.closest('.grid97 > div').querySelector('details')));
+ const destinations=new Set();
+ items=items.filter(b=>{
+   if(!b.dataset.action)return true;
+   const id=JSON.stringify([b.dataset.action,b.dataset.arg0,b.dataset.arg1,b.dataset.arg2]);
+   if(destinations.has(id))return false;
+   destinations.add(id);return true;
+ });
  if(!items.length||root.querySelector('iframe')){return}
  const overlay=document.createElement('section');overlay.className=main?'deck149':'deck149 chapters';overlay.setAttribute('aria-label',title);
  const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
@@ -34,7 +86,9 @@ export function gallery128(root,m){
  const q=s=>overlay.querySelector(s);
  q('header strong').textContent=title;
  if(!main)filters.push(...all('button.challenge114'));
- const caption=b=>b.matches('.select60>button[data-arg0="4"]')?'強制執行法':b.matches('.challenge114')?'裁判與學理':(b.querySelector('.label60 strong,h3,strong,.folio b,.banner116 b,.subjects116 b')||b).textContent.trim().replace(/→|›/g,'').trim();
+ const caption=b=>b.dataset.arg0==='lesson'?b.textContent.replace('第 0 章','導讀'):b.closest('.returnPicker .dockets')?b.querySelector('small').textContent+' · '+b.querySelector('strong').textContent:
+ b.dataset.action==='criminal'?[...b.childNodes].map(n=>n.textContent.trim().replace(/›/g,'').trim()).filter(Boolean).reverse().join(' · '):
+ b.matches('.select60>button[data-arg0="4"]')?'強制執行法':b.matches('.challenge114')?'裁判與學理':(b.querySelector('.label60 strong,h3,strong,.folio b,.banner116 b,.subjects116 b')||b).textContent.trim().replace(/→|›/g,'').trim();
  const memory=positions.get(key)||0;let index=memory%items.length;
  const sky=q('.sky128'),slots=[];
  for(let j=-2;j<=2;j++){
@@ -82,9 +136,9 @@ export function gallery128(root,m){
  positions.set(key,index);
  const selected=items[index],label=caption(selected);
  q('h2').textContent=label;
- q('.caption128 small').textContent=[selected.dataset.action==='beginInspection'?'訪談檢察事務官 邵正興':selected.querySelector('small')?.textContent,(index+1)+' / '+items.length].filter(Boolean).join('　·　');
+ q('.caption128 small').textContent=[headings.get(selected)|| (selected.dataset.action==='beginInspection'?'訪談檢察事務官 邵正興':selected.querySelector('small')?.textContent),(index+1)+' / '+items.length].filter(Boolean).join('　·　');
  q('.caption128').onclick=enter;
- slots.forEach((b,j)=>{
+ const used=new Set();[2,1,3,0,4].forEach(j=>{const b=slots[j];
  const n=(index+j-2+2*items.length)%items.length,src=items[n],name=caption(src),art=b.firstElementChild;
  b.hidden=j-2>Math.floor(items.length/2)||2-j>Math.floor((items.length-1)/2);
  b.setAttribute('aria-label',(j===2?'進入 ':'切換至 ')+name);b.lastElementChild.textContent=j===2?'':name;
@@ -92,7 +146,7 @@ export function gallery128(root,m){
  const num=String(n+1).padStart(2,'0');
  art.replaceChildren();
  const themes={3:'偵查與審判',0:'土石與契約之爭',1:'履約與抗辯',2:'所有物返還',5:'大安溪現場調查',4:'權利與救濟',10:'犯罪與刑罰',11:'訴訟與證明',7:'警察職權與界限',6:'公權力的界線',8:'基本權與國家權力',9:'查封與債權實現',15:'裁判與學理'};
- if(!b.hidden)poster(art,m,src,tile,n,name,main?themes[tile]||'法庭攻防':'研習 '+num);
+ if(!b.hidden)poster(art,m,src,tile,n,name,main?themes[tile]||'法庭攻防':'研習 '+num,used);
  });
  }
  function move(delta){if(items.length<2)return;index=(index+delta+items.length)%items.length;draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)sky.animate([{opacity:.45,transform:'translateX('+delta*30+'px)'},{opacity:1,transform:'none'}],{duration:185,easing:'ease-out'})}
@@ -116,27 +170,47 @@ export function gallery128(root,m){
  gridButton.setAttribute('aria-label','快捷選擇');
  gridButton.title='快捷選擇 Q ｜ 1–9、0、-、= 直達前 12 項';
  gridButton.setAttribute('aria-keyshortcuts','Q');
+ const sections=[...new Set(items.map(item=>headings.get(item)))].filter(Boolean);
+ const select=document.createElement('select');
+ if(items.length>15&&sections.length>1){
+   select.setAttribute('aria-label','篩選章節');
+   select.add(new Option('全部章節',''));
+   for(const name of sections)select.add(new Option(name,name));
+   select.onchange=()=>search.oninput();search.before(select);
+ }
  gridButton.onclick=()=>{
   if(quick.open)return;
   if(!list.childElementCount){
+   let previous='';
    items.forEach((item,i)=>{
+    const name=headings.get(item);
+    if(name&&name!==previous){
+     const heading=document.createElement('h3');heading.textContent=name;list.append(heading);previous=name;
+    }
     const option=document.createElement('button');
     const num=document.createElement('small');
     num.textContent=String(i+1).padStart(2,'0');
-    option.append(num,caption(item)+(item.dataset.topic165!=null?' · '+item.querySelector('small').textContent:''));
+    option.dataset.section=name||'';option.append(num,(item.dataset.arg0==='unit'&&item.parentElement.querySelector('details')?'全卷 · ':'')+caption(item)+(item.dataset.topic165!=null?' · '+item.querySelector('small').textContent:''));
     option.onclick=()=>jump(i);
     list.append(option);
    });
   }
-  search.value='';search.oninput();
-  [...list.children].forEach((o,i)=>o.setAttribute('aria-current',String(i===index)));
+  select.value='';search.value='';search.oninput();
+  const choices=[...list.querySelectorAll('button')];
+  choices.forEach((o,i)=>o.setAttribute('aria-current',String(i===index)));
   quick.showModal();
-  list.children[index].focus({preventScroll:true});
-  list.children[index].scrollIntoView({block:'nearest'});
+  choices[index].focus({preventScroll:true});
+  choices[index].scrollIntoView({block:'nearest'});
  };
  search.oninput=()=>{
   const term=search.value.trim().toLowerCase();
-  for(const o of list.children)o.hidden=!o.textContent.toLowerCase().includes(term);
+  let heading;
+  for(const o of list.children){
+   if(o.tagName==='H3'){heading=o;o.hidden=true;continue}
+   o.hidden=(select.value&&select.value!==o.dataset.section)||!term.split(/\s+/).every(t=>(o.dataset.section+' '+o.textContent).toLowerCase().includes(t));
+   if(!o.hidden&&heading)heading.hidden=false;
+  }
+  list.classList.toggle('empty166',!list.querySelector('button:not([hidden])'));
   list.scrollTop=0;
  };
  quick.querySelector('[aria-label]').onclick=()=>quick.close();
@@ -153,7 +227,7 @@ export function gallery128(root,m){
   e.stopPropagation();
   if(e.isComposing)return;
   if(e.key==='Enter'&&e.target===search){e.preventDefault();list.querySelector('button:not([hidden])')?.click()}
-  if(e.target!==search){
+  if(e.target!==search&&e.target!==select){
    if(e.key.toLowerCase()==='q')quick.close();
    const key='1234567890-='.indexOf(e.key);
    if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&key>=0&&!e.repeat)jump(key);
