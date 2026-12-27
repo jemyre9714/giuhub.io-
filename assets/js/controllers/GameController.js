@@ -69,7 +69,7 @@ import {openField122} from '../views/Execution119.js?v=122';
 import {record113} from '../views/Record116.js?v=127';
 import {freshLaw,playLaw} from '../views/Law97.js?v=128';
 import {move94} from '../views/Civil94.js?v=128';
-import {syncMusic} from '../services/CoverMusic.js?v=161';
+import {syncMusic,fieldMusic} from "../services/CoverMusic.js?v=167";
 import {recordArt80} from '../views/RecordArt80.js?v=80';
 import {selectedRecord80,changeRecord80,chooseRecord80,canPresent80,applyRecord80} from '../views/CourtRecord80.js?v=115';
 import {allCases78,fresh77,select77,submit77,next77,advanceDialogue79,togglePanel79} from '../views/PenalCourt77.js?v=125';
@@ -463,7 +463,7 @@ document.addEventListener('keydown', e => {
 // The investigation iframe uses this single bridge to return to the menu.
 window.showRoleSelect = showRoleSelect;
 const actions = {
-  openField122,
+  openField122(){openField122();fieldMusic(document.querySelector("dialog.scene122[open]"));},
   openLaw97(subject){startMode('law97',[]);app.m.law=freshLaw(subject);app.start();},
   law97(op,n){if(app.m.role!=='law97')return;if(op==='object')sfx.objection();if(op==='press')sfx.holdIt();if(op==='proof')sfx.gavel();playLaw(app.m.law,op,n);app.start();},
   openHall116(){startMode('hall116',[]);app.m.category116=0;app.start();},
