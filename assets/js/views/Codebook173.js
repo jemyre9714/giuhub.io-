@@ -294,7 +294,7 @@ function buildNotes(box,a){
 }
 function addStudy(parent,a,auto){
  const id=a.code+'/'+a.n,count=practiceMap.get(id)?.length||0;
- const f=fold((guide[id]?'要件圖卡':/刪除/.test(a.body)&&a.body.length<9?'沿革狀態':'拆解與練習')+(exercises[id]?'　·　例題 '+exercises[id].length:'')+(count?'　·　相關教材 '+count:''));
+ const f=fold((guide[id]?'要件解析':/刪除/.test(a.body)&&a.body.length<9?'沿革狀態':'拆解與練習')+(exercises[id]?'　·　例題 '+exercises[id].length:'')+(count?'　·　相關教材 '+count:''));
  f.ontoggle=()=>{if(f.open&&f.children.length===1)buildNotes(f,a)};
  parent.append(f);f.open=auto
 }
@@ -320,7 +320,7 @@ function searchCases(q,code){
  next()
 }
 function switch174(next){
- stop178();
+
  mode174=next;
  toggle174.textContent=mode174?'查法條':'實務卡';
  input.placeholder=mode174?'爭點、字號、關鍵字':'刑訴 130、羈押';
@@ -434,543 +434,28 @@ function sources178(parent,a){
   }
  };parent.append(box)
 }
-let stop178=()=>{};
-d.addEventListener('close',()=>stop178());
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop178()});
-const icons179={"person": "M20 20a7 7 0 1 0-.01 0M6 36q1-12 14-12t14 12Z", "bag": "M15 9V7q5-6 10 0v2M9 36V18Q9 9 20 9T31 18V36ZM14 34V23H26V34M15 27h10", "lock": "M13 18V11a7 7 0 0 1 14 0V18M8 18H32V35H8ZM20 24v5", "box": "M4 12L20 4L36 12V29L20 37L4 29ZM4 12L20 20L36 12M20 20V37M12 8L28 16V22", "letter": "M3 9H37V32H3ZM3 9L20 23L37 9M3 32L15 20M37 32L25 20", "speech": "M5 6H35V28H21L11 36V28H5ZM11 14H29M11 20H22", "coin": "M35 20A15 15 0 1 1 5 20A15 15 0 1 1 35 20M25 14Q15 10 15 16Q15 19 20 20T25 24Q25 30 15 26M20 9V31", "shield": "M20 4L34 9Q34 30 20 36Q6 30 6 9ZM13 19L18 24L27 14", "camera": "M4 12H12L16 7H24L28 12H36V33H4ZM27 22A7 7 0 1 1 13 22A7 7 0 1 1 27 22M29 16H31", "car": "M3 27V18L10 16L15 9H26L30 16L36 19V27H33M23 27H16M10 16H30M15 27A4 4 0 1 1 7 27A4 4 0 1 1 15 27M32 27A4 4 0 1 1 24 27A4 4 0 1 1 32 27", "clock": "M36 20A16 16 0 1 1 4 20A16 16 0 1 1 36 20M20 9V20L28 25", "fire": "M20 36C6 36 4 21 13 14L15 21Q22 13 18 4Q36 15 30 29Q28 36 20 36Z", "doc": "M8 4H24L32 12V36H8ZM24 4V12H32M14 18H26M14 24H26M14 30H22", "vote": "M12 11L18 17L29 5M9 19H31L36 27V36H4V27ZM4 27H36M14 23H26", "pen": "M5 35L9 24L28 5L35 12L16 31ZM9 24L16 31M24 9L31 16", "ship": "M3 23L20 17L37 23L31 32H9ZM10 20V12H30V20M16 12V6H24V12M4 36H36", "phone": "M11 3H29V37H11ZM11 29H29M19 33H21M16 8H24", "lens": "M26 15A11 11 0 1 1 4 15A11 11 0 1 1 26 15M23 23L36 36", "glass": "M5 5H35V35H5ZM18 5L22 14L16 22L25 27L21 35M16 22L5 19M22 14L35 16", "heart": "M20 35Q-3 17 7 8Q14 3 20 12Q26 3 33 8Q43 17 20 35Z", "court": "M3 14L20 4L37 14ZM8 18V30M16 18V30M24 18V30M32 18V30M5 31H35M3 36H37", "scales": "M20 4V34M11 35H29M5 10H35M9 10L2 25H16ZM31 10L24 25H38ZM2 25Q9 33 16 25M24 25Q31 33 38 25", "stop": "M36 20A16 16 0 1 1 4 20A16 16 0 1 1 36 20M9 9L31 31"}, maps179=[["person", "bag/lock", "lens/lock"], ["box", "box/pen", "letter"], ["court", "speech/person", "speech/stop"], ["doc", "coin/stop", "coin"], ["person", "fire/clock", "shield/person"], ["camera", "lens/person", "coin/camera"], ["stop", "car", "glass/clock"], ["lens", "bag/clock", "person"], ["box", "fire/stop", "fire/shield"], ["doc", "doc", "pen/clock"], ["person", "person", "vote"], ["coin", "pen", "pen/doc"], ["ship", "stop/lens", "ship"], ["person", "speech", "clock"], ["shield", "doc/phone", "speech"], ["box", "box", "lens"], ["lens", "camera/person", "person"], ["court", "phone/doc", "speech/lock"], ["speech", "stop/speech", "doc"], ["person", "person", "shield/stop"], ["phone", "speech/lens", "coin/stop"], ["glass", "person", "glass"], ["coin", "speech", "scales/stop"], ["pen", "letter/doc", "letter/lock"], ["coin", "person", "coin"], ["pen", "pen", "speech/stop"], ["doc", "heart/person", "court"], ["heart", "doc/heart", "court"], ["doc", "speech/lock", "scales"], ["court", "car", "bag"], ["lock", "speech", "court/letter"], ["person", "lock", "clock"], ["court", "coin", "person"], ["court", "person", "speech"], ["speech", "stop/lock", "stop/speech"], ["doc", "lock/clock", "stop/doc"], ["person", "lens", "person"], ["lens", "phone/doc", "court"], ["letter", "person/heart", "clock"], ["person", "court/lens", "scales/person"]];
-const signals179=[
- ['例外',/但書|但不|不在此限|除外|但有|^但/,'stop'],
- ['期限',/[零〇一二三四五六七八九十百千0-9]+(?:個月|日|年|小時|月|星期|週|時)[內以起屆前後]|期間|期限|時效/,'clock'],
- ['禁止',/不得|禁止/,'stop'],['定義',/所稱|指下列|係指/,'doc'],
- ['義務',/應當|應即|應於|應由|應依|負有|應為|應負/,'scales'],
- ['程序',/聲請|申請|提出|通知|送達|移送|起訴|裁定|判決/,'letter'],
- ['法律效果',/無效|失其效力|不罰|不生效力|負損害賠償責任/,'scales'],
- ['授權',/得於|得依|得為|得請求|得向/,'court'],
- ['引用',/準用|適用|依第/,'doc']
-];
-function symbol179(name){
- const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
- svg.setAttribute('viewBox','0 0 40 40');svg.setAttribute('aria-hidden','true');
- path.setAttribute('d',icons179[name]);svg.append(path);return svg
-}
-function pick179(t){
- return /送達|寄存|通知|信函|郵件/.test(t)?'letter':/期間|期限|屆滿|時效|日內|月內|年內/.test(t)?'clock':/法院|審判|裁判|法庭/.test(t)?'court':/陳述|訊問|供述|言詞|表示/.test(t)?'speech':/金額|罰鍰|價額|價金|金錢|報酬|費用/.test(t)?'coin':/不得|禁止/.test(t)?'stop':/調查|證據|搜索|檢查/.test(t)?'lens':/拘提|羈押|逮捕/.test(t)?'lock':/車輛|汽車/.test(t)?'car':/船舶/.test(t)?'ship':/當事人|被告|原告|行為人|債務人|債權人|人民|人者/.test(t)?'person':/書面|書狀|契約|文書/.test(t)?'doc':'scales'
-}
-function clauses179(a){
- const result=[];
- for(const [i,line] of a.body.split('\n').entries()){
-  const chunks=line.match(/[^。；]+[。；]?|[。；]/g)||[];
-  for(const chunk of chunks){
-   const parts=chunk.match(/[^，、：]+[，、：]?|[，、：]/g)||[chunk];
-   let s='';
-   function push(){
-    if(!s)return;
-    const hint=signals179.find(x=>x[1].test(s));
-    result.push([hint?'原文・'+hint[0]:'原文・第 '+(i+1)+' 段',s]);s=''
-   }
-   for(let part of parts){
-    if((s.length+part.length>62&&s)||/^但/.test(part))push();
-    while(part.length>72){const chunk=Array.from(part).slice(0,64).join('');s+=chunk;push();part=part.slice(chunk.length)}
-    s+=part
-   }
-   push()
-  }
- }
- return result
-}
-function trace179(text){
- let parts=text.trim().match(/[^，。；：！？]+[，。；：！？]?|[，。；：！？]/g)||[text];
- if(parts.length===1){
-  const j=text.search(/(?<!^)(應即|應由|應於|不得|得請求|不生效力|為無效|應負|得以|時，|係指|享有|有權)/);
-  if(j>1)parts=[text.slice(0,j),text.slice(j)]
- }
- const wrap=el('div');wrap.className='trace179';
- for(let i=0;i<parts.length;i++){
-  const t=parts[i];if(!t.trim())continue;const line=el('div'),copy=el('span'),m=signals179.map(x=>t.match(x[1])).find(Boolean);
-  if(m)copy.append(t.slice(0,m.index),el('mark',m[0]),t.slice(m.index+m[0].length));else copy.textContent=t;
-  line.style.setProperty('--lag',Math.min(i,6)*.27+'s');
-  line.append(symbol179(pick179(t)),copy);wrap.append(line)
- }
- return wrap
-}
-function stage179(idx,variant,path){
- const map=Array.isArray(idx)?idx:maps179[idx];
- for(const [i,node] of [...path.children].entries()){
-  const pair=map[i].split('/');node.prepend(symbol179(pair[variant]||pair[0]))
- }
- path.dataset.scene=idx;path.dataset.alt=variant;
- const blocked=[0,2,3,8,17,20,23,25,30,34].includes(idx)&&variant===1;
- path.classList.toggle('blocked179',blocked);
-}
-
 const cases179={"A0000002/2": [0, "解散立法院", "總統與立法院政策不同，立法院未通過不信任案。", ["政策歧見", "未通過", "欠缺前提"], "能因此解散立法院嗎？", 0, "未通過對行政院院長的不信任案，欠缺解散前提。即使通過仍有時限、諮詢和禁止期間。", ["speech", "vote", "stop"], "不信任案"], "A0030159/59": [1, "走到最後一審", "當事人不服確定終局裁判，理由只寫「我輸了」，未指明任何憲法權利侵害。", ["終局裁判", "只說敗訴", "欠缺說明"], "只要用盡審級就足夠嗎？", 0, "仍須具體說明不利確定終局裁判或其適用法規範如何違憲，並注意法定聲請期間。", ["court", "doc", "lens"], "牴觸憲法"], "A0030210/7": [2, "已盡注意的店家", "店主已盡必要注意仍無從知道違規事實，確無故意也無過失。", ["逐件檢查", "無法發現", "無故意過失"], "仍可依本條處罰店主嗎？", 0, "違反行政法上義務若非出於故意或過失，本條規定不予處罰。", ["box", "lens", "stop"], "非出於故意或過失"], "A0030023/9": [3, "機器貼上封條", "行政執行尚未終結，義務人認為執行方法侵害利益。", ["執行中", "方法爭議", "向機關提出"], "可以向執行機關聲明異議嗎？", 1, "當事人身分、執行方法爭議及終結前的時間點都符合。異議不當然停止執行。", ["lock", "speech", "doc"], "執行程序終結前"], "A0030020/14": [4, "日曆上的第一格", "行政處分昨天送達本人，今天起算通常訴願期間。", ["昨日送達", "今日起算", "三十日"], "今天是起算第一天嗎？", 1, "通常自行政處分達到的次日起算三十日，另注意公告及利害關係人的規定。", ["letter", "clock", "clock"], "次日起三十日內"], "A0030154/4": [5, "店門被封", "商店受違法停業處分，營業權受損。訴願遭駁回，處分仍有效。", ["停業", "訴願駁回", "請求撤銷"], "可考慮撤銷訴訟嗎？", 1, "題示原處分仍有效且侵害權利，已經訴願，可循撤銷訴訟請求排除，仍須遵守起訴期間。", ["lock", "doc", "court"], "違法行政處分"], "I0020004/2": [6, "拆錯一棟房", "公務員執行公權力時疏未核對門牌，違法拆掉鄰居房屋，直接造成損害。", ["執行公權力", "過失拆錯", "房屋損害"], "過失也可能成立國家賠償嗎？", 1, "本例具備公務員執行職務行使公權力、過失不法侵害人民權利及損害因果關係。", ["person", "glass", "scales"], "故意或過失"], "D0080001/2": [7, "災區的疏散線", "淹水時員警引導居民撤離並維持疏散秩序。", ["洪水", "居民撤離", "維持秩序"], "這是警察任務嗎？", 1, "維持公共秩序、保護社會安全屬警察任務。個別強制手段仍須另有法律依據。", ["person", "person", "shield"], "維持公共秩序"], "D0080042/6": [8, "能用更輕的手段嗎？", "現場沒有急迫需要，已有安全有效的較輕手段，警員仍打算使用槍械。", ["無急迫性", "較輕手段", "考慮槍械"], "符合本條限制嗎？", 0, "本例既無急迫需要，亦有較輕有效選項，不能忽略必要程度的限制。", ["clock", "shield", "stop"], "急迫需要"], "D0080067/7": [9, "過失與拘留", "已確定違反本法的行為只有過失，裁處者考慮拘留。", ["過失", "仍得處罰", "拘留限制"], "可以處拘留嗎？", 0, "過失行為可處罰，但不得處以拘留，且得減輕。", ["person", "scales", "lock"], "不得罰以拘留"], "D0080058/26": [10, "廣場只堵住一角", "少數人擋住單側通道，局部引導就能恢復通行，機關卻直接要求全場解散。", ["局部阻塞", "可引導", "全場解散"], "符合必要限度嗎？", 0, "即使有干預依據，也要兼顧集會權利和其他法益。題示全面解散超出必要限度。", ["person", "speech", "stop"], "必要限度"], "S0110036/6": [11, "考績交換助選", "公務員主管以考績威脅，要求下屬參加特定政黨的選舉活動。", ["主管", "考績壓力", "要求助選"], "主管可這樣要求嗎？", 0, "以考績施壓就是利用職務上的權力或機會要求他人參加特定選舉活動。", ["person", "doc", "vote"], "選舉活動"], "A0010053/3": [12, "三席法官", "高等法院審判案件，三位法官同席合議。", ["高等法院", "三位法官", "合議"], "人數符合本條嗎？", 1, "高等法院採三人合議。地方法院及最高法院另有不同規定。", ["court", "person", "scales"], "三人合議"], "C0010002/2": [13, "跨越修法日的卷宗", "本施行法所指修正刑訴法生效以前，偵查已經開始，沒有特別規定。", ["已偵查", "修正施行", "後續程序"], "以後的程序依修正法嗎？", 1, "本條把起點放在已開始的偵查或審判，規範的是其後的訴訟程序。", ["lens", "clock", "doc"], "以後之訴訟程序"], "B0010002/2": [14, "舊程序的效力", "修正民訴法施行前，某項程序已依舊法產生效力，並無特別規定。", ["舊法生效力", "修法", "原有效力"], "修法本身會抹去這個效力嗎？", 0, "即使新法適用於先前事項，因舊法所生的效力仍受保留。", ["doc", "clock", "shield"], "舊法所生之效力"], "C0000002/1": [15, "舊法典的書籤", "研究者翻到民國元年三月十日頒行的暫行新刑律，想在本施行法裡找到它。", ["民國元年", "暫行新刑律", "核對稱呼"], "這就是本條的「舊刑法」嗎？", 0, "這一部稱為刑律。舊刑法指民國十七年九月一日施行的刑法。", ["clock", "doc", "lens"], "暫行新刑律"], "J0170002/2": [16, "非營利的商店", "公益團體經常提供商品，主張自己沒有營利目的，所以絕不可能屬於營業。", ["提供商品", "公益目的", "判斷營業"], "單憑不營利就能排除嗎？", 0, "本條說明營業不限於以營利為目的者。其他要件仍要逐一核對。", ["box", "heart", "lens"], "不以營利為目的者為限"], "G0380226/3": [17, "手機裡的支付帳戶", "消費者使用電子支付機構的服務，想確認業者是否屬本法列出的金融服務業。", ["付款", "電子支付業", "法定列舉"], "電子支付業在第 1 項名單內嗎？", 1, "第 1 項直接列出電子支付業。不能只靠付款畫面判定任何商店都是金融服務業。", ["phone", "coin", "doc"], "電子支付業"], "J0080041/2": [18, "銀行要合併", "兩家銀行規劃合併，承辦人只查企業併購法，沒有查金融併購特別規定。", ["金融機構", "規劃合併", "法規順序"], "應直接優先適用企業併購法嗎？", 0, "金融機構併購先查金融機構合併法及金融控股公司法，兩法未規定者再適用本法。", ["person", "doc", "scales"], "金融機構之併購"], "J0080004/3": [19, "一起開飲料店", "兩人以合夥方式經營飲料店，目的是賺取利潤。", ["兩人合夥", "營利目的", "經營事業"], "屬於本條所稱的商業嗎？", 1, "目的在營利，且採合夥經營，符合定義。登記義務與例外另外判斷。", ["person", "coin", "doc"], "獨資或合夥"], "G0380001/2": [20, "銀行的兩道門檻", "某機構經營銀行業務，卻從未依銀行法組織登記。", ["經營業務", "未辦登記", "核對定義"], "僅憑辦理銀行業務就符合定義嗎？", 0, "還須依銀行法組織登記，招牌或實際業務不能補足此項條件。", ["coin", "doc", "lens"], "組織登記"], "G0380029/3": [21, "支票機上的數字", "支票金額只印號碼，製票人使用機械辦法防止塗銷。", ["號碼金額", "機械防塗銷", "記載效力"], "本條視同文字記載嗎？", 1, "以號碼代替文字且經機械辦法防止塗銷，符合本條。票據其他要件另查。", ["coin", "pen", "doc"], "機械辦法"], "B0010076/3": [22, "專利爭點進了商業法庭", "本案已是法定商業事件，其中一部分又涉及專利權。", ["商業事件", "涉及專利", "承審法院"], "只因涉及智慧財產就要分出去嗎？", 0, "商業事件全部或一部涉及智慧財產事件者仍由商業法院處理，再依規定選擇適用程序。", ["doc", "lens", "court"], "商業法院處理"], "G0380131/2": [23, "藏起款項的來源", "甲為掩飾特定犯罪所得來源而偽造資金來源紀錄，確實造成來源掩飾。", ["特定犯罪所得", "掩飾來源", "核對第一款"], "屬本條列舉的行為嗎？", 1, "此例對應第一款掩飾特定犯罪所得來源。不能只看到現金就推論洗錢。", ["coin", "doc", "lens"], "掩飾其來源"], "B0010057/2": [24, "分開後的照顧計畫", "父母離婚後討論孩子受教育與生活安排，一方主張只需考慮成年人。", ["婚姻消滅", "子女照顧", "教育安排"], "可以忽略孩子受教育的需要嗎？", 0, "處理家事事件時，應確保所有兒童及少年獲得平等充足的養護教育。", ["heart", "person", "doc"], "養護教育"], "B0010049/3": [25, "書狀上的住址", "當事人認為寫出住所會危害安全，已敘明原因並記載送達處所。", ["安全疑慮", "敘明原因", "送達處所"], "能省略住所或居所嗎？", 1, "具備安全疑慮、敘明原因及記載送達處所等條件。也可依條文陳明送達代收人。", ["shield", "pen", "letter"], "送達處所"], "D0050071/3": [26, "離婚之後", "兩人已離婚且不再同住。案件要先確認雙方是否仍屬本條所稱家庭成員。", ["曾結婚", "已離婚", "前配偶"], "前配偶仍在名單內嗎？", 1, "第一款包括配偶及前配偶，不要求繼續同住。家暴行為仍須另外認定。", ["heart", "doc", "person"], "前配偶"], "B0010008/3": [27, "兩地都能受理", "同一非訟事件，甲乙兩院均有管轄權。甲院先受理，尚未有移送裁定。", ["兩院有權", "甲先受理", "尚未移送"], "原則由甲院管轄嗎？", 1, "先受理的法院管轄。該院仍得依聲請或依職權裁定移送其他適當的管轄法院。", ["court", "clock", "doc"], "受理在先"], "K0060044/3": [28, "關起門的談話", "兩人在隔音會議室私下談話，門已上鎖，事實足認有合理隱私期待。", ["私下談話", "關門隔音", "隱私期待"], "沒有使用電話也能屬於通訊嗎？", 1, "言論及談話也在列舉之中，本例另有合理隱私期待。是否可以監察須再查其他規定。", ["speech", "lock", "shield"], "合理期待"], "B0010012/1": [29, "找到提存所", "債務人要尋找受理提存事務的單位，沒有其他法律特別規定。", ["提存事務", "地方法院", "提存所"], "地方法院及其分院設有提存所嗎？", 1, "本條規範提存所的設置，不代表任何清償提存都符合實體要件。", ["doc", "court", "letter"], "地方法院"], "C0010001/77": [30, "拘票上少了一欄", "一般拘提的拘票只列姓名和案由，沒有記載拘提理由。", ["一般拘提", "核對拘票", "未載理由"], "記載事項齊全嗎？", 0, "第 2 項第 3 款要求拘提理由，不能只寫案由。還要核對其他記載及簽發權限。", ["person", "doc", "lens"], "拘提之理由"], "C0000001/1": [31, "公告生效前的一步", "甲在某行為首次立法處罰以前已完成行為，當時沒有其他處罰明文。", ["行為完成", "事後立法", "時間界線"], "能用這條新罪名處罰甲嗎？", 0, "處罰應以行為時已有法律明文為限，不能以事後新設的罪名追溯處罰。", ["person", "doc", "clock"], "行為時"]};
-// One row = a shot. Explicit pose order keeps the evidence in the same scene as the prompt.
-const shots180 = {
- 'C0010001/130':[
-  [0,[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15]],['警員上前控制甲','依法逮捕甲','拉開肩上背包','檢查包內'],[0,1,2,3]],
-  [1,[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15]],['甲已受控制','隔著上鎖的門','進入另一房間','拉開抽屜'],[0,0,3,1]]
- ],
- 'B0000001/95':[
-  [4,[[0,1,2,3],[4,5,6,7]],['甲折好信件','投入乙的信箱'],[0,1]],
-  [4,[[8,9,10,11],[12,13,14,15]],['甲寫好信後猶豫','留在自己的抽屜'],[0,1]]
- ],
- "C0000001/320": [[3, [[0, 1, 2, 3], [4, 5, 6, 7]], ["乙放下自己的相機", "甲趁乙轉頭藏進包裡"], [0, 1, 1]], [3, [[8, 9, 10, 11], [12, 13, 14, 15]], ["兩台同款相機並排", "甲誤以為是自己的"], [0, 1, 1]]], "C0000001/23": [[2, [[0, 1, 2, 3], [4, 5, 6, 7]], ["乙舉棍揮向甲", "甲以傘擋下攻擊"], [0, 1, 1]], [2, [[8, 9, 10, 11], [12, 13, 14, 15]], ["乙棄棍逃跑", "甲仍追上去打"], [0, 1, 1]]], "J0170001/19": [[5, [[0, 1, 2, 3], [4, 5, 6, 7]], ["確認現貨球鞋", "第 3 天交寄"], [0, 1, 1, 0]], [5, [[8, 9, 10, 11], [12, 13, 14, 15]], ["依要求印上本人肖像的上衣", "第 3 天交寄"], [0, 1, 1, 0]]], "B0010048/108": [[6, [[0, 1, 2, 3], [4, 5, 6, 7]], ["法官向孩子解釋會面安排", "孩子親口說出顧慮"], [0, 0, 0, 1]], [6, [[8, 9, 10, 11], [12, 13, 14, 15]], ["只聽父母爭執", "未聽孩子就裁定"], [0, 0, 0, 1]]], "A0030055/92": [[8, [[0, 1, 2, 3], [4, 5, 6, 7]], ["市府送達停業命令", "店家暫停營業"], [0, 0, 1]], [8, [[8, 9, 10, 11], [12, 13, 14, 15]], ["只告知稽查日期", "仍可繼續營業"], [0, 0, 1]]], "C0010001/90": [[9, [[0, 1, 2, 3], [4, 5, 6, 7]], ["甲掙脫逃跑", "扣住手臂阻止逃跑"], [0, 1]], [9, [[8, 9, 10, 11], [12, 13, 14, 15]], ["甲配合逮捕", "員警卻將甲壓倒"], [0, 1]]], "J0080001/23": [[7, [[0, 1, 2, 3], [4, 5, 6, 7]], ["廠商遞出回扣", "董事收下，改選高價廠商"], [0, 1, 1]], [7, [[8, 9, 10, 11], [12, 13, 14, 15]], ["董事擺手拒絕", "退回款項，選低價廠商"], [0, 1, 1]]]
-};
-const memo180=new Map();
-function getSheet180(number){
- if(!memo180.has(number)){
-  if(memo180.size>=3)memo180.delete(memo180.keys().next().value);
-  const img=new Image();
-  img.decoding='async';img.src=new URL('../../cel180/'+number+'.webp',import.meta.url).href;
-  memo180.set(number,img.decode().then(()=>img).catch(e=>{memo180.delete(number);throw e}))
- }
- return memo180.get(number)
-}
-function reel180(slot,scene,pos,rate,manual){
- const [number,shots,cues,links]=scene;
- const intro=pos===0,last=pos>links.length;
- const rows=intro?shots.map((_,i)=>i):[last?shots.length-1:links[pos-1]];
- const frames=[];
- let duration=0;
- for(const row of rows){
-  const list=shots[row];
-  list.forEach((frame,j)=>{
-   frames.push({frame,row,time:duration});
-   duration+=(j===list.length-1?680:j===0?315:176)
-  })
- }
- const screen=el('canvas'),caption=el('span'),meter=el('i');
- screen.width=540;screen.height=360;screen.setAttribute('role','img');
- screen.setAttribute('aria-label',rows.map(i=>cues[i]).join('，'));
- slot.className='screen180';slot.replaceChildren(screen,caption,meter);
- const ctx=screen.getContext('2d',{alpha:false});
- let stopped=false,handle=0,t=0,old=-1,prev=0,speed=rate,atlas;
- function draw(frameIndex){
-  if(!atlas)return;const changed=frameIndex!==old;
-  old=frameIndex;
-  const {frame,row}=frames[frameIndex],w=atlas.naturalWidth/4,h=atlas.naturalHeight/4;
-  const x=frame%4,y=Math.floor(frame/4),inset=.023+.024*(t/duration);
-  ctx.drawImage(atlas,(x+inset)*w,(y+inset)*h,w*(1-2*inset),h*(1-2*inset),0,0,540,360);
-  if(!changed)return;caption.textContent=cues[row];screen.dataset.cel=number+'-'+frame;
- }
- function tick(now){
-  if(stopped||!slot.isConnected||!d.open)return;
-  t=Math.min(duration,t+(prev?now-prev:0)*speed);prev=now;
-  let i=0;while(i<frames.length-1&&frames[i+1].time<=t)i++;
-  draw(i);meter.style.transform='scaleX('+t/duration+')';
-  if(t<duration)handle=requestAnimationFrame(tick)
- }
- function pause(){stopped=true;cancelAnimationFrame(handle);prev=0}
- function resume(v){speed=v;stopped=false;prev=0;if(atlas&&t<duration){cancelAnimationFrame(handle);handle=requestAnimationFrame(tick)}}
- const ready=getSheet180(number).then(img=>{
-  if(!slot.isConnected)return;
-  atlas=img;draw(last?frames.length-1:0);
-  if(last||(!manual&&matchMedia('(prefers-reduced-motion:reduce)').matches))t=duration;
-  if(last)meter.style.transform='scaleX(1)';if(!stopped&&t<duration)resume(speed)
- }).catch(()=>{if(slot.isConnected)slot.replaceChildren(el('span','動畫未載入，可按重播再試。'))});
- return {pause,resume,ready,duration}
-}
-css.textContent+=`
-#laws173 .arc179 .pic177>div.screen180{aspect-ratio:1.5;border-radius:12px;position:relative;background:#191122}
-#laws173 .screen180 canvas{display:block;width:100%;height:100%}
-#laws173 .screen180 span{position:absolute;bottom:3px;left:0;right:0;display:block;background:linear-gradient(transparent,#100916ef);text-align:center;color:white;font-size:14px;line-height:1.4;font-weight:700;padding:15px 1px 3px;text-shadow:0 1px 3px black}
-#laws173 .screen180 i{position:absolute;bottom:0;left:0;right:0;height:3px;background:#ffd490;transform:scaleX(0);transform-origin:left}
-#laws173 .scene178 .bar178 .repeat180{background:#431f45;border-color:#c49c60;color:#ffe8bb}
-#laws173 .arc179 .pic177 .screen180+figcaption strong{display:inline}
-#laws173 .scene178 .arc179:has(.screen180){gap:11px}
-#laws173 .arc179 .pic177 .screen180+figcaption{font-size:15px;line-height:1.55}
-#laws173 .arc179:has(.screen180) .pic177{gap:12px}
-@media(orientation:landscape) and (max-height:520px){
- #laws173 .arc179 .pic177 .screen180+figcaption{font-size:13px;line-height:1.4}
- #laws173 .arc179 .pic177>div.screen180{grid-row:2/4}
- #laws173 .screen180 span{font-size:12px}
-}
-`;
-function picture177(parent,a,expanded){
- if(/^[（(]?刪除[）)]?$/.test(a.body.trim()))return;
- const id=key178(a),idx=pairs178.findIndex(r=>r[0]===id),r=pairs178[idx];
- const drills=(exercises[id]||[]).filter(x=>x[0].startsWith('對照卷')&&x[1].includes('審判長：'));
- const pair=drills.length>=2&&drills[0][0]===drills[1][0];
- const sample=exercises[id]?.find(x=>x[0]&&x[1]&&x[2]&&!x[0].startsWith('對照卷'));
- const special=cases179[id];
- const title=special?special[1]:r?r[1]:pair?drills[0][0]:sample?sample[0]:'原文逐句導讀';
- const f=fold((shots180[id]?'▶ 牌內動畫':r||special?'情境插圖':pair?'對照練習':sample?'教材演練':'條文拆讀')+'　·　'+title);
- let halt=()=>{};
- function build(host){
-  const panel=el('section');panel.style.setProperty('--arc','url('+new URL('../../arc179.webp',import.meta.url).href+')');panel.className='scene178';host.append(panel);
-  let film=null,manual=false,ticket=0;
-  const cast=shots180[id];
-  let quiz=false;
-  let variant=0,pos=0,timer=0,frames=[],revealed=false;
-  const nav=el('div'),canvas=el('div'),bar=el('div'),steps=el('div'),feedback=el('div'),choices=el('div');
-  nav.className='nav178';steps.className='steps178';feedback.setAttribute('aria-live','polite');
-  const play=action('▶ 播放解說',()=>timer?halt():run());
-  halt=()=>{
-   ++ticket;film?.pause();
-   if(timer){
-    remain=Math.max(1,deadline-performance.now())*rate;
-    panel.getAnimations({subtree:true}).forEach(anim=>anim.pause())
+const lessons182={"C0010001/71": ["檢察官核對傳票", "偵查中，檢察官要傳喚甲，逐欄核對身分、案由、應到時間地點和不到場的後果，隨後簽名。", "偵查中的傳票由誰簽？", "檢察官簽名。審判中則由審判長或受命法官簽名。"], "C0010001/72": ["下次開庭的口頭通知", "法官當面告訴已到庭的甲，下週一上午九時到第三法庭，不到得命拘提。書記官一併記入筆錄。", "未另送紙本，有送達效力嗎？", "本例有。已當面完整告知並記入筆錄，與送達傳票效力相同。"], "C0010001/73": ["傳喚在押被告", "甲在看守所羈押中，法院要傳喚他出庭，通知送到所長手上。", "還要通知誰？", "甲在看守所，應通知該所長官。若在監獄，則通知該監獄長官。"], "C0010001/74": ["時間到了", "甲依傳票報到。約定時間一到，承辦人請他入內接受訊問，現場沒有特殊事故。", "能任意讓甲久候嗎？", "原則上應按時訊問，確有不得已的事故才是例外。"], "C0010001/77": ["拘票簽發", "甲符合一般拘提條件。偵查中，檢察官核對甲的資料、案由、拘提理由和解送處所，簽發拘票。", "有理由就能省略拘票嗎？", "本例仍須用拘票。第 76 條允許省略傳喚，沒有一併免除拘票。"], "C0010001/78": ["分頭執行", "甲可能出現在兩處。承辦人把同案拘票分交兩名司法警察，各往一處。", "拘票可以作成數通嗎？", "可以分交數人各別執行。另可限制執行期間。"], "C0010001/79": ["交付其中一聯", "司法警察帶著兩聯拘票到甲家，執行拘提時分出一聯交給甲。", "只讓甲看一眼就夠嗎？", "應備二聯，並將其中一聯交被告或其家屬。"], "C0010001/80": ["記下執行時地", "拘提完成，執行人核對手錶，在拘票記錄執行處所及年、月、日、時。", "時間和地點記在哪裡？", "應記在拘票。若不能執行，改記原因。執行人要簽名，交給命拘提的公務員。"], "C0010001/81": ["跨區請求", "甲離開轄區。承辦警官確認有跨區拘提的必要，聯絡甲所在地的司法警察官請求執行。", "一定要本人跨區嗎？", "必要時可跨區執行，也能請求當地司法警察官執行。"], "C0010001/82": ["囑託異地檢察官", "查出甲人在外縣市，檢察官開具拘票應載事項，把資料送往甲所在地的檢察官。", "誰能接受本條的囑託？", "被告所在地的檢察官。若甲已不在當地，受託檢察官可以再轉囑託。"], "C0010001/83": ["營區裡的拘提", "甲是現役軍人。執行人送達拘票，請甲所屬部隊長官協助執行。", "軍人身分改變了哪一步？", "要以拘票知照該管長官協助執行。"], "C0010001/84": ["藏匿行蹤", "被告甲為躲避追查，逃進巷內藏身，刻意隱匿所在。", "此時能否通緝？", "被告逃亡或藏匿，得通緝。只是一次找不到人，仍須查明原因。"], "C0010001/85": ["通緝書的簽名", "偵查中已決定通緝甲。檢察長核對身分、被訴事實、理由、犯罪時地和解送處所後簽名。", "偵查中由誰簽名？", "由檢察總長或檢察長簽名。審判中則由法院院長簽名。"], "C0010001/86": ["通知各地機關", "甲遭通緝，通緝書已發給檢察官及司法警察機關，值勤員警收到文件。", "每案都必須登報嗎？", "須以通緝書通知法定機關。必要時才另登報或用其他方法公告。"], "C0010001/87": ["核對通緝身分", "通緝已通知且仍有效，司法警察官核對資料，確認眼前人就是被通緝的甲，當場逮捕。", "可否逕行逮捕？", "本例可以。若通緝原因消滅或已顯無必要，就應立即撤銷通緝。"], "C0010001/89": ["當場告知", "員警逮捕甲，當場說明原因與第 95 條第 1 項各項權利，並交付書面通知。", "只告知甲就完成了嗎？", "還應將原因以書面通知甲指定的親友，並注意甲的身體與名譽。"], "C0010001/92": ["路人交人", "路人當場抓住搶包者，立刻交給趕到的司法警察。", "能否自行留人盤問一晚？", "沒有偵查權的人應即送交檢察官、司法警察官或司法警察。接手者應詢問逮捕人姓名、住居所及逮捕事由。"], "C0010001/93": ["到場就訊問", "甲被拘提到場，檢察官隨即開始訊問，沒有讓他空等。", "能先放著等二十四小時嗎？", "應即時訊問。偵查中聲請羈押的期限，不能當作可先拖延訊問的時間。"], "C0010001/93-1": ["急救中的時鐘", "甲被逮捕後突發重病，急救期間事實上無法訊問。員警記錄時間，暫停問話。", "急救時間如何處理？", "符合第 1 項第 4 款時，該段不計入法定二十四小時。期間不得訊問，也不得有不必要的遲延。"], "C0010001/95": ["先告知緘默權", "檢察官在訊問前逐項告知甲犯罪嫌疑、所有罪名、緘默權、辯護與法律扶助事項及請求調查有利證據的權利。甲表示不想回答。", "甲一定要回答嗎？", "甲得保持緘默，無須違背自己的意思陳述。先行告知不只包含緘默權。"], "C0010001/71-1": ["警局的通知書", "為調查嫌疑及蒐證，警局主管長官核對通知書後簽名，通知甲到場詢問。", "合法通知後無故不到怎麼辦？", "得報請檢察官核發拘票。警局通知書本身沒有拘票的效力。"], "C0010001/89-1": ["解除戒具", "解送途中已無必要繼續使用戒具，員警在避開眾人目光的地方替甲解開手銬。", "能為了方便繼續銬著嗎？", "認為已無必要就應即解除。使用時也應避免公然暴露戒具。"], "C0010001/91": ["先送較近處", "檢察官命拘提甲，經扣除法定時間，仍確定二十四小時內無法抵達指定處所。員警先送甲到較近的檢察機關。", "先送近處的目的為何？", "先核對是否拘錯人。若由法院命拘提，則先送較近的法院。計時須併看第 93 條之 1。"], "C0010001/94": ["抓錯了人", "訊問前查核姓名、年齡、籍貫、職業及住居所，才發現眼前是同名的另一人，立即讓他離開。", "查明身分錯誤怎麼辦？", "應即釋放，不能繼續把他當成本案被告訊問。"], "C0010001/93-2": ["機場前的決定", "涉重罪的甲嫌疑重大，已變賣家產、訂單程機票並向友人透露逃亡計畫。檢察官認有必要，依法限制出境，甲在機場被攔下。", "只買單程票就足夠嗎？", "應綜合具體事實判斷逃亡風險、重大嫌疑與必要性，並排除本條但書的輕罪。"], "C0010001/93-3": ["延長要趕在哪天", "偵查中的出境限制還有二十五天屆滿。檢察官提出具體理由，以書面向法院聲請延長，並同時以繕本通知被告及辯護人。", "能等到最後一天才提出嗎？", "至遲應於屆滿二十日前聲請。偵查中第一次延長最多四個月，第二次最多兩個月。"], "C0010001/93-4": ["收到不起訴處分", "甲原受限制出境，檢察官調查後作成不起訴處分。甲拿著處分書詢問原限制的效力。", "原限制還有效嗎？", "本案受不起訴處分，依法視為撤銷。判決後在上訴期間或上訴中另有必要性例外。"], "C0010001/93-5": ["辯護人遞狀", "審判中，甲的辯護人提出具體資料，向法院聲請變更限制出境的措施。", "辯護人可以提出嗎？", "可以。提出聲請後仍要審查，遞狀本身不會自動解除限制。"], "C0010001/93-6": ["具保之外", "法院依法得命甲具保，另考量具體案情，向甲說明限制出境的理由及期間。", "能一併考慮限制出境嗎？", "本章以外規定得命具保、責付或限制住居時，亦得命限制出境、出海，須準用相應程序。"], "C0010001/96": ["說出有利證據", "甲辯稱案發時人在外地。檢察官讓他從頭說明，再問如何證明，甲指出當天拍攝的照片。", "只聽見否認就能打斷嗎？", "應給辯明機會，命其連續陳述始末。有利事實還須命其指出證明方法。"], "C0010001/97": ["兩名被告分開問", "甲乙同案被訴，先訊問甲，讓尚未訊問的乙離開現場等候。", "乙可以旁聽甲的訊問嗎？", "原則上分別訊問，未受訊問者不得在場。發見真實有必要時得命對質，被告也能請求。"], "C0010001/98": ["拿家人威脅", "員警詢問犯罪嫌疑人時，把家人照片拍在桌上，威脅不承認就傷害家人。", "此種手段是否允許？", "依第 100 條之 2 準用本條，禁止脅迫。若因此自白，證據能力另看第 156 條。"], "C0010001/99": ["手語傳譯", "甲有聽覺障礙，通譯將問題翻成手語，再把甲的回應傳達給訊問者。", "能略過通譯嗎？", "本例應由通譯傳譯。必要時並得以文字訊問，或命以文字陳述。"], "C0010001/100": ["筆錄少了什麼", "甲承認到過現場，也說離開後才發生衝突，指出照片可以證明時間。書記官將兩部分一併記入。", "可以只記不利的部分嗎？", "自白、其他不利陳述、有利事實及指出的證明方法都要記載明確。"], "C0010001/100-1": ["按下錄音鍵", "沒有急迫情況。檢察官在訊問前開啟錄音，直到訊問結束才關機。", "只錄最後的自白可以嗎？", "原則應全程連續錄音，必要時並應全程連續錄影。急迫且記明筆錄才適用例外。"], "C0010001/100-2": ["警詢中的緘默", "司法警察詢問犯罪嫌疑人，先告知權利。甲聽完後舉手，表示選擇保持緘默。", "警詢也有緘默權嗎？", "司法警察官或司法警察詢問犯罪嫌疑人時準用本章規定，包括第 95 條的告知。"], "C0010001/100-3": ["夜裡的請求", "日落後，甲主動向司法警察說「請現在就問我，我要立刻說明。」員警隨即開始詢問。", "一定要等到日出嗎？", "本案由犯罪嫌疑人請求立即詢問，應即時為之。一般夜間警詢原則禁止，另有四款例外。"], "C0010001/101-2": ["審查羈押必要性", "法官訊問後認為甲符合第 101 條第 1 項的事由，但具保已足以防止逃亡，無羈押必要，遂命具保。", "有羈押事由就必須羈押嗎？", "本例可以逕命具保。仍須區分羈押事由與羈押必要性，並注意第 114 條。"], "C0010001/102": ["押票上的指印", "法院裁定羈押甲。辦理押票時，甲的手指沾上印泥，在押票留下指印。", "押票只要按指印就好了嗎？", "還須記載法定事項並由法官簽名。指印無法代替羈押理由及其依據的事實。"], "C0010001/103": ["解送看守所", "偵查中依檢察官指揮，司法警察將甲解送指定看守所。所長核對人別，記下解到時間並簽名。", "查驗後要記錄什麼？", "查驗人別無誤後，所長應在押票附記解到的年、月、日、時並簽名。"]};
+function textExercises(parent,a){
+ const key=key178(a),ab=pairs178.find(x=>x[0]===key),single=lessons182[key],old=cases179[key];
+ const root=parent;
+  if(ab){
+   const f=fold('甲乙對照　'+ab[1]);f.append(el('p',ab[2]));
+   for(const i of [0,1]){
+    unit(f,i?'乙案':'甲案',ab[3+i]);const result=fold(ab[5]+'　看解析');
+    for(const x of ab.slice(7,-2)){const [t,v]=x.split('='),parts=v.split('~');unit(result,t,parts[i]||parts[0])}
+    unit(result,'結論',ab[ab.length-2+i]);f.append(result)
    }
-   clearTimeout(timer);timer=0;play.textContent=canvas.querySelector('.mask179')?'翻開答案':pos===frames.length-1?'↻ 重播':remain?'▶ 繼續':'▶ 播放解說'
-  };
-  const move=delta=>{manual=true;halt();pos=Math.min(frames.length-1,Math.max(0,pos+delta));render()};
-  const back=action('上一步',()=>move(-1)),next=action('下一步',()=>move(1)),num=el('small');
-  bar.className='bar178';bar.append(play,back,next,num);
-  if(!special&&(r||pair))for(let i=0;i<2;i++)nav.append(action(i?'乙案':'甲案',()=>{manual=true;init(i)}));
-  nav.append(el('b',title));
-  const path=el('div');path.className='path178';
-  canvas.className='arc179';choices.className='ask179';
-  panel.append(nav,canvas,choices,bar,steps,feedback);
-  const crest=el('h4',a.title+'　'+(a.n==='前言'?'前言':'§ '+a.n));
-  const speed=action('1×',()=>{const active=!!timer;if(active)halt();rate=rate===1?1.5:rate===1.5?2:1;speed.textContent=rate+'×';if(active)run()});
-  bar.append(speed);
-  if(cast){
-   const replay=action('重演案情',()=>{halt();manual=true;pos=0;render();canvas.scrollIntoView({block:'nearest'})});
-   replay.className='repeat180';bar.append(replay)
+   root.append(f)
   }
-  let remain=0,deadline=0,rate=1;
-  function schedule(){
-   const current=++ticket;
-   if(pos===frames.length-1||canvas.querySelector('.mask179')){halt();return}
-   play.textContent='Ⅱ 暫停';
-   const duration=(remain||Math.max(3400,film?film.duration+250:0,frames[pos][1].length*205))/rate;
-   remain=0;deadline=performance.now()+duration;
-   const start=()=>{if(current!==ticket)return;deadline=performance.now()+duration;timer=setTimeout(()=>{timer=0;if(!panel.isConnected||!d.open){halt();return}pos++;render();schedule()},duration)};
-   if(film){timer=-1;film.ready.then(start)}else start()
-  }
-  function run(){
-   stop178();stop178=halt;manual=true;
-   const pending=canvas.querySelector('.mask179');if(pending){pending.click();return}
-   if(quiz&&canvas.querySelector('.checked179')&&pos<frames.length-1){pos++;render();return}
-   if(pos===frames.length-1){pos=0;feedback.replaceChildren();revealed=false}
-   if(!remain)render();
-   else{film?.resume(rate);panel.getAnimations({subtree:true}).forEach(anim=>{anim.playbackRate=rate;anim.play()})}
-   (matchMedia('(orientation:portrait)').matches?bar:canvas).scrollIntoView({block:'start'});
-   schedule()
-  }
-  function render(){
-   film?.pause();film=null;
-   remain=0;
-   const [tag,text]=frames[pos];back.disabled=!pos;next.disabled=pos===frames.length-1;
-   num.textContent=(pos+1)+' / '+frames.length;
-   if(!timer)play.textContent=next.disabled?'↻ 重播':'▶ 播放解說';
-   if(r){
-    const event=pos===0?-1:pos===frames.length-1?3:Number(['0012', '0221', '0112', '012', '122', '012', '112', '011', '002', '012', '12', '12', '02', '002', '012', '012', '122', '012', '12', '12', '002', '022', '12', '02', '001', '12', '12', '12', '12', '02', '02', '012', '12', '01', '12', '002', '01', '012', '01', '12'][idx][pos-1]);
-    path.replaceChildren(...flow178[idx].map((t,i)=>{
-     const v=t.split('~'),node=el('span',v[variant]||v[0]);node.className=i===event?'now':i<event?'past':'';
-     return node
-    }))
-   }
-   if(special&&pos<3){
-    path.replaceChildren(...special[3].map((t,i)=>{const node=el('span',t);if(pos===1&&i===1)node.className='now';return node}));
-    stage179(special[7],0,path)
-   }else if(!r)path.replaceChildren();
-   const fig=el('figure');fig.className='pic177';const cap=el('figcaption');
-   if(cast){
-    fig.dataset.art=idx*2+variant;
-    const slot=el('div');fig.append(slot);
-    film=reel180(slot,cast[variant],pos,rate,manual);
-    if(stop178!==halt){stop178();stop178=halt}
-   }else if(r||(special&&pos<3)){
-    const sheet=Math.floor(idx/8),index=special?special[0]%16:idx%8*2+variant;
-    fig.dataset.art=special?80+special[0]:idx*2+variant;
-    const crop=el('div'),img=el('img');
-    img.alt=special?special[2]:r[3+variant];img.decoding='async';img.src=special?new URL('../../story179-'+Math.floor(special[0]/16)+'.webp',import.meta.url).href:new URL('../../story178'+(sheet?'-'+sheet:'')+'.webp',import.meta.url).href;
-    img.style.transform='translate('+(-25*(index%4))+'%,'+(-25*Math.floor(index/4))+'%)';
-    img.onerror=()=>{crop.remove();fig.style.display='block'};crop.append(img);fig.append(crop)
-   }else fig.style.display='block';
-   cap.append(el('small',tag.startsWith('原文')?'逐句':special?'模擬案情':cast?'牌內動畫　／　'+(variant?'乙案':'甲案'):r||pair?'模擬案情　／　'+(variant?'乙案':'甲案'):sample?'模擬練習':'條文原文'),el('strong',tag),el('span',text));fig.append(cap);
-   if(cast)path.replaceChildren();
-   else if(r)stage179(idx,variant,path);
-   else if(!special||pos>=3){
-    cap.lastElementChild.remove();
-    cap.append(trace179(text));
-    if(quiz&&tag.startsWith("原文"))puzzle179(cap,text,halt);
-   }
-   canvas.replaceChildren(crest,fig,path);
-   if(canvas.querySelector('.mask179'))play.textContent='翻開答案';
+  for(const scene of [single,old&&[old[1],old[2],old[4],old[6]]]){
+   if(!scene)continue;
+   const [name,fact,q,answer]=scene,f=fold('情境練習　'+name),reveal=fold('核對答案');
 
-   if(pos!==0)canvas.classList.remove('deal179');
-   if(rate!==1)for(const anim of canvas.getAnimations({subtree:true}))anim.playbackRate=rate;
-
-   if(r&&[1,10,13,24].includes(idx)&&pos>0){
-    const [desc,limit,val]=({
-     1:['收貨後天數',7,3],
-     10:pos===1?['出席人數',7,4]:['同意人數',4,variant?2:3],
-     13:['公開後經過小時',24,variant?24:2],24:['上限（萬元）',50,variant?30:50]
-    })[idx];
-    if(idx!==24||pos>=3){
-     const scale=el('div');scale.className='scale178';
-     const meter=el('div'),fill=el('i');fill.style.width=100*val/limit+'%';meter.append(fill);
-     if(idx===10||idx===13){const line=el('b');line.style.left=idx===10?'50%':'75%';meter.append(line)}
-     scale.append(desc+'　'+val+(idx===10?' / '+limit+'（須過半）':idx===13?'（界線 18）':idx===1?' / 7':''),meter);cap.append(scale)
-    }
-   }
-   if(steps.firstChild?.type==='range')steps.firstChild.value=pos+1;
-   for(const [i,b] of [...steps.children].entries())b.setAttribute('aria-current',String(i===pos));
-   if((r&&pos===frames.length-1)||(!special&&pair&&pos===2))reveal();
-   if(r&&pos>0&&pos<frames.length-1){
-    const at=a.body.indexOf(tag),quote=el('div');quote.className='quote178';
-    const before=a.body.slice(0,at).split(/[。；\n]/).pop(),after=a.body.slice(at+tag.length).split(/[。；\n]/)[0];
-    quote.append((before.length>14?'…':'')+before.slice(-14),el('mark',tag),after.slice(0,18)+(after.length>18?'…':''));
-    cap.append(quote)
-   }
+   reveal.append(el('p',answer));f.append(el('p',fact),el('strong',q),reveal);root.append(f)
   }
-  function reveal(answer){
-   if(revealed&&answer===undefined)return;
-   revealed=true;feedback.replaceChildren();
-   if(answer!==undefined)feedback.append(el('b',Number(r[6][variant])===answer?'答對了':'再看關鍵差異'));
-   for(const [tag,text] of frames.slice(1,r?undefined:3))unit(feedback,tag,text)
-  }
-  function init(i){
-   halt();
-   canvas.classList.remove('deal179');
-   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(()=>canvas.classList.add('deal179'));
-   variant=i;pos=0;revealed=false;feedback.replaceChildren();choices.replaceChildren();steps.replaceChildren();
-   [...nav.querySelectorAll('button')].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-   if(special){
-    const [,title179,fact,events,q,ans,why,icons,term]=special;
-    const clause=a.body.split(/[。；\n]/).find(t=>t.includes(term));
-    const at=clause.indexOf(term),excerpt=(at>20?'…':'')+clause.slice(Math.max(0,at-20),at+term.length+25)+(at+term.length+25<clause.length?'…':'');
-    frames=[['現場',fact],[term,excerpt],['判斷',why]];
-    choices.append(el('b',q));
-    for(const n of [1,0])choices.append(action(n?'是':'否',()=>{halt();pos=2;render();feedback.replaceChildren(el('b',n===ans?'答對了':'再看關鍵差異'),el('span',why));(matchMedia('(orientation:portrait)').matches?bar:canvas).scrollIntoView({block:'start'})}))
-   }else if(r){
-    frames=[['現場',r[2]+r[3+i]],...r.slice(7,-2).map(x=>{const [tag,vals]=x.split('='),v=vals.split('~');return [tag,v[i]||v[0]]}),['結論',r[r.length-2+i]]];
-    choices.append(el('b',r[5]));
-    for(const n of [1,0])choices.append(action(n?'是':'否',()=>{halt();reveal(n);pos=1;render();(matchMedia('(orientation:portrait)').matches?bar:canvas).scrollIntoView({block:'start'})}))
-   }else if(pair){
-    const [,fact,why]=drills[i],bits=fact.split('審判長：');
-    frames=[['共同事實',bits[0]],['關鍵差異',bits[1].replace(/^先審原案。|^改看另一版本，原案的關鍵事實由以下內容取代。/,'')],['教材解析',why]]
-   }else{
-    frames=sample?[['題目',sample[1]],['教材解析',sample[2]]]:[];
-   }
-   if(!r){
-    const start=frames.length,clauses=clauses179(a);
-    frames.push(...clauses);
-    if(!start)choices.append(el('small','依原文動態拆讀，未編寫個案。'));
-    const mode=action('遮住要件',()=>{
-     halt();quiz=!quiz;mode.textContent=quiz?'顯示全文':'遮住要件';mode.setAttribute('aria-pressed',String(quiz));
-     if(quiz&&pos<start)pos=start;render()
-    });
-    if(clauses.length)choices.append(mode);
-    if(start&&clauses.length)choices.append(action('對照原文',()=>move(start-pos)))
-   }
-   if(frames.length>12){
-    const seek=el('input');seek.type='range';seek.min=1;seek.max=frames.length;seek.setAttribute('aria-label','跳至段落');seek.oninput=()=>move(Number(seek.value)-1);steps.append(seek)
-   }
-   if(frames.length>1&&frames.length<=12)frames.forEach(([t],j)=>steps.append(action(t,()=>move(j-pos))));
-   bar.hidden=false;render()
-  }
-  init(0)
- }
- if(expanded)build(parent);else{
-  f.ontoggle=()=>{if(f.open&&f.children.length===1)build(f);if(!f.open)halt();};parent.append(f)
- }
- sources178(parent,a)
 }
-css.textContent+=`
-#laws173 .scene178{margin:8px 0 12px;overflow-wrap:anywhere}
-#laws173 .scene178 :is(.nav178,.bar178:not([hidden]),.steps178){display:flex;align-items:center;flex-wrap:wrap;gap:3px}
-#laws173 .nav178 b{font-size:16px;color:#ffe2a6;margin-left:4px}
-#laws173 .scene178 button:is([aria-pressed=true],[aria-current=true]){background:#ffe1a2;color:#251932;border-color:#ffe1a2}
-#laws173 .scene178 button:disabled{opacity:.5}
-#laws173 .scene178 .steps178 button{position:relative;font-size:13px;border:0;background-color:#303049;color:#c4e6ed;margin-right:12px}
-#laws173 .scene178 .steps178 button[aria-current=true]{color:#261d38;background:#92e5db}
-#laws173 .steps178 button:not(:last-child):after{content:'›';position:absolute;right:-11px;color:#bca797}
-#laws173 .scene178 b{display:block;color:#b2eee4}
-#laws173 .rel178 a{display:block;padding:6px 0;font-size:14px}
-#laws173 .scene178 [aria-live]:not(:empty){border-left:2px solid #77c8c7;margin-top:8px;padding:8px 10px;background:#202331}
-@media(prefers-reduced-motion:no-preference){
- #laws173 .scene178 figcaption{animation:enter178 .33s ease-out}
- #laws173 .scene178 .steps178 button[aria-current=true]{animation:enter178 .24s ease-out}
- @keyframes enter178{from{opacity:.74;transform:translateY(5px)}}
-}`;
-css.textContent+=`
-#laws173 .scene178 .pic177{margin:5px 0}
-#laws173 .quote178{font-size:13px;margin-top:6px;color:#e7cee3}
-#laws173 .path178:not(:empty){display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:7px 0}
-#laws173 .path178 span{position:relative;text-align:center;font-size:13px;padding:6px 1px;background:#28293d;border-radius:5px;color:#f8edda}
-#laws173 .path178 .now{background:#96e1d8;color:#162231;font-weight:bold}
-#laws173 .path178 .past{box-shadow:inset 0 -2px #88d4cb}
-#laws173 .path178 span+span:before{content:'➜';position:absolute;top:50%;left:-14px;transform:translateY(-50%);color:#ffcb76}
-#laws173 .ring178{pointer-events:none;position:absolute;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #ffe994;border-radius:50%;box-shadow:0 0 0 200vw #110c2355,0 0 12px #ffe2a8}
-@media(prefers-reduced-motion:no-preference){
- #laws173 .path178 span{animation:reveal178 .45s both}
- #laws173 .path178 span:nth-child(2){animation-delay:.34s}
- #laws173 .path178 span:nth-child(3){animation-delay:.68s}
- #laws173 .ring178{animation:find178 .65s ease-out}
- @keyframes reveal178{from{opacity:.23;transform:translateX(-9px)}}
- @keyframes find178{from{transform:translate(-50%,-50%) scale(3);opacity:.1}}
-}
-@media(max-height:480px) and (orientation:landscape){
- #laws173 .scene178{display:grid;grid-template-columns:minmax(0,1fr) 198px;gap:4px;align-items:start}
- #laws173 .scene178>:is(.nav178,.steps178,[aria-live]){grid-column:1/-1}
- #laws173 .scene178>:nth-child(2){grid-row:2/5;grid-column:1}
- #laws173 .scene178 .pic177{grid-template-columns:42% 1fr}
- #laws173 .scene178 .pic177 figcaption{font-size:13px;line-height:1.36;padding:6px}
- #laws173 .scene178 .pic177 strong{font-size:15px;display:block}
- #laws173 .scene178 .path178 span{font-size:12px}
- #laws173 .scene178 button{padding:6px;font-size:13px;margin:2px}
- #laws173 .scene178 .bar178 small{font-size:11px}
- #laws173 .scene178 b{font-size:13px}
-}
-`;
-css.textContent+=`
-#laws173 .scale178{font-size:13px;margin:6px 0;color:#c5f6f0}
-#laws173 .scale178 div{position:relative;background:#100f22;height:7px;margin-top:5px}
-#laws173 .scale178 i{display:block;height:100%;background:#85d6c7;transform-origin:left}
-#laws173 .scale178 b{position:absolute;top:-4px;height:15px;width:2px;background:#ffc16f}
-@media(prefers-reduced-motion:no-preference){#laws173 .scale178 i{animation:count178 1.6s ease-out}@keyframes count178{from{transform:scaleX(0)}}}
-@media(max-height:480px) and (orientation:landscape){
- #laws173 .scene178{grid-template-columns:minmax(0,1fr) minmax(170px,31%);grid-template-rows:auto auto auto auto auto}
- #laws173 .scene178 .bar178{grid-area:4/2}
- #laws173 .scene178>:nth-child(4){grid-area:3/2}
- #laws173 .scene178 .path178{grid-area:2/2}
- #laws173 .scene178 .path178:not(:empty){gap:7px}
- #laws173 .scene178 .path178 span+span:before{left:-8px;font-size:9px}
-}
-`;
-css.textContent+=`
-#laws173 .pic177{display:grid;grid-template-columns:minmax(0,47%) 1fr;align-items:center;margin:10px 0;background:linear-gradient(125deg,#452039,#25213c);border:1px solid #694a66;border-radius:10px;overflow:hidden}
-#laws173 .pic177>div{aspect-ratio:1.5;position:relative;overflow:hidden}
-#laws173 .pic177 img{position:absolute;left:-2%;top:-2%;width:416%!important;height:416%!important;max-width:none!important;max-height:none!important;display:block}
-#laws173 .pic177 figcaption{padding:10px 13px;min-width:0;font-size:15px;line-height:1.5}
-#laws173 .pic177 small{font:700 12px system-ui;color:#efb6ca;letter-spacing:.16em;margin:0}
-#laws173 .pic177 strong{display:block;color:#ffdc92;font-size:18px;margin:2px 0 5px}
-#laws173 .lawGroup177{font-size:14px;color:#9ce0de;margin:14px 0 3px}
-@media(max-width:540px){#laws173 .pic177{grid-template-columns:1fr}#laws173 .pic177>div{max-width:100%;width:100%}#laws173 .pic177 small{display:inline;margin-right:8px}#laws173 .pic177 strong{display:inline;font-size:16px}#laws173 .pic177 span{display:block;margin-top:4px}}
-`;
-
-css.textContent+=`#laws173 .scene178{display:grid;grid-template-columns:minmax(0,352px) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto;align-items:start;gap:10px 16px;min-width:0;margin:12px 0;isolation:isolate}
-#laws173 .scene178 .arc179{position:relative;grid-column:1;grid-row:1/6;width:100%;padding:23% 7% 13%;background:#180e24 var(--arc) center/100% 100% no-repeat;aspect-ratio:2/3;align-self:start;box-shadow:0 8px 20px #06031477;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:7px;container-type:inline-size}
-#laws173 .arc179 h4{font:700 15px/1.3 serif;letter-spacing:.08em;text-align:center;margin:0;color:#ffdf9a;text-shadow:0 1px 4px #100920}
-#laws173 .arc179 .pic177{display:flex;flex-direction:column;align-items:stretch;background:none;overflow:visible;margin:0;border:0;gap:6px}
-#laws173 .arc179 .pic177>div{width:100%;aspect-ratio:1.62;overflow:hidden;position:relative;border:1px solid #ecc282;border-radius:50% 50% 6px 6px/16% 16% 6px 6px;background:#2b1d37}
-#laws173 .arc179 .pic177 img{height:449%!important;top:-6%}
-#laws173 .arc179 .pic177 figcaption{padding:0;line-height:1.5;font-size:15px;color:#fff6ec;animation:none}
-#laws173 .arc179 .pic177 figcaption small{display:inline;padding:0;font:bold 12px system-ui;color:#e6bdd3;margin:0 6px 0 0;letter-spacing:.04em}
-#laws173 .arc179 .pic177 figcaption strong{display:inline;font:bold 17px/1.5 serif;color:#ffdb86}
-#laws173 .arc179 .pic177 figcaption>span{display:block;text-align:justify}
-#laws173 .scene178 .nav178{grid-area:1/2;gap:6px}
-#laws173 .nav178 b{order:-1;flex:1 1 100%;margin:0;color:#ffe2a4;font:bold 20px/1.5 serif;letter-spacing:.05em}
-#laws173 .scene178 .bar178{grid-area:2/2;display:flex;flex-wrap:wrap;gap:4px}
-#laws173 .bar178 button:first-child{background:#ffe0a0;color:#231732;font-weight:700}
-#laws173 .scene178 .bar178 small{font:13px system-ui;margin:0;color:#ffe1ac}
-#laws173 .scene178 .ask179{grid-area:3/2}
-#laws173 .scene178 .steps178{grid-area:4/2;gap:5px}
-#laws173 .scene178 .steps178 button{margin:0 10px 0 0}
-#laws173 .scene178 [aria-live]{grid-area:6/1/7/-1}
-#laws173 .scene178 button{margin:1px;padding:8px;min-height:34px}
-#laws173 .arc179 .path178:not(:empty){margin:1px 0;gap:9px}
-#laws173 .arc179 .path178 span{display:flex;flex-direction:column;align-items:center;gap:4px;color:#e8d8c3;border-top:1px solid #b9976e55;border-radius:0;background:none;line-height:1.3;font-size:12px;padding:6px 0 0;animation:none;box-shadow:none}
-#laws173 .arc179 .path178 span:before{content:none}
-#laws173 .arc179 .path178 span.now{color:#ffe7a0;border-color:#ffda87;background:linear-gradient(#e7ad431e,transparent)}
-#laws173 .arc179 svg{width:29px;height:29px;color:#f8cb85;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#laws173 .arc179 .path178 span.now svg{color:#99f4e0}
-#laws173 .arc179 .path178 span:not(:last-child):after{content:'';position:absolute;top:19px;left:calc(50% + 19px);width:calc(100% - 29px);height:2px;background:linear-gradient(90deg,#b28b54,#ffe49d);transform-origin:left}
-#laws173 .arc179 .blocked179 span:nth-child(2):after{background:linear-gradient(90deg,#ef997b 46%,transparent 46%,transparent 54%,#ef997b 54%)}
-#laws173 .arc179 .quote178{border-top:1px solid #c39b6466;padding-top:5px;line-height:1.5}
-#laws173 .trace179{width:100%;display:grid;gap:8px;margin:10px 0}
-#laws173 .trace179>div{position:relative;display:flex;align-items:center;gap:10px;border:1px solid #c9ad745c;padding:10px 7px;border-radius:6px;background:#2c1d37bf;font-size:15px;color:#fff7e3}
-#laws173 .trace179>div+div:before{content:'';position:absolute;left:20px;top:-10px;height:9px;width:1px;background:#d1ac67}
-#laws173 .trace179 mark{color:#9ceadf;background:none;font-weight:bold}
-#laws173 .arc179 .trace179 svg{width:24px}
-#laws173 .scene178 .bar178[hidden],#laws173 .scene178 :is(.steps178,.ask179,[aria-live]):empty{display:none}
-@media(max-width:660px) and (orientation:portrait){
- #laws173 .scene178{display:flex;flex-flow:column;align-items:center;gap:7px}
- #laws173 .scene178 .arc179{align-self:center;width:min(100%,344px,44dvh)}
- #laws173 .scene178 .nav178{width:100%;order:-1;justify-content:center}
- #laws173 .scene178 .nav178 b{flex:1;font-size:16px}
- #laws173 .scene178 .bar178{justify-content:center}
- #laws173 .ask179{width:100%;text-align:center}
- #laws173 .scene178 .steps178{justify-content:center}
- #laws173 .arc179 .pic177 figcaption{font-size:14px}
-}
-@media(orientation:landscape) and (max-height:520px){
- #laws173 .scene178{grid-template-columns:minmax(0,1fr) minmax(170px,32%);gap:5px 10px}
- #laws173 .scene178 .arc179{aspect-ratio:auto;display:grid;grid-template-columns:44% 1fr;gap:6px 10px;padding:6% 5% 5%;background-size:100% 100%;border-radius:6px}
- #laws173 .arc179 .pic177{display:contents!important}
- #laws173 .arc179 .pic177>div{grid-area:2/1}
- #laws173 .arc179 .pic177 figcaption{grid-area:2/2/4/3;font-size:13px}
- #laws173 .arc179 h4{grid-area:1/1/2/3;justify-self:center;font-size:13px;background:#180e24;padding:0 8px}
- #laws173 .arc179 .path178{grid-area:3/1}
- #laws173 .arc179 .path178 span{font-size:11px}
- #laws173 .arc179 .path178 svg{width:22px;height:22px}
- #laws173 .arc179 .path178 span:not(:last-child):after{top:15px}
- #laws173 .arc179:has(.trace179) .pic177 figcaption{grid-column:1/-1}
- #laws173 .arc179 .trace179{display:flex;align-items:center;flex-wrap:wrap;margin:2px 0}
- #laws173 .trace179>div{flex:1 1 130px;margin:0;padding:6px;font-size:14px}
- #laws173 .trace179>div+div:before{display:none}
- #laws173 .scene178 .nav178 b{font-size:15px;flex:1}
- #laws173 .scene178 button{padding:5px;font-size:13px;min-height:30px}
- #laws173 .scene178 .steps178{grid-column:1/-1;grid-row:6}
- #laws173 .scene178 [aria-live]{grid-row:7}
-}
-@media(prefers-reduced-motion:no-preference){
- #laws173 .arc179.deal179{animation:deal179 .55s cubic-bezier(.2,.65,.25,1)}
- #laws173 .arc179 .pic177 figcaption{animation:ink179 .35s ease-out}
- #laws173 .arc179 .trace179>div{animation:ink179 .5s var(--lag) backwards}
- #laws173 .arc179 .path178 span svg{animation:seal179 .62s var(--lag) both}
- #laws173 .arc179 .path178 span:not(:last-child):after{animation:line179 .65s calc(.32s + var(--lag)) both}
- #laws173 .arc179 .path178 span:nth-child(1){--lag:0s}
- #laws173 .arc179 .path178 span:nth-child(2){--lag:.9s}
- #laws173 .arc179 .path178 span:nth-child(3){--lag:1.8s}
- #laws173 .arc179 .path178 span.now svg{animation:seal179 .62s ease-out both,signal179 1s .7s 2 alternate}
- @keyframes signal179{to{transform:translateY(-3px) scale(1.12)}}
- @keyframes line179{from{transform:scaleX(0)}}
- @keyframes seal179{from{transform:rotate(-25deg) scale(.55);opacity:.26}70%{transform:rotate(6deg) scale(1.12)}}
- @keyframes deal179{from{transform:perspective(900px) rotateY(-52deg) translateY(10px);opacity:.4}}
- @keyframes ink179{from{opacity:.48;transform:translateY(5px)}}
-}
-`;
-css.textContent+=`#laws173 .scene178 .steps178 input[type=range]{accent-color:#f2cb7d;width:100%}
-#laws173 .scene178 .bar178{align-items:center}
-#laws173 .scene178 .bar178 button{font-size:13px;padding:6px}
-#laws173 .scene178 .trace179>div{animation-delay:min(.65s,var(--lag))}
-#laws173 .arc179 .path178 span svg{opacity:1}
-#laws173 .arc179 .path178 span:not(:last-child):after{max-width:70px}
-#laws173 .scene178 .arc179{height:auto;min-height:min-content;overflow:visible}
-#laws173 .scene178 .arc179 .path178:empty{display:none}
-#laws173 .arc179 .pic177 figcaption{overflow-wrap:anywhere}
-@media(max-width:660px) and (orientation:portrait){
- #laws173 .scene178 .nav178{order:-3}
- #laws173 .scene178 .bar178{order:-2;position:sticky;top:0;z-index:3;background:#151625;align-self:stretch;padding:3px 0}
- #laws173 .scene178 .bar178 button{font-size:13px;padding:5px}
- #laws173 .scene178 .arc179{width:min(100%,332px,44dvh)}
-}
-@media(orientation:landscape) and (max-height:520px){
- #laws173 .scene178 .arc179{padding:5.6% 5% 4%;align-items:center;gap:3px 8px}
- #laws173 .arc179 .path178 span{font-size:11px;padding:3px 0}
- #laws173 .arc179 .path178 span:not(:last-child):after{top:13px}
- #laws173 .scene178 .bar178 button{font-size:12px;padding:4px}
-}
-#laws173 .arc179 .mini179{position:absolute;left:0;right:0;bottom:0;pointer-events:none;background:linear-gradient(transparent,#100b1bea 30%);padding-top:5px}
-#laws173 .arc179 .mini179 svg{display:block;width:100%;height:auto;max-height:40px}
-#laws173 .arc179 .mini179 .obj179{stroke:#ffe2a3;stroke-width:2.4;fill:#211833}
-#laws173 .scene178 .arc179 .pic177 figcaption{animation:ink179 .28s ease-out}
-@media(prefers-reduced-motion:reduce){#laws173 .scene178 *{animation:none!important;transition:none!important}}
-#laws173 .scene178 .arc179 .pic177 .ring178{z-index:1}
-#laws173 .scene178 .arc179 .pic177 .mini179{z-index:2}
-#laws173 .arc179 .pic177 img{height:416%!important;top:-2%}
-#laws173 .arc179 .pic177>div{aspect-ratio:1.5}
-#laws173 .scene178 .arc179{padding-top:22%;padding-bottom:12%}
-@media(max-height:520px) and (orientation:landscape){
- #laws173 .scene178 .arc179{padding:5.2% 5% 4%}
- #laws173 .arc179 .pic177>div{aspect-ratio:1.65}
- #laws173 .arc179 .pic177 img{height:457.6%!important;top:-7%}
-}
-`;
-css.textContent+=`
-#laws173 .arc179 .trace179 .mask179{color:#ffe295;letter-spacing:.05em;border:1px solid #d4a65c;background:linear-gradient(120deg,#301535,#55334b);padding:4px 9px;min-height:30px}
-#laws173 .arc179 .prompt179{color:#e8c98c;padding:2px 0 4px;font-family:serif}
-#laws173 .arc179 .checked179 mark{animation:ink179 .35s ease-out;display:inline-block}
-#laws173 .scene178 .arc179{min-height:min-content}
-#laws173 .scene178 .ask179 small{margin:0 0 4px}
-#laws173 .scene178 .bar178 button{white-space:nowrap}
-#laws173 .arc179 .trace179 span{min-width:0;overflow-wrap:anywhere}
-@media(max-width:365px){#laws173 .scene178 .bar178 button{font-size:12px;padding:4px}#laws173 .scene178 .bar178{gap:2px}}
-`;
+css.textContent+='#laws173 .rel178 a{display:block;padding:5px 0} #laws173 article>p{white-space:pre-wrap;overflow-wrap:anywhere}';
 async function load(){
  if(loading||laws)return;
  loading=true;main.textContent='正在載入法條…';
@@ -1016,7 +501,7 @@ function numeral(s){
  return String(n+v)
 }
 function search(){
- stop178();
+
  if(!laws)return;
  let q=input.value.normalize('NFKC').trim(), code=select.value;
  const law=names.find(([name])=>q.startsWith(name));
@@ -1038,17 +523,11 @@ function search(){
   main.append(el('p','可輸入法規簡稱、條號，或用空格組合關鍵字。'));
   for(const term of ['消保法 19','公司法 23','家事法 108','刑訴 130','民法 184','強執 12'])main.append(action(term,()=>{input.value=term;search()}));
   if(!Object.keys(bundles).length)main.append(el('small','擴充法規暫時無法載入，請重新整理。'));
-  const films=el('section');
-  films.append(el('h3','牌內動畫　·　切換甲乙案看差異'));
-  for(const k of Object.keys(shots180)){
-   const a=by178.get(k),name=pairs178.find(x=>x[0]===k)[1];
-   films.append(action('▶ '+a.title.replace('中華民國','')+' §'+a.n+'　'+name,()=>{input.value=a.title+a.n;search()}))
-  }
-  main.append(films);
-  const gallery=fold('塔羅圖卡　·　48 部法規情境索引');
-  for(const k of [...pairs178.map(x=>x[0]),...Object.keys(cases179)]){
-   const a=by178.get(k),label=cases179[k]?.[1]||pairs178.find(x=>x[0]===k)[1];
-   gallery.append(action(a.title.replace('中華民國','')+' §'+a.n+'　'+label,()=>{input.value=a.title+a.n;search()}))
+
+  const gallery=fold('延伸練習　·　48 部法規情境索引');
+  for(const k of new Set([...pairs178.map(x=>x[0]),...Object.keys(cases179),...Object.keys(lessons182)])){
+   const a=by178.get(k),label=lessons182[k]?.[0]||cases179[k]?.[1]||pairs178.find(x=>x[0]===k)[1];
+   if(a)gallery.append(action(a.title.replace('中華民國','')+' §'+a.n+'　'+label,()=>{input.value=a.title+a.n;search()}))
   }
   main.append(gallery);
   for(const [g,codes] of Object.entries({...bundles,'基本法規':laws.slice(0,24).map(x=>x[0])})){
@@ -1075,7 +554,10 @@ function search(){
     for(const w of words){const j=body.indexOf(w,offset);if(j>=0&&j<pos){pos=j;found=w}}
     p.append(body.slice(offset,pos));if(found)p.append(el('mark',found));offset=pos+found.length;
    }
-   picture177(a,hits[i],hits.length===1);a.append(p);addStudy(a,hits[i],hits.length===1);frag.append(a);
+   a.append(p);
+   if(n!=='前言'&&body!=='（刪除）')sources178(a,hits[i]);
+   addStudy(a,hits[i],hits.length===1);
+   textExercises(a,hits[i]);frag.append(a);
   }
   if(i<hits.length){const b=action('顯示更多（'+i+' / '+hits.length+'）',()=>{b.remove();more()});frag.append(b)}
   main.append(frag);
