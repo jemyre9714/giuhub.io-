@@ -73,7 +73,7 @@ import {syncMusic,fieldMusic} from "../services/CoverMusic.js?v=167";
 import {recordArt80} from '../views/RecordArt80.js?v=80';
 import {selectedRecord80,changeRecord80,chooseRecord80,canPresent80,applyRecord80} from '../views/CourtRecord80.js?v=115';
 import {allCases78,fresh77,select77,submit77,next77,advanceDialogue79,togglePanel79} from '../views/PenalCourt77.js?v=125';
-import {recall} from "../views/Hearings.js?v=156";
+import {intro,recall,fieldIntro} from '../views/Reel171.js';
 let penal72=false, chosen76='shen';
 
 import { getProgress, saveProgress } from '../views/Procedure.js?v=70';
@@ -121,11 +121,21 @@ class GameController {
       markCleared(m.role, m.cur.type === 'end' ? 7 : m.caseNo);
     }
     this.v.render(m);
+    if(m.bailiffAnim){
+      const shot=this.v.r.querySelector('.escort-frames');
+      if(shot&&!shot.children.length)for(const n of [1,2,3]){
+        const layer=document.createElement('i');
+        layer.style.setProperty('--y',n*100/3+'%');
+        layer.style.setProperty('--at','calc(var(--escort-duration) * '+n/4+')');
+        shot.append(layer)
+      }
+    }
     syncMusic(this.v.r,m);
     record113(this.v.r,m,()=>this.start());
     m.courtCue = null;
     this.bind();live124(this);
     this.upgradeAvatarImages();gallery128(this.v.r,m);
+    intro(m,allCases78[m.prosecution77?.caseId]);
   }
   upgradeAvatarImages() {
     this.v.r.querySelectorAll('img[data-local]').forEach(img => {
@@ -190,18 +200,14 @@ const beginInspection = () => {
   startMode('inspect', []);
   app.start();
 };
-let storyTest=new URLSearchParams(location.search).get('story')?.match(/^(16[89]|170)$/);
+let storyTest=new URLSearchParams(location.search).get('story')?.match(/^(16[89]|17[01])$/);
 const showRoleSelect = () => {
   if(storyTest){
     storyTest=false;
     const id=allCases78.findIndex(c=>c.id==='p-search'&&c.group==='p');
     if(id>=0){
       startMode('prosecutionDesk',[]);penal72=false;app.m.criminalSubject='procedure';app.m.prosecution77=fresh77(id);
-      const state=app.m.prosecution77;
       app.start();
-      import('../views/Story168.js?v=170').then(({playStory168})=>{
-        if(app.m.prosecution77===state&&state.dialogue==='opening')playStory168(allCases78[id]);
-      }).catch(e=>console.error('案情回憶載入失敗',e));
       return;
     }
   }
@@ -430,7 +436,7 @@ const updateInput = (type, val) => {
   }
 };
 document.addEventListener('keydown', e => {
-  if(document.querySelector('.film68[open]'))return;
+  if(document.querySelector('#memory168,#reel171,.film68[open]'))return;
   if(e.key==='Enter' && e.target.closest?.('.cd68 button,.cd68 summary,.cd68 a,.reel68'))return;
   if (app.m.reaction || app.m.bailiffAnim) return;
   if (document.getElementById('gallery31').open || document.getElementById('case-chronicle').open || document.getElementById('evidence-cut-in').open) return;
@@ -477,7 +483,7 @@ document.addEventListener('keydown', e => {
 // The investigation iframe uses this single bridge to return to the menu.
 window.showRoleSelect = showRoleSelect;
 const actions = {
-  openField122(){openField122();fieldMusic(document.querySelector("dialog.scene122[open]"));},
+  openField122(){openField122();fieldMusic(document.querySelector("dialog.scene122[open]"));fieldIntro();},
   openLaw97(subject){startMode('law97',[]);app.m.law=freshLaw(subject);app.start();},
   law97(op,n){if(app.m.role!=='law97')return;if(op==='object')sfx.objection();if(op==='press')sfx.holdIt();if(op==='proof')sfx.gavel();playLaw(app.m.law,op,n);app.start();},
   openHall116(){startMode('hall116',[]);app.m.category116=0;app.start();},

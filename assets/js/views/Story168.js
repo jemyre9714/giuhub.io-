@@ -40,7 +40,12 @@ export function playStory168(c){
  const smooth=x=>{x=Math.min(1,Math.max(x,0));return x*x*(3-2*x)};
  function shot(sheet,cell,size=.96,ax=.5,ay=.5){
   const image=pictures[sheet],cols=sheet>=2&&sheet<=4?3:2,w=image.width/cols,h=image.height/cols;
-  ctx.drawImage(image,(cell%cols+(1-size)*ax)*w,(Math.floor(cell/cols)+(1-size)*ay)*h,w*size,h*size,0,0,1152,648)
+  const k=Math.floor(cell);
+  const paint=(cell,alpha)=>{
+   ctx.globalAlpha=alpha;
+   ctx.drawImage(image,(cell%cols+(1-size)*ax)*w,(Math.floor(cell/cols)+(1-size)*ay)*h,w*size,h*size,0,0,1152,648)
+  };
+  paint(k,1);if(cell>k)paint(k+1,cell-k);ctx.globalAlpha=1
  }
  function record(t){
   const g=ctx.createLinearGradient(0,0,760,0);
@@ -62,7 +67,14 @@ export function playStory168(c){
  function draw(){
   const n=beats.findLastIndex(b=>time>=b[0]),t=time;
   if(frame!==n){frame=n;line.textContent=beats[n][1]}
-  const step=(start,times)=>times.filter(x=>t>=start+x).length;
+  const step=(start,times)=>{
+   const age=t-start;
+   for(let i=0;i<times.length;i++)if(age<times[i]){
+    const span=Math.min(.085,(times[i]-(times[i-1]||0))*.57);
+    return i+smooth(1+(age-times[i])/span)
+   }
+   return times.length
+  };
   if(t<2.25){
    shot(0,step(0,[.88,1.25,1.49]),.966-.09*smooth(t/2.25))
   }else if(t<4.3){
@@ -79,11 +91,11 @@ export function playStory168(c){
   }else if(t<12.35){
    shot(1,2,.95-.055*smooth((t-11.45)/.9))
   }else if(t<14.18){
-   shot(3,step(12.35,[.13,.24,.34,.46,.60,.74,.88,1.02]),.945)
+   shot(3,step(12.35,[.18,.33,.45,.58,.75,.89,1.02,1.17]),.954-.045*smooth((t-12.35)/1.83))
   }else if(t<14.9){
    shot(1,3,.84-.085*smooth((t-14.18)/.72))
   }else{
-   shot(4,step(14.9,[.12,.23,.35,.47,.63,.79,.93,1.08]),.953-.18*smooth((t-16)/1.95))
+   shot(4,step(14.9,[.12,.23,.35,.47,.63,.79,.93,1.08]),.953-.18*smooth((t-15.6)/2.4))
   }
   ctx.fillStyle=shade;ctx.fillRect(0,0,1152,648);
   if(!paused){
