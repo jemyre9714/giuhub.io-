@@ -46,7 +46,13 @@ function live124(app){
  const meter=document.createElement('progress');meter.max=10;
  const pairButton=bar.querySelector('.open113');bar.replaceChildren(btn,meter);if(pairButton){pairButton.hidden=true;pairButton.style.setProperty("display","none","important");bar.append(pairButton)}
  w.end??=performance.now()+10000;
+ const pause=()=>{w.pausedAt??=performance.now()};
+ const resume=()=>{if(w.pausedAt!=null){w.end+=performance.now()-w.pausedAt;delete w.pausedAt}};
+ btn.addEventListener('lawpause',pause);
+ btn.addEventListener('lawresume',resume);
+ if(document.getElementById('laws173')?.open)pause();
  const tick=()=>{
+ if(w.pausedAt!=null)return;
  const left=Math.max(0,(w.end-performance.now())/1000);
  meter.value=left;meter.toggleAttribute('data-urgent',left<=3);btn.textContent=(ev?'異議！':'作答')+'　'+Math.ceil(left)+' 秒';
  if(left===0){
@@ -436,7 +442,7 @@ const updateInput = (type, val) => {
   }
 };
 document.addEventListener('keydown', e => {
-  if(document.querySelector('#memory168,#reel171,.film68[open]'))return;
+  if(document.querySelector('#laws173[open],#memory168,#reel171,.film68[open]'))return;
   if(e.key==='Enter' && e.target.closest?.('.cd68 button,.cd68 summary,.cd68 a,.reel68'))return;
   if (app.m.reaction || app.m.bailiffAnim) return;
   if (document.getElementById('gallery31').open || document.getElementById('case-chronicle').open || document.getElementById('evidence-cut-in').open) return;
