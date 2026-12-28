@@ -1,18 +1,12 @@
-// Opt-in reconstructions. Each frame is painted separately. No new facts enter the record.
-const stills=['assets/scene169.webp','assets/drawer169.webp','assets/answer169.webp'];
-const beats=[
- [0,'員警　「甲已經控制住了。」'],
- [2.3,'甲　「等一下……那間是臥室。」'],
- [4.8,'審判長　「你進了另一間房？」'],
- [7,'員警　「是。」'],
- [8.4,'審判長　「當時，有搜索票嗎？」'],
- [10.7,'員警　「沒有。」'],
- [12,'審判長　「甲同意了嗎？」'],
- [13.8,'員警　「沒有。當時也不緊急。」'],
- [16,'審判長　「那麼，依據是什麼？」']
-];
+const stills=['entry170','scene169','walk170','drawer169','take170','answer169'];
 const duration=18;
-export function playStory168(done=()=>{},preview=false){
+export function playStory168(c){
+ if(c?.id!=='p-search')return;
+ const [arrest,control,limits,action]=c.fact.split('，');
+ const [warrant,rest]=limits.split('、'),[consent,exception]=rest.split('且');
+ const beats=[[0,arrest],[2.25,control],[4.3,warrant],[5.9,consent],[7.3,exception],
+  [9.5,action.split('翻找')[0]],[12.35,'翻找抽屜'],[14.9,'取得證物。']];
+ if(beats.map(b=>b[1]).join('')!==c.fact.replace(/[，、且]/g,''))return;
  if(document.querySelector('#memory168'))return;
  const d=document.createElement('dialog');
  d.id='memory168';d.setAttribute('aria-label','案情回憶　拘捕之後的抽屜');
@@ -30,53 +24,90 @@ export function playStory168(done=()=>{},preview=false){
  @media(max-aspect-ratio:6/5){#memory168 p{top:101%;bottom:auto}#memory168 footer{bottom:7%}#memory168 header{top:9%}}
  @media(max-height:480px) and (orientation:landscape){#memory168 p{bottom:14%;padding:0}#memory168 header{font-size:11px}}
  </style><article><canvas width="1152" height="648"></canvas><p>正在載入案情…</p></article>
- <header>刑訴　／　拘捕之後的抽屜</header><footer><button>暫停</button><progress max="18" value="0" aria-label="播放進度"></progress><button>下一幕</button><button>${preview?'結束':'回法庭'}</button></footer>`;
+ <header>刑訴　／　拘捕之後的抽屜</header><footer><button>暫停</button><progress max="18" value="0" aria-label="播放進度"></progress><button>下一幕</button><button>回法庭</button></footer>`;
  document.body.append(d);d.showModal();
- const [pause,next,close]=d.querySelectorAll('button'),line=d.querySelector('p'),bar=d.querySelector('progress'),ctx=d.querySelector('canvas').getContext('2d');
+ const [pause,next,close]=d.querySelectorAll('button'),line=d.querySelector('p'),bar=d.querySelector('progress'),ctx=d.querySelector('canvas').getContext('2d',{alpha:false});
  const music=document.querySelector('#faultline-player'),vol=music?.volume;
  if(music)music.volume=vol*.16;
- let time=0,last=0,raf=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,ready=false,frame=-1;
- const stop=()=>{if(!d.isConnected)return;cancelAnimationFrame(raf);if(music)music.volume=vol;d.close();d.remove();done()};
+ let time=0,origin=0,raf=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,ready=false,frame=-1;
+ const stop=()=>{if(!d.isConnected)return;cancelAnimationFrame(raf);if(music)music.volume=vol;d.close();d.remove();document.removeEventListener("visibilitychange",visibility)};
  close.onclick=stop;d.oncancel=e=>{e.preventDefault();stop()};
  d.onkeydown=e=>{e.stopPropagation();if(e.key==='ArrowRight')next.click();if(e.key==='ArrowLeft')seek(Math.max(0,frame-1))};
- const pictures=stills.map(url=>{const i=new Image();i.src=url;return i});
+ const pictures=stills.map(url=>{const i=new Image();i.src='assets/'+url+'.webp';return i});
  const shade=ctx.createLinearGradient(0,0,0,648);
  ['#05091588','#05091500','#05091500','#020712ed'].forEach((c,i)=>shade.addColorStop([0,.22,.61,1][i],c));
+
+ const smooth=x=>{x=Math.min(1,Math.max(x,0));return x*x*(3-2*x)};
+ function shot(sheet,cell,size=.96,ax=.5,ay=.5){
+  const image=pictures[sheet],cols=sheet>=2&&sheet<=4?3:2,w=image.width/cols,h=image.height/cols;
+  ctx.drawImage(image,(cell%cols+(1-size)*ax)*w,(Math.floor(cell/cols)+(1-size)*ay)*h,w*size,h*size,0,0,1152,648)
+ }
+ function record(t){
+  const g=ctx.createLinearGradient(0,0,760,0);
+  g.addColorStop(0,'#090a17f8');g.addColorStop(.6,'#100f21e6');g.addColorStop(1,'#13132300');
+  ctx.fillStyle=g;ctx.fillRect(0,0,760,648);
+  ctx.save();ctx.translate(78,150);ctx.textAlign='left';
+  ctx.fillStyle='#ebc58b';ctx.font='bold 34px system-ui';ctx.fillText(c.evidence[1].name,0,0);
+  ctx.fillRect(0,25,375,2);
+  for(let j=0;j<3;j++){
+   const age=t-beats[j+2][0];if(age<0)continue;
+   const y=103+j*83;
+   ctx.globalAlpha=.45+.55*smooth(age/.2);
+   ctx.fillStyle=t<beats[j+3][0]?'#fff5dc':'#c3c2d2';
+   ctx.font='bold 37px system-ui';ctx.fillText(beats[j+2][1].replace(/^警方/,''),30,y);
+   ctx.fillStyle='#ebc58b';ctx.fillRect(0,y-30,6,33)
+  }
+  ctx.restore()
+ }
  function draw(){
-  const n=beats.findLastIndex(b=>time>=b[0]),elapsed=time-beats[n][0],u=elapsed/((beats[n+1]?.[0]||duration)-beats[n][0]);
+  const n=beats.findLastIndex(b=>time>=b[0]),t=time;
   if(frame!==n){frame=n;line.textContent=beats[n][1]}
-  // Hold the camera on the brass knob while the hand and drawer move.
-  const at=(list,rate)=>list[Math.min(list.length-1,Math.floor(elapsed*rate))];
-  let sheet=0,cell=n;
-  if(n===3){sheet=2;cell=at([0,0,1,2,3,2,2,2],10)}
-  if(n===4){sheet=1;cell=at([0,0,1,2,3,3,4,5,6,7,8],7)}
-  if(n===5){sheet=2;cell=at([0,1,2,3,2,3,2],9)}
-  if(n===6){sheet=1;cell=8}
-  if(n===7){sheet=2;cell=at([2,3,2,3,2,2,2,3,2,3,2,3,2,3,2,2],9)}
-  if(n===8){sheet=0;cell=3}
-  const pic=pictures[sheet],cols=sheet===1?3:2,w=pic.width/cols,h=pic.height/cols;
-  const z=sheet===2||n===4?.96:n===6?.82-.10*u:n===8?.79-.13*u:.97-.055*u;
-  const x=(cell%cols+(1-z)*(n===6?.57:.5))*w;
-  const y=(Math.floor(cell/cols)+(1-z)*(n===8?.47:.5))*h;
-  ctx.drawImage(pic,x,y,w*z,h*z,0,0,1152,648);
+  const step=(start,times)=>times.filter(x=>t>=start+x).length;
+  if(t<2.25){
+   shot(0,step(0,[.88,1.25,1.49]),.966-.09*smooth(t/2.25))
+  }else if(t<4.3){
+   shot(1,0,.93-.115*smooth((t-2.25)/2.05),.44,.52)
+  }else if(t<9.5){
+   const u=smooth((t-4.3)/5.2);
+   shot(5,t>=5.76&&t<5.9||t>=8.85&&t<8.97?1:0,.96-.095*u,.32,.43);
+   record(t)
+  }else if(t<11.45){
+   const i=step(9.5,[.24,.39,.55,.69,.83,.98,1.13,1.30]);
+   const z=.96-.06*smooth((t-9.5)/1.95);
+   shot(2,i,z,.68);
+   ctx.save();ctx.beginPath();ctx.rect(0,0,604,648);ctx.clip();shot(2,0,z,.68);ctx.restore()
+  }else if(t<12.35){
+   shot(1,2,.95-.055*smooth((t-11.45)/.9))
+  }else if(t<14.18){
+   shot(3,step(12.35,[.13,.24,.34,.46,.60,.74,.88,1.02]),.945)
+  }else if(t<14.9){
+   shot(1,3,.84-.085*smooth((t-14.18)/.72))
+  }else{
+   shot(4,step(14.9,[.12,.23,.35,.47,.63,.79,.93,1.08]),.953-.18*smooth((t-16)/1.95))
+  }
   ctx.fillStyle=shade;ctx.fillRect(0,0,1152,648);
   if(!paused){
-   const opacity=Math.max(0,1-time/.3,(time-17.35)/.65,...[4.8,8.4,16].map(t=>.55-Math.abs(t-time)*4));
-   ctx.fillStyle='rgba(3,7,13,'+opacity+')';ctx.fillRect(0,0,1152,648)
+   const a=Math.max(0,1-t/.26,(t-17.48)/.52);
+   if(a){ctx.fillStyle='rgba(3,7,13,'+a+')';ctx.fillRect(0,0,1152,648)}
   }
-  bar.value=time;
+  if(Math.abs(bar.value-t)>.08)bar.value=t;
  }
  function tick(now){
-  if(!paused&&ready){
-   if(now-last>=1000/30){time+=Math.min(.1,(now-last)/1000);last=now;if(time>=duration)return stop();draw()}
-   raf=requestAnimationFrame(tick)
-  }
+  time=Math.max(0,(now-origin)/1000);
+  if(time>=duration)return stop();
+  draw();raf=requestAnimationFrame(tick)
  }
  function sync(){
-  cancelAnimationFrame(raf);last=performance.now();pause.textContent=paused?'播放':'暫停';
+  cancelAnimationFrame(raf);origin=performance.now()-time*1000;pause.textContent=paused?'播放':'暫停';
   if(ready){draw();if(!paused)raf=requestAnimationFrame(tick)}
  }
- function seek(i){if(!ready)return;if(i>=beats.length)return stop();time=beats[i][0]+(paused&&i===4?1.6:.32);sync()}
+ function seek(i){
+  if(!ready)return;
+  if(i>=beats.length)return stop();
+  time=beats[i][0]+(paused?[1.55,.4,.4,.4,.4,1.69,1.26,1.4][i]:.06);sync()
+ }
+ document.addEventListener('visibilitychange',visibility);
+ function visibility(){if(document.hidden&&!paused){paused=true;sync()}}
  pause.onclick=()=>{paused=!paused;sync()};next.onclick=()=>seek(frame+1);
  Promise.all(pictures.map(i=>i.decode())).then(()=>{if(d.isConnected){ready=true;sync()}}).catch(()=>{line.textContent='畫面載入失敗，可關閉後重試。';pause.hidden=next.hidden=true});
 }
