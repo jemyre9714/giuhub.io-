@@ -92,17 +92,200 @@ function problem(x){
  box.append(el('strong',name174[subject]+'  /  '+label174[type]+'　'+title));
  unit(box,'模擬案情',fact);
  const reveal=fold('先想一想，再看判斷依據');
- unit(reveal,'核對資料',evidence);unit(reveal,type===6?'學說整理':type===4?'研討摘要':'教材摘要',point);
+ unit(reveal,'核對資料',evidence);
+ const flags=check175(point);
+ if(flags.length)unit(reveal,'檢查方向',flags[0][2]);
+ unit(reveal,type===6?'學說整理':type===4?'研討摘要':'教材摘要',point);
+ const origin=sources[url];
+ if(origin){
+  const [name,question,excerpt]=origin;
+  const detail=fold(excerpt?'對照憲法法庭來源節錄':'檢視出處');
+  detail.append(el('small',name));
+  if(question)unit(detail,'解釋爭點',question);
+  if(excerpt){detail.append(el('p',excerpt),el('small','僅節錄原頁部分文字，請對照完整主文、理由及施行時點。'))}
+  reveal.append(detail)
+ }else reveal.append(el('small','來源頁面未完成核對，請依下列出處另行查證。'));
  const source=el('a',cite+' ↗');source.href=url;source.target='_blank';source.rel='noopener';
  reveal.append(source);box.append(reveal);return box
 }
+let chapters={},exercises={},sources={},studyReady=false;
+const core={
+ C0010001:'先列執行人、對象與時間，再分別檢驗程序依據和違反程序的效果。',
+ C0000001:'把行為時點、客觀事實與主觀認識分開。先確定適用的規範，再判斷法律效果。',
+ B0000001:'列出誰向誰主張何種權利，按時間排列權利發生、變更與消滅的事實。',
+ B0010001:'定位審級及程序階段。分開記錄當事人應做的事、法院處理方式及救濟。',
+ B0010004:'辨認執行名義、執行標的與聲請人。分清執行程序爭議和實體權利爭議。',
+ A0000001:'標出權利人或行使職權的機關，再看權利界線、權限分配和增修條文。',
+ A0000002:'先找原憲法規定，核對本條調整的機關、權限及適用時間。',
+ A0030159:'辨別聲請類型，再檢查聲請人、審查標的、程序門檻及裁判效力。',
+ A0030055:'確認行政行為類型，依序檢查管轄、程序、形式、內容及效力。',
+ A0030210:'先定位違反的行政法上義務，分開審查責任條件與處罰方式。',
+ A0030023:'先區分金錢給付、行為或不行為義務與即時強制，再檢查執行手段。',
+ A0030020:'從原處分和送達時間開始，核對受理機關、期間及訴願決定。',
+ A0030154:'先寫出原告想取得的結果，據以辨別訴訟類型、程序條件及裁判方式。',
+ I0020004:'把責任原因、損害、因果關係與賠償義務機關分列，再查請求程序。',
+ D0080145:'以警方採取措施前已知的事實為準，區分啟動門檻、手段界線與救濟。',
+ D0080001:'區別警察任務、組織分工及具體干預人民權利的法律依據。',
+ D0080042:'逐一核對警械種類、使用時機、是否持續有必要及使用後的處置。',
+ D0080067:'分開檢查行為態樣、裁處機關、制裁與救濟，留意和刑事程序的關係。',
+ D0080058:'先確認集會型態、地點與時間，再檢查程序、限制及相關憲法判斷。',
+ S0110036:'確認身分是否受規範，區別私人活動、職務行為和行政資源的使用。',
+ A0010053:'區分法院層級、職務分工及裁判組織，確認本條處理哪一層。'
+};
+const cues=[
+ [/上訴|抗告|再審|訴願/,'救濟','誰不服哪一項決定？核對受理機關與期限，別把不同救濟的期間混用。'],
+ [/羈押|拘提|逮捕/,'人身自由','按時間軸列出限制自由的起點、執行機關與後續審查。找出各階段各自的法律依據。'],
+ [/搜索|扣押/,'強制處分','把進入處所、查找物件及取走物件分開，逐步檢查授權對象及範圍。'],
+ [/證據|證人|自白/,'證明','列出要證明的事實、證據來源及調查方式。區分能否使用與能證明多少。'],
+ [/送達|通知/,'通知程序','列出發出、到達及依法生效的時間。哪一個時點會啟動後續程序？'],
+ [/舉證|推定|視為/,'證明門檻','先找基礎事實，再確認法律賦予的效果。注意推定與視為的差異。'],
+ [/損害|賠償|補償/,'損害填補','分列責任原因、受影響的利益、因果關係與金額。判斷本條處理其中哪一部分。'],
+ [/時效|期間|期限/,'時間軸','找起算事件、期間長度與屆滿效果。另查有無特別的停止、中斷或延長規定。'],
+ [/契約|債權|債務/,'債之關係','畫出給付方向，分清成立、履行與不履行的效果。先查當事人有無另外約定。'],
+ [/所有權|抵押|占有|不動產/,'物權','區分標的、權利歸屬和實際支配，標記登記或交付的時點。'],
+ [/配偶|婚姻|親權|子女/,'身分關係','先畫出身分關係，再標記事件前後權利、義務或決定權的變化。'],
+ [/遺產|繼承|遺囑/,'繼承','以繼承開始時點為中心，列明相關人、財產和可行使的權利。'],
+ [/管轄/,'權限','把決定管轄的連結事實逐項對照，另查移送、競合或專屬管轄問題。'],
+ [/許可|同意|核准/,'授權','核對誰能作決定、同意或許可的時點與範圍。不要僅因事後知情就推定事前同意。'],
+ [/準用|適用.*規定/,'條文引用','先找被引用的規定，標明本條要借用的部分，再核對排除或調整的範圍。'],
+ [/死刑|有期徒刑|拘役|罰金/,'罪與刑','先找處罰的行為及其對象，再單獨列出法定刑。注意選科、併科及加減條件。'],
+ [/罰鍰|裁罰/,'制裁','分開辨認義務、違反行為和處罰範圍，核對有無先命改善的要求。']
+];
+
+function links175(a){
+ const result=new Set(),raw=a.body;
+ const pattern=/第([一二三四五六七八九十百千〇零0-9]+)條(?:之([一二三四五六七八九十百千〇零0-9]+))?/g;
+ for(const m of raw.matchAll(pattern)){
+  const context=raw.slice(0,m.index).split(/[。：；\n]/).pop();
+  const other=laws.find(([c,name])=>c!==a.code&&context.includes(name.replace('中華民國','')));
+  if(other||/(法|條例|規則|憲法|章程)(之)?$/.test(context)&&!context.endsWith('本法'))continue;
+  const n=numeral(m[1])+(m[2]?'-'+numeral(m[2]):'');
+  if(n!==a.n&&rows.some(b=>b.code===a.code&&b.n===n))result.add(n)
+ }
+ const items=laws.find(([c])=>c===a.code)[3],i=items.findIndex(x=>x[0]===a.n);
+ if(i>0&&/前條/.test(raw))result.add(items[i-1][0]);
+ return [...result]
+}
+function lineQuestion(s){
+ const m=s.match(/(?:自|於|在)?[^，。；：]{0,24}?[零一二三四五六七八九十百千兩0-9]+(?:個月|日|小時|年|天|月)(?:以內|內|前|後|間)/);
+ if(m&&!/處.{0,15}年/.test(m[0]))return ['時間','找出條文中的期間或時間界線。',m[0]];
+ const out=s.match(/(.+?(?:者|情形|後|時|前|以內|期間內))，(.+)/);
+ if(out&&!/^但|^除/.test(s))return ['補全前段','「＿＿，'+out[2]+'」前段如何規定？',out[1]];
+ const op=s.match(/^(.{1,55}?)(不得|應即|得以|應於|得向|得請求|得聲請|應由|得由|應將|應|得)(.+)$/);
+ if(op&&!/取得$|所得$|獲得$|覺得$/.test(op[1]+op[2]))return ['規範用語','補上關鍵用語：'+op[1]+'＿＿'+op[3],op[2]];
+ const def=s.match(/^(.{1,40}?)(係指|指|謂|為)(.{4,})$/);
+ if(def)return ['意義',def[1]+def[2]+'＿＿',def[3]];
+ const parts=s.split('，');
+ if(parts.length>1)return ['接續規定',parts.slice(0,-1).join('，')+'，＿＿',parts.at(-1)];
+ const t=s.replace(/[。；：]$/,'');
+ const k=Math.max(1,Math.floor(t.length/2));
+ return ['原文回想',t.slice(0,k)+'＿＿',t.slice(k)]
+}
+function recall175(a){
+ const text=a.body,lines=text.split('\n'),questions=[];
+ const parts=lines.filter(t=>/^[一二三四五六七八九十百]+、/.test(t));
+ if(parts.length)questions.push(['列舉','依原文分組，哪些情形被列出？注意各組的連接用語。',parts.join('\n')]);
+ const clauses=text.split(/[。；\n]/).filter(Boolean);
+ for(const s of clauses){
+  if(/^但/.test(s))questions.push(['但書','本條另設什麼限制或例外？',s]);
+  else if(!parts.includes(s+'。')&&!parts.includes(s+'；'))questions.push(lineQuestion(s));
+ }
+ if(!questions.length)questions.push(lineQuestion(text));
+ let pos=0;
+ const wrap=el('div');wrap.className='quiz175';
+ const nav=el('div'),counter=el('b'),q=el('p'),ans=el('p');
+ const turn=action('看答案',()=>{ans.hidden=!ans.hidden;turn.textContent=ans.hidden?'看答案':'收起答案'});
+ const next=action('下一題 ›',()=>{pos=(pos+1)%questions.length;draw()});
+ function draw(){const item=questions[pos];counter.textContent=item[0]+'　'+(pos+1)+' / '+questions.length;
+ q.textContent=item[1];ans.textContent=item[2];ans.hidden=true;turn.textContent='看答案'}
+ nav.append(turn);if(questions.length>1)nav.append(next);
+ wrap.append(counter,q,ans,nav);draw();return wrap
+}
+function check175(text){
+ const rules=[
+  [/下列(?:各款|各種|各項|各情形|情形|事由|事項|原因|情事|行為|各款情形)?之一|左列.*之一/,'擇一','先圈出共同前提，再逐款找一項符合的事實。只滿足其中一款，仍要檢查共同前提。'],
+  [/推定/,'推定','指出推定所需的基礎事實，以及推定後暫時成立的事實，再找可能的反證。'],
+  [/視為|視同/,'法律擬制','分清實際發生的事和法律賦予的效果。不能只因兩件事事實上不同就排除擬制。'],
+  [/連帶/,'連帶關係','將對外請求與內部分擔分列。標出權利人能向誰主張、主張多少。'],
+  [/善意|惡意/,'知情狀態','指出當事人必須知道或不知道哪件事，以及以哪個時間點為準。'],
+  [/舉證責任|負舉證|證明其|能證明/,'證明分配','哪一方需要提出哪些事實？再問事實仍不明時，不利益由誰承擔。'],
+  [/故意|過失|明知|意圖/,'主觀狀態','列出可觀察的行為、時間及前後陳述，再說明它們如何支持或反駁主觀要件。'],
+  [/因而|致生|致人|致使/,'結果關聯','把原因、結果及中間事件排成時間線，檢查有無其他足以解釋結果的原因。'],
+  [/必要時|必要者|必要之|必要範圍|非.*不得/,'限制條件','先指出條文明列的門檻，再說明欠缺該條件時能否採取相同措施。'],
+  [/準用/,'準用範圍','將被引用規定中的人、行為及機關，逐一對應到本案。先排除性質不相容的部分。'],
+  [/不生效力|無效|撤銷|廢止/,'效力時點','列出行為成立時、發生效力時及效力改變時。不要把無效、撤銷與廢止當成同一結果。'],
+  [/不得.*但|但.*不在此限|但.*除外/,'原則與例外','先依本文得出暫時結論，再代入但書。如果但書不成立，回到本文檢查。'],
+  [/不服|聲明異議|抗告/,'爭執方式','核對爭執的對象、可以提出的人及受理機關。能否停止原處置要另找依據。'],
+  [/自.{1,20}起|屆滿/,'起算與屆滿','分清事實發生日、起算日及最後一日。另查有無法定的扣除或延長規定。'],
+  [/施行前|施行後|修正前|修正後/,'新舊法','把案件的重要事實放在修正或施行時間線上，逐項核對過渡規定。']
+ ];
+ return rules.filter(([r])=>r.test(text))
+}
+function focus175(box,a){
+ const lines=a.body.split('\n'),rules=check175(a.body);
+ const starts=lines.filter(x=>!/^([一二三四五六七八九十百]+、|[0-9]+[.、])/.test(x));
+ const pattern=/^(.{1,42}?)(應即|不得|應於|得向|得於|得以|得請求|得聲請|得拒絕|應負|應由|應將|應為|有權|負有)([^。；]+)/;
+ const seen=new Set();
+ const push=(tag,value)=>{if(seen.has(tag)||!value)return;seen.add(tag);unit(box,tag,value)};
+ const exception=a.body.match(/但[^。；\n]{2,100}/);
+ const time=a.body.match(/(?:自[^。；，\n]{1,32}起，?)?[零一二三四五六七八九十百千兩0-9]+(?:個月|日|小時|月|年)(?:以內|內|以前|以後|前|後|間)/);
+ for(const s of starts){
+  const clause=s.split('。')[0],op=clause.match(pattern);
+  if(op&&!op[1].includes('，')&&!/[者時後前]$/.test(op[1])&&op[1].length<22){
+   push('對象線索',op[1]);push('規範用語',op[2]+'…　'+(/不得/.test(op[2])?'先查禁止範圍及例外。':/^(得|有權)/.test(op[2])?'確認誰享有此權利或權限，並核對行使條件。':'核對法定義務或應有的處理方式。'))
+  }
+  if(clause.includes('下列')||clause.includes('左列'))push('列舉前提',clause.split('：')[0]);
+  const split=clause.match(/^(.{1,98}?(?:者|時|後))，((?:處|應|得|不|負|視為|推定|為|由|依).{1,105})$/);
+  if(split){push('先查事實',split[1]);push('再查規定',split[2])}
+ }
+ if(time)push('時間用語',time[0]);
+ if(exception)push('但書線索',exception[0]);
+ for(const [,name,tip] of rules.slice(0,2))push(name,tip);
+ if(!rules.length||seen.size<2){
+  const themes=cues.filter(([re])=>re.test(a.body)).slice(0,1);
+  if(!themes.length)push('判斷順序',core[a.code]||'比對新舊法的施行日與案件發生時點，注意過渡條款適用的對象。');
+  else for(const [,tag,tip] of themes)push(tag,tip)
+ }
+}
+
+function learn175(box,a){
+ const k=a.code+'/'+a.n,topic=chapters[k],drills=exercises[k]||[];
+ if(topic)box.append(el('small',topic));
+ if(a.n==='前言'){unit(box,'導讀','閱讀制定目的與背景，並和後續條文的具體規定分開。');return}
+ if(!guide[k]){
+  box.append(el('small','依條文用語自動整理，適用時請核對完整條文。'));
+  focus175(box,a)
+ }
+ const trained=fold('遮住答案練習');trained.append(recall175(a));box.append(trained);
+ if(drills.length){
+  const list=fold('模擬練習　'+drills.length+' 題');
+  for(const [name,scenario,reason] of drills){
+   const task=el('section');task.className='problem174';task.append(el('strong',name),el('p',scenario));
+   const answer=fold('看解題理由');answer.append(el('p',reason));task.append(answer);list.append(task)
+  }
+  box.append(list)
+ }
+ const related=links175(a);
+ if(related.length){
+  const links=fold('同法條號對照');
+  links.append(el('small','依條號列出同法原文。引用其他法規時請另查該法。'));
+  for(const n of related){
+   const b=rows.find(x=>x.code===a.code&&x.n===n);
+   if(!b)continue;
+   const ref=fold('第 '+n+' 條');ref.append(el('p',b.body));links.append(ref)
+  }
+  box.append(links)
+ }
+}
+
 function buildNotes(box,a){
  const key=a.code+'/'+a.n,group=practiceMap.get(key)||[];
  const deleted=/^[（(]?刪除[）)]?$/.test(a.body.trim());
+ if(!deleted)learn175(box,a);
  if(deleted)unit(box,'條文狀態','本條已刪除，勿當作現行要件。');
  else if(guide[key])for(const [tag,txt] of guide[key])unit(box,tag,txt);
  else{
-  box.append(el('small','依原文分段標記。先圈出適用情形，再讀效果與例外。'));let para=0;
+  const segments=fold('逐段核對原文');box.append(segments);let para=0;
   for(const line of a.body.split('\n')){
    const listed=/^[一二三四五六七八九十百]+、/.test(line);
    if(!listed)para++;
@@ -115,14 +298,14 @@ function buildNotes(box,a){
     const exception=/^(但|惟|除.*外)/.test(piece);
     if(at>0&&!exception){
      const first=piece.slice(0,at+1),rest=piece.slice(at+1);
-     unit(block,/下列.*之一/.test(first)?'擇一條件':listed?'列舉情形':'前提／情形',first);
-     unit(block,/^(處|負|不罰|得|應|不得|為.*罪)/.test(rest)?'法律效果':'後續規定',rest);
+     unit(block,/下列.*之一/.test(first)?'擇一條件':listed?'列舉情形':'前段',first);
+     unit(block,/^(處|負|不罰|得|應|不得|為.*罪)/.test(rest)?'規定效果':'後段',rest);
     }else{
      const tag=exception?'例外／限制':listed?'列舉':/下列.*之一/.test(piece)?'擇一條件':/不得/.test(piece)?'限制':/應|須/.test(piece)?'要求':/得於|得向|得請求/.test(piece)?'權限':/謂|稱.*者/.test(piece)?'定義':/準用/.test(piece)?'準用':/施行/.test(piece)?'施行':'規範';
      unit(block,tag,piece)
     }
    }
-   box.append(block)
+   segments.append(block)
   }
  }
  if(group.length){
@@ -135,7 +318,7 @@ function buildNotes(box,a){
 }
 function addStudy(parent,a,auto){
  const id=a.code+'/'+a.n,count=practiceMap.get(id)?.length||0;
- const f=fold((guide[id]?'要件圖卡':'條文圖卡')+(count?'　·　相關教材 '+count:''));
+ const f=fold((guide[id]?'要件圖卡':/刪除/.test(a.body)&&a.body.length<9?'沿革狀態':'拆解與練習')+(exercises[id]?'　·　例題 '+exercises[id].length:'')+(count?'　·　相關教材 '+count:''));
  f.ontoggle=()=>{if(f.open&&f.children.length===1)buildNotes(f,a)};
  parent.append(f);f.open=auto
 }
@@ -176,6 +359,13 @@ css.textContent+=`
 #laws173 .unit174 em{color:#ffdf92;font-weight:800;font-style:normal}
 #laws173 .unit174 b{font-size:13px;line-height:1.6;background:#343955;border-radius:4px;text-align:center;color:#deddff;padding:3px}
 #laws173 .unit174:nth-child(even) b{background:#183e46;color:#a6eee3}
+#laws173 .quiz175{background:#111729;padding:12px;border-radius:8px}
+#laws173 .quiz175 b{color:#ffde9b}
+#laws173 .quiz175 p:nth-child(3){color:#8ae7db;border-top:1px dashed #4a6373;padding-top:7px}
+#laws173 .quiz175 p[hidden]{display:none!important}
+#laws173 .quiz175 button{margin:9px 8px 0 0}
+#laws173 .fold174 .fold174{background:#111729;margin:8px 0}
+#laws173 .fold174 .fold174 .fold174{background:#22273d}
 #laws173 .part174 strong{display:block;color:#bfc9e2;font-size:13px;margin:8px 0}
 #laws173 .problem174{padding:12px;margin:12px 0;border-left:3px solid #e0b674;background:#272437;border-radius:4px}
 #laws173 .problem174 strong{display:block;color:#ffdda7;margin-bottom:7px}
@@ -189,16 +379,19 @@ async function load(){
  if(loading||laws)return;
  loading=true;main.textContent='正在載入法條…';
  try{
+  const extra=fetch(new URL('../../study175.json',import.meta.url)).then(r=>r.json()).catch(()=>null);
   const r=await fetch(new URL('../../laws173.json',import.meta.url));
   if(!r.ok)throw Error();
   try{
-   const data=await fetch(new URL('../../practice174.json',import.meta.url));
+   const data=await fetch(new URL('../../practice175.json',import.meta.url));
    practiceRows=await data.json();
    for(const x of practiceRows){
     if(!practiceMap.has(x[8]))practiceMap.set(x[8],[]);
     practiceMap.get(x[8]).push(x)
    }
   }catch{failed174=true}
+  const dataset=await extra;
+  if(dataset){[chapters,exercises,sources]=dataset;studyReady=true}
   laws=await r.json();names=[];rows=[];
   for(const [code,title,pending,items] of laws){
    select.add(new Option(title.replace('中華民國',''),code));
@@ -225,6 +418,7 @@ function search(){
  const num=no?numeral(no[1])+(no[2]?'-'+numeral(no[2]):''):'';
  const words=q.slice(no?.[0].length||0).trim().split(/\s+/).filter(Boolean);
  main.replaceChildren();main.scrollTop=0;
+ if(!studyReady)main.append(el('small','延伸教材未載入，仍可查法條。'));
  if(!q&&!code){
   status.textContent=laws.length+' 部法規';
   main.append(el('p','可輸入法規簡稱、條號，或用空格組合關鍵字。'));
@@ -233,7 +427,7 @@ function search(){
   for(const o of [...select.options].slice(1))main.append(action(o.text,()=>{select.value=o.value;search()}));
   return;
  }
- const hits=rows.filter(a=>(!code||a.code===code)&&(!num||a.n===num)&&words.every(w=>a.body.includes(w)||a.title.includes(w)));
+ const hits=rows.filter(a=>(!code||a.code===code)&&(!num||a.n===num)&&words.every(w=>a.body.includes(w)||a.title.includes(w)||(chapters[a.code+'/'+a.n]||'').includes(w)));
  status.textContent=hits.length+' 筆';
  if(!hits.length){main.textContent='查無條文。可改用較短的字詞，或清除法規篩選。';return}
  let i=0;
