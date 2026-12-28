@@ -243,7 +243,7 @@ function focus175(box,a){
  for(const [,name,tip] of rules.slice(0,2))push(name,tip);
  if(!rules.length||seen.size<2){
   const themes=cues.filter(([re])=>re.test(a.body)).slice(0,1);
-  if(!themes.length)push('判斷順序',core[a.code]||'比對新舊法的施行日與案件發生時點，注意過渡條款適用的對象。');
+  if(!themes.length)push('判斷順序',core[a.code]||'找出本條規範的對象、行為及效果，再查相關條文是否另設例外。');
   else for(const [,tag,tip] of themes)push(tag,tip)
  }
 }
@@ -326,7 +326,7 @@ function searchCases(q,code){
  const word=q.replace(/^實務\s*/,'').split(/\s+/).filter(Boolean);
  const hits=practiceRows.filter(x=>{
   const [c,n]=x[8].split('/');
-  return (!code||c===code)&&word.every(w=>/^\d+(-\d+)?$/.test(w)?n===w||x[6].includes(w):[...x.slice(2,7),label174[x[1]],name174[x[0]]].some(v=>v.includes(w)))
+  return scope177(code,c)&&word.every(w=>/^\d+(-\d+)?$/.test(w)?n===w||x[6].includes(w):[...x.slice(2,7),label174[x[1]],name174[x[0]]].some(v=>v.includes(w)))
  });
  main.replaceChildren();main.scrollTop=0;status.textContent=hits.length+' 筆';
  if(!hits.length)main.textContent=failed174?'教材載入失敗，請重新整理。':'查無教材，請試其他字詞或清除法規篩選。';
@@ -375,10 +375,131 @@ css.textContent+=`
 @media(max-width:380px){#laws173 header{padding:6px;gap:5px}#laws173 header b{font-size:16px}#laws173 .unit174{grid-template-columns:4.1em 1fr;gap:6px}}
 `;
 
+let bundles={};
+const scope177=(scope,code)=>!scope||scope===code||bundles[scope]?.includes(code);
+Object.assign(aliases,{
+ J0170001:['消保','消保法'],J0170002:['消保法施行細則','消保細則'],G0380226:['金保法','金融消保法'],
+ J0170012:['通訊交易例外'],B0010048:['家事','家事法','家事事件'],B0010057:['家事細則'],D0050071:['家暴法'],B0010008:['非訟法'],
+ J0080001:['公司'],G0380028:['票據'],G0390002:['保險'],G0400001:['證交法','證交'],K0070002:['海商'],
+ J0150002:['公平法','公平交易'],J0080041:['企併法'],B0010071:['商審法','商業事件'],K0060044:['通保法'],G0380131:['洗防法']
+});
+const specific177={
+ 'J0170001/7':[0,'熱水壺冒煙','從商品進入市場時的安全性、警告標示及損害原因逐一檢查。'],
+ 'J0170001/19':[1,'網購退貨','收貨日是哪天？先查通訊交易的合理例外，再核對解除期間及方式。'],
+ 'J0170001/11-1':[2,'簽約前的審閱時間','店家何時交付全部條款？留給消費者審閱的時間是否合理？'],
+ 'J0170001/51':[0,'產品事故與賠償','先確認損害和企業經營者的責任程度，再比對懲罰性賠償金的上限。'],
+ 'J0080001/23':[5,'公司負責人的利益衝突','私下收款只是線索。分開判斷公司受損與第三人受損的責任。'],
+ 'J0080001/206':[4,'董事會舉手表決','先算出席人數，再算同意人數，另查利益衝突與特別規定。'],
+ 'G0380028/5':[6,'誰在票據上簽名？','對照簽名人、票面文義，以及是否有二人以上共同簽名。'],
+ 'K0070002/62':[8,'貨輪遇上風浪','回到發航前和發航時，逐項查船舶、船員、設備與貨艙。'],
+ 'G0400001/157-1':[9,'股價消息與交易','依序標記知悉、消息明確、公開及下單時間，再核對行為人身分。'],
+ 'B0010048/23':[12,'家人向法院請求裁判','先依第 3 條辨別事件類型，再判斷是否應先調解。'],
+ 'B0010048/108':[13,'讓子女表達意見','法官如何按子女的年齡和識別能力，選擇適當的聽取方式？'],
+ 'C0010001/130':[16,'拘捕現場的背包','辨認拘捕時點與隨身物件。若改搜另一房間的抽屜，還能依同一規定嗎？'],
+ 'C0010001/88':[19,'當場制止奪包','動手制止的人是路人。先看犯罪當時的狀態，再判斷逮捕權限。'],
+ 'C0010001/88-1':[18,'遭盤查後逃逸','逃跑只是線索，還要對照重大嫌疑、急迫性、輕罪例外和拘票程序。'],
+ 'C0010001/101':[20,'法官訊問後是否羈押','區分重大嫌疑、羈押原因與必要性。手銬不代表已裁定羈押。'],
+ 'C0010001/156':[22,'訊問室的自白','錄音能幫助還原訊問過程。自白出於自由意志嗎？另有何補強證據？'],
+ 'C0000001/320':[24,'相機被放進背包','誰原本持有相機？除了取走動作，還要查不法所有意圖。'],
+ 'C0000001/23':[25,'持傘擋下攻擊','攻擊是否正在發生？比對防衛目的、手段和防衛過當的問題。'],
+ 'C0000001/339':[26,'電話另一端的騙局','找出詐術、錯誤、財產處分及損害之間的連結。'],
+ 'C0000001/354':[27,'石頭和破窗','窗戶屬於誰？毀損如何發生？單看破窗還不能認定行為人。'],
+ 'B0000001/184':[29,'路口碰撞','分清過失、權利侵害、損害及因果關係，不能只憑碰撞畫面歸責。'],
+ 'B0000001/153':[28,'雙方簽約','找出雙方一致的意思表示。簽字是本例的證據，並非所有契約都要簽字。'],
+ 'B0000001/95':[30,'信件送到門口','對照發信、到達及可能撤回的先後次序。'],
+ 'B0010004/12':[31,'查封方式引起爭議','誰的利益受影響？確認執行程序進度及爭執的具體措施。'],
+ 'B0010001/277':[34,'雙方提出不同資料','把待證事實逐一列出，找出哪一方會因該事實而獲利。'],
+ 'A0000001/14':[42,'街頭舉牌','從參與集會的情境辨認受保障的自由。'],
+ 'A0000001/11':[44,'公開演說','分清發言內容、傳播方式與可能受到的限制。'],
+ 'A0030055/92':[46,'收到機關通知','看文件實質內容。是否就具體公法事件，單方對外直接發生法律效果？'],
+ 'D0080145/6':[41,'街頭查證身分','攔查前已有什麼事實？對照地點與各款情形。']
+};
+const artTopics=[
+ [/通訊交易|訪問交易/,1], [/定型化契約|契約審閱/,2],[/消費爭議|消費者申訴/,3],[/商品.*安全|安全.*商品/,0],
+ [/董事會|股東會|董事長|董事之選任/,4],[/內線交易|股票|有價證券|證券商|證券交易所/,9],
+ [/商標|商品混淆|不公平競爭|不正競爭/,10],[/匯票|本票|支票|票據|背書人/,6],
+ [/車禍|交通事故/,29],[/船舶|海難|船長|船員|海上運送|海上保險|共同海損/,8],
+ [/保險事故|保險金之給付|保險標的物|損害保險/,7],[/遺囑|遺贈/,15],[/監護宣告|輔助宣告/,14],
+ [/未成年子女|子女之意見|親子非訟|收養|親權/,13],[/離婚|婚姻事件|夫妻|家事調解/,12],
+ [/搜索票|搜索住宅|搜索處所/,17],[/附帶搜索|隨身攜帶之物件/,16],[/現行犯/,19],[/脫逃|逃亡/,18],
+ [/接見.*辯護人|辯護人.*接見/,21],[/羈押|延長押期/,20],[/訊問|自白|警詢/,22],[/證人|具結|詰問/,23],
+ [/竊取|竊盜/,24],[/正當防衛|防衛過當/,25],[/詐欺|詐術/,26],[/毀損|損壞/,27],[/查封/,31],
+ [/送達|寄存通知|掛號郵件/,30],[/租賃|出租人|承租人|交付房屋/,39],[/契約|締約|書面訂立/,28],
+ [/鑑定|鑑識|檢驗/,37],[/合議|評議|審判長/,32],[/判決|宣判|宣示裁判/,35],[/調解|仲裁/,11],[/和解/,38],
+ [/拍賣|應買人/,47],[/攔停|攔檢|交通工具/,40],[/身分查證|查證身分|盤查/,41],[/集會|遊行/,42],
+ [/選舉權|罷免|公民投票/,43],[/言論|出版|演說/,44],[/行政處分|處分書|書面通知/,46],
+ [/起訴狀|書狀|聲請書|申請書|提出訴願/,33],[/當事人雙方|兩造|言詞辯論/,45],
+ [/期間|屆滿|期限|時效|施行日|日內/,36],[/卷宗|閱卷|證據|筆錄|文書/,34]
+];
+const names177='商品安全|包裹退回|契約審閱|消費爭議|會議表決|利益衝突|票據簽名|車損查勘|海上運送|證券交易|商品競爭|商務協商|家庭協商|聽取子女意見|照護與監護|書立遺囑|檢查背包|持票搜索|追捕|現場制止|羈押審查|律師接見|訊問紀錄|證人陳述|取走相機|阻擋攻擊|詐騙電話|物品損壞|簽訂契約|事故現場|文書送達|動產查封|法官合議|遞交書狀|比對資料|法庭裁判|期限計算|鑑定檢驗|達成和解|交付鑰匙|道路攔停|身分查證|集會遊行|投票|公開表意|法庭攻防|行政通知|拍賣'.split('|');
+Object.assign(specific177,{
+ 'G0390002/64':[2,'投保時的書面詢問','檢查要保人如何回答，與危險估計有何關聯，再查解除權限制。'],
+ 'J0150002/22':[10,'相似的商品外觀','檢查表徵是否著名，使用方式是否使人混淆。'],
+ 'B0010071/2':[11,'商業爭議如何分流','先查案件類型及金額等門檻，不能只看當事人是不是公司。'],
+ 'J0170012/2':[1,'退貨前先查例外','除了列舉事由，業者有沒有告知消費者排除解除權？'],
+ 'B0010048/3':[34,'先分辨事件類別','確認爭議的請求內容，再從甲、乙、丙、丁、戊類找對應項目。'],
+ 'C0010001/17':[32,'同一位法官再次出現','查清楚法官在本案曾經擔任的職務及參與的審級。'],
+ 'C0010001/34':[21,'律師接見','先確認被告或犯罪嫌疑人所處的程序階段，再看接見限制。']
+});
+const related177={
+ 'J0170001/19':['J0170012/2','J0170001/18','J0170001/19-2'],
+ 'J0170012/2':['J0170001/19'],'J0170001/7':['J0170001/7-1','J0170001/51'],
+ 'J0080001/23':['B0000001/197','B0000001/184'],'G0400001/157-1':['G0400001/171'],
+ 'B0010048/23':['B0010048/3'],'B0010048/108':['B0010048/107','B0000001/1055-1'],
+ 'C0010001/130':['C0010001/128','C0010001/131','C0010001/158-4'],
+ 'C0010001/88-1':['C0010001/76','C0010001/77','C0010001/88']
+};
+function match177(row){
+ const key=row.code+'/'+row.n;
+ if(specific177[key])return specific177[key];
+ const label=chapters[key]?.split(' › ').pop()||row.title;
+ const first=row.body.split(/[。\n]/)[0];
+ const target=artTopics.find(([pattern])=>pattern.test(first))||artTopics.find(([pattern])=>pattern.test(label));
+ const index=target?.[1]??34;
+ return [index,target?names177[index]:'閱卷導讀',label+'　·　'+first.slice(0,42)+(first.length>42?'…':'')];
+}
+function picture177(parent,row,expanded){
+ if(/^[（(]?刪除[）)]?$/.test(row.body.trim()))return;
+ const id=row.code+'/'+row.n;
+ const [index,title,caption]=match177(row);
+ const view=el('figure');view.className='pic177';view.dataset.art=index;
+ const crop=el('div'),img=el('img');
+ img.alt=title;img.loading=expanded?'eager':'lazy';img.decoding='async';
+ img.src=new URL('../../card177-'+Math.floor(index/16)+'.webp',import.meta.url).href;
+ img.style.transform='translate('+(-25*(index%4))+'%,'+(-25*Math.floor(index%16/4))+'%)';
+ img.onerror=()=>crop.hidden=true;
+ crop.append(img);
+ const note=el('figcaption');
+ note.append(el('small',specific177[id]?'情境示例':'主題示意'),el('strong',title),el('span',caption));
+ view.append(crop,note);
+ if(!expanded){
+  const f=fold('看圖理解　·　'+title);f.append(view);parent.append(f)
+ }else parent.append(view);
+ if(related177[id]){
+  const links=fold('延伸對照　·　相關條文');
+  for(const key of related177[id]){
+   const other=rows.find(a=>a.code+'/'+a.n===key);if(!other)continue;
+   const f=fold(other.title+'　第 '+other.n+' 條');f.append(el('p',other.body));links.append(f)
+  }
+  parent.append(links)
+ }
+}
+css.textContent+=`
+#laws173 .pic177{display:grid;grid-template-columns:minmax(0,47%) 1fr;align-items:center;margin:10px 0;background:linear-gradient(125deg,#452039,#25213c);border:1px solid #694a66;border-radius:10px;overflow:hidden}
+#laws173 .pic177>div{aspect-ratio:1.5;position:relative;overflow:hidden}
+#laws173 .pic177 img{position:absolute;left:-2%;top:-2%;width:416%!important;height:416%!important;max-width:none!important;max-height:none!important;display:block}
+#laws173 .pic177 figcaption{padding:10px 13px;min-width:0;font-size:15px;line-height:1.5}
+#laws173 .pic177 small{font:700 12px system-ui;color:#efb6ca;letter-spacing:.16em;margin:0}
+#laws173 .pic177 strong{display:block;color:#ffdc92;font-size:18px;margin:2px 0 5px}
+#laws173 .lawGroup177{font-size:14px;color:#9ce0de;margin:14px 0 3px}
+@media(max-width:540px){#laws173 .pic177{grid-template-columns:1fr}#laws173 .pic177>div{max-width:100%;width:100%}#laws173 .pic177 small{display:inline;margin-right:8px}#laws173 .pic177 strong{display:inline;font-size:16px}#laws173 .pic177 span{display:block;margin-top:4px}}
+`;
+
 async function load(){
  if(loading||laws)return;
  loading=true;main.textContent='正在載入法條…';
  try{
+  const annex=fetch(new URL('../../extra177.json',import.meta.url)).then(r=>r.json()).catch(()=>null);
   const extra=fetch(new URL('../../study175.json',import.meta.url)).then(r=>r.json()).catch(()=>null);
   const r=await fetch(new URL('../../laws173.json',import.meta.url));
   if(!r.ok)throw Error();
@@ -393,6 +514,16 @@ async function load(){
   const dataset=await extra;
   if(dataset){[chapters,exercises,sources]=dataset;studyReady=true}
   laws=await r.json();names=[];rows=[];
+  const more=await annex;
+  if(more){
+   const [extraRows,groups,topics]=more;bundles=groups;laws.push(...extraRows);Object.assign(chapters,topics);
+   for(const g of Object.keys(groups)){if(g!=='家事法')names.push([g,g]);select.add(new Option('分類・'+g,g))}
+   names.push(['商法','商事法']);
+   for(const [target,ids] of Object.entries({'J0080001/23':[96],'J0170001/51':[130,159],'K0060044/5':[95,145,146]})){
+    const examples=ids.map(i=>practiceRows[i]).filter(Boolean);
+    if(examples.length)practiceMap.set(target,examples)
+   }
+  }else status.title='新增法規未載入，請重新整理';
   for(const [code,title,pending,items] of laws){
    select.add(new Option(title.replace('中華民國',''),code));
    for(const name of [title,...aliases[code]||[]])names.push([name,code]);
@@ -414,6 +545,12 @@ function search(){
  const law=names.find(([name])=>q.startsWith(name));
  if(law){code=law[1];q=q.slice(law[0].length).trim()}
  if(mode174)return searchCases(q,code);
+ if(!q&&bundles[code]){
+  main.replaceChildren(el('p',code+'　選擇法規或接著輸入關鍵字'));main.scrollTop=0;
+  status.textContent=bundles[code].length+' 部';
+  for(const [c,title] of laws)if(scope177(code,c))main.append(action(title,()=>{input.value='';select.value=c;search()}));
+  return
+ }
  const no=q.match(/^(?:第|§)?\s*([0-9]+|[零〇一二三四五六七八九十百千]+(?=\s*條))\s*(?:(?:條?\s*之|[-−–])\s*([0-9零〇一二三四五六七八九十百千]+))?\s*條?/);
  const num=no?numeral(no[1])+(no[2]?'-'+numeral(no[2]):''):'';
  const words=q.slice(no?.[0].length||0).trim().split(/\s+/).filter(Boolean);
@@ -422,12 +559,15 @@ function search(){
  if(!q&&!code){
   status.textContent=laws.length+' 部法規';
   main.append(el('p','可輸入法規簡稱、條號，或用空格組合關鍵字。'));
-  for(const term of ['刑訴 88-1','民法 184','羈押','搜索票','強執 12'])main.append(action(term,()=>{input.value=term;search()}));
-  main.append(el('p','選擇法規瀏覽全文'));
-  for(const o of [...select.options].slice(1))main.append(action(o.text,()=>{select.value=o.value;search()}));
+  for(const term of ['消保法 19','公司法 23','家事法 108','刑訴 130','民法 184','強執 12'])main.append(action(term,()=>{input.value=term;search()}));
+  if(!Object.keys(bundles).length)main.append(el('small','擴充法規暫時無法載入，請重新整理。'));
+  for(const [g,codes] of Object.entries({...bundles,'基本法規':laws.slice(0,24).map(x=>x[0])})){
+   const h=el('h3',g);h.className='lawGroup177';main.append(h);
+   for(const [c,t] of laws)if(codes.includes(c))main.append(action(t.replace('中華民國',''),()=>{select.value=c;search()}))
+  }
   return;
  }
- const hits=rows.filter(a=>(!code||a.code===code)&&(!num||a.n===num)&&words.every(w=>a.body.includes(w)||a.title.includes(w)||(chapters[a.code+'/'+a.n]||'').includes(w)));
+ const hits=rows.filter(a=>scope177(code,a.code)&&(!num||a.n===num)&&words.every(w=>a.body.includes(w)||a.title.includes(w)||(chapters[a.code+'/'+a.n]||'').includes(w)));
  status.textContent=hits.length+' 筆';
  if(!hits.length){main.textContent='查無條文。可改用較短的字詞，或清除法規篩選。';return}
  let i=0;
@@ -445,7 +585,7 @@ function search(){
     for(const w of words){const j=body.indexOf(w,offset);if(j>=0&&j<pos){pos=j;found=w}}
     p.append(body.slice(offset,pos));if(found)p.append(el('mark',found));offset=pos+found.length;
    }
-   a.append(p);addStudy(a,hits[i],hits.length===1);frag.append(a);
+   picture177(a,hits[i],hits.length===1);a.append(p);addStudy(a,hits[i],hits.length===1);frag.append(a);
   }
   if(i<hits.length){const b=action('顯示更多（'+i+' / '+hits.length+'）',()=>{b.remove();more()});frag.append(b)}
   main.append(frag);
