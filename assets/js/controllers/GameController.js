@@ -1,4 +1,4 @@
-import {debate199,eligible199} from '../views/Debate199.js';
+import {debate199,eligible199} from '../views/Debate200.js';
 import {cutaway} from '../views/Stage189.js?v=194';
 import {rewards} from '../../moon184/rewards186.js';
 import {gallery128} from '../views/Gallery128.js?v=159';
@@ -39,7 +39,7 @@ function live124(app){
  const tick=()=>{
  if(w.pausedAt!=null)return;
  const left=Math.max(0,(w.end-performance.now())/1000);
- meter.value=left;meter.toggleAttribute('data-urgent',left<=3);btn.textContent=(duel?'交鋒辯論':ev?'異議！':'作答')+'　'+Math.ceil(left)+' 秒';
+ meter.value=left;meter.toggleAttribute('data-urgent',left<=3);btn.textContent=(duel?'言彈交鋒':ev?'異議！':'作答')+'　'+Math.ceil(left)+' 秒';
  if(left===0){
  clearInterval(timer124);
  st.results.push({arg:false,ev:false,earned:0,argument:null,evidence:null,authorities:[],missed:true});
