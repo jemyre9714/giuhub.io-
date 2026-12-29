@@ -1,5 +1,5 @@
 import { createCourtModel } from '../models/CourtModel.js?v=117';
-import { createCourtView } from '../views/CourtView.js?v=194';
+import { createCourtView } from '../views/CourtView.js?v=195';
 async function start() {
   const model = createCourtModel(location.search, location.hash);
   const {
@@ -51,8 +51,8 @@ async function start() {
     const dest=seat===4?[angle,.085,x,base+size*.54,z,2.25]:presets[guestView+seat-9];
     if(before[2]===x&&before[4]===z)return;
     view.glance193(dest);
-    const cue=setTimeout(()=>parent.postMessage({type:'shown192',id},location.origin),330);
-    shot={id,cue,timer:setTimeout(finish192,1560)};
+    const cue=setTimeout(()=>parent.postMessage({type:'shown192',id},location.origin),60);
+    shot={id,cue,timer:setTimeout(finish192,1250)};
   });
   for(const event of ['pointerdown','wheel','keydown'])window.addEventListener(event,finish192,true);
   function select(index) {

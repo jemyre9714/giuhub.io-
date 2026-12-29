@@ -591,43 +591,18 @@ void main(){
     glance=target?{target,start:performance.now()}:null;
     previous=undefined;
   }
-  let now = [...goal];
-  let framing = initial === 6 ? .49 : initial===0?.78:initial===1?.63:.91,
-    previous;
-  let lastFrame=-Infinity;
+  let previous, lastFrame=-Infinity;
   function draw() {
     const stamp=performance.now();
     if(stamp-lastFrame<(g?14:39)){requestAnimationFrame(draw);return}
     lastFrame=stamp;
-    let key = [goal.join(),c.width,c.height,innerWidth,innerHeight].join(':');
-    let ratio = goal[3] === presets[6][3] ? .49 : goal[3]===presets[0][3]?.78:goal[3]===presets[1][3]?.63:.91;
-    // Cut between distant close-ups instead of panning past empty seats.
-    if((goal[5]<4&&now[5]<4&&Math.hypot(now[2]-goal[2],now[4]-goal[4])>1.4)||!g||matchMedia('(prefers-reduced-motion: reduce)').matches){
-      now=[...goal];framing=ratio;
-    }
-    framing += (ratio - framing) * .14;
-    if (glance) previous=undefined;
-    if (previous === key) {
-      requestAnimationFrame(draw);
-      return;
-    }
-    if (Math.abs(framing - ratio) < .001 && now.every((n, i) => Math.abs(n - goal[i]) < .001)) {
-      if(!glance)previous = key;
-      now = [...goal];
-    }
-    now = now.map((n, i) => n + (goal[i] - n) * .14);
-    // Compose a temporary camera path over the live camera. Never change the speaker or model goal.
-    let camera=now;
-    if(glance){
-      const elapsed=stamp-glance.start;
-      const t=Math.max(0,Math.min(1,elapsed/360,(1560-elapsed)/360));
-      const blend=t*t*(3-2*t);
-      if(blend===1)camera=glance.target;
-      else if(blend>0){
-        camera=now.map((value,i)=>value+(glance.target[i]-value)*blend);
-      }
-      if(elapsed>=1560)glance193(null);
-    }
+    if(glance && stamp-glance.start>=1250)glance193(null);
+    // Render only the selected seat or the silent cutaway. Never interpolate between seat heights.
+    const camera=glance?.target ?? goal;
+    const key=[camera.join(),c.width,c.height,innerWidth,innerHeight].join(':');
+    if(previous===key){requestAnimationFrame(draw);return}
+    previous=key;
+    const framing=camera[3]===presets[6][3]?.49:camera[3]===presets[0][3]?.78:camera[3]===presets[1][3]?.63:.91;
     let [a, b, x, y, z, w] = camera,
       k = Math.min(c.width / w, c.height / (w * framing));
     if(deluxe&&w>4){const blend=Math.min(1,(w-4)/4);y+=blend*(w>19?0:.42);k*=1-.08*blend}
