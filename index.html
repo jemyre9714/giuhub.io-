@@ -1430,9 +1430,18 @@ body button.resume128{margin:0 8px;float:left}
        (orientation:landscape) and (pointer:coarse) {
  body #app-frame#app-frame#app-frame#app-frame:has(iframe[src*="court3d.html"]){
   --edge172:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
-  --court-width:min(740px,82vw,calc(100vw - 2 * var(--edge172)));
-  --dialog-limit:min(54dvh,calc(100dvh - 92px - env(safe-area-inset-bottom)));
+  --court-width:min(840px,90vw,calc(100vw - 2 * var(--edge172)));
+  --dialog-limit:min(40dvh,calc(46dvh - env(safe-area-inset-bottom)));
   scroll-padding:6px;
+  & .discussion78 .discussion78-body,& .civil-stage ~ .l94,& .frame98 ~ .law97,&:not(:has(.discussion78,.civil-stage,.frame98)){
+   scrollbar-width:thin;scrollbar-color:#baa475 #141425;
+   overflow-wrap:anywhere;scroll-padding-block:6px 40px;
+   bottom:max(4px,env(safe-area-inset-bottom))!important;
+  }
+  & :is(.c79-controls,.l94 .answer,.law97 .opts97){min-width:0;max-width:100%;gap:5px;flex-wrap:wrap}
+  & :is(.c79-controls,.l94 .answer,.law97 .opts97) button{white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0}
+  & .c79-controls{max-height:none!important;overflow:visible!important}
+  & .c79-controls:has(>button:nth-of-type(4)){position:static!important}
   & .cps2-bar{right:max(4px,env(safe-area-inset-right))!important}
   & .discussion78 .discussion78-body,& .civil-stage ~ .l94,& .frame98 ~ .law97{
     scroll-padding:6px;overflow-x:hidden!important;box-sizing:border-box;
@@ -1512,7 +1521,7 @@ body .deck149 button.panel149[data-slot="0"]{border-color:#f6eede}
 </script>
 <style>body:has(.casePoster,.deck149.chapters) #book173,body:not(:has(#app-frame> *)) #book173{display:none!important}body:has(.deck149:not(.chapters)) #book173{z-index:100010;top:max(8px,env(safe-area-inset-top));right:calc(62px + env(safe-area-inset-right))}</style>
 <script type="module" src="./assets/js/views/Codebook173.js?v=183"></script>
-<script type="module" src="./assets/js/controllers/GameController.js?v=193"></script>
+<script type="module" src="./assets/js/controllers/GameController.js?v=194"></script>
 <style>
 #moon184{display:none;position:fixed;top:max(8px,env(safe-area-inset-top));right:calc(128px + env(safe-area-inset-right));z-index:100010;font:700 13px system-ui;color:#f7defe;background:#291a44f5;border:1px solid #c4a3eb;border-radius:9px;min-height:35px;padding:6px 9px;cursor:pointer}
 body:has(.deck149:not(.chapters)):not(:has(dialog[open],.casePoster,.deck149.chapters)) #moon184{display:block}

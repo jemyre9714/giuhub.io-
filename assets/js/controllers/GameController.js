@@ -1,4 +1,4 @@
-import {cutaway} from '../views/Stage189.js?v=192';
+import {cutaway} from '../views/Stage189.js?v=194';
 import {rewards} from '../../moon184/rewards186.js';
 import {gallery128} from '../views/Gallery128.js?v=159';
 let timer124;
@@ -176,12 +176,9 @@ class GameController {
     };
   }
   shake() {
-    const frame = document.getElementById('app-frame');
-    if (frame) {
-      frame.classList.remove('shake');
-      void frame.offsetWidth;
-      frame.classList.add('shake');
-    }
+    const panel=this.v.r.querySelector('.speech125,.c79-bubble,.brief97,.l94 .box');
+    if(panel&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      panel.animate?.([{boxShadow:'inset 0 0 0 2px #f56779'},{boxShadow:'inset 0 0 0 2px transparent'}],{duration:340});
   }
 }
 const app = new GameController(new GameModel(handleEffect), new GameView(document.getElementById('app-frame')));

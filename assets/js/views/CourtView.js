@@ -586,18 +586,12 @@ void main(){
     c.style.height = innerHeight + 'px';
     if (g) g.viewport(0, 0, c.width, c.height);
   }
-  let speakingUntil=0;
-  window.addEventListener('message',e=>{
-    if(e.source!==parent||e.origin!==location.origin||!['court78-speaker','civil94'].includes(e.data?.type)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-    speakingUntil=performance.now()+(e.data.type==='civil94'?1300:(e.data.line||'').length*27);
-  });
   let glance=null;
   function glance193(target){
     glance=target?{target,start:performance.now()}:null;
     previous=undefined;
   }
   let now = [...goal];
-  if ((initial >= 2 && initial <= 5 || initial === 7) && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) now[5] *= 1.12;
   let framing = initial === 6 ? .49 : initial===0?.78:initial===1?.63:.91,
     previous;
   let lastFrame=-Infinity;
@@ -605,8 +599,7 @@ void main(){
     const stamp=performance.now();
     if(stamp-lastFrame<(g?14:39)){requestAnimationFrame(draw);return}
     lastFrame=stamp;
-    const left=speakingUntil-performance.now();
-    let key = (left>0?Math.floor(left/33):'idle')+':'+goal.join() + c.width + "," + c.height;
+    let key = [goal.join(),c.width,c.height,innerWidth,innerHeight].join(':');
     let ratio = goal[3] === presets[6][3] ? .49 : goal[3]===presets[0][3]?.78:goal[3]===presets[1][3]?.63:.91;
     // Cut between distant close-ups instead of panning past empty seats.
     if((goal[5]<4&&now[5]<4&&Math.hypot(now[2]-goal[2],now[4]-goal[4])>1.4)||!g||matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -632,17 +625,20 @@ void main(){
       if(blend===1)camera=glance.target;
       else if(blend>0){
         camera=now.map((value,i)=>value+(glance.target[i]-value)*blend);
-        const arc=4*blend*(1-blend);
-        camera[5]+=arc*Math.min(4,Math.hypot(now[2]-glance.target[2],now[4]-glance.target[4])*.52);
-        camera[1]+=.10*arc;
       }
       if(elapsed>=1560)glance193(null);
     }
     let [a, b, x, y, z, w] = camera,
       k = Math.min(c.width / w, c.height / (w * framing));
     if(deluxe&&w>4){const blend=Math.min(1,(w-4)/4);y+=blend*(w>19?0:.42);k*=1-.08*blend}
-    if(left>0){k*=1+.024*Math.min(1,left/260);y+=.018*Math.sin(left/180)}
-    if(window.parent!==window)y-=w*framing*.085;
+    if(window.parent!==window){
+      // Keep framing independent of the length of the current line.
+      const compact=innerWidth>innerHeight && innerHeight<=600;
+      if(compact&&w<4){
+        k*=.77;
+        y-=w*framing*.205;
+      }else y-=w*framing*(compact?.145:.085);
+    }
     v.length = fixed;
     sprites(a, camera);
     if (!g) cpu(a, b, x, y, z, k);else {

@@ -1,5 +1,5 @@
 import {sfx} from '../services/Audio.js';
-let last=-1, ticket=0, cleanup=()=>{};
+let last=-1, nextShot=0, ticket=0, cleanup=()=>{};
 function keys(){
   if(!sfx.init())return;
   const ctx=sfx.ctx;
@@ -18,7 +18,7 @@ export function cutaway(root,m,completed=false){
   const frame=root.querySelector('iframe[src*="court3d.html"]');
   if(!frame)return;
   if(frame.closest('.court125,.reaction125'))frame.contentWindow?.postMessage({type:'stage189',line:root.querySelector('.speech125')?.textContent||''},location.origin);
-  if(!completed||m.reaction||m.charPopup||m.bailiffAnim||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches||Math.random()>=.4)return;
+  if(!completed||m.reaction||m.charPopup||m.bailiffAnim||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches||performance.now()<nextShot||Math.random()>=.4)return;
   const names=[...root.querySelectorAll('.c79-name,.speech125>span,.l94 .box strong,.law97 strong,.law97 h3')].map(n=>n.textContent).join(' ');
   const pool=(m.role==='law97'&&m.law?.subject===4?[9]:[9,10,4]).filter(id=>!({9:/書記官|林硯/,10:/通譯/,4:/陪席|合議庭/})[id].test(names));
   const choices=pool.length>1?pool.filter(n=>n!==last):pool;
@@ -46,7 +46,7 @@ export function cutaway(root,m,completed=false){
     if(e.data?.id!==id)return;
     if(e.data.type==='end192')return stop();
     if(e.data.type!=='shown192'||received)return;
-    received=true;last=seat;
+    received=true;last=seat;nextShot=performance.now()+14000;
     if(seat===9)[0,91,160,290,467,569,680,859].forEach(ms=>timers.push(setTimeout(()=>{if(frame.isConnected&&!document.hidden)keys()},ms)));
   }
   cleanup=stop;

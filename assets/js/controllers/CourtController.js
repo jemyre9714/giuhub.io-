@@ -1,5 +1,5 @@
 import { createCourtModel } from '../models/CourtModel.js?v=117';
-import { createCourtView } from '../views/CourtView.js?v=193';
+import { createCourtView } from '../views/CourtView.js?v=194';
 async function start() {
   const model = createCourtModel(location.search, location.hash);
   const {
@@ -98,9 +98,12 @@ async function start() {
       const q=new URLSearchParams(opts);q.set('guest',9+index-guestView);q.set('v','118');location.search=q.toString();
     } else if (index < presets.length) select(index);else zoom(index === presets.length ? .82 : 1.22);
   });
-  c.onpointerdown=e=>{fingers.set(e.pointerId,e);c.setPointerCapture(e.pointerId)};
+  let anchor=null;
+  c.onpointerdown=e=>{anchor=[e.clientX,e.clientY];fingers.set(e.pointerId,e);c.setPointerCapture(e.pointerId)};
   c.onpointermove=e=>{
    const p=fingers.get(e.pointerId);if(!p)return;
+   if(fingers.size===1&&anchor&&Math.hypot(e.clientX-anchor[0],e.clientY-anchor[1])<7)return;
+   anchor=null;
    const before=fingers.size===2?gap():0;fingers.set(e.pointerId,e);
    if(before>0){zoom(before/Math.max(1,gap()));manual=true}
    else if(fingers.size===1){model.rotate(e.clientX-p.clientX,e.clientY-p.clientY);manual=true}
