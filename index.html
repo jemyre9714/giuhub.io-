@@ -1525,7 +1525,7 @@ body:has(.deck149:not(.chapters)):not(:has(dialog[open],.casePoster,.deck149.cha
 const moon=document.querySelector('#moon184'),box=document.querySelector('#moonDialog184');
 moon.onclick=()=>{
  const page=document.createElement('iframe');
- page.title='月蝕法典';page.src='./moon184.html';
+ page.title='月蝕法典';page.src='./moon184.html?v=185';
  box.replaceChildren(page);box.showModal();page.focus()
 };
 window.addEventListener('message',e=>{
