@@ -1,3 +1,4 @@
+import {rail197} from './Rail197.js';
 const css=document.createElement('style');
 css.textContent=`
 dialog.r113{position:fixed;inset:0;margin:auto;padding:0;width:min(96vw,1100px);max-width:none;max-height:94dvh;overflow:auto;border:4px solid #ffc52f;border-radius:19px;background:#05091a;color:#f5f7ff;font:600 16px/1.5 system-ui;box-shadow:0 14px 65px #000b;overscroll-behavior:contain}
@@ -166,6 +167,13 @@ export function pair114(host,data,done){
    const id=old?.fact===data.fact?old.ids[k]:data.initial?.[k];
    return rows.some(r=>r[0]===id)?id:null;
  });
+ if(data.quick197){
+   const save=ids=>drafts127.set(key,{ids:ids.slice(),fact:data.fact});
+   return rail197(data,pick,save,()=>pair114(host,{...data,quick197:false},done),(...ids)=>{
+     drafts127.delete(key);
+     if(host.isConnected)done(...ids);
+   });
+ }
  let active=pick[0]===null?0:1,locked=false;
  function close(){if(!locked){d.close();d.remove()}}
  const d=modal(host,close);
@@ -243,7 +251,8 @@ function prepare(root,m,refresh){
  rows:pen?[t.options.map((x,i)=>[i,x]),c.evidence.map((x,i)=>[i,x.name,x.desc])]:law?[rows('.opts97 button'),t.proof.map((x,i)=>[i,x])]:[rows('[data-action="civil94"][data-arg0="reason"]'),rows('[data-action="civil94"][data-arg0="doc"]')],
  initial:pen?[s.argument,s.evidence]:null};
  if(data.rows.some(r=>!r.length))return notes;
- const launch=document.createElement('button');launch.className='open113';launch.append(pic('卷宗'),'選擇主張與卷證 ›');
+ data.quick197=pen&&c.group==='p'&&!m.trial115&&!c.lesson;
+ const launch=document.createElement('button');launch.className='open113';launch.append(pic('卷宗'),data.quick197?'卷證快選 ›':'選擇主張與卷證 ›');
  opts.before(launch);
  for(const e of root.querySelectorAll('.opts97,.l94 .answer,.l94 [data-arg0="send"],.c79-controls [data-arg0="argument"],.c79-controls [data-arg0="evidence"],.c79-controls [data-action="penalSubmit77"]')){
   if(e.previousElementSibling?.textContent==='提出卷證')e.previousElementSibling.hidden=true;

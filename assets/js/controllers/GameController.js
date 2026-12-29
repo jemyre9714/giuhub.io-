@@ -54,7 +54,7 @@ function live124(app){
  }else open();
 }
 import {openField122} from '../views/Execution119.js?v=189';
-import {record113} from '../views/Record116.js?v=127';
+import {record113} from '../views/Record116.js?v=197';
 import {freshLaw,playLaw} from '../views/Law97.js?v=189';
 import {move94} from '../views/Civil94.js?v=189';
 import {syncMusic,fieldMusic} from "../services/CoverMusic.js?v=167";
@@ -612,7 +612,9 @@ document.addEventListener('input', ({
   }
   if (target.dataset.input) updateInput(target.dataset.input, target.value);
 });
-app.start();
+if(new URLSearchParams(location.search).get('quick197')==='1'){
+  storyTest=true;showRoleSelect();
+}else app.start();
 export { app, actions };
 
 
