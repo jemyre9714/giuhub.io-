@@ -1,4 +1,4 @@
-import {debate199,eligible199} from '../views/Debate200.js';
+import {debate199,eligible199} from '../views/Debate202.js';
 import {cutaway} from '../views/Stage189.js?v=194';
 import {rewards} from '../../moon184/rewards186.js';
 import {gallery128} from '../views/Gallery128.js?v=159';

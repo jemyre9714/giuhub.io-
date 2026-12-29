@@ -965,12 +965,6 @@ body dialog.scene122[open] .scene122-close::after{content:'×';font:22px/1 sans-
 </style><style>
 html:has(dialog.d199[open]),body:has(dialog.d199[open]){overflow:hidden!important}
 dialog.d199[open]{overflow-x:hidden!important;width:100%!important;max-width:100vw!important}
-dialog.d199 .loader{min-height:var(--ring)}
-dialog.d199 aside{position:relative;z-index:2;background:#160e15f5}
-dialog.d199 nav{grid-template-columns:minmax(0,1fr)}
-dialog.d199 .say.enter{animation-name:slideShot201}
-@keyframes slideShot201{from{transform:translateX(2vw);opacity:.8}}
-@media(max-height:480px) and (orientation:landscape){dialog.d199[open]{--ring:min(37vw,56dvh)}dialog.d199 aside{font-size:13px}}
 </style>
 </head>
 <body>
@@ -1531,7 +1525,7 @@ body .deck149 button.panel149[data-slot="0"]{border-color:#f6eede}
 </script>
 <style>body:has(.casePoster,.deck149.chapters) #book173,body:not(:has(#app-frame> *)) #book173{display:none!important}body:has(.deck149:not(.chapters)) #book173{z-index:100010;top:max(8px,env(safe-area-inset-top));right:calc(62px + env(safe-area-inset-right))}</style>
 <script type="module" src="./assets/js/views/Codebook173.js?v=183"></script>
-<script type="module" src="./assets/js/controllers/GameController.js?v=200"></script>
+<script type="module" src="./assets/js/controllers/GameController.js?v=202"></script>
 <style>
 #moon184{display:none;position:fixed;top:max(8px,env(safe-area-inset-top));right:calc(128px + env(safe-area-inset-right));z-index:100010;font:700 13px system-ui;color:#f7defe;background:#291a44f5;border:1px solid #c4a3eb;border-radius:9px;min-height:35px;padding:6px 9px;cursor:pointer}
 body:has(.deck149:not(.chapters)):not(:has(dialog[open],.casePoster,.deck149.chapters)) #moon184{display:block}
