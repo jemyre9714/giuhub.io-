@@ -1,6 +1,6 @@
 import {sections165,guide165} from '../models/Special165.js';
 let topic165=-1;
-import {poster} from './Covers164.js';
+import {poster} from './Covers164.js?v=188';
 const positions=new Map();
 let cleanup=()=>{};
 export function gallery128(root,m){
@@ -48,7 +48,7 @@ export function gallery128(root,m){
   if(law){
    const unit=b.closest('.grid97 > div'), subject=m.law.subject;
    name=unit?.querySelector('details')?unit.querySelector('h3').textContent:
-     subject===4?(+b.dataset.arg1<24?'聲請與程序':'查封與執行'):subject===3?'憲法專題':'綜合案例';
+     subject===4?(['聲請與程序','救濟與分配','動產執行','不動產執行','其他財產權','基本程序','程序救濟','實體救濟','財產權與保單','參與分配','保全與人身限制','特殊財產','裁判實務'][items.indexOf(b)]||'執行實務'):subject===3?'憲法專題':'綜合案例';
   }
   if(cr&&!special&&b.dataset.action==='criminal'){
     const key=b.dataset.arg0;
@@ -259,6 +259,8 @@ export function gallery128(root,m){
    entry.className='field-link';entry.textContent='查封現場';
    entry.onclick=()=>field.click();
    q('nav').prepend(entry);
+   const dossier=root.querySelector('button[data-action="openField122"][data-arg0="dossier"]');
+   if(dossier){const launch=document.createElement('button');launch.className='field-link';launch.textContent='連續實務案件';launch.onclick=()=>dossier.click();entry.after(launch)}
  }
  function keys(e){if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.matches?.('input,textarea,select,[contenteditable=true]'))return;
  const shortcut='1234567890-='.indexOf(e.key);

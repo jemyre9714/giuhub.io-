@@ -74,7 +74,7 @@ function live124(app){
 }
 import {openField122} from '../views/Execution119.js?v=187';
 import {record113} from '../views/Record116.js?v=127';
-import {freshLaw,playLaw} from '../views/Law97.js?v=187';
+import {freshLaw,playLaw} from '../views/Law97.js?v=188';
 import {move94} from '../views/Civil94.js?v=128';
 import {syncMusic,fieldMusic} from "../services/CoverMusic.js?v=167";
 import {recordArt80} from '../views/RecordArt80.js?v=80';

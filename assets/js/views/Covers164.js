@@ -31,7 +31,7 @@ export function castFor(m,item,tile,n){
  if(m.role==='returnPicker')return [item.dataset.arg1==='melon'?'hanlin':'melon'];
  if(m.role==='docket')return [m.rulingSide==='water'?'water':'melon'];
  if(m.role==='civil94')return ['c'+(Number(item.dataset.arg1)%4)];
- if(m.role==='law97')return [mainCast[[10,6,7,8,9][m.law.subject]][0]];
+ if(m.role==='law97'){if(m.law.subject===4)return ['e'+(n%4)];return [mainCast[[10,6,7,8,9][m.law.subject]][0]];}
  if(m.role==='criminalMenu'){
    const c=item.dataset.action==='prosecutionCase'&&allCases78[Number(item.dataset.arg0)];
    return [c?caseProsecutor81(c)||'defence':m.criminalSubject==='penal'?'shen':'defence'];

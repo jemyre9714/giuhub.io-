@@ -1,6 +1,6 @@
 import {executionBanner} from './Execution119.js?v=122';
 import {units as baseUnits,laws as baseLaws,courses} from '../models/LawCases97.js?v=103';
-import {enforcementUnits} from '../models/Enforcement119.js?v=187';
+import {enforcementUnits} from '../models/Enforcement119.js?v=188';
 const units=[...baseUnits,...enforcementUnits],laws={...baseLaws,強:['強制執行法','B0010004'],險:['保險法','G0390002'],事:['民事訴訟法','B0010001']};
 const modes=['爭點辨識','法條定位','關鍵卷證','規範配對','法庭攻防'];
 const tasks=['本案應優先討論哪個爭點？','本案最直接的條文依據為何？','哪項卷證最能幫助判斷？','哪件事實最符合這項法律分析？','對造的理由能成立嗎？請選擇適當回應。'];
