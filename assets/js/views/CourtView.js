@@ -408,7 +408,7 @@ void main(){
   if (returns) cast.push(6);
   if (guest === 11 || guest === 12) cast.push(guest);
   function sprites(a, focus) {
-    const focused = focus && focus[5]<4 ? cast.find(id=>seats[id][0]===goal[2] && seats[id][1]===goal[4]) : undefined;
+    const focused = focus && focus[5]<4 ? cast.find(id=>seats[id][0]===focus[2] && seats[id][1]===focus[4]) : undefined;
     for (const id of cast) {
       if (focused !== undefined && focused !== id) continue;
       const [x,z,base,size]=seats[id];
@@ -591,6 +591,11 @@ void main(){
     if(e.source!==parent||e.origin!==location.origin||!['court78-speaker','civil94'].includes(e.data?.type)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
     speakingUntil=performance.now()+(e.data.type==='civil94'?1300:(e.data.line||'').length*27);
   });
+  let glance=null;
+  function glance193(target){
+    glance=target?{target,start:performance.now()}:null;
+    previous=undefined;
+  }
   let now = [...goal];
   if ((initial >= 2 && initial <= 5 || initial === 7) && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) now[5] *= 1.12;
   let framing = initial === 6 ? .49 : initial===0?.78:initial===1?.63:.91,
@@ -608,22 +613,38 @@ void main(){
       now=[...goal];framing=ratio;
     }
     framing += (ratio - framing) * .14;
+    if (glance) previous=undefined;
     if (previous === key) {
       requestAnimationFrame(draw);
       return;
     }
     if (Math.abs(framing - ratio) < .001 && now.every((n, i) => Math.abs(n - goal[i]) < .001)) {
-      previous = key;
+      if(!glance)previous = key;
       now = [...goal];
     }
     now = now.map((n, i) => n + (goal[i] - n) * .14);
-    let [a, b, x, y, z, w] = now,
+    // Compose a temporary camera path over the live camera. Never change the speaker or model goal.
+    let camera=now;
+    if(glance){
+      const elapsed=stamp-glance.start;
+      const t=Math.max(0,Math.min(1,elapsed/360,(1560-elapsed)/360));
+      const blend=t*t*(3-2*t);
+      if(blend===1)camera=glance.target;
+      else if(blend>0){
+        camera=now.map((value,i)=>value+(glance.target[i]-value)*blend);
+        const arc=4*blend*(1-blend);
+        camera[5]+=arc*Math.min(4,Math.hypot(now[2]-glance.target[2],now[4]-glance.target[4])*.52);
+        camera[1]+=.10*arc;
+      }
+      if(elapsed>=1560)glance193(null);
+    }
+    let [a, b, x, y, z, w] = camera,
       k = Math.min(c.width / w, c.height / (w * framing));
     if(deluxe&&w>4){const blend=Math.min(1,(w-4)/4);y+=blend*(w>19?0:.42);k*=1-.08*blend}
     if(left>0){k*=1+.024*Math.min(1,left/260);y+=.018*Math.sin(left/180)}
     if(window.parent!==window)y-=w*framing*.085;
     v.length = fixed;
-    sprites(a, now);
+    sprites(a, camera);
     if (!g) cpu(a, b, x, y, z, k);else {
       g.bufferSubData(g.ARRAY_BUFFER, fixed * 4, new Float32Array(v.slice(fixed)));
       g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
@@ -746,6 +767,6 @@ void main(){
     draw,
     highlight,
     mountControls,
-    play189,speakCivil,setProsecutorPose
+    glance193,play189,speakCivil,setProsecutorPose
   };
 }

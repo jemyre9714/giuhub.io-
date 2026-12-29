@@ -162,7 +162,15 @@ export class GameView {
           </div>
           <div class="text-right leading-tight shrink-0">
             <div class="text-xs sm:text-sm font-black text-rose-400">${m.caseNo==='criminal'?'檢察官':m.caseNo < 0 ? '西瓜寮' : '第三河川局'} ${Math.round(watPct)}%</div>
-            <div class="text-[10px] text-slate-400 font-bold">心證天秤</div>
+            <button type="button" popovertarget="trust193" style="background:transparent;border:0;color:#ffe2a5;font-size:12px;cursor:pointer;padding:2px">心證天秤 ▸</button>
+            <div popover id="trust193" style="position:fixed;inset: max(52px,env(safe-area-inset-top)) auto auto 12px;margin:0;max-width:calc(100vw - 24px);max-height:65dvh;overflow:auto;box-sizing:border-box;width:258px;border:1px solid #cfa95b;background:#101626f5;color:#f9ece0;border-radius:9px;padding:12px;text-align:left;font:14px/1.6 system-ui">
+              <button type="button" popovertarget="trust193" popovertargetaction="hide" aria-label="關閉心證" style="float:right;padding:1px 7px;color:white;background:none;border:0">✕</button>
+              <b style="color:#ffdb8c">合議庭心證</b>
+              <div style="height:5px;margin:9px 0;background:linear-gradient(90deg,#34d399 ${melPct}%,#fb7185 ${melPct}%)"></div>
+              <div>${m.caseNo==='criminal'?'辯護人':m.caseNo<0?'漢臨企業':'西瓜寮'}　${Math.round(melPct)}%</div>
+              <div>${m.caseNo==='criminal'?'檢察官':m.caseNo<0?'西瓜寮':'第三河川局'}　${Math.round(watPct)}%</div>
+              <small style="color:#bcd3e4">本局心證 · ${Math.round(melPct)===Math.round(watPct)?'雙方持平':m.role==='melon'||m.role==='water'?((m.role==='melon')===(melPct>watPct)?'我方暫時領先':'我方暫時落後'):'目前比例'}</small>
+            </div>
           </div>
         </div>
       </div>

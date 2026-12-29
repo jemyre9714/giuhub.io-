@@ -1,5 +1,5 @@
 import { createCourtModel } from '../models/CourtModel.js?v=117';
-import { createCourtView } from '../views/CourtView.js?v=191';
+import { createCourtView } from '../views/CourtView.js?v=193';
 async function start() {
   const model = createCourtModel(location.search, location.hash);
   const {
@@ -36,9 +36,9 @@ async function start() {
   let shot=null, latest=0;
   function finish192(){
     if(!shot)return;
-    const {id,before,timer}=shot;
+    const {id,timer,cue}=shot;
     shot=null;clearTimeout(timer);
-    model.goal.splice(0,6,...before);
+    clearTimeout(cue);view.glance193(null);
     parent.postMessage({type:'end192',id},location.origin);
   }
   window.addEventListener('message',e=>{
@@ -50,9 +50,9 @@ async function start() {
     const before=[...model.goal], [x,z,base,size,angle]=model.seats[seat];
     const dest=seat===4?[angle,.085,x,base+size*.54,z,2.25]:presets[guestView+seat-9];
     if(before[2]===x&&before[4]===z)return;
-    model.goal.splice(0,6,...dest);
-    shot={id,before,timer:setTimeout(finish192,1250)};
-    parent.postMessage({type:'shown192',id},location.origin);
+    view.glance193(dest);
+    const cue=setTimeout(()=>parent.postMessage({type:'shown192',id},location.origin),330);
+    shot={id,cue,timer:setTimeout(finish192,1560)};
   });
   for(const event of ['pointerdown','wheel','keydown'])window.addEventListener(event,finish192,true);
   function select(index) {
