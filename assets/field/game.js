@@ -50,6 +50,7 @@ function inspect(i){
  world?.focus(i);
  const [name,,,items]=rooms[room], [item,fact,proof,ok,bad,id,n,why]=items[i], [route,rule,ns]=routes[id],k=room*3+i;
  modal(name+'　／　'+item,'<article>'+fact+'</article><form></form><details><summary>查閱法條與提示</summary>'+laws([n,...ns,12,14,15,18])+'<p>辨認主張人與爭執目標。程序違法、債權消滅及第三人所有權分開審查。</p></details>');
+ d.querySelector('article').insertAdjacentHTML('afterbegin',staff189(1,'夏拓・現場查核'));
  const form=$('form'),a=choose(form,'01　現場判斷',[ok,bad]),b=choose(form,'02　關鍵卷證',[proof,...items.filter((_,j)=>j!==i).map(v=>v[2])]),c=choose(form,'03　最直接的程序',[route,...Object.keys(routes).filter(x=>+x!==id).map(x=>routes[x][0])]);
  const [ask,...options]=follow[id],extra=choose(form,"04　"+ask,options);
  button(form,k===7?'確認處置並模擬補貼封條':'提出處置、卷證與救濟',null,'go');
@@ -57,7 +58,10 @@ function inspect(i){
   e.preventDefault();const errors=[a,b,c,extra].map((x,j)=>x.value==='0'?'':['現場判斷','關鍵卷證','救濟程序','後續處理'][j]).filter(Boolean);
   if(!errors.length){if(window.parent!==window)parent.postMessage({passed186:k},location.origin);if(k===7)world?.seal();wins.add(k);try{localStorage.setItem(key,JSON.stringify([...wins]))}catch{saved=false}render();world?.focus(i)}
   modal(errors.length?'再查核｜'+errors.join('、'):'✓ 通過　'+wins.size+' / 15','<small>'+name+' ／ '+item+'</small><p>'+fact+'</p><article>你的選擇<br>'+[a,b,c,extra].map(x=>(x.value==='0'?'✓ ':'✕ ')+x.selectedOptions[0].text).join('<br>')+'</article><h3>'+ok+'</h3><p>核對「'+proof+'」。'+why+'</p><h3>'+route+'</h3><p>'+rule+'</p><p>後續處理｜'+options[0]+'</p>'+laws([n,...ns,...(n===48?[54]:[])])+'<p>提醒｜提出異議或起訴本身不會自動停拍。</p>');
+  d.querySelector('article').insertAdjacentHTML('afterbegin',errors.length?staff189(0,'岑知衡・核對處置'):staff189(2,'林硯・登錄結果'));
   button(d,errors.length?'重查本案':wins.size===15?'完成調查':'下一件未結案',()=>{d.close();if(errors.length)inspect(i);else if(wins.size<15)$('#tools').lastChild.click()},'go')
  }
 }
 enter(0);
+
+function staff189(i,label){return '<div style="display:flex;align-items:center;gap:8px;color:#eac884"><i style="width:68px;height:68px;background:url(../execart189.webp) '+i*50+'% 0/300% 200%"></i>'+label+'</div>'}

@@ -1,5 +1,5 @@
 import { createCourtModel } from '../models/CourtModel.js?v=117';
-import { createCourtView } from '../views/CourtView.js?v=162';
+import { createCourtView } from '../views/CourtView.js?v=189';
 async function start() {
   const model = createCourtModel(location.search, location.hash);
   const {
@@ -39,7 +39,7 @@ async function start() {
   }
   if(opts.has('civil'))window.addEventListener('message',e=>{
     if(e.origin===location.origin&&e.source===window.parent&&e.data?.type==='civil94'&&[2,3,7].includes(e.data.view)){
-      talk128(e.data.view);view.speakCivil(e.data.view);
+      talk128(e.data.view);view.play189(e.data.view,e.data.line||'');
     }
   });
   let beats=[];
@@ -49,7 +49,7 @@ async function start() {
     beats.forEach(clearTimeout);
     beats=[];
     talk128(data.view);
-    view.setProsecutorPose(data.pose);
+    view.play189(data.view,data.line||'');view.setProsecutorPose(data.pose);
     const line=typeof data.line==='string'?data.line:'';
     if(!line||data.view!==3||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const change=(pose,delay)=>beats.push(setTimeout(()=>view.setProsecutorPose(pose),delay));
@@ -96,7 +96,8 @@ async function start() {
   window.addEventListener('resize', view.resize);
   view.resize();
   view.highlight(initial);
-  view.draw();
+  view.draw();view.play189(initial);
+  window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='stage189')view.play189(initial,e.data.line||'')});
   if(window.parent!==window)window.parent.postMessage({type:'court83-ready'},location.origin);
 }
 start().catch(error => {

@@ -108,7 +108,7 @@ export async function createCourtView(model) {
     }
   }
   if (returns) place(6, counsel, 1);
-  for (let i = 0; i < 4; i++) place(9 + i, visitors, i);
+  place(9,visitors,0);place(11,visitors,2);
   if(civil)drawAgents(initial);
   if(execution){placeStaff(2,3);placeStaff(9,2)}
   let pixels = brush.getImageData(0, 0, 1500, 2500).data;
@@ -649,6 +649,81 @@ void main(){
     if(g)g.texSubImage2D(g.TEXTURE_2D,0,0,0,g.RGBA,g.UNSIGNED_BYTE,both);
     previous=undefined;
   }
+// Maintain one set of original atlas cells. Upload changed cells only.
+  const originals=new Map(), sheets=new Map(), dirty=new Set();
+  const cellAt=id=>[id%3*500,Math.floor(id/3)*500];
+  let serial=0, timer;
+  function syncCell(id){
+    const [x,y]=cellAt(id), cell=brush.getImageData(x,y,500,500);
+    for(let i=0;i<500;i++)pixels.set(cell.data.subarray(i*2000,(i+1)*2000),((y+i)*1500+x)*4);
+    if(g)g.texSubImage2D(g.TEXTURE_2D,0,x,y,g.RGBA,g.UNSIGNED_BYTE,cell);
+    previous=undefined;
+  }
+  function sheet189(name){
+    if(!sheets.has(name)){
+      const img=new Image(); img.src='assets/'+name+'189.webp';
+      sheets.set(name,img.decode().then(()=>img).catch(()=>null));
+    }
+    return sheets.get(name);
+  }
+  async function play189(view,line=''){
+    line=String(line||'');
+    const run=++serial;
+    clearTimeout(timer);
+    for(const id of dirty){
+      brush.putImageData(originals.get(id),...cellAt(id));syncCell(id);
+    }
+    dirty.clear();
+    if(civil)speakCivil(view);
+    const active=guest>=9?guest:view===2?0:view===3?1:view===5?5:view===8&&returns?6:2;
+    const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const work=[];
+    function show(id,name,i){
+      work.push(sheet189(name).then(img=>{
+        if(!img||run!==serial)return;
+        const [x,y]=cellAt(id);
+        if(!dirty.has(id))originals.set(id,brush.getImageData(x,y,500,500));
+        dirty.add(id);
+        const w=img.naturalWidth/3,h=img.naturalHeight/2;
+        brush.clearRect(x,y,500,500);
+        brush.drawImage(img,i%3*w,Math.floor(i/3)*h,w,h,x,y,500,500);
+        syncCell(id);
+      }));
+    }
+    show(10,'guest',guest===10?2:1);
+    if(guest===12)show(12,'guest',/！|？|驚/.test(line)?5:4);
+    if(guest===11)show(11,'bench',5);
+    if(!mood.includes('5'))show(5,'bench',3);
+    if(active===2||view===1){
+      if(!mood.includes('2'))show(2,execution?'execart':'bench',execution?3:0);
+      for(const id of [3,4])if(!mood.includes(String(id)))show(id,'bench',id-2);
+    }
+    show(9,execution?'execart':'bench',execution?2:4);
+    if(active<2||active===6){
+      if(execution)show(active,'execart',active);
+      else if(civil&&row100>=0)show(active,'publicart',row100*2+active);
+      else if(civil)show(active,'agents',(agent+active)%4);
+      else if(criminal){if(!active)show(0,'agents',4)}
+      else if(returns&&active===0)show(0,'agents',5);
+      else show(active,'execart',active===6?5:returns?4:4+active);
+    }
+    await Promise.all(work);
+    if(still||serial!==run)return;
+    timer=setTimeout(async()=>{
+      if(run!==serial)return;
+      for(const id of new Set([active,3,4,5,9,11])){
+        if(!dirty.has(id)||id===10||id===12)continue;
+        brush.putImageData(originals.get(id),...cellAt(id));
+        dirty.delete(id);syncCell(id);
+      }
+      if(guest===10)show(10,'guest',0);
+      if(guest===12)show(12,'guest',3);
+      if(criminal&&active===0&&/異議|不得|不能|違法/.test(line)){
+        brush.clearRect(0,0,500,500);place(0,pair,2);dirty.add(0);syncCell(0);
+      }
+    },Math.max(1550,Math.min(3000,line.length*48)));
+  }
+
   function highlight(i) {
     document.querySelectorAll('nav button').forEach((b, j) => b.classList.toggle('on', i === j));
   }
@@ -667,6 +742,6 @@ void main(){
     draw,
     highlight,
     mountControls,
-    speakCivil,setProsecutorPose
+    play189,speakCivil,setProsecutorPose
   };
 }

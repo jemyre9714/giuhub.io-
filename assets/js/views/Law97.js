@@ -76,6 +76,8 @@ export function drawLaw(s){
  h+='<small>'+u.name+'　／　'+u.title+(s.lesson!=null?' ／ '+u.cases[s.lesson%100][6].title:'')+'　·　答對 '+score+' 題</small>';
  if(!t)return h+'<h2>結案　'+score+' / '+s.deck.length+'</h2><nav>'+(score<s.deck.length?button('重練錯題','retry',0,true):'')+button('再練一次',s.lesson!=null?'lesson':'unit',s.lesson??s.unit)+'</nav>'+s.deck.map(({q,k},i)=>'<details><summary>'+(s.log[i]===0?'✓ ':'✕ ')+modes[k]+' · '+q[1]+'</summary>'+q[2]+panel(u,q)+'</details>').join('')+'</section>';
  const {q,k,order,answers,stem}=t;
+ const step=s.trialUnit&&s.answer!==null&&s.phase<5?(s.phase===3?'我方陳述':'對方追問'):s.answer!==null?'評議與解析':k!==4?'選擇答案':s.phase===0?'閱卷':s.phase===1?(s.pressed?'釐清爭點':'聽取主張'):s.claim==null?'選擇主張':'提出卷證';
+ h+='<small style="color:#89e3d9">　▸ '+step+'</small>';
  const role=[['檢察官','辯護人'],['葉澄夏','褚明謙'],['江凜','顧霜凌'],['陸宸之','方墨言'],['岑知衡','夏拓（代讀）']][s.subject];
  if(s.trialUnit&&s.answer!==null&&s.phase<5){return h+'<h3>'+ (s.phase===3?role[0]+'　我方主張「'+answers[s.answer]+'」，提出「'+s.proof+'」。':role[1]+'　這份卷證如何支持你對「'+q[1]+'」的判斷？')+'</h3>'+button(s.phase===3?'對方追問':'聽取評議',s.phase===3?'reply':'judge',0,true)+'</section>'} if(k===4&&s.answer===null&&s.phase<2){
  h+='<div class="brief97"><small>審判長　／　第 '+(s.pos+1)+' 案</small><h3>'+stem+'</h3></div>';
@@ -93,13 +95,13 @@ export function renderLaw(root,h,s,hall='district'){
  const t=s.unit===null?null:s.deck[s.pos],html=drawLaw(s),cr=s.subject===0;
  let frame=root.querySelector('.frame98');
  if(!t){root.innerHTML=h+html;root.querySelector('.law97').scrollIntoView({block:'start'});return}
- if(!frame||frame.dataset.hall!==hall){
- root.innerHTML=h+'<iframe class="frame98" title="模擬法庭" src="court3d.html?v=128&hall='+hall+'&view=7&'+(cr?'criminal=1&prosecutor=shen':'public98='+s.subject+'&civil=0')+'"></iframe>'+html;
+ if(!frame||frame.dataset.hall!==hall||frame.dataset.subject!==String(s.subject)){
+ root.innerHTML=h+'<iframe class="frame98" title="模擬法庭" src="court3d.html?v=189&hall='+hall+'&view=7&'+(cr?'criminal=1&prosecutor=shen':'public98='+s.subject+'&civil=0')+'"></iframe>'+html;
  frame=root.querySelector('.frame98');
- frame.dataset.hall=hall;frame.onload=()=>frame.send98?.()
+ frame.dataset.hall=hall;frame.dataset.subject=s.subject
  }else root.querySelector('.law97').outerHTML=html;
- const view=s.trialUnit&&s.phase===3?2:s.trialUnit&&s.phase===4?3:t.k!==4||!s.phase||s.answer!==null?7:s.phase===1?(cr?2:3):(cr?3:2);
- frame.send98=()=>frame.contentWindow?.postMessage({type:cr?'court78-speaker':'civil94',view,line:s.trialUnit&&s.phase>=3?(s.phase===3?t.answers[s.answer]:s.phase===4?'這份卷證如何支持你的主張？':t.q[4]):view===7?t.stem:t.q[s.phase===1?3:4],pose:'argument'},location.origin);
+ const view=s.trialUnit&&s.phase===3?(cr?3:2):s.trialUnit&&s.phase===4?(cr?2:3):t.k!==4||!s.phase||s.answer!==null?7:s.phase===1?(cr?2:3):(cr?3:2);
+ frame.send98=()=>frame.contentWindow?.postMessage({type:cr?'court78-speaker':'civil94',view,line:s.trialUnit&&s.phase>=3?(s.phase===3?t.answers[s.answer]:s.phase===4?'這份卷證如何支持你的主張？':t.q[4]):view===7?t.stem:t.q[s.phase===1?3:4],pose:s.phase===5?'close':s.claim!=null?'read':s.phase===1?'think':s.phase===0?'notes':'argument'},location.origin);
  frame.send98();frame.scrollIntoView({block:'start'})
 }
 export function reason114(t){return "<p>"+t.q[2]+"</p>"+panel(units[t.unit],t.q)}

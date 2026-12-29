@@ -112,8 +112,8 @@ export function render94(root,header,s,hall='district'){
    const {q,k,choices,docs,stem,ask}=items[i],dual=k===4,actor=(i+s.ch)%4,other=(actor+1)%4,view=[7,3,7,2,3,7][p];
    const speakers=['審判長','', '審判長',names[actor]+' 律師',names[other]+' 律師','審判長'];
    const lines=[stem,'',ask,'我方主張「'+choices[s.reason]+'」，請看「'+docs[s.doc]+'」。',['這份資料能證明哪個關鍵事實？','即使採信這份資料，法律效果就一定如你所說嗎？','請分清楚卷證能證明的事實和你的法律判斷。','若欠缺這項證明，剛才的主張還能成立嗎？'][i%4],'本題得分　'+(s.log[i]??0)+' / 10'];
-   camera='<iframe class="civil-stage" title="民事教學法庭" src="./court3d.html?v=128&hall='+hall+'&civil='+actor+'&view='+view+'"></iframe>';
-   h+='<nav><small>'+ (i+1)+'/'+items.length+'　'+drills[k]+' · '+names[actor]+'</small><span class="score">'+s.score+' / '+(items.length*10)+'</span></nav><div class="box"><strong>'+speakers[p]+'</strong><p>'+lines[p]+'</p></div>';
+   camera='<iframe class="civil-stage" title="民事教學法庭" src="./court3d.html?v=189&hall='+hall+'&civil='+actor+'&view='+view+'"></iframe>';
+   h+='<nav><small>'+ (i+1)+'/'+items.length+'　'+drills[k]+' · '+['閱卷','聽取主張','準備答辯','提出主張','對方追問','評議'][p]+' · '+names[actor]+'</small><span class="score">'+s.score+' / '+(items.length*10)+'</span></nav><div class="box"><strong>'+speakers[p]+'</strong><p>'+lines[p]+'</p></div>';
    if(p===2){
     h+='<p>'+stem+'</p><div class="answer">'+order([0,1,2],(i+2*s.ch+1)%3).map(j=>btn(choices[j],'reason',j,s.reason===j)).join('')+'</div>';
     if(dual)h+='<h3>提出卷證</h3><div class="answer">'+order([0,1,2],(2*i+s.ch+2)%3).map(j=>btn(docs[j],'doc',j,s.doc===j)).join('')+'</div>';
@@ -128,8 +128,8 @@ export function render94(root,header,s,hall='district'){
      const temp=document.createElement('template');temp.innerHTML=h+'</section>';
      const section=root.querySelector('.l94');
      section.replaceWith(temp.content.querySelector('.l94'));
-     old.dataset.view=view;
-     old.contentWindow?.postMessage({type:'civil94',view},location.origin);
+     old.dataset.view=view;old.dataset.line=lines[p];
+     old.contentWindow?.postMessage({type:'civil94',view,line:lines[p]},location.origin);
      root.scrollTop=0;
      return
    }
@@ -139,7 +139,7 @@ export function render94(root,header,s,hall='district'){
  const frame=root.querySelector('iframe.civil-stage');
  if(frame){
   frame.dataset.hall=hall;frame.dataset.case=s.ch+'-'+s.q;frame.dataset.view='7';
-  frame.onload=()=>frame.contentWindow?.postMessage({type:'civil94',view:Number(frame.dataset.view)},location.origin)
+  frame.dataset.line=root.querySelector('.l94 .box p')?.textContent||''
  }
  root.querySelector('.l94')?.scrollIntoView({block:'start'});
 }
