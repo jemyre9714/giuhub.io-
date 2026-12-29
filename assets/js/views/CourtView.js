@@ -603,6 +603,10 @@ void main(){
     const left=speakingUntil-performance.now();
     let key = (left>0?Math.floor(left/33):'idle')+':'+goal.join() + c.width + "," + c.height;
     let ratio = goal[3] === presets[6][3] ? .49 : goal[3]===presets[0][3]?.78:goal[3]===presets[1][3]?.63:.91;
+    // Cut between distant close-ups instead of panning past empty seats.
+    if((goal[5]<4&&now[5]<4&&Math.hypot(now[2]-goal[2],now[4]-goal[4])>1.4)||!g||matchMedia('(prefers-reduced-motion: reduce)').matches){
+      now=[...goal];framing=ratio;
+    }
     framing += (ratio - framing) * .14;
     if (previous === key) {
       requestAnimationFrame(draw);
