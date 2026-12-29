@@ -1,14 +1,14 @@
 <!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>月蝕法典 · 國考塔羅</title>
 <style>
-:root{--s0:url(./assets/moon184/0.webp);--s1:url(./assets/moon184/1.webp);--s2:url(./assets/moon184/2.webp);--s3:url(./assets/moon184/3.webp);--s4:url(./assets/moon184/4.webp);--s5:url(./assets/moon184/5.webp);--s6:url(./assets/moon184/6.webp);--s7:url(./assets/moon184/7.webp);--g:#f5d699;--line:#9980ba66}
+:root{--s0:url(./assets/moon184/0.webp);--s1:url(./assets/moon184/1.webp);--s2:url(./assets/moon184/2.webp);--s3:url(./assets/moon184/3.webp);--s4:url(./assets/moon184/4.webp);--s5:url(./assets/moon184/5.webp);--s6:url(./assets/moon184/6.webp);--s7:url(./assets/moon184/7.webp);--s8:url(./assets/moon184/8.webp);--s9:url(./assets/moon184/9.webp);--g:#f5d699;--line:#9980ba66}
 *{box-sizing:border-box}body{margin:0;color:#f9efff;background:radial-gradient(ellipse at 28% 42%,#44296466,transparent 56%),linear-gradient(130deg,#100d24,#160f29 54%,#080719);min-height:100svh;font:17px/1.75 system-ui;overflow-x:hidden}#sky{position:fixed;inset:0;pointer-events:none;z-index:-1}i{position:absolute;background:#ffdfce;border-radius:50%;box-shadow:0 0 6px #d69cff}header,main{width:min(92%,1120px);margin:auto;display:flex;align-items:center;justify-content:space-between}header{padding:18px 0;border-bottom:1px solid var(--line);font-size:14px}b,h1,h2,.roman{font-family:'Songti TC','Noto Serif CJK TC',serif;letter-spacing:.1em}b{color:var(--g);font-size:21px}main{min-height:calc(100svh - 90px);padding:28px 0;gap:5%}section{width:51%;display:grid;place-items:center}article{width:44%;padding:18px 0}small,.roman{color:var(--g);letter-spacing:.18em;font-size:13px}h1{font-size:clamp(32px,4vw,54px);margin:12px 0;line-height:1.32}h2{font-size:24px;margin:10px 0;line-height:1.5}p{color:#ded5ed;margin:14px 0 22px}button,a,summary{cursor:pointer;color:inherit;font:inherit}button{background:#261d42;border:1px solid #9272bb;border-radius:7px;padding:11px 18px;letter-spacing:.06em}button:hover{border-color:#ffdf9b;filter:brightness(1.18)}button:disabled{opacity:.43;cursor:default}.primary{color:#22172c;background:linear-gradient(105deg,#ecc38e,#fff0c6,#dab17f);font-weight:bold;border:1px solid #fff2ce}.row{display:flex;gap:12px;margin:17px 0;flex-wrap:wrap}.row button{flex:auto}header button{font-size:14px;padding:5px 11px}#wheel{width:min(100%,68svh);aspect-ratio:1;position:relative;border-radius:50%;border:1px solid #e6c49599;box-shadow:0 0 0 6px #130d28,0 0 0 7px #ab85d5,0 0 65px #7545b341;background:repeating-conic-gradient(#edca9355 0 .32deg,transparent .32deg 3deg)}#wheel:before{content:'';position:absolute;inset:3%;border-radius:50%;border:1px solid #cead79;background:radial-gradient(circle,#8550ab,#291940 44%,#100c26)}svg{position:absolute;width:100%;height:100%;inset:0}.card{background-image:var(--art);background-size:200% 200%;aspect-ratio:2/3;box-shadow:0 10px 36px #030210aa;border-radius:2%;padding:0;border:none}.mini{width:20%;position:absolute;left:40%;top:35%;transform:rotate(var(--a)) translateY(-105%)}#hub{position:absolute;left:38%;top:38%;width:24%;height:24%;padding:0;border-radius:50%;font:bold clamp(16px,2vw,25px) serif;color:var(--g);background:radial-gradient(#4c3465,#191026);border:3px double #e1c391;box-shadow:0 0 24px #daaaff70}section{position:relative}#needle{position:absolute;top:-21px;font-size:25px;color:var(--g);text-shadow:0 0 7px black}#large{width:min(93%,46svh,395px);outline:1px solid #dab47899;outline-offset:6px}.bar{height:3px;background:#392c50;margin:20px 0}.bar div{height:100%;background:var(--g)}details{border-top:1px solid var(--line);padding:9px 0;font-size:15px;white-space:pre-line}summary,a{color:#e1bcff;font-size:15px}dialog{padding:0;background:none;border:none;width:min(94vw,61svh);overflow:visible}dialog::backdrop{background:#070412f5}dialog button{width:100%}.note{color:#b8a9ce;font-size:14px}.gold{color:var(--g)}
 @media(max-width:700px) and (orientation:portrait){main{flex-direction:column;justify-content:flex-start;gap:9px}article,section{width:100%}article{padding:12px 4px}#wheel{width:min(80vw,43svh)}#large{width:min(57vw,26svh)}header{padding:10px 0}b{font-size:17px}body{font-size:16px}p{margin:10px 0}h1{font-size:30px}header button{padding:4px 7px}}
 @media(orientation:landscape) and (max-height:540px){header{padding:5px 0}main{padding:20px 0;align-items:flex-start}section{width:40%;position:sticky;top:22px}article{width:56%;padding:0}body{font-size:15px}h1{font-size:26px;margin:3px 0}p,.row{margin:7px 0}button{padding:6px 11px}}
 @media(max-width:440px){header b{font-size:14px;letter-spacing:0}header,header button{font-size:12px}} </style>
-<div id=sky></div><header><button onclick="leave()">‹ 返回</button><b>☽ 月蝕法典</b><span id=score></span><button id=again>錯題</button></header><main><section></section><article aria-live=polite></article></main><dialog onclick="this.close()"><button class=card aria-label="關閉大圖"></button></dialog>
-<script>
+<div id=sky></div><header><button onclick="leave()">‹ 返回</button><b>☽ 月蝕法典</b><button id=wallet onclick="info()"><img alt="月晶" src="./assets/moon184/gem.webp"><span id=score>…</span></button><button id=again>錯題</button></header><main><section></section><article aria-live=polite></article></main><dialog onclick="this.close()"><button class=card aria-label="關閉大圖"></button></dialog>
+<script src="./assets/moon184/wallet186.js"></script><script>
 function leave(){if(self!==parent)parent.postMessage('close-moon184',location.origin);else location.href='./index.html'}
-const laws={...{"C0010001/95": "訊問被告應先告知下列事項：\n一、犯罪嫌疑及所犯所有罪名。罪名經告知後，認為應變更者，應再告知。\n二、得保持緘默，無須違背自己之意思而為陳述。\n三、得選任辯護人。如為低收入戶、中低收入戶、原住民或其他依法令得請求法律扶助者，得請求之。\n四、得請求調查有利之證據。\n無辯護人之被告表示已選任辯護人時，應即停止訊問。但被告同意續行訊問者，不在此限。", "C0010001/29": "辯護人應選任律師充之。但審判中經審判長許可者，亦得選任非律師為辯護人。", "C0010001/88": "現行犯，不問何人得逕行逮捕之。\n犯罪在實施中或實施後即時發覺者，為現行犯。\n有左列情形之一者，以現行犯論：\n一、被追呼為犯罪人者。\n二、因持有兇器、贓物或其他物件，或於身體、衣服等處露有犯罪痕跡，顯可疑為犯罪人者。", "C0010001/128": "搜索，應用搜索票。\n搜索票，應記載下列事項：\n一、案由。\n二、應搜索之被告、犯罪嫌疑人或應扣押之物。但被告或犯罪嫌疑人不明時，得不予記載。\n三、應加搜索之處所、身體、物件或電磁紀錄。\n四、有效期間，逾期不得執行搜索及搜索後應將搜索票交還之意旨。\n搜索票，由法官簽名。法官並得於搜索票上，對執行人員為適當之指示。\n核發搜索票之程序，不公開之。", "B0000001/13": "未滿七歲之未成年人，無行為能力。\n滿七歲以上之未成年人，有限制行為能力。", "B0000001/75": "無行為能力人之意思表示，無效；雖非無行為能力人，而其意思表示，係在無意識或精神錯亂中所為者亦同。", "B0000001/103": "代理人於代理權限內，以本人名義所為之意思表示，直接對本人發生效力。\n前項規定，於應向本人為意思表示，而向其代理人為之者，準用之。", "B0000001/309": "依債務本旨，向債權人或其他有受領權人為清償，經其受領者，債之關係消滅。\n持有債權人簽名之收據者，視為有受領權人。但債務人已知或因過失而不知其無權受領者，不在此限。", "B0000001/767": "所有人對於無權占有或侵奪其所有物者，得請求返還之。對於妨害其所有權者，得請求除去之。有妨害其所有權之虞者，得請求防止之。\n前項規定，於所有權以外之物權，準用之。"},"C0010001/156": "被告之自白，非出於強暴、脅迫、利誘、詐欺、疲勞訊問、違法羈押或其他不正之方法，且與事實相符者，得為證據。\n被告或共犯之自白，不得作為有罪判決之唯一證據，仍應調查其他必要之證據，以察其是否與事實相符。\n被告陳述其自白係出於不正之方法者，應先於其他事證而為調查。該自白如係經檢察官提出者，法院應命檢察官就自白之出於自由意志，指出證明之方法。\n被告未經自白，又無證據，不得僅因其拒絕陳述或保持緘默，而推斷其罪行。", "C0010001/303": "案件有下列情形之一者，應諭知不受理之判決：\n一、起訴之程序違背規定。\n二、已經提起公訴或自訴之案件，在同一法院重行起訴。\n三、告訴或請求乃論之罪，未經告訴、請求或其告訴、請求經撤回或已逾告訴期間。\n四、曾為不起訴處分、撤回起訴或緩起訴期滿未經撤銷，而違背第二百六十條第一項之規定再行起訴。\n五、被告死亡或為被告之法人已不存續。\n六、對於被告無審判權。\n七、依第八條之規定不得為審判。", "C0010001/302": "案件有左列情形之一者，應諭知免訴之判決：\n一、曾經判決確定者。\n二、時效已完成者。\n三、曾經大赦者。\n四、犯罪後之法律已廢止其刑罰者。", "C0000001/23": "對於現在不法之侵害，而出於防衛自己或他人權利之行為，不罰。但防衛行為過當者，得減輕或免除其刑。", "C0000001/24": "因避免自己或他人生命、身體、自由、財產之緊急危難而出於不得已之行為，不罰。但避難行為過當者，得減輕或免除其刑。\n前項關於避免自己危難之規定，於公務上或業務上有特別義務者，不適用之。", "C0000001/320": "意圖為自己或第三人不法之所有，而竊取他人之動產者，為竊盜罪，處五年以下有期徒刑、拘役或五十萬元以下罰金。\n意圖為自己或第三人不法之利益，而竊佔他人之不動產者，依前項之規定處斷。\n前二項之未遂犯罰之。", "C0000001/335": "意圖為自己或第三人不法之所有，而侵占自己持有他人之物者，處五年以下有期徒刑、拘役或科或併科三萬元以下罰金。\n前項之未遂犯罰之。", "C0000001/339": "意圖為自己或第三人不法之所有，以詐術使人將本人或第三人之物交付者，處五年以下有期徒刑、拘役或科或併科五十萬元以下罰金。\n以前項方法得財產上不法之利益或使第三人得之者，亦同。\n前二項之未遂犯罰之。", "C0000001/354": "毀棄、損壞前二條以外之他人之物或致令不堪用，足以生損害於公眾或他人者，處二年以下有期徒刑、拘役或一萬五千元以下罰金。", "C0000001/357": "第三百五十二條、第三百五十四條至第三百五十六條之罪，須告訴乃論。", "B0000001/153": "當事人互相表示意思一致者，無論其為明示或默示，契約即為成立。\n當事人對於必要之點，意思一致，而對於非必要之點，未經表示意思者，推定其契約為成立，關於該非必要之點，當事人意思不一致時，法院應依其事件之性質定之。", "B0000001/345": "稱買賣者，謂當事人約定一方移轉財產權於他方，他方支付價金之契約。\n當事人就標的物及其價金互相同意時，買賣契約即為成立。", "B0000001/92": "因被詐欺或被脅迫而為意思表示者，表意人得撤銷其意思表示。但詐欺係由第三人所為者，以相對人明知其事實或可得而知者為限，始得撤銷之。\n被詐欺而為之意思表示，其撤銷不得以之對抗善意第三人。", "B0000001/93": "前條之撤銷，應於發見詐欺或脅迫終止後，一年內為之。但自意思表示後，經過十年，不得撤銷。", "B0000001/184": "因故意或過失，不法侵害他人之權利者，負損害賠償責任。故意以背於善良風俗之方法，加損害於他人者亦同。\n違反保護他人之法律，致生損害於他人者，負賠償責任。但能證明其行為無過失者，不在此限。", "B0000001/179": "無法律上之原因而受利益，致他人受損害者，應返還其利益。雖有法律上之原因，而其後已不存在者，亦同。", "B0010001/277": "當事人主張有利於己之事實者，就其事實有舉證之責任。但法律別有規定，或依其情形顯失公平者，不在此限。", "B0010001/380": "和解成立者，與確定判決有同一之效力。\n和解有無效或得撤銷之原因者，當事人得請求繼續審判。\n請求繼續審判者，應繳納第八十四條第二項所定退還之裁判費。\n第五百條至第五百零二條及第五百零六條之規定，於第二項情形準用之。\n第五編之一第三人撤銷訴訟程序之規定，於第一項情形準用之。", "B0010001/138": "送達不能依前二條規定為之者，得將文書寄存送達地之自治或警察機關，並作送達通知書兩份，一份黏貼於應受送達人住居所、事務所、營業所或其就業處所門首，另一份置於該送達處所信箱或其他適當位置，以為送達。\n寄存送達，自寄存之日起，經十日發生效力。\n寄存之文書自寄存之日起，寄存機關應保存二個月。", "B0010001/446": "訴之變更或追加，非經他造同意，不得為之。但第二百五十五條第一項第二款至第六款情形，不在此限。\n提起反訴，非經他造同意，不得為之。但有下列各款情形之一者，不在此限：\n一、於某法律關係之成立與否有爭執，而本訴裁判應以該法律關係為據，並請求確定其關係者。\n二、就同一訴訟標的有提起反訴之利益者。\n三、就主張抵銷之請求尚有餘額部分，有提起反訴之利益者。", "B0010001/255": "訴狀送達後，原告不得將原訴變更或追加他訴。但有下列各款情形之一者，不在此限：\n一、被告同意者。\n二、請求之基礎事實同一者。\n三、擴張或減縮應受判決事項之聲明者。\n四、因情事變更而以他項聲明代最初之聲明者。\n五、該訴訟標的對於數人必須合一確定時，追加其原非當事人之人為當事人者。\n六、訴訟進行中，於某法律關係之成立與否有爭執，而其裁判應以該法律關係為據，並求對於被告確定其法律關係之判決者。\n七、不甚礙被告之防禦及訴訟之終結者。\n被告於訴之變更或追加無異議，而為本案之言詞辯論者，視為同意變更或追加。", "A0030055/7": "行政行為，應依下列原則為之：\n一、採取之方法應有助於目的之達成。\n二、有多種同樣能達成目的之方法時，應選擇對人民權益損害最少者。\n三、採取之方法所造成之損害不得與欲達成目的之利益顯失均衡。", "A0030055/6": "行政行為，非有正當理由，不得為差別待遇。", "A0030055/92": "本法所稱行政處分，係指行政機關就公法上具體事件所為之決定或其他公權力措施而對外直接發生法律效果之單方行政行為。\n前項決定或措施之相對人雖非特定，而依一般性特徵可得確定其範圍者，為一般處分，適用本法有關行政處分之規定。有關公物之設定、變更、廢止或其一般使用者，亦同。", "A0030055/102": "行政機關作成限制或剝奪人民自由或權利之行政處分前，除已依第三十九條規定，通知處分相對人陳述意見，或決定舉行聽證者外，應給予該處分相對人陳述意見之機會。但法規另有規定者，從其規定。", "A0030055/103": "有下列各款情形之一者，行政機關得不給予陳述意見之機會︰\n一、大量作成同種類之處分。\n二、情況急迫，如予陳述意見之機會，顯然違背公益者。\n三、受法定期間之限制，如予陳述意見之機會，顯然不能遵行者。\n四、行政強制執行時所採取之各種處置。\n五、行政處分所根據之事實，客觀上明白足以確認者。\n六、限制自由或權利之內容及程度，顯屬輕微，而無事先聽取相對人意見之必要者。\n七、相對人於提起訴願前依法律應向行政機關聲請再審查、異議、復查、重審或其他先行程序者。\n八、為避免處分相對人隱匿、移轉財產或潛逃出境，依法律所為保全或限制出境之處分。", "A0000001/11": "人民有言論、講學、著作及出版之自由。", "A0000001/23": "以上各條列舉之自由權利，除為防止妨礙他人自由、避免緊急危難、維持社會秩序，或增進公共利益所必要者外，不得以法律限制之。", "A0000001/12": "人民有秘密通訊之自由。", "A0000001/14": "人民有集會及結社之自由。", "A0000001/10": "人民有居住及遷徙之自由。"}, $=s=>document.querySelector(s),stage=$('section'),panel=$('article'),titles=['縛聲','雙月','逆刃','破曉'],symbols=['提線鎖住白鳥，說出口的話還屬於自己嗎？','兩份起訴書映出同一個人。鏡面一分為二，案件也會變成兩件嗎？','刀尖正撞上冰盾。她護住的是身後的人。','火焰封死退路，破碎的玻璃成了唯一出口。']
+const laws={...{"C0000001/121": "公務員或仲裁人對於職務上之行為，要求、期約或收受賄賂或其他不正利益者，處七年以下有期徒刑，得併科七十萬元以下罰金。", "C0000001/315": "無故開拆或隱匿他人之封緘信函、文書或圖畫者，處拘役或九千元以下罰金。無故以開拆以外之方法，窺視其內容者，亦同。", "C0000001/337": "意圖為自己或第三人不法之所有，而侵占遺失物、漂流物或其他離本人所持有之物者，處一萬五千元以下罰金。", "C0000001/306": "無故侵入他人住宅、建築物或附連圍繞之土地或船艦者，處一年以下有期徒刑、拘役或九千元以下罰金。\n無故隱匿其內，或受退去之要求而仍留滯者，亦同。", "A0000001/17": "人民有選舉、罷免、創制及複決之權。", "A0000001/13": "人民有信仰宗教之自由。", "A0000001/21": "人民有受國民教育之權利與義務。", "A0000001/16": "人民有請願、訴願及訴訟之權。"},...{"C0010001/95": "訊問被告應先告知下列事項：\n一、犯罪嫌疑及所犯所有罪名。罪名經告知後，認為應變更者，應再告知。\n二、得保持緘默，無須違背自己之意思而為陳述。\n三、得選任辯護人。如為低收入戶、中低收入戶、原住民或其他依法令得請求法律扶助者，得請求之。\n四、得請求調查有利之證據。\n無辯護人之被告表示已選任辯護人時，應即停止訊問。但被告同意續行訊問者，不在此限。", "C0010001/29": "辯護人應選任律師充之。但審判中經審判長許可者，亦得選任非律師為辯護人。", "C0010001/88": "現行犯，不問何人得逕行逮捕之。\n犯罪在實施中或實施後即時發覺者，為現行犯。\n有左列情形之一者，以現行犯論：\n一、被追呼為犯罪人者。\n二、因持有兇器、贓物或其他物件，或於身體、衣服等處露有犯罪痕跡，顯可疑為犯罪人者。", "C0010001/128": "搜索，應用搜索票。\n搜索票，應記載下列事項：\n一、案由。\n二、應搜索之被告、犯罪嫌疑人或應扣押之物。但被告或犯罪嫌疑人不明時，得不予記載。\n三、應加搜索之處所、身體、物件或電磁紀錄。\n四、有效期間，逾期不得執行搜索及搜索後應將搜索票交還之意旨。\n搜索票，由法官簽名。法官並得於搜索票上，對執行人員為適當之指示。\n核發搜索票之程序，不公開之。", "B0000001/13": "未滿七歲之未成年人，無行為能力。\n滿七歲以上之未成年人，有限制行為能力。", "B0000001/75": "無行為能力人之意思表示，無效；雖非無行為能力人，而其意思表示，係在無意識或精神錯亂中所為者亦同。", "B0000001/103": "代理人於代理權限內，以本人名義所為之意思表示，直接對本人發生效力。\n前項規定，於應向本人為意思表示，而向其代理人為之者，準用之。", "B0000001/309": "依債務本旨，向債權人或其他有受領權人為清償，經其受領者，債之關係消滅。\n持有債權人簽名之收據者，視為有受領權人。但債務人已知或因過失而不知其無權受領者，不在此限。", "B0000001/767": "所有人對於無權占有或侵奪其所有物者，得請求返還之。對於妨害其所有權者，得請求除去之。有妨害其所有權之虞者，得請求防止之。\n前項規定，於所有權以外之物權，準用之。"},"C0010001/156": "被告之自白，非出於強暴、脅迫、利誘、詐欺、疲勞訊問、違法羈押或其他不正之方法，且與事實相符者，得為證據。\n被告或共犯之自白，不得作為有罪判決之唯一證據，仍應調查其他必要之證據，以察其是否與事實相符。\n被告陳述其自白係出於不正之方法者，應先於其他事證而為調查。該自白如係經檢察官提出者，法院應命檢察官就自白之出於自由意志，指出證明之方法。\n被告未經自白，又無證據，不得僅因其拒絕陳述或保持緘默，而推斷其罪行。", "C0010001/303": "案件有下列情形之一者，應諭知不受理之判決：\n一、起訴之程序違背規定。\n二、已經提起公訴或自訴之案件，在同一法院重行起訴。\n三、告訴或請求乃論之罪，未經告訴、請求或其告訴、請求經撤回或已逾告訴期間。\n四、曾為不起訴處分、撤回起訴或緩起訴期滿未經撤銷，而違背第二百六十條第一項之規定再行起訴。\n五、被告死亡或為被告之法人已不存續。\n六、對於被告無審判權。\n七、依第八條之規定不得為審判。", "C0010001/302": "案件有左列情形之一者，應諭知免訴之判決：\n一、曾經判決確定者。\n二、時效已完成者。\n三、曾經大赦者。\n四、犯罪後之法律已廢止其刑罰者。", "C0000001/23": "對於現在不法之侵害，而出於防衛自己或他人權利之行為，不罰。但防衛行為過當者，得減輕或免除其刑。", "C0000001/24": "因避免自己或他人生命、身體、自由、財產之緊急危難而出於不得已之行為，不罰。但避難行為過當者，得減輕或免除其刑。\n前項關於避免自己危難之規定，於公務上或業務上有特別義務者，不適用之。", "C0000001/320": "意圖為自己或第三人不法之所有，而竊取他人之動產者，為竊盜罪，處五年以下有期徒刑、拘役或五十萬元以下罰金。\n意圖為自己或第三人不法之利益，而竊佔他人之不動產者，依前項之規定處斷。\n前二項之未遂犯罰之。", "C0000001/335": "意圖為自己或第三人不法之所有，而侵占自己持有他人之物者，處五年以下有期徒刑、拘役或科或併科三萬元以下罰金。\n前項之未遂犯罰之。", "C0000001/339": "意圖為自己或第三人不法之所有，以詐術使人將本人或第三人之物交付者，處五年以下有期徒刑、拘役或科或併科五十萬元以下罰金。\n以前項方法得財產上不法之利益或使第三人得之者，亦同。\n前二項之未遂犯罰之。", "C0000001/354": "毀棄、損壞前二條以外之他人之物或致令不堪用，足以生損害於公眾或他人者，處二年以下有期徒刑、拘役或一萬五千元以下罰金。", "C0000001/357": "第三百五十二條、第三百五十四條至第三百五十六條之罪，須告訴乃論。", "B0000001/153": "當事人互相表示意思一致者，無論其為明示或默示，契約即為成立。\n當事人對於必要之點，意思一致，而對於非必要之點，未經表示意思者，推定其契約為成立，關於該非必要之點，當事人意思不一致時，法院應依其事件之性質定之。", "B0000001/345": "稱買賣者，謂當事人約定一方移轉財產權於他方，他方支付價金之契約。\n當事人就標的物及其價金互相同意時，買賣契約即為成立。", "B0000001/92": "因被詐欺或被脅迫而為意思表示者，表意人得撤銷其意思表示。但詐欺係由第三人所為者，以相對人明知其事實或可得而知者為限，始得撤銷之。\n被詐欺而為之意思表示，其撤銷不得以之對抗善意第三人。", "B0000001/93": "前條之撤銷，應於發見詐欺或脅迫終止後，一年內為之。但自意思表示後，經過十年，不得撤銷。", "B0000001/184": "因故意或過失，不法侵害他人之權利者，負損害賠償責任。故意以背於善良風俗之方法，加損害於他人者亦同。\n違反保護他人之法律，致生損害於他人者，負賠償責任。但能證明其行為無過失者，不在此限。", "B0000001/179": "無法律上之原因而受利益，致他人受損害者，應返還其利益。雖有法律上之原因，而其後已不存在者，亦同。", "B0010001/277": "當事人主張有利於己之事實者，就其事實有舉證之責任。但法律別有規定，或依其情形顯失公平者，不在此限。", "B0010001/380": "和解成立者，與確定判決有同一之效力。\n和解有無效或得撤銷之原因者，當事人得請求繼續審判。\n請求繼續審判者，應繳納第八十四條第二項所定退還之裁判費。\n第五百條至第五百零二條及第五百零六條之規定，於第二項情形準用之。\n第五編之一第三人撤銷訴訟程序之規定，於第一項情形準用之。", "B0010001/138": "送達不能依前二條規定為之者，得將文書寄存送達地之自治或警察機關，並作送達通知書兩份，一份黏貼於應受送達人住居所、事務所、營業所或其就業處所門首，另一份置於該送達處所信箱或其他適當位置，以為送達。\n寄存送達，自寄存之日起，經十日發生效力。\n寄存之文書自寄存之日起，寄存機關應保存二個月。", "B0010001/446": "訴之變更或追加，非經他造同意，不得為之。但第二百五十五條第一項第二款至第六款情形，不在此限。\n提起反訴，非經他造同意，不得為之。但有下列各款情形之一者，不在此限：\n一、於某法律關係之成立與否有爭執，而本訴裁判應以該法律關係為據，並請求確定其關係者。\n二、就同一訴訟標的有提起反訴之利益者。\n三、就主張抵銷之請求尚有餘額部分，有提起反訴之利益者。", "B0010001/255": "訴狀送達後，原告不得將原訴變更或追加他訴。但有下列各款情形之一者，不在此限：\n一、被告同意者。\n二、請求之基礎事實同一者。\n三、擴張或減縮應受判決事項之聲明者。\n四、因情事變更而以他項聲明代最初之聲明者。\n五、該訴訟標的對於數人必須合一確定時，追加其原非當事人之人為當事人者。\n六、訴訟進行中，於某法律關係之成立與否有爭執，而其裁判應以該法律關係為據，並求對於被告確定其法律關係之判決者。\n七、不甚礙被告之防禦及訴訟之終結者。\n被告於訴之變更或追加無異議，而為本案之言詞辯論者，視為同意變更或追加。", "A0030055/7": "行政行為，應依下列原則為之：\n一、採取之方法應有助於目的之達成。\n二、有多種同樣能達成目的之方法時，應選擇對人民權益損害最少者。\n三、採取之方法所造成之損害不得與欲達成目的之利益顯失均衡。", "A0030055/6": "行政行為，非有正當理由，不得為差別待遇。", "A0030055/92": "本法所稱行政處分，係指行政機關就公法上具體事件所為之決定或其他公權力措施而對外直接發生法律效果之單方行政行為。\n前項決定或措施之相對人雖非特定，而依一般性特徵可得確定其範圍者，為一般處分，適用本法有關行政處分之規定。有關公物之設定、變更、廢止或其一般使用者，亦同。", "A0030055/102": "行政機關作成限制或剝奪人民自由或權利之行政處分前，除已依第三十九條規定，通知處分相對人陳述意見，或決定舉行聽證者外，應給予該處分相對人陳述意見之機會。但法規另有規定者，從其規定。", "A0030055/103": "有下列各款情形之一者，行政機關得不給予陳述意見之機會︰\n一、大量作成同種類之處分。\n二、情況急迫，如予陳述意見之機會，顯然違背公益者。\n三、受法定期間之限制，如予陳述意見之機會，顯然不能遵行者。\n四、行政強制執行時所採取之各種處置。\n五、行政處分所根據之事實，客觀上明白足以確認者。\n六、限制自由或權利之內容及程度，顯屬輕微，而無事先聽取相對人意見之必要者。\n七、相對人於提起訴願前依法律應向行政機關聲請再審查、異議、復查、重審或其他先行程序者。\n八、為避免處分相對人隱匿、移轉財產或潛逃出境，依法律所為保全或限制出境之處分。", "A0000001/11": "人民有言論、講學、著作及出版之自由。", "A0000001/23": "以上各條列舉之自由權利，除為防止妨礙他人自由、避免緊急危難、維持社會秩序，或增進公共利益所必要者外，不得以法律限制之。", "A0000001/12": "人民有秘密通訊之自由。", "A0000001/14": "人民有集會及結社之自由。", "A0000001/10": "人民有居住及遷徙之自由。"}, $=s=>document.querySelector(s),stage=$('section'),panel=$('article'),titles=['縛聲','雙月','逆刃','破曉'],symbols=['提線鎖住白鳥，說出口的話還屬於自己嗎？','兩份起訴書映出同一個人。鏡面一分為二，案件也會變成兩件嗎？','刀尖正撞上冰盾。她護住的是身後的人。','火焰封死退路，破碎的玻璃成了唯一出口。']
 const qs=[
 [0,'員警威脅傷害甲的家人，迫使她違背自由意志認罪。監視器後來證明內容屬實。這份自白能作為證據嗎？',0,'第 156 條第 1 項','內容屬實，仍欠缺任意性','脅迫使甲失去自由決定的能力。自白須出於自由意志且與事實相符，影像能證明案情，卻無法消除脅迫。',[156]],
 [1,'同一被告、同一犯罪事實，檢察官在同一法院起訴兩次。前案仍在審理，後案也未撤回。後案應判免訴嗎？',0,'第 303 條第 2 款','後案應判不受理','前案仍繫屬，符合在同一法院重行起訴。若同一案件已經實體判決確定，再起訴才涉及第 302 條第 1 款的免訴。',[303,302]],
@@ -55,54 +55,85 @@ symbols.push('她選擇沉默，周圍的聲音不能替她作答。','挺身而
 ['甲依約把應付的本息全數交給債權人乙，乙已收下，卻沒有開收據。欠缺收據就表示這筆債還在嗎？',0,'第 309 條第 1 項','清償與證明分開看','甲已依債務本旨給付，乙也已受領，債之關係消滅。欠缺收據可能影響日後舉證，並非清償不生效。',[309]],
 ['甲仍是小提琴的所有人。乙借用期滿，沒有其他占有權源，卻拒絕交還。甲能基於所有權請求乙返還嗎？',1,'第 767 條第 1 項前段','向無權占有人請求返還','甲有所有權，乙現實占有琴且已無權占有。甲可以請求返還原物，無須另證明乙有故意或過失。',[767]]
 ].forEach((q,i)=>qs.push([24+i,...q]))
-const codes=['C0010001','C0000001','B0000001','B0010001','A0030055','A0000001'],names=['刑事訴訟法','刑法','民法','民事訴訟法','行政程序法','憲法'],sub=i=>i>=28?2:i>=24?0:i<2?0:i<4||i>=20?1:1+Math.floor(i/4)
+titles.push('金衡','破封','拾遺','越界','星選','祈願','書翼','登階')
+symbols.push('天秤與禮盒之間，關鍵是職務行為和利益有無對價。','封蠟破裂時，秘密就失去保護。','路上的錢包雖已遺失，仍有主人。','門鎖隔開住宅與外界，保護的是居住安寧。','選票把個人意志帶入公共決策。','雙手合十，是信仰的一種表現。','書本象徵教育，留意條文限定的教育階段。','通往法院的階梯象徵司法救濟。')
+;[
+['公務員甲為依法應辦的職務行為，向申請人明確索取具對價關係的禮金。對方拒絕。只看刑法第 121 條，是否因沒收到錢就不可能構成犯罪？',0,121,'要求、期約、收受擇一即可','如果已要求以利益交換職務行為，不必等對方答應或實際付款。本題只辨認刑法要件，實際適用還要優先檢查貪污治罪條例第 5 條第 1 項第 3 款。'],
+['甲只為好奇，未經同意且無正當理由，故意拆開寄給室友的密封信。還沒讀就被發現，仍可能成立妨害書信秘密罪嗎？',1,315,'開拆本身就是行為','甲明知是他人封緘信函仍無故開拆，不必等到讀完內容或對外散布。'],
+['甲在荒僻小路撿到已脫離所有人持有、也無人管理的遺失錢包，決定據為己有並花掉裡面的錢。一定是普通竊盜嗎？',0,337,'先判斷持有關係','題設錢包已脫離他人持有，甲並未打破現有持有。以不法所有意圖侵占遺失物，應檢討第 337 條。'],
+['甲明知屋主不同意，又無正當理由，仍故意闖入住宅。即使沒有偷走任何財物，也可能成立犯罪嗎？',1,306,'侵入本身就可能成立','無故侵入他人住宅即可能符合第一項，不以竊取財物或毀壞門鎖為必要。'],
+['公民除了能投票選出代表，憲法也明文保障罷免、創制和複決的權利嗎？',1,17,'參政權的四種形式','第 17 條列舉選舉、罷免、創制及複決。各權利的行使資格和程序仍須另外查閱相關法律。'],
+['政府指定每位居民都必須信奉某一宗教。只要不要求參加儀式，就完全不涉及宗教自由嗎？',0,13,'信或不信的選擇','強制信奉已干預內在信仰的自由，無須等到強迫參加宗教儀式。'],
+['家長說，憲法只把接受國民教育規定為權利，沒有規定義務。這句話正確嗎？',0,21,'國民教育兼具權利與義務','條文明定人民有受國民教育之權利與義務。不能把這裡的義務直接延伸到大學教育。'],
+['人民為保障自己的權利向法院起訴。除了請願與訴願，憲法第 16 條也保障訴訟權嗎？',1,16,'請求法院救濟','請願、訴願與訴訟均受保障。享有訴訟權不代表免除合法程序要件，也不等於保證勝訴。']
+].forEach(([q,a,n,t,w],i)=>qs.push([32+i,q,a,'第 '+n+' 條',t,w,[n]]))
+const codes=['C0010001','C0000001','B0000001','B0010001','A0030055','A0000001'],names=['刑事訴訟法','刑法','民法','民事訴訟法','行政程序法','憲法'],sub=i=>i>=36?5:i>=32?1:i>=28?2:i>=24?0:i<2?0:i<4||i>=20?1:1+Math.floor(i/4)
 const pos=i=>i===-1?"background:radial-gradient(circle,#cda678 3%,#482760 4% 24%,#e9ca91 25% 26%,#221639 27%);border:3px double #b89772":'background-image:var(--s'+Math.floor(i/4)+');background-position:'+i%2*100+'% '+(i%4>1?100:0)+'%'
 let miss=[],pool=[],count=0,correct=0,busy=false,mode=-1
 try{miss=JSON.parse(localStorage.moon24||'[]')}catch{}
 const valid=x=>Number.isInteger(x)&&x>=0&&x<qs.length
 miss=Array.isArray(miss)?miss.filter(valid):[]
-let unlocked=new Set(miss),saved=true
-function sync(){
- try{for(const x of JSON.parse(localStorage.moonUnlocked||'[]'))if(valid(x))unlocked.add(x)}
- catch{saved=false}
+let unlocked=new Set(),wallet,receipt=null
+function adopt(w){wallet=w;unlocked=new Set(w.cards);miss=miss.filter(i=>unlocked.has(i));statusBar()}
+async function init(){
+ try{adopt((await MoonWallet.load()).wallet);start()}
+ catch{panel.textContent='無法讀取本機存檔，請允許此網站使用瀏覽器儲存空間後重試。'}
 }
-function unlock(n){
- sync();if(valid(n))unlocked.add(n)
- try{localStorage.moonUnlocked=JSON.stringify([...unlocked])}catch{saved=false}
+function info(){
+ if(busy||!wallet)return
+ const d=document.createElement('dialog')
+ d.className='guide';d.innerHTML='<button onclick="this.parentElement.close()">關閉</button><h2>月晶　'+wallet.balance+'</h2>首次開啟贈 100。每關累計分數達滿分 30%、60%、90%，依序得 30、50、70 月晶，跨級可合領。勘驗及查封按完成比例，查封按當天通過的不同調查點計算。每關每天各階僅領一次，臺灣時間午夜重置。查閱、塔羅複習和錯題重練不發獎。<p>單抽 100，十連 900。每次從 '+qs.length+' 張等機率抽取，重複返還 20。連續 9 次重複後，下次從未收藏牌中等機率抽取。集滿後不保底。</p>存檔限此瀏覽器，清除網站資料會遺失。<h2>最近抽取</h2>'+wallet.history.map(x=>'第 '+x.no+' 抽　'+titles[x.id]+' · '+label(x)).join('<br>')
+ document.body.append(d);d.onclose=()=>d.remove();d.showModal()
 }
-unlock()
+function label(x){return x.repeat?'重複 ＋20':x.guarantee?'保底新牌':'新牌'}
 for(let i=0;i<145;i++)$('#sky').innerHTML+='<i style="left:'+Math.random()*99+'%;top:'+Math.random()*99+'%;width:'+Math.random()*2.2+'px;aspect-ratio:1;opacity:'+Math.random()+'"></i>'
 const shuffle=a=>{for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
 function statusBar(){
-$('#score').textContent='答對 '+correct+' ／ 已答 '+(count-pool.length)
+$('#score').textContent=wallet.balance
 $('#again').textContent='錯題 '+miss.length
 $('#again').disabled=busy||!miss.length
 }
 $('#again').onclick=()=>start(-2)
 function start(m=-1){
 if(busy)return
-mode=m;pool=shuffle(m===-2?[...miss]:qs.map((q,i)=>i).filter(i=>m===-1||sub(i)===m));sync()
-if(m===-1)pool=pool.filter(i=>!unlocked.has(i)).concat(pool.filter(i=>unlocked.has(i)))
+mode=m;pool=m===-2?shuffle([...miss]):[]
 count=pool.length;correct=0;home()
 }
 function home(){
 window.scrollTo(0,0);statusBar()
 let preview=[0,1,2,3]
 stage.innerHTML='<div id=wheel><svg viewBox="0 0 100 100" stroke="#f2cd9377" stroke-width=".18" fill="none"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="32"/><path d="M50 4L96 50 50 96 4 50Z M18 18H82V82H18Z"/>'+Array.from({length:8},(_,i)=>'<path transform="rotate('+i*45+' 50 50)" d="M50 4L52 12L50 20L48 12Z" fill="#c99bcd44"/>').join('')+'</svg>'+preview.map((i,k)=>'<div class="card mini back" style="--a:'+k*90+'deg"></div>').join('')+'</div><button id=hub onclick="spin()">抽牌</button><div id=needle>▼</div>'
-panel.innerHTML='<small>✦　'+(mode===-2?'錯題重練':'月蝕法典')+'　✦</small><h1>'+(pool.length?'法條塔羅':'本輪完成')+'</h1><p>'+(pool.length?'隨機抽牌，解鎖圖鑑。':'答對 '+correct+' 張，共 '+count+' 張。')+'</p><div class=row><button class=primary onclick="'+(pool.length?'spin()':'start()')+'">'+(pool.length?'抽牌　·　剩 '+pool.length+' 張':'再抽一輪')+'</button><button onclick="gallery()">圖鑑　'+unlocked.size+' / '+qs.length+'</button></div>'+(mode===-2&&pool.length?'<button onclick="start()">返回隨機抽牌</button>':'')+(saved?'':'<small>目前僅保留本次進度</small>')
-$('#hub').disabled=!pool.length;$('#hub').textContent=pool.length?'抽牌':'完成'
-window.spin=()=>{
-if(busy||!pool.length)return
-busy=true;statusBar()
-let n=pool[0],k=Math.floor(Math.random()*4)
-document.querySelectorAll('main button').forEach(b=>b.disabled=true)
-let t=matchMedia('(prefers-reduced-motion:reduce)').matches?0:1500
-$('#wheel').animate([{transform:'rotate(0deg)'},{transform:'rotate('+(1080-k*90)+'deg)'}],{duration:t,easing:'cubic-bezier(.15,.5,.18,1)',fill:'forwards'})
-setTimeout(()=>{busy=false;unlock(n);show(n)},t+180)
+receipt=null
+const retry=mode===-2,empty=retry&&!pool.length
+panel.innerHTML='<small>✦　'+(retry?'錯題重練':'月蝕法典')+'　✦</small><h1>'+(empty?'答對 '+correct+' / '+count:'法條塔羅')+'</h1><p id=hint>'+(retry?'免費複習':wallet.cards.length===qs.length?'已全數收藏':wallet.balance<100?'月晶不足，遊玩各模式可獲得月晶。':'再 '+(10-wallet.pity)+' 抽內必得新牌')+'</p><div class=row>'+(retry?'<button onclick="start()">回到抽牌</button>':'<button class=primary onclick="spin()">單抽 · 100</button><button onclick="spin(10)" '+(wallet.balance<900?'disabled':'')+'>十連 · 900</button>')+'<button onclick="gallery()">圖鑑 '+unlocked.size+' / '+qs.length+'</button></div><button class=help onclick="info()">月晶規則與紀錄</button>'
+$('#hub').textContent=retry?(empty?'完成':'重練'):'抽牌'
+$('#hub').disabled=empty
+window.spin=async(qty=1)=>{
+ if(busy||empty)return
+ if(!retry&&wallet.balance<(qty===10?900:100)){info();return}
+ busy=true;statusBar()
+ document.querySelectorAll('main button').forEach(b=>b.disabled=true)
+ let out
+ if(!retry){
+  try{const r=await MoonWallet.draw(qs.length,qty);adopt(r.wallet);out=r.value}
+  catch(e){busy=false;await init();if($('#hint'))$('#hint').textContent=e.message==='funds'?'餘額不足':'存檔失敗，未扣款';return}
+ }
+ const k=Math.floor(Math.random()*4),t=matchMedia('(prefers-reduced-motion:reduce)').matches?0:1300
+ $('#wheel').animate([{transform:'rotate(0deg)'},{transform:'rotate('+(1080-k*90)+'deg)'}],{duration:t,easing:'cubic-bezier(.15,.5,.18,1)',fill:'forwards'})
+ setTimeout(()=>{
+  busy=false;statusBar()
+  if(retry)return show(pool[0])
+  if(qty===10){
+   stage.innerHTML='<div class="grid batch">'+out.map(x=>'<button onclick="show('+x.id+',true)"><div class=card style="'+pos(x.id)+'"></div>'+titles[x.id]+'<br>'+label(x)+'</button>').join('')+'</div>'
+   panel.innerHTML='<h1>十連結果</h1><p>新牌 '+out.filter(x=>!x.repeat).length+' 張　·　返還 '+out.filter(x=>x.repeat).length*20+' 月晶</p><button onclick="home()">返回轉盤</button>'
+   window.scrollTo(0,0);return
+  }
+  receipt=out[0];show(receipt.id)
+ },t+120)
 }}
 function zoom(i){if(!unlocked.has(i))return;$('dialog button').style.cssText=pos(i);$('dialog').showModal()}
 function gallery(){
-sync()
+receipt=null
 stage.innerHTML='<div class=grid>'+titles.map((t,i)=>unlocked.has(i)?'<button onclick="show('+i+',true)"><div class=card style="'+pos(i)+'"></div>'+t+'</button>':'<button disabled aria-label="未解鎖"><div class="card back">？</div>　</button>').join('')+'</div>'
 panel.innerHTML='<small>圖鑑　'+unlocked.size+' / '+qs.length+'</small><h1>星牌圖鑑</h1><p>抽到就解鎖，點亮的牌可以反覆練習。</p><button onclick="home()">返回轉盤</button>'
 window.scrollTo(0,0)
@@ -112,17 +143,17 @@ if(!unlocked.has(n))return
 window.scrollTo(0,0)
 let [i,q,v,ref,title,why,nums]=alt?extra[n]:qs[n],s=sub(i),law=names[s]
 stage.innerHTML='<button aria-label="放大'+titles[i]+'" class=card id=large onclick="zoom('+i+')" style="'+pos(i)+'"></button>'
-panel.innerHTML='<small>NO. '+String(i+1).padStart(2,'0')+'　✦　'+law+(alt?'　變式':'')+'</small><h1>'+titles[i]+'</h1><div id=read><p>'+q+'</p><div class=row><button onclick="answer(1)">是</button><button onclick="answer(0)">否</button></div><div class=note>點牌放大　·　作答後翻面</div></div>'
+panel.innerHTML='<small>NO. '+String(i+1).padStart(2,'0')+'　✦　'+law+(alt?'　變式':receipt?'　'+label(receipt):'')+'</small><h1>'+titles[i]+'</h1><div id=read><p>'+q+'</p><div class=row><button onclick="answer(1)">是</button><button onclick="answer(0)">否</button></div><div class=note>點牌放大　·　作答後翻面</div></div>'
 if(free)panel.innerHTML+='<button onclick="gallery()">圖鑑</button>'
 let done=false
 window.answer=a=>{
 if(done)return;done=true
-if(!free){pool.shift();correct+=+(v===a);miss=miss.filter(x=>x!==n);if(v!==a)miss.push(n);try{localStorage.moon24=JSON.stringify(miss)}catch{}}
+if(!free){if(mode===-2)pool.shift();correct+=+(v===a);miss=miss.filter(x=>x!==n);if(v!==a)miss.push(n);try{localStorage.moon24=JSON.stringify(miss)}catch{}}
 statusBar()
 let exam={0:[111,3],1:[114,4],10:[111,2],11:[113,2]}[n]
-$('#read').innerHTML='<div class=gold>'+(a===v?'答對了':'再想想')+'　／　'+(v?'是':'否')+'　·　'+ref+'</div><h2>'+title+'</h2>'+why+'<p class=note>✧ '+symbols[i]+'</p><div class=row><button class=primary onclick="'+(free?'gallery()':'home()')+'">'+(free?'返回圖鑑':pool.length?'返回轉盤':'查看結果')+'</button>'+(n<4&&!alt?'<button onclick="show('+n+',true,true)">挑戰變式</button>':'')+(free?'<button onclick="home()">轉盤</button>':'')+'</div><details><summary>回看題目</summary>'+q+'</details>'+nums.map(x=>'<details><summary>'+law+' 第 '+x+' 條　原文</summary>'+laws[codes[s]+'/'+x]+'\n<a target="_blank" rel="noopener" href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode='+codes[s]+'&flno='+x+'">全國法規資料庫 ↗</a></details>').join('')+(exam?'<a target="_blank" rel="noopener" href="https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?c=201&code='+exam[0]+(exam[0]===111?'130':'120')+'&q=1&s='+(exam[0]===114?'0408':'0407')+'&t=Q">延伸原題 · '+exam[0]+' 年司法四等第 '+exam[1]+' 題 ↗</a>':'')
+$('#read').innerHTML='<div class=gold>'+(a===v?'答對了':'再想想')+'　／　'+(v?'是':'否')+'　·　'+ref+'</div><h2>'+title+'</h2>'+why+'<p class=note>✧ '+symbols[i]+'</p><div class=row><button class=primary onclick="'+(free?'gallery()':'home()')+'">'+(free?'返回圖鑑':mode!==-2||pool.length?'返回轉盤':'查看結果')+'</button>'+(n<4&&!alt?'<button onclick="show('+n+',true,true)">挑戰變式</button>':'')+(free?'<button onclick="home()">轉盤</button>':'')+'</div><details><summary>回看題目</summary>'+q+'</details>'+nums.map(x=>'<details><summary>'+law+' 第 '+x+' 條　原文</summary>'+laws[codes[s]+'/'+x]+'\n<a target="_blank" rel="noopener" href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode='+codes[s]+'&flno='+x+'">全國法規資料庫 ↗</a></details>').join('')+(exam?'<a target="_blank" rel="noopener" href="https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?c=201&code='+exam[0]+(exam[0]===111?'130':'120')+'&q=1&s='+(exam[0]===114?'0408':'0407')+'&t=Q">延伸原題 · '+exam[0]+' 年司法四等第 '+exam[1]+' 題 ↗</a>':'')
 }}
-start()
+init()
 </script><style>.filters button{font-size:14px;padding:5px 9px}.filters .gold{border-color:var(--g)}.grid{display:grid;width:100%;grid-template-columns:repeat(4,1fr);gap:10px}.grid button{background:none;border:0;padding:0;font-size:14px}.grid .card{width:100%;margin-bottom:4px}main:has(.grid){align-items:flex-start}section:has(.grid){position:static}@media(max-width:700px) and (orientation:portrait){main:has(.grid){flex-direction:column-reverse}main:has(.grid) h1{display:none}}
 .back{display:grid;place-items:center;background:radial-gradient(ellipse,#563468 0%,#301d49 43%,#b28c67 44%,#221838 46%,#160f29 70%);border:3px double #d1ab74;position:relative;color:#ffe8bc;font:bold clamp(18px,3vw,34px) serif;text-indent:.11em}
 .back:before,.back:after{content:'✧';position:absolute;top:3%;font-size:13px}
@@ -131,4 +162,5 @@ start()
 .grid button:disabled{opacity:1}.grid button:disabled:hover{filter:none}
 main:has(.grid) article{position:sticky;top:15px}
 @media(max-width:700px) and (orientation:portrait){main:has(.grid) article{position:static}article:has(+ div){padding:0}main:has(#wheel) article{text-align:center}}
+#wallet{display:flex;align-items:center;gap:4px;color:#a4efff;padding:1px 7px}#wallet img{width:31px;height:31px}.guide{color:#ede2ff;background:#17122c;padding:22px;border:1px solid #aa8ac6;border-radius:16px;width:min(92vw,470px);max-height:80dvh;overflow:auto;font-size:15px}.guide button{float:right;width:auto;padding:5px 10px}.help{border:none;background:none;color:#c3acd9;padding:4px;font-size:14px}.batch{grid-template-columns:repeat(5,1fr)}.batch button{font-size:12px}.row button{padding:10px;letter-spacing:0} @media(max-width:360px){header b{display:none}}
 </style></html>

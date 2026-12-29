@@ -55,7 +55,7 @@ function inspect(i){
  button(form,k===7?'確認處置並模擬補貼封條':'提出處置、卷證與救濟',null,'go');
  form.onsubmit=e=>{
   e.preventDefault();const errors=[a,b,c,extra].map((x,j)=>x.value==='0'?'':['現場判斷','關鍵卷證','救濟程序','後續處理'][j]).filter(Boolean);
-  if(!errors.length){if(k===7)world?.seal();wins.add(k);try{localStorage.setItem(key,JSON.stringify([...wins]))}catch{saved=false}render();world?.focus(i)}
+  if(!errors.length){if(window.parent!==window)parent.postMessage({passed186:k},location.origin);if(k===7)world?.seal();wins.add(k);try{localStorage.setItem(key,JSON.stringify([...wins]))}catch{saved=false}render();world?.focus(i)}
   modal(errors.length?'再查核｜'+errors.join('、'):'✓ 通過　'+wins.size+' / 15','<small>'+name+' ／ '+item+'</small><p>'+fact+'</p><article>你的選擇<br>'+[a,b,c,extra].map(x=>(x.value==='0'?'✓ ':'✕ ')+x.selectedOptions[0].text).join('<br>')+'</article><h3>'+ok+'</h3><p>核對「'+proof+'」。'+why+'</p><h3>'+route+'</h3><p>'+rule+'</p><p>後續處理｜'+options[0]+'</p>'+laws([n,...ns,...(n===48?[54]:[])])+'<p>提醒｜提出異議或起訴本身不會自動停拍。</p>');
   button(d,errors.length?'重查本案':wins.size===15?'完成調查':'下一件未結案',()=>{d.close();if(errors.length)inspect(i);else if(wins.size<15)$('#tools').lastChild.click()},'go')
  }

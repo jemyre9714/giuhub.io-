@@ -1,3 +1,4 @@
+import {rewards} from '../../moon184/rewards186.js';
 import {gallery128} from '../views/Gallery128.js?v=159';
 let timer124;
 const windows124=new WeakMap();
@@ -127,6 +128,7 @@ class GameController {
       markCleared(m.role, m.cur.type === 'end' ? 7 : m.caseNo);
     }
     this.v.render(m);
+    rewards(m,allCases78[m.prosecution77?.caseId]);
     if(m.bailiffAnim){
       const shot=this.v.r.querySelector('.escort-frames');
       if(shot&&!shot.children.length)for(const n of [1,2,3]){
@@ -491,7 +493,7 @@ window.showRoleSelect = showRoleSelect;
 const actions = {
   openField122(){openField122();fieldMusic(document.querySelector("dialog.scene122[open]"));fieldIntro();},
   openLaw97(subject){startMode('law97',[]);app.m.law=freshLaw(subject);app.start();},
-  law97(op,n){if(app.m.role!=='law97')return;if(op==='object')sfx.objection();if(op==='press')sfx.holdIt();if(op==='proof')sfx.gavel();playLaw(app.m.law,op,n);app.start();},
+  law97(op,n){if(app.m.role!=='law97')return;if(op==='object')sfx.objection();if(op==='press')sfx.holdIt();if(op==='proof')sfx.gavel();if(['unit','lesson','retry','subject'].includes(op))app.m.law.retry186=op==='retry';playLaw(app.m.law,op,n);app.start();},
   openHall116(){startMode('hall116',[]);app.m.category116=0;app.start();},
   openCivil94(subject=1){startMode('civil94',[]);app.m.civil={subject:subject===0?0:1,ch:null};app.start();},
   civil94(op,i){if(app.m.role!=='civil94')return;move94(app.m.civil,op,i);app.start();},
