@@ -863,6 +863,11 @@ function closing(m) {
   const [, question, a, b] = hearingsGuide[m.rulingIndex];
   return `<div class="summation"><small>審判長　／　卷證確認</small><h3>${question}</h3>${[0, 1].map(i => `<button data-action="sumUp" data-arg0="${i}">${m.correctChoice === i ? a : b}</button>`).join('')}</div>`;
 }
+function staffArt196(k){
+ const [sheet,x,y,w,h]=[['bench',544,561,428,439],['guest',37,12,402,491],['bench',1030,503,484,498],['guest',510,513,492,498],['bench',14,530,529,470]][k];
+ const size=Math.max(w,h);
+ return `<div style="width:${100*w/size}%;height:${100*h/size}%;background:url(assets/${sheet}189.webp) ${100*x/(1536-w)}% ${100*y/(1024-h)}% / ${153600/w}% ${102400/h}% no-repeat"></div>`;
+}
 export function openGallery(id) {
   const d = document.getElementById('gallery31'),
     a = outtakes[id];
@@ -870,7 +875,7 @@ export function openGallery(id) {
   function show(i, line) {
     const k = a ? a[i] : i;
     d.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;color:#edbb75"><b>${a ? '庭間花絮 · ' + ALL_EVIDENCE[id].name : '庭內人物 · 模擬對話'}</b><button data-action="closeGallery">返回</button></div>
- <div style="margin:12px 0;background:radial-gradient(#82332c,#130d18);border-bottom:2px solid #d7a460"><div style="height:min(32vh,265px);aspect-ratio:1;margin:auto;background:url(assets/${k===1||k===3?'guest189':'bench189'}.webp) ${[50,0,100,50,0][k]}% ${k===1?0:100}% / 300% 200%;"></div></div>
+ <div style="margin:12px 0;background:radial-gradient(#82332c,#130d18);border-bottom:2px solid #d7a460"><div style="height:min(32vh,265px);aspect-ratio:1;margin:auto;display:grid;place-items:center">${staffArt196(k)}</div></div>
  <p><b style="color:#7fe2df">${staffRoles[k][0]}</b>　${line || staffRoles[k][1]}</p>
  <div style="display:grid;grid-template-columns:${a ? '1fr' : 'repeat(2,1fr)'};gap:5px">${a ? '<button data-next>' + (i ? '回到辯論' : '聽下一句 ›') + '</button>' : staffRoles.map(([name], j) => '<button data-person="' + j + '" aria-pressed="' + (j === i) + '">' + name + '</button>').join('')}</div>
  <small style="color:#c0af99">遊戲演出，非本案證詞或到庭紀錄。</small>`;

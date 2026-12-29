@@ -66,8 +66,9 @@ export async function createCourtView(model) {
   function placeProsecutor(){
     if(portrait){
       brush.clearRect(500,0,500,500);
-      const width=500*portrait.width/portrait.height;
-      brush.drawImage(portrait,750-width/2,0,width,500);
+      const scale=Math.min(500/portrait.width,500/portrait.height);
+      const width=portrait.width*scale,height=portrait.height*scale;
+      brush.drawImage(portrait,750-width/2,500-height,width,height);
       return;
     }
     brush.clearRect(500,0,500,500);
@@ -655,6 +656,13 @@ void main(){
     if(g)g.texSubImage2D(g.TEXTURE_2D,0,x,y,g.RGBA,g.UNSIGNED_BYTE,cell);
     previous=undefined;
   }
+  // Source rectangles are [left,top,right,bottom) in the original 1536 x 1024 sheets.
+  // agents189 has four advocates above and two below. bench189 has staggered rows.
+  const bounds196={"agents":[[5,20,386,512],[387,32,773,512],[777,12,1156,512],[1162,4,1528,512],[329,528,766,1024],[901,523,1377,1024]],
+    "bench":[[26,15,530,477],[567,27,969,476],[1037,59,1497,475],[14,530,543,1000],[544,561,972,1000],[1030,503,1514,1001]],
+    "execart":[[67,8,452,511],[569,7,975,510],[1049,30,1525,503],[32,519,489,1017],[533,523,944,1017],[1061,518,1523,1018]],
+    "publicart":[[76,4,464,511],[581,0,953,511],[1065,2,1499,511],[77,511,442,1024],[535,516,999,1024],[1105,518,1478,1024]],
+    "guest":[[37,12,439,503],[552,13,940,503],[1044,10,1536,503],[0,516,509,1011],[510,513,1002,1011],[1023,516,1529,1011]]};
   function sheet189(name){
     if(!sheets.has(name)){
       const img=new Image(); img.src='assets/'+name+'189.webp';
@@ -680,9 +688,11 @@ void main(){
         const [x,y]=cellAt(id);
         if(!dirty.has(id))originals.set(id,brush.getImageData(x,y,500,500));
         dirty.add(id);
-        const w=img.naturalWidth/3,h=img.naturalHeight/2;
+        const [left,top,right,bottom]=bounds196[name][i];
+        const w=right-left,h=bottom-top,scale=Math.min(486/w,483/h);
+        const dw=Math.round(w*scale),dh=Math.round(h*scale);
         brush.clearRect(x,y,500,500);
-        brush.drawImage(img,i%3*w,Math.floor(i/3)*h,w,h,x,y,500,500);
+        brush.drawImage(img,left,top,w,h,x+Math.round((500-dw)/2),y+490-dh,dw,dh);
         syncCell(id);
       }));
     }
