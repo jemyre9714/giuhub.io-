@@ -72,9 +72,9 @@ function live124(app){
  timer124=setInterval(()=>{i=Math.max(i+1,Math.floor((performance.now()-started)/27));line.textContent=full.slice(0,i);line.scrollTop=line.scrollHeight;if(i>=full.length)finish()},27);
  }else open();
 }
-import {openField122} from '../views/Execution119.js?v=122';
+import {openField122} from '../views/Execution119.js?v=187';
 import {record113} from '../views/Record116.js?v=127';
-import {freshLaw,playLaw} from '../views/Law97.js?v=128';
+import {freshLaw,playLaw} from '../views/Law97.js?v=187';
 import {move94} from '../views/Civil94.js?v=128';
 import {syncMusic,fieldMusic} from "../services/CoverMusic.js?v=167";
 import {recordArt80} from '../views/RecordArt80.js?v=80';
@@ -491,7 +491,7 @@ document.addEventListener('keydown', e => {
 // The investigation iframe uses this single bridge to return to the menu.
 window.showRoleSelect = showRoleSelect;
 const actions = {
-  openField122(){openField122();fieldMusic(document.querySelector("dialog.scene122[open]"));fieldIntro();},
+  openField122(kind){openField122(kind);if(kind!=="dossier"){fieldMusic(document.querySelector("dialog.scene122[open]"));fieldIntro();}},
   openLaw97(subject){startMode('law97',[]);app.m.law=freshLaw(subject);app.start();},
   law97(op,n){if(app.m.role!=='law97')return;if(op==='object')sfx.objection();if(op==='press')sfx.holdIt();if(op==='proof')sfx.gavel();if(['unit','lesson','retry','subject'].includes(op))app.m.law.retry186=op==='retry';playLaw(app.m.law,op,n);app.start();},
   openHall116(){startMode('hall116',[]);app.m.category116=0;app.start();},

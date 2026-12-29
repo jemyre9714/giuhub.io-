@@ -1,7 +1,7 @@
 import {executionBanner} from './Execution119.js?v=122';
 import {units as baseUnits,laws as baseLaws,courses} from '../models/LawCases97.js?v=103';
-import {enforcementUnits} from '../models/Enforcement119.js';
-const units=[...baseUnits,...enforcementUnits],laws={...baseLaws,強:['強制執行法','B0010004']};
+import {enforcementUnits} from '../models/Enforcement119.js?v=187';
+const units=[...baseUnits,...enforcementUnits],laws={...baseLaws,強:['強制執行法','B0010004'],險:['保險法','G0390002'],事:['民事訴訟法','B0010001']};
 const modes=['爭點辨識','法條定位','關鍵卷證','規範配對','法庭攻防'];
 const tasks=['本案應優先討論哪個爭點？','本案最直接的條文依據為何？','哪項卷證最能幫助判斷？','哪件事實最符合這項法律分析？','對造的理由能成立嗎？請選擇適當回應。'];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -64,7 +64,7 @@ function course(a,i){return 'https://app.wordup.com.tw/en/materials/'+courses[a]
 function lobby(s){
  const a=s.subject,sub=subjectNames[a],list=units.map((u,i)=>({...u,i})).filter(u=>u.name===sub);
  const count=list.reduce((n,u)=>n+u.cases.length,0);
- return (a===4?executionBanner(false):a?'<img style="display:block;width:min(100%,560px,66vh);height:auto;margin:0 auto 12px;border-radius:12px" width="1672" height="941" alt="'+['','行政法・權力的界線','警察法規・街頭的裁量','憲法・自由的尺度'][a]+'" src="assets/cover106-'+a+'.webp">':'')+(a?'':'<header><small>西瓜寮裁判所　／　THE WEIGHT OF JUSTICE</small><h2>'+sub+'</h2><p>'+['犯罪階層與法益','行政決定與人民救濟','現場執法與權利界線','基本權與國家權力'][a]+'　·　'+list.length+' 章</p></header>')+
+ return (a===4?executionBanner(false)+'<nav><button data-action="openField122">3D 查封現場</button><button data-action="openField122" data-arg0="dossier">連續實務案件・分流與分配</button></nav>':a?'<img style="display:block;width:min(100%,560px,66vh);height:auto;margin:0 auto 12px;border-radius:12px" width="1672" height="941" alt="'+['','行政法・權力的界線','警察法規・街頭的裁量','憲法・自由的尺度'][a]+'" src="assets/cover106-'+a+'.webp">':'')+(a?'':'<header><small>西瓜寮裁判所　／　THE WEIGHT OF JUSTICE</small><h2>'+sub+'</h2><p>'+['犯罪階層與法益','行政決定與人民救濟','現場執法與權利界線','基本權與國家權力'][a]+'　·　'+list.length+' 章</p></header>')+
  ([1,2].includes(a)?'<nav>'+button('行政法','subject',1,a===1)+button('警察法規','subject',2,a===2)+'</nav>':'')+
  '<p>'+list.length+(a===1||a===2?' 卷 · ':' 章 · ')+count+' 件自編案例 · 五種練習共 '+count*5+' 題。法庭攻防需提出理由與卷證。</p><nav>'+[...modes,'全章練習'].map((x,i)=>button(x,'kind',i,s.k===i)).join('')+'</nav><div class="grid97">'+list.map((u,j)=>'<div>'+button('<small>卷 '+String(j+1).padStart(2,'0')+'　／　'+(u.cases.length*(s.k===5?5:1))+' 題</small><h3>'+u.title+'</h3>'+(u.ref?'<small>新卷 · '+u.ref+'</small><br>':'')+u.path,'unit',u.i)+(u.cases[0][6]?'<details><summary>挑選單章練習（全章練習每章 50 題）</summary><nav>'+u.cases.map((q,i)=>i&&u.cases[i-1][6].n===q[6].n?'':button((q[6].n===0?'導讀　':'第 '+q[6].n+' 章　')+q[6].title+' · '+(s.k===5?50:10)+' 題','lesson',100*u.i+i)).join('')+'</nav></details>':'')+'</div>').join('')+'</div>'
 }
