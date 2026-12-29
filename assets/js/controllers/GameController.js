@@ -1,4 +1,4 @@
-import {debate199,eligible199} from '../views/Debate200.js';
+import {debate199,eligible199} from '../views/Debate203.js';
 import {cutaway} from '../views/Stage189.js?v=194';
 import {rewards} from '../../moon184/rewards186.js';
 import {gallery128} from '../views/Gallery128.js?v=159';
@@ -53,6 +53,7 @@ function live124(app){
   if(submit77(st))app.start();
  },sfx);
  }else pair.click();return}st.panel='argument';app.start()};
+ if(duel&&pairButton&&w.pausedAt==null){btn.click();return}
  timer124=setInterval(tick,100);tick();
  }
  if(fresh&&!reduced&&!st.panel){
