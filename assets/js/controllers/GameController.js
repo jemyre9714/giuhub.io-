@@ -122,9 +122,15 @@ class GameController {
     syncMusic(this.v.r,m);
     record113(this.v.r,m,()=>this.start());
     m.courtCue = null;
-    this.bind();cutaway(this.v.r,m);live124(this);
+    this.bind();
     this.upgradeAvatarImages();gallery128(this.v.r,m);
     intro(m,allCases78[m.prosecution77?.caseId]);
+    const reel=document.querySelector('#reel171[open],#memory168[open]');
+    if(reel){
+      const frame=this.v.r.querySelector('iframe[src*="court3d.html"]');
+      reel.addEventListener('close',()=>{if(frame?.isConnected){frame.send98?.();cutaway(this.v.r,m)}},{once:true});
+    }else cutaway(this.v.r,m);
+    live124(this);
   }
   upgradeAvatarImages() {
     this.v.r.querySelectorAll('img[data-local]').forEach(img => {
