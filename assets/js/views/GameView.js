@@ -1,7 +1,7 @@
 import {renderLaw} from './Law97.js?v=189';
 import {render94} from './Civil94.js?v=189';
 import {legacyProsecutor81,castName81,speaker81,portrait81} from './Cast81.js?v=83';
-import {allCases78,courtroom77,courtTurn78} from './PenalCourt77.js?v=125';
+import {allCases78,courtroom77,courtTurn78} from './PenalCourt77.js?v=204';
 import {loadCastArt} from './Prosecution76.js?v=83';
 import {rainStory} from './Rainport.js?v=156';
 import { teachingHint, criminalMenu, recap, teachingRecord, schoolHeader } from './Teaching.js?v=156';

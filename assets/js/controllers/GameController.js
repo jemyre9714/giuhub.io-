@@ -1,4 +1,4 @@
-import {debate199,eligible199} from '../views/Debate203.js';
+import {debate199,eligible199} from '../views/Debate204.js';
 import {cutaway} from '../views/Stage189.js?v=194';
 import {rewards} from '../../moon184/rewards186.js';
 import {gallery128} from '../views/Gallery128.js?v=159';
@@ -56,6 +56,7 @@ function live124(app){
  if(duel&&pairButton&&w.pausedAt==null){btn.click();return}
  timer124=setInterval(tick,100);tick();
  }
+ if(question&&!app.m.trial115&&eligible199(allCases78[st.caseId],st.step)&&!st.panel){open();return}
  if(fresh&&!reduced&&!st.panel){
  const started=performance.now();let i=0;line.textContent='';bar.hidden=true;
  const finish=()=>{clearInterval(timer124);line.onclick=null;line.textContent=full;bar.hidden=false;open()};
@@ -70,7 +71,7 @@ import {move94} from '../views/Civil94.js?v=189';
 import {syncMusic,fieldMusic} from "../services/CoverMusic.js?v=167";
 import {recordArt80} from '../views/RecordArt80.js?v=80';
 import {selectedRecord80,changeRecord80,chooseRecord80,canPresent80,applyRecord80} from '../views/CourtRecord80.js?v=115';
-import {allCases78,fresh77,select77,submit77,next77,advanceDialogue79,togglePanel79} from '../views/PenalCourt77.js?v=125';
+import {allCases78,fresh77,select77,submit77,next77,advanceDialogue79,togglePanel79} from '../views/PenalCourt77.js?v=204';
 import {intro,recall,fieldIntro} from '../views/Reel171.js';
 let penal72=false, chosen76='shen';
 
@@ -82,7 +83,7 @@ import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=196';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=204';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],

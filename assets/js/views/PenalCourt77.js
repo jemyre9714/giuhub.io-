@@ -1,3 +1,4 @@
+import {lesson204,exchange204} from './Bench204.js';
 import {cases165,sections165} from '../models/Special165.js';
 import {action91} from './Prosecutor91.js?v=94';
 import {drills} from '../models/ChapterDrills86.js';
@@ -105,6 +106,8 @@ function reply92(c,q,st){
 function baseCourtTurn81(m){
  const st=m.prosecution77||fresh77(),c=allCases78[st.caseId],q=c.questions[st.step],p=c.group==='p';
  if(!q)return {speaker:'審判長',text:c.outcome,view:7,theme:'gold'};
+ const exchange=!m.trial115&&exchange204(st,c,q);
+ if(exchange)return exchange;
  if(st.submitted&&st.reviewed)return {speaker:'審判長',text:assessment(c,q,st.results.at(-1)),view:7,theme:'gold'};
  if(st.submitted&&st.dialogue==='reply')return reply92(c,q,st);
  if(c.lesson&&st.submitted)return {speaker:'檢察官',text:q.claim.slice(4)+['就這個事實，我主張應從「','我的判斷是「','回到本題，我選擇「'][st.step%3]+q.options[st.argument]+(st.step%3===0?'」著手。':'」。'),view:3,theme:'red'};
@@ -154,7 +157,7 @@ function sourcePanel(c){if(c.basis115)return c.basis115;
  '</details>'+refs.map(([type,name,url,desc])=>'<details><summary>'+esc(type)+' · '+esc(name)+'</summary><p>'+esc(desc)+'</p>'+href(url,'查閱來源')+'</details>').join('')+'</div>';
 }
 function assessment(c,q,r){if(r.missed)return '未在時間內回應，本題 0 分。'+q.reason;
- if(!c.lesson)return q.reason;
+ if(!c.lesson)return lesson204(c,c.questions.indexOf(q))?.reason||q.reason;
  const j=r.arg?(q.correct+1)%q.options.length:r.argument;
  return q.reason+'\n對照「'+q.options[j]+'」的例子是「'+q.contrast[j]+'」。';
 }
@@ -172,6 +175,8 @@ function drawer79(st,c,q){
  if(['record','law','evidence'].includes(st.panel))return renderRecord80(st,c);
  const titles={basis:'本題法源',method:'判斷方法',argument:'選擇理由 · 本題法源',evidence:'選擇支持卷證',record:'案情及卷證',law:'法條、學說與實務',recap:'庭後複習'};
  let content=st.panel==='basis'?sourcePanel(c):'';
+ const lesson=lesson204(c,st.step);
+ if(st.panel==='basis'&&lesson&&st.reviewed)content='<div class="source"><b>辯方示範</b><p>'+esc(lesson.answer)+'</p><b>檢方追問</b><p>'+esc(lesson.reply)+'</p><b>法庭評議</b><p>'+esc(lesson.reason)+'</p></div>'+content;
  if(st.panel==='argument'&&q)content=sourcePanel(c)+'<div class="drawer-list79">'+q.options.map((o,i)=>button('penalArgument77',i,o,st.argument===i)).join('')+'</div>';
  
  
@@ -191,7 +196,7 @@ export function courtroom77(m){
  if(!q)h+=panel79(st,'recap','庭後複習')+act79('prosecutionCase','重新開庭',st.caseId,'primary79');
  else if(st.submitted&&!st.reviewed)h+=act79('courtReview78',st.dialogue==='reply'?'聽取評議 ›':p&&!c.lesson?'檢方回應 ›':'辯方追問 ›',undefined,'primary79');
  else if(st.submitted&&st.reviewed)h+=act79('penalNext77',st.step+1===c.questions.length?'結案 ›':'下一爭點 ›',undefined,'primary79');
- else if(st.dialogue!=='question')h+=act79('courtDialogue79','下一句 ›',undefined,'primary79');
+ else if(st.dialogue!=='question')h+=act79('courtDialogue79',st.dialogue==='claim'&&!m.trial115&&lesson204(c,st.step)?'開始交鋒 ›':'下一句 ›',undefined,'primary79');
  else if(c.lesson)h+=panel79(st,'argument',st.argument===null?'選擇理由':'改選 · '+q.options[st.argument])+act79('penalSubmit77','送出理由',undefined,'primary79',st.argument===null);
  else h+=panel79(st,'argument',(p?'辯方主張':'控方主張')+(st.argument!==null?' ✓':''))+panel79(st,'evidence',(p?'異議！':'提出卷證')+(st.evidence!==null?' ✓':''))+act79('penalSubmit77','向法庭陳述',undefined,'primary79',st.argument===null||st.evidence===null);
  return h+'</div></section>';
