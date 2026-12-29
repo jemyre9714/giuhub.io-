@@ -1,4 +1,4 @@
-import {cutaway} from '../views/Stage189.js';
+import {cutaway} from '../views/Stage189.js?v=192';
 import {rewards} from '../../moon184/rewards186.js';
 import {gallery128} from '../views/Gallery128.js?v=159';
 let timer124;
@@ -103,7 +103,7 @@ class GameController {
     this.m = m;
     this.v = v;
   }
-  start() {
+  start(completed=false) {
     const m = this.m;
     if (m.cur?.type === 'end' || m.cur?.type === 'actual') {
       markCleared(m.role, m.cur.type === 'end' ? 7 : m.caseNo);
@@ -128,8 +128,8 @@ class GameController {
     const reel=document.querySelector('#reel171[open],#memory168[open]');
     if(reel){
       const frame=this.v.r.querySelector('iframe[src*="court3d.html"]');
-      reel.addEventListener('close',()=>{if(frame?.isConnected){frame.send98?.();cutaway(this.v.r,m)}},{once:true});
-    }else cutaway(this.v.r,m);
+      reel.addEventListener('close',()=>{if(frame?.isConnected){frame.send98?.();cutaway(this.v.r,m,completed===true)}},{once:true});
+    }else cutaway(this.v.r,m,completed===true);
     live124(this);
   }
   upgradeAvatarImages() {
@@ -167,7 +167,7 @@ class GameController {
     const sBtn = document.getElementById('btnSubmitCalc');
     if (sBtn) sBtn.onclick = () => {
       m.submitCalc();
-      this.start();
+      this.start(!!m.res);
     };
     const rcBtn = document.getElementById('btnRetryCalc');
     if (rcBtn) rcBtn.onclick = () => {
@@ -302,7 +302,7 @@ const presentRulingFile = file => {
     if (m !== app.m) return;
     m.evaluateRuling(file);
     if (!m.res?.ok) app.shake();
-    app.start();
+    app.start(!!m.res);
   });
 };
 const retryRuling = () => {
@@ -389,7 +389,7 @@ const presentSelectedEvidence = () => {
       if(m.caseNo==='criminal')(m.miss??=[]).push(m.i);
       app.shake();
     }
-    app.start();
+    app.start(!!result||!!m.res);
     if(result?.ok&&m.caseNo==="criminal")recall(m.cur);
   }, isCouncilMeme);
 };
@@ -480,10 +480,10 @@ window.showRoleSelect = showRoleSelect;
 const actions = {
   openField122(kind){openField122(kind);if(kind!=="dossier"){fieldMusic(document.querySelector("dialog.scene122[open]"));fieldIntro();}},
   openLaw97(subject){startMode('law97',[]);app.m.law=freshLaw(subject);app.start();},
-  law97(op,n){if(app.m.role!=='law97')return;if(op==='object')sfx.objection();if(op==='press')sfx.holdIt();if(op==='proof')sfx.gavel();if(['unit','lesson','retry','subject'].includes(op))app.m.law.retry186=op==='retry';playLaw(app.m.law,op,n);app.start();},
+  law97(op,n){if(app.m.role!=='law97')return;if(op==='object')sfx.objection();if(op==='press')sfx.holdIt();if(op==='proof')sfx.gavel();if(['unit','lesson','retry','subject'].includes(op))app.m.law.retry186=op==='retry';const s=app.m.law,was=s.answer;playLaw(s,op,n);app.start((op==='pick'||op==='proof')&&was===null&&s.answer!=null);},
   openHall116(){startMode('hall116',[]);app.m.category116=0;app.start();},
   openCivil94(subject=1){startMode('civil94',[]);app.m.civil={subject:subject===0?0:1,ch:null};app.start();},
-  civil94(op,i){if(app.m.role!=='civil94')return;move94(app.m.civil,op,i);app.start();},
+  civil94(op,i){if(app.m.role!=='civil94')return;const s=app.m.civil,was=s.phase;move94(s,op,i);app.start(op==='send'&&was===2&&s.phase>2);},
   rainMove(choice){
     const m=app.m;
     if(!m.cur.rain||m.cur.type!=='story')return;
@@ -502,7 +502,7 @@ const actions = {
   courtPresent80(){const m=app.m,st=m.prosecution77,c=allCases78[st?.caseId];if(m.role!=='prosecutionDesk'||!c||!canPresent80(st,c))return;const card=selectedRecord80(st,c);const label={evidence:'出示證物',law:'援引法條',practice:'提出實務見解'}[card.kind];showEvidenceCutIn(card.name,recordArt80(card,'cut-in-visual'),()=>{if(app.m!==m||m.prosecution77!==st)return;if(applyRecord80(st,c,card))app.start();},false,label);},
   penalArgument77(id){if(app.m.role==='prosecutionDesk'&&app.m.prosecution77?.dialogue==='question'&&select77(app.m.prosecution77,'argument',id))app.start();},
   penalEvidence77(id){if(app.m.role==='prosecutionDesk'&&app.m.prosecution77?.dialogue==='question'&&select77(app.m.prosecution77,'evidence',id))app.start();},
-  penalSubmit77(){if(app.m.role==='prosecutionDesk'&&app.m.prosecution77?.dialogue==='question'&&submit77(app.m.prosecution77))app.start();},
+  penalSubmit77(){if(app.m.role==='prosecutionDesk'&&app.m.prosecution77?.dialogue==='question'&&submit77(app.m.prosecution77))app.start(true);},
   courtReview78(){const st=app.m.prosecution77;if(app.m.role==='prosecutionDesk'&&st?.submitted&&!st.reviewed){if(st.dialogue==='reply')st.reviewed=true;else st.dialogue='reply';st.panel=null;app.start();}},
   penalNext77(){if(app.m.role==='prosecutionDesk'&&app.m.prosecution77?.reviewed&&next77(app.m.prosecution77))app.start();},
   criminal(track) {

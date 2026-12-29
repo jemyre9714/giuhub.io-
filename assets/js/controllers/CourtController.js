@@ -33,7 +33,30 @@ async function start() {
  const fingers=new Map();
  const gap=()=>{const [a,b]=fingers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
  
+  let shot=null, latest=0;
+  function finish192(){
+    if(!shot)return;
+    const {id,before,timer}=shot;
+    shot=null;clearTimeout(timer);
+    model.goal.splice(0,6,...before);
+    parent.postMessage({type:'end192',id},location.origin);
+  }
+  window.addEventListener('message',e=>{
+    if(e.origin!==location.origin||e.source!==parent)return;
+    const {type,seat,id}=e.data||{};
+    if(type==='cancel192'&&shot?.id===id){finish192();return}
+    if(type!=='insert192'||!Number.isInteger(id)||id<=latest||![9,10,4].includes(seat)||guest||manual||fingers.size||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    latest=id;finish192();
+    const before=[...model.goal], [x,z,base,size,angle]=model.seats[seat];
+    const dest=seat===4?[angle,.085,x,base+size*.54,z,2.25]:presets[guestView+seat-9];
+    if(before[2]===x&&before[4]===z)return;
+    model.goal.splice(0,6,...dest);
+    shot={id,before,timer:setTimeout(finish192,1250)};
+    parent.postMessage({type:'shown192',id},location.origin);
+  });
+  for(const event of ['pointerdown','wheel','keydown'])window.addEventListener(event,finish192,true);
   function select(index) {
+    finish192();
     model.select(index);
     view.highlight(index);
   }

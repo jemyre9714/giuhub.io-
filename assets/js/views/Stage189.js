@@ -1,5 +1,5 @@
 import {sfx} from '../services/Audio.js';
-let last='', cleanup=()=>{};
+let last=-1, ticket=0, cleanup=()=>{};
 function keys(){
   if(!sfx.init())return;
   const ctx=sfx.ctx;
@@ -13,46 +13,45 @@ function keys(){
   source.buffer=buf;source.playbackRate.value=.79+Math.random()*.4;
   source.connect(sfx.output);source.start();
 }
-export function cutaway(root,m){
+export function cutaway(root,m,completed=false){
+  cleanup();
   const frame=root.querySelector('iframe[src*="court3d.html"]');
-  if(!frame||m.prosecution77?.panel&&m.role==='prosecutionDesk'||m.reaction){
-    cleanup();last='';return;
+  if(!frame)return;
+  if(frame.closest('.court125,.reaction125'))frame.contentWindow?.postMessage({type:'stage189',line:root.querySelector('.speech125')?.textContent||''},location.origin);
+  if(!completed||m.reaction||m.charPopup||m.bailiffAnim||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches||Math.random()>=.4)return;
+  const names=[...root.querySelectorAll('.c79-name,.speech125>span,.l94 .box strong,.law97 strong,.law97 h3')].map(n=>n.textContent).join(' ');
+  const pool=(m.role==='law97'&&m.law?.subject===4?[9]:[9,10,4]).filter(id=>!({9:/書記官|林硯/,10:/通譯/,4:/陪席|合議庭/})[id].test(names));
+  const choices=pool.length>1?pool.filter(n=>n!==last):pool;
+  if(!choices.length)return;
+  const seat=choices[Math.floor(Math.random()*choices.length)],id=++ticket,timers=[];
+  const post=type=>frame.contentWindow?.postMessage({type,id,seat},location.origin);
+  let active=true,received=false;
+  function stop(){
+    if(!active)return;
+    active=false;timers.forEach(clearTimeout);
+    window.removeEventListener('message',listen);
+    document.removeEventListener('pointerdown',stop,true);
+    document.removeEventListener('visibilitychange',stop);
+    post('cancel192');
   }
-  const law=m.role==='law97'?m.law:null,civ=m.role==='civil94'?m.civil:null;
-  const trial=m.role==='prosecutionDesk'?m.prosecution77:null;
-  const box=root.querySelector('.c79-text,.speech125,.l94 .box,.law97 h3');
-  const line=box?.textContent.trim()||'';
-  if(frame.closest('.court125,.reaction125'))frame.contentWindow?.postMessage({type:'stage189',line},location.origin);
-  const key=[m.role,m.caseNo,law?.subject,law?.pos,law?.phase,law?.answer,civ?.q,civ?.phase,trial?.step,trial?.dialogue,line].join('|');
-  if(last===key&&frame===cutaway.frame)return;
-  cleanup();cutaway.frame=frame;last=key;
-  if(!line||law?.phase===2&&law.answer==null||civ?.phase===2||trial?.dialogue==='question'&&!trial.reviewed)return;
-  const exec=law?.subject===4;
-  const recording=law?law.answer!=null||law.phase===0:civ?civ.phase===5||civ.phase===0:trial?trial.reviewed||trial.dialogue==='opening':!!m.res||/審判長|宣判/.test(line);
-  let [sheet,i,caption]=recording?[exec?'execart':'bench',exec?2:4,'書記官　⌨ 喀答、喀答…']:
-   /通譯|翻譯/.test(line)?['guest',0,'通譯　側耳聆聽']:
-   /證人|證詞/.test(line)?['guest',3,'證人　回想經過']:
-   /鑑定/.test(line)?['bench',5,'鑑定人　出示圖表']:
-   /退庭|入庭|法警/.test(line)?['bench',3,'法警　引導動線']:
-   exec?['execart',0,'司法事務官　核對清冊']:['bench',1,'陪席法官　摘記爭點'];
-  const tag=document.createElement('aside');
-  tag.className='aside189';tag.role='status';
-  const portrait=document.createElement('i');
-  portrait.style.cssText='width:clamp(48px,11vh,96px);aspect-ratio:1;background:url(assets/'+sheet+'189.webp) '+i%3*50+'% '+Math.floor(i/3)*100+'% /300% 200% no-repeat';
-  tag.append(portrait,document.createTextNode(caption));
-  const time=[];
-  function stop(){time.forEach(clearTimeout);tag.remove();window.removeEventListener('scroll',stop,true);window.removeEventListener('resize',stop);document.removeEventListener('pointerdown',stop,true)}
+  function send(){
+    if(!frame.isConnected||document.hidden)return stop();
+    const film=document.querySelector('#reel171[open],#memory168[open]');
+    if(film){film.addEventListener('close',()=>{if(active)send()},{once:true});return}
+    if(!document.querySelector('dialog[open]'))post('insert192');
+  }
+  function listen(e){
+    if(e.source!==frame.contentWindow||e.origin!==location.origin)return;
+    if(e.data?.type==='court83-ready'&&!received){timers.push(setTimeout(send,100));return}
+    if(e.data?.id!==id)return;
+    if(e.data.type==='end192')return stop();
+    if(e.data.type!=='shown192'||received)return;
+    received=true;last=seat;
+    if(seat===9)[0,91,160,290,467,569,680,859].forEach(ms=>timers.push(setTimeout(()=>{if(frame.isConnected&&!document.hidden)keys()},ms)));
+  }
   cleanup=stop;
-  time.push(setTimeout(()=>{
-    if(!frame.isConnected||document.hidden||document.querySelector('dialog[open]'))return;
-    const r=frame.getBoundingClientRect();
-    if(r.height<110||r.bottom<100||r.top>innerHeight-100)return;
-    tag.style.cssText='position:fixed;z-index:19;pointer-events:none;display:flex;align-items:center;gap:6px;padding:0 13px 0 3px;background:linear-gradient(110deg,#11122aee,#122333e6);color:#e9fffe;font:bold 12px system-ui;border-left:3px solid #65e7dc;border-radius:0 8px 8px 0;left:'+Math.max(0,r.left)+'px;bottom:'+Math.max(4,innerHeight-r.bottom+4)+'px';
-    document.body.append(tag);
-    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)tag.animate?.([{opacity:0,transform:'translateX(-24px)'},{opacity:1,transform:'none'}],{duration:190});
-    if(recording)[0,96,167,307,490,569,657,869].forEach(ms=>time.push(setTimeout(()=>{if(tag.isConnected&&!document.hidden)keys()},ms)));
-    time.push(setTimeout(stop,1680));
-    window.addEventListener('scroll',stop,true);window.addEventListener('resize',stop);
-  },650));
+  window.addEventListener('message',listen);
   document.addEventListener('pointerdown',stop,true);
+  document.addEventListener('visibilitychange',stop);
+  timers.push(setTimeout(send,240));
 }
