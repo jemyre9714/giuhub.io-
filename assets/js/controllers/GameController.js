@@ -1,3 +1,4 @@
+import {debate199,eligible199} from '../views/Debate199.js';
 import {cutaway} from '../views/Stage189.js?v=194';
 import {rewards} from '../../moon184/rewards186.js';
 import {gallery128} from '../views/Gallery128.js?v=159';
@@ -25,6 +26,8 @@ function live124(app){
  bar.hidden=false;
  const btn=document.createElement('button');
  btn.className='challenge124';
+ const c199=allCases78[st.caseId];
+ const duel=app.m.role==='prosecutionDesk'&&!app.m.trial115&&eligible199(c199,st.step);
  const meter=document.createElement('progress');meter.max=10;
  const pairButton=bar.querySelector('.open113');bar.replaceChildren(btn,meter);if(pairButton){pairButton.hidden=true;pairButton.style.setProperty("display","none","important");bar.append(pairButton)}
  w.end??=performance.now()+10000;
@@ -36,14 +39,20 @@ function live124(app){
  const tick=()=>{
  if(w.pausedAt!=null)return;
  const left=Math.max(0,(w.end-performance.now())/1000);
- meter.value=left;meter.toggleAttribute('data-urgent',left<=3);btn.textContent=(ev?'異議！':'作答')+'　'+Math.ceil(left)+' 秒';
+ meter.value=left;meter.toggleAttribute('data-urgent',left<=3);btn.textContent=(duel?'交鋒辯論':ev?'異議！':'作答')+'　'+Math.ceil(left)+' 秒';
  if(left===0){
  clearInterval(timer124);
  st.results.push({arg:false,ev:false,earned:0,argument:null,evidence:null,authorities:[],missed:true});
  st.submitted=st.reviewed=true;st.panel=null;app.start();
  }
  };
- btn.onclick=()=>{if(performance.now()>=w.end)return tick();clearInterval(timer124);w.accepted=true;const pair=bar.querySelector('.open113');if(pair){bar.replaceChildren(pair);pair.hidden=false;pair.style.removeProperty("display");pair.click();return}st.panel='argument';app.start()};
+ btn.onclick=()=>{if(performance.now()>=w.end)return tick();clearInterval(timer124);w.accepted=true;const pair=bar.querySelector('.open113');if(pair){bar.replaceChildren(pair);pair.hidden=false;pair.style.removeProperty("display");if(duel){
+ debate199(root,c199,st.step,()=>pair.click(),(a,b)=>{
+  if(st!==app.m.prosecution77||st.submitted||w.step!==st.step)return;
+  select77(st,'argument',a);select77(st,'evidence',b);
+  if(submit77(st))app.start();
+ },sfx);
+ }else pair.click();return}st.panel='argument';app.start()};
  timer124=setInterval(tick,100);tick();
  }
  if(fresh&&!reduced&&!st.panel){
