@@ -1,7 +1,8 @@
 import * as T from './assets/field/three.js'
 const $=s=>document.querySelector(s)
 export async function build(use){
- const canvas=$('#world'),r=new T.WebGLRenderer({canvas,antialias:true,alpha:false})
+ const canvas=$('#world'),gl=canvas.getContext('webgl2',{antialias:true,alpha:false})
+ const r=gl?new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:false}):(await import('./soft215.js')).software(canvas)
  const s=new T.Scene(),cam=new T.PerspectiveCamera(64,1,.022,40),p=cam.position
  r.setPixelRatio(Math.min(devicePixelRatio,1.6))
  const resize=()=>{cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.82?82:63;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight,false)}

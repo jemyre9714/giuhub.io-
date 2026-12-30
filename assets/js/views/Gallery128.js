@@ -271,7 +271,7 @@ export function gallery128(root,m){
     const box=document.createElement('dialog'),frame=document.createElement('iframe')
     box.style.cssText='position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:none;padding:0;background:#101022;overflow:hidden'
     frame.title='搜索與扣押　／　第十七張夜車'
-    frame.src='./atelier214.html?v=214'
+    frame.src='./atelier214.html?v=215'
     frame.style.cssText='width:100%;height:100%;border:none;display:block'
     const close=e=>{if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data==='atelier214-exit')box.close()}
     box.onclose=()=>{window.removeEventListener('message',close);box.remove();visit.focus()}

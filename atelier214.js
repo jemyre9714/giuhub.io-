@@ -1,4 +1,4 @@
-import {build} from './room214.js'
+import {build} from './room214.js?v=215'
 import {wheel205} from './assets/js/views/Wheel212.js'
 const $=s=>document.querySelector(s)
 let room,log,path,phase,mistakes,checked,receipt
@@ -146,7 +146,7 @@ function start(){
  add('案情摘要','兩名買家都訂了同一張限量版畫。買家提供工作室寄件標籤和照片，指向林蔭街 17 號後側工作室。')
  field()
 }
-function exit(){if(parent!==window)parent.postMessage('atelier214-exit',location.origin);else location.href='./index.html?v=214'}
+function exit(){if(parent!==window)parent.postMessage('atelier214-exit',location.origin);else location.href='./index.html?v=215'}
 $('#exit').onclick=()=>folder('離開現場？','<p>離開會結束這次調查。</p>',[['離開案件',exit]])
 $('#map').onclick=map;$('#memo').onclick=note
 try{
