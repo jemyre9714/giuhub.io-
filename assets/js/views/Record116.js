@@ -1,4 +1,4 @@
-import {wheel205,exchange210} from './Wheel210.js';
+import {wheel205,exchange210} from './Wheel212.js';
 import {sfx} from '../services/Audio.js';
 const css=document.createElement('style');
 css.textContent=`

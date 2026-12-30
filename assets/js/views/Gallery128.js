@@ -1,6 +1,7 @@
+import {openSearch212} from './Search212.js';
 import {sections165,guide165} from '../models/Special165.js';
 let topic165=-1;
-import {poster} from './Covers164.js?v=188';
+import {poster} from './Covers164.js?v=212';
 const positions=new Map();
 let cleanup=()=>{};
 export function gallery128(root,m){
@@ -149,7 +150,7 @@ export function gallery128(root,m){
  if(!b.hidden)poster(art,m,src,tile,n,name,main?themes[tile]||'法庭攻防':'研習 '+num,used);
  });
  }
- function move(delta){if(items.length<2)return;index=(index+delta+items.length)%items.length;draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)sky.animate([{opacity:.45,transform:'translateX('+delta*30+'px)'},{opacity:1,transform:'none'}],{duration:185,easing:'ease-out'})}
+ function move(delta){if(items.length<2)return;index=(index+delta+items.length)%items.length;draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){sky.getAnimations().forEach(a=>a.cancel());sky.animate([{transform:'translateX('+delta*30+'px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'})}}
  // Rendering a new view calls cleanup. Modal actions leave the carousel mounted.
  function enter(){
   const b=items[index];
@@ -290,5 +291,9 @@ export function gallery128(root,m){
  sky.onpointerdown=e=>{start=e.clientX;swiped=false};
  sky.onpointerup=e=>{if(start!=null&&Math.abs(e.clientX-start)>36){swiped=true;move(e.clientX<start?1:-1)}start=null};
  sky.addEventListener('click',e=>{if(swiped){e.stopImmediatePropagation();swiped=false}},true);
+ if(cr&&!special){
+  const visit=document.createElement('button');visit.className='field-link visit212';
+  visit.textContent='特別劇情  /  搜索與扣押';visit.onclick=openSearch212;q('nav').prepend(visit);
+ }
  cleanup=()=>{if(quick.open)quick.close();resume.remove();hide()};show();
 }

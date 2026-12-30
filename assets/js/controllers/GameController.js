@@ -1,7 +1,7 @@
-import {debate199,eligible199,wheel205,follow208} from '../views/Wheel210.js';
+import {debate199,eligible199,wheel205,follow208} from '../views/Wheel212.js';
 import {cutaway} from '../views/Stage189.js?v=194';
 import {rewards} from '../../moon184/rewards186.js';
-import {gallery128} from '../views/Gallery128.js?v=159';
+import {gallery128} from '../views/Gallery128.js?v=212';
 let timer124;
 const windows124=new WeakMap();
 function live124(app){
@@ -65,7 +65,7 @@ function live124(app){
  }else open();
 }
 import {openField122} from '../views/Execution119.js?v=210';
-import {record113} from '../views/Record116.js?v=211';
+import {record113} from '../views/Record116.js?v=212';
 import {freshLaw,playLaw} from '../views/Law97.js?v=210';
 import {move94} from '../views/Civil94.js?v=189';
 import {syncMusic,fieldMusic} from "../services/CoverMusic.js?v=167";

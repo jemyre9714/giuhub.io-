@@ -66,26 +66,32 @@ export function poster(art,m,item,tile,n,name,theme,used=new Set()){
    if(used.has(id))return false;
    used.add(id);return true;
  });
- const k=main?({0:0,1:1,2:2,3:4,4:5,5:3,6:7,7:8,8:9,9:10,10:4,11:6,15:11})[tile]:tile;
- const cols=main?3:4,rows=main?4:6;
- const w=cols*106,h=rows*106;
+ if(!cast.length)cast.push(...castFor(m,item,tile,n));
+ const k=main?({0:0,1:1,2:2,3:4,4:5,5:3,6:8,7:7,8:9,9:10,10:7,11:6,15:11})[tile]:tile;
+ const w=424,h=main?318:636;
  const pos=(v,size)=>100*(106*(v+.5)-50)/(size-100);
- art.style.background='#10111a';art.className='print164';
- const scene=document.createElement('div');
- scene.style.cssText='position:absolute;inset:0;background:url(assets/'+(main?'venues164':'objects164')+'.webp) '+pos(k%cols,w)+'% '+pos(Math.floor(k/cols),h)+'% / '+w+'% '+h+'% no-repeat';
- if(!main&&cast.length)scene.style.left='44%';
- art.append(scene);
- const band=document.createElement('div');
- band.style.cssText='position:absolute;inset:0;background:repeating-radial-gradient(circle,#0002 0 1px,transparent 1px 4px) 0 0/5px 5px,linear-gradient(115deg,#141327,#302849);clip-path:polygon(0 0,57% 0,37% 100%,0 100%)';
- if(!main&&cast.length)art.append(band);
- const layout=!main?[[27,120]]:cast.length===1?[[50,113]]:cast.length===2?[[34,108],[74,89]]:cast.length===3?[[50,102],[19,75],[81,75]]:[[38,94],[62,86],[13,73],[87,73]];
+ art.className='print164';
+ const color=['#ffad53','#64dbff','#ff9a82','#79e7bf','#eebc78','#ffd1a4','#97a3ff','#fe6a75','#67cef7','#dba8ff','#f58a64','#ffe095'][k%12];
+ art.style.setProperty('--accent',color);
+ if(art.closest('[data-slot="0"]'))art.closest('.deck149')?.style.setProperty('--foil',color);
+ function layer(cls){const el=document.createElement('div');el.className=cls+'212';art.append(el);return el}
+ for(const el of [layer('wash'),layer('venue')]){
+  el.style.backgroundImage='url(assets/'+(main?'atlas212':'objects164')+'.webp)';
+  el.style.backgroundPosition=pos(k%4,w)+'% '+pos(Math.floor(k/4),h)+'%';
+  el.style.backgroundSize=w+'% '+h+'%';
+ }
+ layer('shade');layer('edge');
+ const stars=layer('stars');
+ const layout=cast.length===1?[[30,120]]:cast.length===2?[[21,117],[46,94]]:cast.length===3?[[30,110],[11,85],[52,85]]:[[24,109],[45,99],[7,80],[61,80]];
  cast.map((id,i)=>{
    const [x,h]=layout[i],file=roles[id][1];
    return actor(id,x,h*(file.startsWith('robe')?1.43:file==='execution123'?1.07:1),i===0&&main?'argument':'neutral');
- }).reverse().forEach(el=>art.append(el));
+ }).reverse().forEach(el=>stars.append(el));
+ layer('frame');layer('serial').textContent=(main?'MODE':'FILE')+'  /  '+String(n+1).padStart(2,'0');
  const footer=document.createElement('div');footer.className='ink164';
  const heading=document.createElement('strong');heading.textContent=name;
  heading.style.fontSize=Math.min(main?8:6.3,82/Math.max(1,name.length)* (name.length>16?1.75:1))+'cqw';
+ heading.style.setProperty('--phone',Math.min(10,85/Math.max(1,name.length)*(name.length>9?1.88:1))+'cqw');
  const line=document.createElement('small');line.textContent=[...cast.map(id=>roles[id][0]),theme].join('  ／  ');
  footer.append(heading,line);art.append(footer);
 }
