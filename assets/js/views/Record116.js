@@ -1,3 +1,5 @@
+import {wheel205,eligible199} from './Wheel205.js';
+import {sfx} from '../services/Audio.js';
 const css=document.createElement('style');
 css.textContent=`
 dialog.r113{position:fixed;inset:0;margin:auto;padding:0;width:min(96vw,1100px);max-width:none;max-height:94dvh;overflow:auto;border:4px solid #ffc52f;border-radius:19px;background:#05091a;color:#f5f7ff;font:600 16px/1.5 system-ui;box-shadow:0 14px 65px #000b;overscroll-behavior:contain}
@@ -121,15 +123,21 @@ export function record113(root,m,refresh){
    labels.forEach((l,i)=>{const b=document.createElement('button'),span=document.createElement('span');span.textContent=l;b.type='button';b.append(arts[i],span);b.onclick=()=>select(i);list.append(b)});
    if(notes)basis(d,notes);select(Math.max(0,chosen));d.showModal();
   }
-  launch.onclick=open;
-  if(drawer)open();
+  launch.textContent='言彈作答 ›';
+  launch.onclick=()=>{
+   const t=m.role==='law97'?m.law.deck[m.law.pos]:m.role==='civil94'?m.civil.items[m.civil.q]:null;
+   const text=t?.stem||root.querySelector('.c79-text')?.textContent||'';
+   const task=t?.ask||root.querySelector('.brief97 + p')?.textContent||title;
+   wheel205(root,{title,claim:text,ask:task,items:labels.map(name=>({name:name.replace(/^[ABC]　/,'')})),initial:Math.max(0,chosen),classic:open,backLabel:'原版清單',send:'確認答案',sound:sfx,submit:k=>{if(m.role==='civil94'&&op==='reason'&&t?.k!==4){move94(m.civil,'reason',Number(buttons[k].dataset.arg1));move94(m.civil,'send',0);refresh()}else buttons[k].click()}})
+  };
+  if(drawer||m.role==='civil94'||m.role==='law97')launch.click();
  });
 }
 
-import {allCases78,select77,submit77,sourcePanel} from './PenalCourt77.js?v=125';
+import {allCases78,select77,submit77,sourcePanel} from './PenalCourt77.js?v=204';
 import {move94,review} from './Civil94.js?v=125';
 import {playLaw,reason114} from './Law97.js?v=125';
-import {mountCases} from './Cases116.js?v=125';
+import {mountCases} from './Cases116.js?v=205';
 const style=document.createElement('style');
 style.textContent=`
 .r113 .dual114{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 16px}
@@ -249,12 +257,24 @@ function prepare(root,m,refresh){
   if(e.previousElementSibling?.textContent==='提出卷證')e.previousElementSibling.hidden=true;
   e.style.setProperty('display','none','important')
  }
- if(m.trial115){data.labels=m.trial115.labels;data.fact=m.trial115.fact;} launch.onclick=()=>pair114(root,data,(a,b)=>{if(m.trial115)m.trial115.gavel();
+ if(m.trial115){data.labels=m.trial115.labels;data.fact=m.trial115.fact;} const deliver=(a,b)=>{if(m.trial115)m.trial115.gavel();
   if(law){playLaw(s,'pick',a);playLaw(s,'proof',b)}
   else if(civil){move94(s,'reason',a);move94(s,'doc',b);move94(s,'send',0)}
   else{select77(s,'argument',a);select77(s,'evidence',b);submit77(s)}
   refresh();
- });
- 
+ };
+ const classic=()=>pair114(root,data,deliver);
+ const [left,right]=data.rows;
+ launch.textContent='言彈交鋒 ›';
+ launch.onclick=()=>{
+  if(pen&&eligible199(c,s.step)&&!m.trial115)return classic();
+  wheel205(root,{title:data.labels?.[1]||'卷證攻防',context:data.fact,
+   claim:pen?t.claim:law?t.q[3]:t.q[2]||t.stem,
+   ask:pen?t.ask:law?'哪份資料能支持你的回應？':t.ask,
+   items:right.map(([,name,desc])=>({name,desc})),options:left.map(([,x])=>x.replace(/^[ABC]　/,'')),
+   sound:sfx,send:'提出'+(data.labels?.[1]||'卷證'),classic,backLabel:'原版配對',
+   submit:(a,b)=>deliver(left[a][0],right[b][0])})
+ };
+ if(!pen)launch.click();
  return null;
 }

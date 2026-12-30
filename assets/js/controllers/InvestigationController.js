@@ -1,3 +1,4 @@
+import {wheel205} from '../views/Wheel205.js';
 import {createInvestigation,sites,files,cast,cases,stories,exchanges,details,puzzles,summaries} from '../models/InvestigationModel.js?v=45';
 import {createView} from '../views/InvestigationView.js?v=55';
 const $=q=>document.querySelector(q);
@@ -41,10 +42,14 @@ function interview(t){
  speaker=t.id;
  const i=t.id,c=cast[i],d=exchanges[i],label=c[1]+'　／　'+c[0];
  const back=['結束交談',resume];
- const match=()=>panel(label,files[i][2],'選擇一份已收錄的卷證。',[...[...s.found].map(k=>[files[k][0],()=>{
+ const list205=()=>panel(label,files[i][2],'選擇一份已收錄的卷證。',[...[...s.found].map(k=>[files[k][0],()=>{
    if(!game.verify(i,k))return panel(label,'再想一想',d[5],[['重新比對',match],back]);
    panel(label,'卷證吻合',d[2],[[d[3],()=>panel(label,'追問',d[4],[[game.objective()?'繼續調查':'整理本站線索',resume]],i>=4?'收錄　'+files[i===4?7:6][0]:'已完成核對')],back]);
  }]),back]);
+ function match(){
+  const ids=[...s.found];list205();
+  if(ids.length)wheel205(document.body,{title:'勘驗卷證',items:ids.map(k=>({name:files[k][0],desc:files[k][1]})),claim:files[i][2],ask:'哪一份文件能核對這句話？',classic:()=>{},backLabel:'原版清單',submit:n=>$('#opts').children[n].click()})
+ }
  function question(){
    const lines=[
     ['筆錄先列五、六兩堆','上午筆錄一開始就列了三堆'],

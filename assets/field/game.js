@@ -1,3 +1,4 @@
+import {wheel205} from '../js/views/Wheel205.js';
 import {rooms,routes,follow} from './cases.js';
 import {stage} from './scene.js';
 const $=s=>document.querySelector(s),d=$('dialog'),host=$('#stage'),key='seizure122';
@@ -53,6 +54,10 @@ function inspect(i){
  d.querySelector('article').insertAdjacentHTML('afterbegin',staff189(1,'夏拓・現場查核'));
  const form=$('form'),a=choose(form,'01　現場判斷',[ok,bad]),b=choose(form,'02　關鍵卷證',[proof,...items.filter((_,j)=>j!==i).map(v=>v[2])]),c=choose(form,'03　最直接的程序',[route,...Object.keys(routes).filter(x=>+x!==id).map(x=>routes[x][0])]);
  const [ask,...options]=follow[id],extra=choose(form,"04　"+ask,options);
+ const pick205=document.createElement('button');pick205.type='button';pick205.textContent='旋轉言彈選卷證';b.after(pick205);
+ pick205.onclick=()=>{const choices=Array.from(b.options).slice(1);wheel205(d,{title:'查封現場',claim:fact,ask:'選取關鍵卷證',items:choices.map(x=>({name:x.text})),backLabel:'返回現場',classic:()=>{},submit:j=>{b.value=choices[j].value;pick205.textContent='已選卷證 · 更換'}})};
+
+ a.onchange=()=>{if(a.value!==''&&!b.value)pick205.click()};
  button(form,k===7?'確認處置並模擬補貼封條':'提出處置、卷證與救濟',null,'go');
  form.onsubmit=e=>{
   e.preventDefault();const errors=[a,b,c,extra].map((x,j)=>x.value==='0'?'':['現場判斷','關鍵卷證','救濟程序','後續處理'][j]).filter(Boolean);

@@ -1,4 +1,4 @@
-import {debate199,eligible199} from '../views/Debate204.js';
+import {debate199,eligible199,wheel205} from '../views/Wheel205.js';
 import {cutaway} from '../views/Stage189.js?v=194';
 import {rewards} from '../../moon184/rewards186.js';
 import {gallery128} from '../views/Gallery128.js?v=159';
@@ -53,7 +53,7 @@ function live124(app){
   if(submit77(st))app.start();
  },sfx);
  }else pair.click();return}st.panel='argument';app.start()};
- if(duel&&pairButton&&w.pausedAt==null){btn.click();return}
+ if(pairButton&&w.pausedAt==null){btn.click();return}
  timer124=setInterval(tick,100);tick();
  }
  if(question&&!app.m.trial115&&eligible199(allCases78[st.caseId],st.step)&&!st.panel){open();return}
@@ -64,8 +64,8 @@ function live124(app){
  timer124=setInterval(()=>{i=Math.max(i+1,Math.floor((performance.now()-started)/27));line.textContent=full.slice(0,i);line.scrollTop=line.scrollHeight;if(i>=full.length)finish()},27);
  }else open();
 }
-import {openField122} from '../views/Execution119.js?v=189';
-import {record113} from '../views/Record116.js?v=127';
+import {openField122} from '../views/Execution119.js?v=205';
+import {record113} from '../views/Record116.js?v=205';
 import {freshLaw,playLaw} from '../views/Law97.js?v=189';
 import {move94} from '../views/Civil94.js?v=189';
 import {syncMusic,fieldMusic} from "../services/CoverMusic.js?v=167";
@@ -83,7 +83,7 @@ import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=204';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=205';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -142,6 +142,16 @@ class GameController {
       reel.addEventListener('close',()=>{if(frame?.isConnected){frame.send98?.();cutaway(this.v.r,m,completed===true)}},{once:true});
     }else cutaway(this.v.r,m,completed===true);
     live124(this);
+    if(m.role!=='melon'&&m.rulingSide!=='melon'){
+     const host=this.v.r;
+     if(m.rulingFiles&&m.cur?.ruling?.files?.length){
+      const r=m.cur.ruling;
+      wheel205(host,{title:'裁判卷證',items:r.files.map(([name,desc])=>({name,desc})),claim:r.statements[m.statementIdx][0],ask:'哪份卷證與這句話矛盾？',sound:sfx,classic:()=>{},backLabel:'檔案櫃',submit:presentRulingFile})
+     }else if(m.bag&&!m.recordReadOnly&&m.cur?.type==='trial'&&m.recordTab!=='statutes'){
+      const items=m.recordBag.map((id,k)=>({...m.evidence(id),k,id})).filter(x=>x.name&&(!x.reading||m.cur.ans?.includes(x.id)));
+      wheel205(host,{title:'法庭卷證',items,initial:items.findIndex(x=>x.k===m.selectedSlot),claim:m.cur.statements?.[m.statementIdx]?.text||m.cur.text||'請選擇證物',ask:'選擇與證言相符的卷證',sound:sfx,classic:()=>{},backLabel:'檔案櫃',submit:j=>{m.selectedSlot=items[j].k;presentSelectedEvidence()}})
+     }
+    }
   }
   upgradeAvatarImages() {
     this.v.r.querySelectorAll('img[data-local]').forEach(img => {
