@@ -134,7 +134,7 @@ export function record113(root,m,refresh){
  });
 }
 
-import {allCases78,select77,submit77,sourcePanel} from './PenalCourt77.js?v=204';
+import {courtTurn78,allCases78,select77,submit77,sourcePanel} from './PenalCourt77.js?v=204';
 import {move94,review} from './Civil94.js?v=125';
 import {playLaw,reason114} from './Law97.js?v=210';
 import {mountCases} from './Cases116.js?v=205';
@@ -282,13 +282,15 @@ function prepare(root,m,refresh){
   const correct=b=>law?t.proof[b]===t.q[5]:b===(pen?t.evidence:0);
   const others=right.map(([b])=>b).filter(b=>!correct(b)).sort((a,b)=>a-b);
   const links=right.map(([b])=>correct(b)?key:spare[others.indexOf(b)%spare.length]??key);
-  const seat=pen?(c.group==='p'?3:2):law&&s.subject===0?2:3;
-  const speaker=pen||law&&s.subject===0?(seat===3?'檢察官':'辯護人'):civil?'對方律師':['辯護人','褚明謙','顧霜凌','方墨言','夏拓（代讀）'][s.subject];
-  const statement=pen?t.claim:law?t.q[3]:t.q[2]||t.stem;
+  // Resolve the original speaker through the same case and cast as the preceding line.
+  const original=pen?courtTurn78({prosecution77:{...s,dialogue:'claim',panel:null},trial115:m.trial115}):null;
+  const seat=pen?original.view:law&&s.subject===0?2:3;
+  const speaker=pen?original.speaker:civil?'對方律師':['辯護人','褚明謙','顧霜凌','方墨言','夏拓（代讀）'][s.subject];
+  const statement=pen?original.text:law?t.q[3]:t.q[2]||t.stem;
   const question=pen?t.ask:law?'請說明，這份資料如何支持你的主張？':t.ask;
   const sequence=exchange210(pen?c.fact:t.stem,statement,question,seat,speaker,pen?s.step:law?s.pos:s.q);
   wheel205(root,{links,sequence,title:data.labels?.[1]||'卷證攻防',context:data.fact,
-   claim:pen?t.claim:law?t.q[3]:t.q[2]||t.stem,
+   claim:statement,
    ask:'找出有爭議的說法，點金色字句反駁。',
    items:right.map(([,name,desc])=>({name,desc})),options:left.map(([,x])=>x.replace(/^[ABC]　/,'')),
    opponent:seat,
