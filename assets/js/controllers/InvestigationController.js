@@ -1,4 +1,4 @@
-import {wheel205} from '../views/Wheel205.js';
+import {wheel205} from '../views/Wheel210.js';
 import {createInvestigation,sites,files,cast,cases,stories,exchanges,details,puzzles,summaries} from '../models/InvestigationModel.js?v=45';
 import {createView} from '../views/InvestigationView.js?v=55';
 const $=q=>document.querySelector(q);
@@ -46,9 +46,12 @@ function interview(t){
    if(!game.verify(i,k))return panel(label,'再想一想',d[5],[['重新比對',match],back]);
    panel(label,'卷證吻合',d[2],[[d[3],()=>panel(label,'追問',d[4],[[game.objective()?'繼續調查':'整理本站線索',resume]],i>=4?'收錄　'+files[i===4?7:6][0]:'已完成核對')],back]);
  }]),back]);
- function match(){
+ function match(sequence){
   const ids=[...s.found];list205();
-  if(ids.length)wheel205(document.body,{title:'勘驗卷證',items:ids.map(k=>({name:files[k][0],desc:files[k][1]})),claim:files[i][2],ask:'哪一份文件能核對這句話？',classic:()=>{},backLabel:'原版清單',submit:n=>$('#opts').children[n].click()})
+  if(ids.length)wheel205(document.body,{title:'勘驗卷證',sequence:Array.isArray(sequence)?sequence:undefined,isHit:(_,n)=>ids[n]===i,items:ids.map(k=>({name:files[k][0],desc:files[k][1]})),claim:files[i][2],ask:'哪一份文件能核對這句話？',classic:()=>{},backLabel:'原版清單',submit:n=>{
+    $('#opts').children[n].click();
+    if(ids[n]===i){const follow=$('#opts').firstElementChild;setTimeout(()=>{if(follow?.isConnected&&!document.hidden&&!document.querySelector('dialog[open]'))follow.click()},Math.max(2800,d[2].length*110))}
+   }})
  }
  function question(){
    const lines=[
@@ -59,6 +62,7 @@ function interview(t){
     ['八月二十八日辦理點交','作業計畫在點交前就核定了'],
     ['法院在九月三日發函停運','當時已運走三十萬立方公尺']
    ][i];
+   if(s.found.has(i))return match(lines.map((text,k)=>({text,speaker:c[0],target:k===[1,0,1,0,1,0][i]})));
    panel('交叉查證　／　模擬說法','哪一句與卷證矛盾？','選出有問題的說法，再出示文件。',[
      ...lines.map((line,k)=>[line,()=>k===[1,0,1,0,1,0][i]?match():panel('重讀線索','這一句有資料支持',files[i][1],[['再選一次',question],back])]),back
    ]);
@@ -75,6 +79,7 @@ function deduce(feedback=''){
    if(!game.conclude(i))return deduce(files[stage*2][1]+'\n'+files[stage*2+1][1]);
    panel('核對完成　／　'+sites[stage],cases[stage],summaries[stage],[[s.finished?'整理全案':'前往'+sites[s.site],s.finished?finish:chapter]]);
  }]));
+ wheel205(document.body,{title:'現場推理',items:choices.map(name=>({name})),claim:question,ask:'哪個結論有卷證支持？',context:feedback||files[stage*2][1]+'　'+files[stage*2+1][1],isHit:(_,j)=>j===puzzles[stage][2],classic:()=>{},backLabel:'返回筆記',submit:j=>$('#opts').children[j].click()})
 }
 function finish(){
  panel('結案筆記　／　'+s.found.size+' 件卷證','大安溪土石流向',summaries.join('\n\n'),[['返回選單',exit],['檢視卷證',()=>notes(finish)],['重新調查',()=>location.reload()]]);

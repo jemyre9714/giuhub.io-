@@ -1,4 +1,4 @@
-import {wheel205} from '../js/views/Wheel207.js';
+import {wheel205} from '../js/views/Wheel210.js';
 import {rooms,routes,follow} from './cases.js';
 import {stage} from './scene.js';
 const $=s=>document.querySelector(s),d=$('dialog'),host=$('#stage'),key='seizure122';

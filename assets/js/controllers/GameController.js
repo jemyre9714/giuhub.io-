@@ -1,4 +1,4 @@
-import {debate199,eligible199,wheel205,follow208} from '../views/Wheel209.js';
+import {debate199,eligible199,wheel205,follow208} from '../views/Wheel210.js';
 import {cutaway} from '../views/Stage189.js?v=194';
 import {rewards} from '../../moon184/rewards186.js';
 import {gallery128} from '../views/Gallery128.js?v=159';
@@ -64,9 +64,9 @@ function live124(app){
  timer124=setInterval(()=>{i=Math.max(i+1,Math.floor((performance.now()-started)/27));line.textContent=full.slice(0,i);line.scrollTop=line.scrollHeight;if(i>=full.length)finish()},27);
  }else open();
 }
-import {openField122} from '../views/Execution119.js?v=207';
-import {record113} from '../views/Record116.js?v=209';
-import {freshLaw,playLaw} from '../views/Law97.js?v=189';
+import {openField122} from '../views/Execution119.js?v=210';
+import {record113} from '../views/Record116.js?v=210';
+import {freshLaw,playLaw} from '../views/Law97.js?v=210';
 import {move94} from '../views/Civil94.js?v=189';
 import {syncMusic,fieldMusic} from "../services/CoverMusic.js?v=167";
 import {recordArt80} from '../views/RecordArt80.js?v=80';
@@ -83,7 +83,7 @@ import { rulingScenes } from '../models/RulingEvents.js';
 import { installCaseChronicle } from '../views/ChronicleView.js';
 import { GameModel } from '../models/GameModel.js?v=70';
 import { SCENES_MELON, SCENES_WATER, SCENE_CALC, SCENE_END, buildCase, hearingsGuide } from '../models/Cases.js';
-import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=205';
+import { showAside, GameView, settings, showBurst, showEvidenceCutIn, openGallery, playVictory } from '../views/GameView.js?v=210';
 import { sfx } from '../services/Audio.js';
 const asides = {
   press:['審判長「請直接回答剛才的問題。」','書記官「等一下，兩位別同時說話！」','陪席法官「剛才的時間，請再說一次。」','法警「請留在席位上發言。」'],
@@ -147,10 +147,10 @@ class GameController {
      const host=this.v.r;
      if(m.rulingFiles&&m.cur?.ruling?.files?.length){
       const r=m.cur.ruling;
-      wheel205(host,{title:'裁判卷證',items:r.files.map(([name,desc])=>({name,desc})),claim:r.statements[m.statementIdx][0],ask:'哪份卷證與這句話矛盾？',sound:sfx,classic:()=>{},backLabel:'檔案櫃',submit:presentRulingFile})
+      wheel205(host,{title:'裁判卷證',startAt:m.statementIdx,sequence:r.statements.map(([text])=>({text,speaker:'庭上陳述'})),isHit:(_,file,n)=>n===r.target&&file===r.evidence,items:r.files.map(([name,desc])=>({name,desc})),claim:r.statements[m.statementIdx][0],ask:'哪份卷證與這句話矛盾？',sound:sfx,classic:()=>{},backLabel:'檔案櫃',submit:(file,n)=>{m.statementIdx=n;presentRulingFile(file)}})
      }else if(m.bag&&!m.recordReadOnly&&m.cur?.type==='trial'&&m.recordTab!=='statutes'){
       const items=m.recordBag.map((id,k)=>({...m.evidence(id),k,id})).filter(x=>x.name&&(!x.reading||m.cur.ans?.includes(x.id)));
-      wheel205(host,{title:'法庭卷證',items,initial:items.findIndex(x=>x.k===m.selectedSlot),claim:m.cur.statements?.[m.statementIdx]?.text||m.cur.text||'請選擇證物',ask:'選擇與證言相符的卷證',sound:sfx,classic:()=>{},backLabel:'檔案櫃',submit:j=>{m.selectedSlot=items[j].k;presentSelectedEvidence()}})
+      wheel205(host,{title:'法庭卷證',sequence:m.cur.statements?.map(x=>({text:x.text,speaker:'證言'})),startAt:m.statementIdx,items,initial:items.findIndex(x=>x.k===m.selectedSlot),claim:m.cur.statements?.[m.statementIdx]?.text||m.cur.text||'請選擇證物',ask:'選擇與證言相符的卷證',sound:sfx,classic:()=>{},backLabel:'檔案櫃',submit:(j,n)=>{if(m.cur.statements?.length)m.statementIdx=n;m.selectedSlot=items[j].k;presentSelectedEvidence()}})
      }
     }
   }
@@ -320,7 +320,7 @@ const presentRulingFile = file => {
   showEvidenceCutIn(title, fileArtwork(art, 'cut-in-visual'), () => {
     if (m !== app.m) return;
     m.evaluateRuling(file);
-    if (!m.res?.ok) app.shake();
+    if (!m.res?.ok){if(m.rulingSide!=='melon'&&m.role!=='melon'&&m.lives>0)m.navStatement(1);else app.shake();}
     app.start(!!m.res);
   });
 };

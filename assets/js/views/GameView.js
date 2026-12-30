@@ -1,4 +1,4 @@
-import {renderLaw} from './Law97.js?v=189';
+import {renderLaw} from './Law97.js?v=210';
 import {render94} from './Civil94.js?v=189';
 import {legacyProsecutor81,castName81,speaker81,portrait81} from './Cast81.js?v=83';
 import {allCases78,courtroom77,courtTurn78} from './PenalCourt77.js?v=204';
@@ -666,7 +666,7 @@ export class GameView {
       return;
     }
     if (m.role === 'inspect') {
-      this.r.innerHTML = '<iframe src="./investigate.html?v=205" title="大安溪現場勘驗" style="display:block;width:100%;height:100dvh;border:0"></iframe>';
+      this.r.innerHTML = '<iframe src="./investigate.html?v=210" title="大安溪現場勘驗" style="display:block;width:100%;height:100dvh;border:0"></iframe>';
       this.r.querySelector("iframe").onload = e => e.target.contentWindow.focus();
       return;
     }
