@@ -1,4 +1,3 @@
-import {openSearch212} from './Search212.js';
 import {sections165,guide165} from '../models/Special165.js';
 let topic165=-1;
 import {poster} from './Covers164.js?v=212';
@@ -291,9 +290,5 @@ export function gallery128(root,m){
  sky.onpointerdown=e=>{start=e.clientX;swiped=false};
  sky.onpointerup=e=>{if(start!=null&&Math.abs(e.clientX-start)>36){swiped=true;move(e.clientX<start?1:-1)}start=null};
  sky.addEventListener('click',e=>{if(swiped){e.stopImmediatePropagation();swiped=false}},true);
- if(cr&&!special){
-  const visit=document.createElement('button');visit.className='field-link visit212';
-  visit.textContent='特別劇情  /  搜索與扣押';visit.onclick=openSearch212;q('nav').prepend(visit);
- }
  cleanup=()=>{if(quick.open)quick.close();resume.remove();hide()};show();
 }
