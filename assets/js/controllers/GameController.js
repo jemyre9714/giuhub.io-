@@ -1,4 +1,4 @@
-import {debate199,eligible199,wheel205} from '../views/Wheel207.js';
+import {debate199,eligible199,wheel205,follow208} from '../views/Wheel208.js';
 import {cutaway} from '../views/Stage189.js?v=194';
 import {rewards} from '../../moon184/rewards186.js';
 import {gallery128} from '../views/Gallery128.js?v=159';
@@ -65,7 +65,7 @@ function live124(app){
  }else open();
 }
 import {openField122} from '../views/Execution119.js?v=207';
-import {record113} from '../views/Record116.js?v=207';
+import {record113} from '../views/Record116.js?v=208';
 import {freshLaw,playLaw} from '../views/Law97.js?v=189';
 import {move94} from '../views/Civil94.js?v=189';
 import {syncMusic,fieldMusic} from "../services/CoverMusic.js?v=167";
@@ -142,6 +142,7 @@ class GameController {
       reel.addEventListener('close',()=>{if(frame?.isConnected){frame.send98?.();cutaway(this.v.r,m,completed===true)}},{once:true});
     }else cutaway(this.v.r,m,completed===true);
     live124(this);
+    follow208(this.v.r,m);
     if(m.role!=='melon'&&m.rulingSide!=='melon'){
      const host=this.v.r;
      if(m.rulingFiles&&m.cur?.ruling?.files?.length){
