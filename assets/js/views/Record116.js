@@ -1,4 +1,4 @@
-import {wheel205,eligible199} from './Wheel205.js';
+import {wheel205,eligible199} from './Wheel206.js';
 import {sfx} from '../services/Audio.js';
 const css=document.createElement('style');
 css.textContent=`
@@ -272,7 +272,9 @@ function prepare(root,m,refresh){
    claim:pen?t.claim:law?t.q[3]:t.q[2]||t.stem,
    ask:pen?t.ask:law?'哪份資料能支持你的回應？':t.ask,
    items:right.map(([,name,desc])=>({name,desc})),options:left.map(([,x])=>x.replace(/^[ABC]　/,'')),
-   sound:sfx,send:'提出'+(data.labels?.[1]||'卷證'),classic,backLabel:'原版配對',
+   opponent:pen?(c.group==='p'?3:2):law&&s.subject===0?2:3,
+   isHit:(a,b)=>left[a][0]===(pen?t.correct:0)&&(law?t.proof[right[b][0]]===t.q[5]:right[b][0]===(pen?t.evidence:0)),
+   sound:sfx,send:'發射',classic,backLabel:'原版配對',
    submit:(a,b)=>deliver(left[a][0],right[b][0])})
  };
  if(!pen)launch.click();

@@ -1,4 +1,4 @@
-import {debate199,eligible199,wheel205} from '../views/Wheel205.js';
+import {debate199,eligible199,wheel205} from '../views/Wheel206.js';
 import {cutaway} from '../views/Stage189.js?v=194';
 import {rewards} from '../../moon184/rewards186.js';
 import {gallery128} from '../views/Gallery128.js?v=159';
@@ -64,8 +64,8 @@ function live124(app){
  timer124=setInterval(()=>{i=Math.max(i+1,Math.floor((performance.now()-started)/27));line.textContent=full.slice(0,i);line.scrollTop=line.scrollHeight;if(i>=full.length)finish()},27);
  }else open();
 }
-import {openField122} from '../views/Execution119.js?v=205';
-import {record113} from '../views/Record116.js?v=205';
+import {openField122} from '../views/Execution119.js?v=206';
+import {record113} from '../views/Record116.js?v=206';
 import {freshLaw,playLaw} from '../views/Law97.js?v=189';
 import {move94} from '../views/Civil94.js?v=189';
 import {syncMusic,fieldMusic} from "../services/CoverMusic.js?v=167";
