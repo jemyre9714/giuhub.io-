@@ -1,4 +1,4 @@
-import {wheel205} from '../js/views/Wheel206.js';
+import {wheel205} from '../js/views/Wheel207.js';
 import {rooms,routes,follow} from './cases.js';
 import {stage} from './scene.js';
 const $=s=>document.querySelector(s),d=$('dialog'),host=$('#stage'),key='seizure122';
@@ -41,28 +41,20 @@ function render(){
  $('#note').innerHTML='<span id="portrait"></span><strong>岑知衡　／　'+topic+'　'+wins.size+' / 15</strong><p>'+(wins.size===15?'全部現場已完成，可點物件重新調查。':'點選編號調查，判斷處置、提出卷證，再找出適合的救濟。')+(saved?'':' 進度暫時無法儲存。')+'</p>';
 }
 function enter(n){room=n;render();world?.build(n)}
-function choose(parent,label,list){
- const l=document.createElement('label');l.append(label);
- const s=document.createElement('select');s.required=true;s.add(new Option('請選擇',''));
- const opts=list.map((x,i)=>new Option(x,i));for(let end=opts.length;end;end--)s.add(opts.splice(Math.floor(Math.random()*end),1)[0]);
- l.append(s);parent.append(l);return s
-}
 function inspect(i){
  world?.focus(i);
  const [name,,,items]=rooms[room], [item,fact,proof,ok,bad,id,n,why]=items[i], [route,rule,ns]=routes[id],k=room*3+i;
  modal(name+'　／　'+item,'<article>'+fact+'</article><form></form><details><summary>查閱法條與提示</summary>'+laws([n,...ns,12,14,15,18])+'<p>辨認主張人與爭執目標。程序違法、債權消滅及第三人所有權分開審查。</p></details>');
  d.querySelector('article').insertAdjacentHTML('afterbegin',staff189(1,'夏拓・現場查核'));
- const form=$('form'),a=choose(form,'01　現場判斷',[ok,bad]),b=choose(form,'02　關鍵卷證',[proof,...items.filter((_,j)=>j!==i).map(v=>v[2])]),c=choose(form,'03　最直接的程序',[route,...Object.keys(routes).filter(x=>+x!==id).map(x=>routes[x][0])]);
- const [ask,...options]=follow[id],extra=choose(form,"04　"+ask,options);
- const pick205=document.createElement('button');pick205.type='button';pick205.textContent='組合判斷與卷證';b.after(pick205);
- pick205.onclick=()=>{const choices=Array.from(b.options).slice(1),acts=Array.from(a.options).slice(1);wheel205(d,{title:'查封現場',claim:fact,ask:'現場判斷與關鍵卷證',send:'裝填',options:acts.map(o=>o.text),initialArg:a.selectedIndex-1,initial:Math.max(0,b.selectedIndex-1),items:choices.map(x=>({name:x.text})),backLabel:'返回現場',classic:()=>{},submit:(n,j)=>{a.value=acts[n].value;b.value=choices[j].value;pick205.textContent='已選判斷與卷證 · 更換'}})};
-
- a.onchange=()=>{if(a.value!==''&&!b.value)pick205.click()};
- button(form,k===7?'確認處置並模擬補貼封條':'提出處置、卷證與救濟',null,'go');
- form.onsubmit=e=>{
-  e.preventDefault();const errors=[a,b,c,extra].map((x,j)=>x.value==='0'?'':['現場判斷','關鍵卷證','救濟程序','後續處理'][j]).filter(Boolean);
+ const form=$('form');
+ const rounds=items.map((v,j)=>({j,name:v[2],position:v[3],route:routes[v[5]][0],after:follow[v[5]][1]}));
+ for(let n=rounds.length-1;n>0;n--){const r=Math.floor(Math.random()*(n+1));[rounds[n],rounds[r]]=[rounds[r],rounds[n]]}
+ const launch=button(form,'言彈交鋒',()=>wheel205(d,{title:'查封現場',claim:fact,ask:'哪一枚能支持本案處置？',send:k===7?'提出處置並補貼封條':'提出處置',items:rounds,options:rounds.map(v=>v.position+'\n救濟　'+v.route+'\n後續　'+v.after),links:rounds.map((_,n)=>n),isHit:(_,n)=>rounds[n].j===i,classic:()=>launch.focus(),backLabel:'返回現場',submit:(_,n)=>resolve(rounds[n])}),'go');
+ launch.type='button';launch.click();
+ function resolve(chosen){
+  const errors=chosen.j===i?[]:['卷證與處置'];
   if(!errors.length){if(window.parent!==window)parent.postMessage({passed186:k},location.origin);if(k===7)world?.seal();wins.add(k);try{localStorage.setItem(key,JSON.stringify([...wins]))}catch{saved=false}render();world?.focus(i)}
-  modal(errors.length?'再查核｜'+errors.join('、'):'✓ 通過　'+wins.size+' / 15','<small>'+name+' ／ '+item+'</small><p>'+fact+'</p><article>你的選擇<br>'+[a,b,c,extra].map(x=>(x.value==='0'?'✓ ':'✕ ')+x.selectedOptions[0].text).join('<br>')+'</article><h3>'+ok+'</h3><p>核對「'+proof+'」。'+why+'</p><h3>'+route+'</h3><p>'+rule+'</p><p>後續處理｜'+options[0]+'</p>'+laws([n,...ns,...(n===48?[54]:[])])+'<p>提醒｜提出異議或起訴本身不會自動停拍。</p>');
+  modal(errors.length?'再查核｜'+errors.join('、'):'✓ 通過　'+wins.size+' / 15','<small>'+name+' ／ '+item+'</small><p>'+fact+'</p><article>你的選擇<br>'+[chosen.name,chosen.position,chosen.route,chosen.after].join('<br>')+'</article><h3>'+ok+'</h3><p>核對「'+proof+'」。'+why+'</p><h3>'+route+'</h3><p>'+rule+'</p><p>後續處理｜'+follow[id][1]+'</p>'+laws([n,...ns,...(n===48?[54]:[])])+'<p>提醒｜提出異議或起訴本身不會自動停拍。</p>');
   d.querySelector('article').insertAdjacentHTML('afterbegin',errors.length?staff189(0,'岑知衡・核對處置'):staff189(2,'林硯・登錄結果'));
   button(d,errors.length?'重查本案':wins.size===15?'完成調查':'下一件未結案',()=>{d.close();if(errors.length)inspect(i);else if(wins.size<15)$('#tools').lastChild.click()},'go')
  }

@@ -1,4 +1,4 @@
-import {debate199,eligible199,wheel205} from '../views/Wheel206.js';
+import {debate199,eligible199,wheel205} from '../views/Wheel207.js';
 import {cutaway} from '../views/Stage189.js?v=194';
 import {rewards} from '../../moon184/rewards186.js';
 import {gallery128} from '../views/Gallery128.js?v=159';
@@ -47,11 +47,11 @@ function live124(app){
  }
  };
  btn.onclick=()=>{if(performance.now()>=w.end)return tick();clearInterval(timer124);w.accepted=true;const pair=bar.querySelector('.open113');if(pair){bar.replaceChildren(pair);pair.hidden=false;pair.style.removeProperty("display");if(duel){
- debate199(root,c199,st.step,()=>pair.click(),(a,b)=>{
+ pair.onclick=()=>debate199(root,c199,st.step,()=>pair.focus(),(a,b)=>{
   if(st!==app.m.prosecution77||st.submitted||w.step!==st.step)return;
   select77(st,'argument',a);select77(st,'evidence',b);
   if(submit77(st))app.start();
- },sfx);
+ },sfx);pair.click();
  }else pair.click();return}st.panel='argument';app.start()};
  if(pairButton&&w.pausedAt==null){btn.click();return}
  timer124=setInterval(tick,100);tick();
@@ -64,8 +64,8 @@ function live124(app){
  timer124=setInterval(()=>{i=Math.max(i+1,Math.floor((performance.now()-started)/27));line.textContent=full.slice(0,i);line.scrollTop=line.scrollHeight;if(i>=full.length)finish()},27);
  }else open();
 }
-import {openField122} from '../views/Execution119.js?v=206';
-import {record113} from '../views/Record116.js?v=206';
+import {openField122} from '../views/Execution119.js?v=207';
+import {record113} from '../views/Record116.js?v=207';
 import {freshLaw,playLaw} from '../views/Law97.js?v=189';
 import {move94} from '../views/Civil94.js?v=189';
 import {syncMusic,fieldMusic} from "../services/CoverMusic.js?v=167";

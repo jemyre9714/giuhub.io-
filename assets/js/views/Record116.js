@@ -1,4 +1,4 @@
-import {wheel205,eligible199} from './Wheel206.js';
+import {wheel205} from './Wheel207.js';
 import {sfx} from '../services/Audio.js';
 const css=document.createElement('style');
 css.textContent=`
@@ -93,7 +93,7 @@ export function record113(root,m,refresh){
  groups.forEach(group=>{
   const buttons=[...group.querySelectorAll('button[data-action]')];if(!buttons.length)return;
   const op=buttons[0].dataset.arg0,proof=['proof','doc'].includes(op);
-  const title=proof?'提出卷證':drawer?'選擇理由':op==='reason'?'選擇主張':'選擇作答資料';
+  const title=proof?'提出卷證':drawer?'選擇理由':op==='reason'?'選擇言彈':'選擇言彈';
   const chosen=buttons.findIndex(b=>b.matches('.on,.hot,[aria-pressed=true]'));
   const labels=buttons.map(b=>b.textContent.trim());
   const used=new Set(),arts=labels.map(l=>pic(l,used));
@@ -251,7 +251,7 @@ function prepare(root,m,refresh){
  rows:pen?[t.options.map((x,i)=>[i,x]),c.evidence.map((x,i)=>[i,x.name,x.desc])]:law?[rows('.opts97 button'),t.proof.map((x,i)=>[i,x])]:[rows('[data-action="civil94"][data-arg0="reason"]'),rows('[data-action="civil94"][data-arg0="doc"]')],
  initial:pen?[s.argument,s.evidence]:null};
  if(data.rows.some(r=>!r.length))return notes;
- const launch=document.createElement('button');launch.className='open113';launch.append(pic('卷宗'),'選擇主張與卷證 ›');
+ const launch=document.createElement('button');launch.className='open113';launch.append(pic('卷宗'),'言彈交鋒 ›');
  opts.before(launch);
  for(const e of root.querySelectorAll('.opts97,.l94 .answer,.l94 [data-arg0="send"],.c79-controls [data-arg0="argument"],.c79-controls [data-arg0="evidence"],.c79-controls [data-action="penalSubmit77"]')){
   if(e.previousElementSibling?.textContent==='提出卷證')e.previousElementSibling.hidden=true;
@@ -263,18 +263,22 @@ function prepare(root,m,refresh){
   else{select77(s,'argument',a);select77(s,'evidence',b);submit77(s)}
   refresh();
  };
- const classic=()=>pair114(root,data,deliver);
+ const classic=()=>launch.focus();
  const [left,right]=data.rows;
  launch.textContent='言彈交鋒 ›';
  launch.onclick=()=>{
-  if(pen&&eligible199(c,s.step)&&!m.trial115)return classic();
-  wheel205(root,{title:data.labels?.[1]||'卷證攻防',context:data.fact,
+  const key=left.findIndex(([id])=>id===(pen?t.correct:0));
+  const spare=left.map((_,j)=>j).filter(j=>j!==key).sort((a,b)=>left[a][0]-left[b][0]);
+  const correct=b=>law?t.proof[b]===t.q[5]:b===(pen?t.evidence:0);
+  const others=right.map(([b])=>b).filter(b=>!correct(b)).sort((a,b)=>a-b);
+  const links=right.map(([b])=>correct(b)?key:spare[others.indexOf(b)%spare.length]??key);
+  wheel205(root,{links,title:data.labels?.[1]||'卷證攻防',context:data.fact,
    claim:pen?t.claim:law?t.q[3]:t.q[2]||t.stem,
    ask:pen?t.ask:law?'哪份資料能支持你的回應？':t.ask,
    items:right.map(([,name,desc])=>({name,desc})),options:left.map(([,x])=>x.replace(/^[ABC]　/,'')),
    opponent:pen?(c.group==='p'?3:2):law&&s.subject===0?2:3,
    isHit:(a,b)=>left[a][0]===(pen?t.correct:0)&&(law?t.proof[right[b][0]]===t.q[5]:right[b][0]===(pen?t.evidence:0)),
-   sound:sfx,send:'發射',classic,backLabel:'原版配對',
+   sound:sfx,send:'發射',classic,backLabel:'回法庭',
    submit:(a,b)=>deliver(left[a][0],right[b][0])})
  };
  if(!pen)launch.click();

@@ -7,7 +7,7 @@ export function executionBanner(select){
 export function openField122(kind){
  const d=document.createElement('dialog');
  d.className='scene122';
- d.innerHTML='<iframe src="assets/field/'+(kind==='dossier'?'dossier187.html?v=206':'index.html?v=206')+'" title="'+(kind==='dossier'?'連續實務案件':'查封現場')+'"></iframe><button class="scene122-close" type="button" aria-label="關閉查封現場，返回強制執行法章節">✕ 返回章節</button>';
+ d.innerHTML='<iframe src="assets/field/'+(kind==='dossier'?'dossier187.html?v=207':'index.html?v=207')+'" title="'+(kind==='dossier'?'連續實務案件':'查封現場')+'"></iframe><button class="scene122-close" type="button" aria-label="關閉查封現場，返回強制執行法章節">✕ 返回章節</button>';
  const close=e=>{if(e.origin===location.origin&&e.source===d.firstChild.contentWindow&&e.data==='closeField122')d.close()};
  window.addEventListener('message',close);
  d.lastElementChild.onclick=()=>d.close();
