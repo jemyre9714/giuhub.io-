@@ -1,7 +1,7 @@
 import {debate199,eligible199,wheel205,follow208} from '../views/Wheel212.js';
 import {cutaway} from '../views/Stage189.js?v=194';
 import {rewards} from '../../moon184/rewards186.js';
-import {gallery128} from '../views/Gallery128.js?v=213';
+import {gallery128} from '../views/Gallery128.js?v=214';
 let timer124;
 const windows124=new WeakMap();
 function live124(app){

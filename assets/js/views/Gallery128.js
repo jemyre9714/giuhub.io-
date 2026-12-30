@@ -262,6 +262,24 @@ export function gallery128(root,m){
    const dossier=root.querySelector('button[data-action="openField122"][data-arg0="dossier"]');
    if(dossier){const launch=document.createElement('button');launch.className='field-link';launch.textContent='連續實務案件';launch.onclick=()=>dossier.click();entry.after(launch)}
  }
+ if(cr&&!special){
+   const visit=document.createElement('button')
+   visit.className='field-link'
+   visit.style.cssText='background:#ffda69;color:#24132d;white-space:nowrap;font-weight:900'
+   visit.textContent='現場搜索  ／  第十七張夜車'
+   visit.onclick=()=>{
+    const box=document.createElement('dialog'),frame=document.createElement('iframe')
+    box.style.cssText='position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:none;padding:0;background:#101022;overflow:hidden'
+    frame.title='搜索與扣押　／　第十七張夜車'
+    frame.src='./atelier214.html?v=214'
+    frame.style.cssText='width:100%;height:100%;border:none;display:block'
+    const close=e=>{if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data==='atelier214-exit')box.close()}
+    box.onclose=()=>{window.removeEventListener('message',close);box.remove();visit.focus()}
+    window.addEventListener('message',close)
+    box.append(frame);document.body.append(box);box.showModal();frame.focus()
+   }
+   q('nav').prepend(visit)
+ }
  function keys(e){if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.matches?.('input,textarea,select,[contenteditable=true]'))return;
  const shortcut='1234567890-='.indexOf(e.key);
  if(e.key.toLowerCase()==='q'||shortcut>=0){
