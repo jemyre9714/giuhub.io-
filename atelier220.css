@@ -1,0 +1,53 @@
+*{box-sizing:border-box}body{margin:0;background:#15142a;color:#fffbec;font:600 clamp(15px,2vmin,21px)/1.55 system-ui;overflow:hidden;user-select:none;touch-action:none}
+[hidden]{display:none!important}button,a{cursor:pointer;font:inherit;color:inherit;touch-action:manipulation}button{background:#13142bee;border:1px solid #fff6;padding:.55em .92em;min-height:42px;border-radius:3px;box-shadow:0 3px #09092466}button:hover,button:focus-visible,#act,#options button:first-child,#load button{background:#ffdc64;color:#21132d;border-color:#fff2b8}
+#world,#hud,#veil,#stage{position:fixed;inset:0;width:100%;height:100dvh}
+#world{touch-action:none}
+#hud{pointer-events:none;background:linear-gradient(#100e2880,transparent 22%,transparent 78%,#100e2855)}
+#hud button,#pad{pointer-events:auto}
+#loc,nav,#goal,#tools,#pad,#tip,#aim{position:absolute}
+#loc,nav{top:max(14px,env(safe-area-inset-top));display:flex;align-items:center;gap:.35em}
+#loc,#goal,#pad{left:max(3vw,env(safe-area-inset-left))}#tools,nav{right:max(3vw,env(safe-area-inset-right))}
+#loc{background:#14152df5;height:43px;padding-right:1em;transform:skew(-8deg);border-right:5px solid #fb4366;white-space:nowrap}
+#loc b{background:#ffdc64;font:italic 900 1.45em system-ui;color:#16142b;padding:0 .45em;height:100%;display:grid;place-items:center}
+nav button,#goal,#tip{font-size:.87em}
+#goal{top:calc(max(14px,env(safe-area-inset-top)) + 51px);background:#171630d9;border-left:4px solid #72f5ed;max-width:72vw;padding:5px 12px}
+#aim{left:50%;top:50%;width:22px;height:22px;border:2px solid white;box-shadow:0 0 0 2px #100d28aa;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center}
+#aim:after{content:'';width:4px;height:4px;background:white;border-radius:100%}#aim.hot{border-color:#ffdd50;outline:1px dashed #ffdd50;outline-offset:6px}
+#tip{left:50%;top:55%;transform:translateX(-50%);background:#15112bf0;padding:.25em .8em;color:#ffde68;white-space:nowrap}#tip:empty{display:none}
+#pad,#tools{bottom:max(4vh,env(safe-area-inset-bottom))}#tools{display:flex;gap:8px;align-items:end}#act{min-height:56px;font-size:1.1em}
+#pad{width:clamp(85px,15vmin,138px);aspect-ratio:1;background:#15132d65;border:2px solid #fffa;border-radius:50%;display:grid;place-items:center;touch-action:none}
+#pad i{border-radius:50%;background:#fff9;width:40%;height:40%;box-shadow:0 0 0 6px #fff2}
+#veil{display:flex;align-items:end;background:linear-gradient(15deg,#111126 2%,#14102aab 28%,transparent 72%);padding:6vmin;overflow:auto}
+#logo{max-width:660px;text-shadow:0 2px 4px #100922}
+#logo small,#talk strong,#folder small{color:#ffdf65;letter-spacing:.12em}
+h1{font:italic 1000 clamp(40px,9vmin,100px)/1.1 system-ui;letter-spacing:-.06em;margin:.1em 0 .28em;text-shadow:-.05em .05em #bd2548,.06em .075em #10122a}
+#load button{display:block;margin-top:1em;min-width:12em}
+#stage{background:linear-gradient(0deg,#101224ae,transparent 75%)}
+#portrait{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(94vw,77dvh);height:95%;display:flex;justify-content:center;align-items:start;pointer-events:none}
+#portrait canvas{width:100%;filter:drop-shadow(-3px 1px #fff3da) drop-shadow(9px 0px #140a2b70)}
+#talk{position:absolute;bottom:max(3dvh,env(safe-area-inset-bottom));width:min(92vw,1060px);left:50%;transform:translateX(-50%);background:linear-gradient(105deg,#17132dfc,#10172cf5);border-top:4px solid #ffce57;box-shadow:9px 9px #0a0c2577;padding:1.4vmin 3vmin;max-height:61dvh;overflow:auto;touch-action:pan-y}
+#talk strong{font-size:1.1em}#line{margin:.3em 0 .65em;white-space:pre-line}#options,#law{display:flex;gap:.48em;flex-wrap:wrap}#options button{font-size:.92em}#law a,#folder a{color:#74eee8;font-size:.86em;padding:.25em}
+dialog#folder{background:#15172cfa;color:inherit;width:min(680px,94vw);max-height:87dvh;border:1px solid #ecd489;padding:3vmin;touch-action:pan-y;overflow:auto}
+#folder::backdrop{background:#0e1027a8}#folder h2{margin:.2em 0;color:#ffe07b}#folder p{margin:.4em 0 .75em;white-space:pre-line}
+#folder button{margin:.2em}#folder article{background:#ffffff0d;border-left:3px solid #63ded6;padding:.5em 1em;margin-bottom:.6em}
+#folder svg{width:100%;max-height:43dvh}
+#folder .paper{background:#fff1c8;color:#261c35;padding:1em 1.4em;border:5px double #573858;transform:rotate(-1deg);margin:1em .25em;box-shadow:6px 6px #090b20}
+#folder .paper b{color:#a92240;border:2px solid;padding:3px;float:right;transform:rotate(6deg)}
+body dialog.d199.duel::backdrop{background:#14112935}body.trial #talk{display:none}
+@media(max-width:620px){#loc{font-size:13px;padding-right:6px;height:37px}nav button{font-size:12px;padding:.4em .57em;min-height:37px}#goal{top:calc(max(14px,env(safe-area-inset-top)) + 43px);max-width:93vw}#portrait{height:81%;width:100vw}#talk{max-height:54dvh}#tools button{padding:.55em .7em}}
+@media(max-height:510px) and (orientation:landscape){#talk{max-height:68vh;bottom:2vh;width:63vw;right:2vw;left:auto;transform:none;font-size:14px}#portrait{left:18%;width:38vw}body.trial #portrait{left:50%}#goal{max-width:59vw}#options button{padding:.36em .58em;min-height:36px}#veil{padding:4vmin}#logo{font-size:14px;max-width:65%}#load button{margin-top:.3em}}
+body.court #stage{background:#24182a url(stand214.webp) center/cover no-repeat}
+body.court #world{visibility:hidden}
+#load button+button{display:inline-block;background:#211e35;color:#fff;min-width:auto;font-size:.8em}
+.detail{background:url(rooms214.webp) left bottom / 202% 202%;height:min(23dvh,40vw);aspect-ratio:1;margin:auto auto .5em;border:5px solid ivory;box-shadow:0 2px 8px #17122b99}
+body.trial dialog.d199.duel[data-seat="0"]::backdrop{background:#14112925}
+body.trial #portrait{filter:brightness(1.18)}
+#folder a{display:block}
+
+#portrait{height:98%;width:min(86vw,68dvh)}
+#portrait canvas{height:100%;width:auto;flex-shrink:0;filter:drop-shadow(3px 3px 6px #120c3580)}
+body:not(.court) #stage{background:linear-gradient(0deg,#15132a80,transparent 86%)}
+#load button+button{margin-right:1em}
+@media(orientation:portrait){#portrait{height:min(141vw,89dvh);bottom:auto;top:max(8dvh,calc(75dvh - 119vw))}}
+@media(max-height:510px) and (orientation:landscape){#portrait{left:21%;width:42vw;height:96%}body.trial #portrait{left:50%}}
+@media(orientation:portrait){#portrait:has(canvas[width="600"]){height:min(101vw,89dvh);top:max(8dvh,calc(85dvh - 101vw))}}
