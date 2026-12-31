@@ -1,0 +1,213 @@
+import {wheel205} from './assets/js/views/Wheel226.js'
+import {score} from './score222.js'
+import {chapters as zero} from './station225.js'
+import {lessons as course} from './library225.js'
+import {chapters as paper,lessons as law,facts} from './harbor226.js'
+import {files} from './extra226.js'
+const selected=new URLSearchParams(location.search).get('course')
+const mini=files[selected], indexMode=selected==='all'
+const harbor=!!mini||indexMode||new URLSearchParams(location.search).get('case')==='harbor',chapters=harbor?paper:zero,lessons=mini?mini[3].map(row=>[mini[2],...row]):harbor?law:course
+const titleGame=harbor?'封條之後':'第零軌',subject=mini?mini[0]:harbor?'強制執行法':'刑事訴訟法'
+if(harbor){document.body.classList.add('harbor');document.title=titleGame+'｜民事執行處';document.querySelector('#home').textContent=titleGame;document.querySelector('#book').textContent='執行分章'}
+const $=s=>document.querySelector(s),main=$('main'),actor=$('#actor'),music=score($('#music'))
+const names=['唐禾','林澄','陸言'],portraits=[['tang224-tape','tang224-recoil'],['lin225','linShock225'],['lu225','luShock225']]
+const refs=[
+ ['最高法院 111 年度台上字第 5303 號','TPSM,111,台上,5303,20221229,1','拘捕當時是否立即可及，要看行動能力、控制狀態、距離與上鎖情形。'],
+ ['最高法院 111 年度台上字第 3027 號','TPSM,111,台上,3027,20240229,1','就違規取供釋明而形成爭點後，檢方須證明違規非出於惡意及自白出於自由意志。'],
+ ['司法院釋字第 582 號','https://cons.judicial.gov.tw/docdata.aspx?fid=100&id=310763','共同被告在其他被告的案件中有證人性質，應保障被告詰問的機會。'],
+ ['最高法院 114 年度台上字第 6199 號','TPSM,114,台上,6199,20260903,1','即使同一共犯多次為一致供述，也要另查補強證據。']
+]
+const parts=[...new Set(lessons.map(x=>x[0]))],key=mini?'plant-v226-'+selected:harbor?'enforcement-harbor-v226':'criminal-zero-v225'
+let data={act:0,seen:[],won:[],wrong:[],passed:[],review:[]},disk=true
+try{Object.assign(data,JSON.parse(localStorage.getItem(key)||'{}'))}catch{disk=false}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{disk=false}if(!disk)$('#location').textContent='無法儲存，僅本次有效'}
+const add=(arr,n)=>{if(!arr.includes(n))arr.push(n);save()}
+function set(i){
+ const k=mini?Number(selected)*2+i%2:harbor?26+i:22+i
+ document.body.style.setProperty('--illustration','url(plate230-'+Math.floor(k/4)+'.webp)')
+ document.body.style.setProperty('--room',k%2*100+'% '+(Math.floor(k/2)%2)*100+'%')
+}
+function face(n,react=false,center=false){
+ actor.hidden=n==null;$('#staff')?.remove()
+ if(n==null)return
+ if(harbor){
+  actor.hidden=true
+  const el=document.createElement('div');el.id='staff';el.className=center?'center':''
+  el.style.backgroundPosition=(n*50)+'% 0';el.setAttribute('role','img');el.setAttribute('aria-label',['岑知衡','夏拓','林硯'][n]);main.before(el);return
+ }
+ actor.className=['','lin','man'][n]+(center?' hit':'')
+ actor.src=portraits[n][+react]+'.webp';actor.alt=names[n];void actor.offsetWidth;actor.classList.add('pop')
+}
+let walk,version=0
+function render(k,html,who,react=false,type=''){
+ version++;walk?.pause()
+ main.hidden=false;main.className=type;face(who,react)
+ $('#location').textContent=k
+ main.innerHTML='<section class="panel">'+html+'<div class="actions"></div></section>'
+}
+function button(label,fn,cls='',host=$('.actions')){
+ const b=document.createElement('button');b.textContent=label;b.type='button';b.className=cls;b.onclick=fn;host.append(b);return b
+}
+function source(title,url){return '<a target="_blank" rel="noopener" href="'+url+'">'+title+' ↗</a>'}
+function rule(ids,text){
+ return '<div class="rules">'+subject+' '+ids.split(' ').map(id=>source('§'+id,'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode='+(mini?mini[1]:harbor?'B0010004':'C0010001')+'&flno='+id)).join(' ')+'<p>'+text+'</p></div>'
+}
+function practice(i){
+ if(i==null)return ''
+ const [name,url,note]=refs[i]
+ return '<div class="rules">'+source(name,url.startsWith('https')?url:'https://judgment.judicial.gov.tw/FJUD/printData.aspx?id='+url)+'<p>'+note+'</p></div>'
+}
+function leave(){if(parent!==window)parent.postMessage('atelier214-exit',location.origin);else location.href='./index.html?v=226'}
+$('#leave').onclick=leave
+$('#home').onclick=home
+$('#book').onclick=library
+addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data==='confirm-exit'&&!$('dialog[open]'))leave()})
+function home(){
+ if(indexMode)return courses()
+ if(mini)return field()
+ set(0)
+ render(subject,'<small>現場篇　／　四幕連續案件</small><h1>'+titleGame+'</h1><p>'+(harbor?'「封條貼上去之前，先告訴我，這台機器究竟是誰的？」':'「箱子還在，母帶不見了。律師，你相信一段沒有聲音的錄音嗎？」')+'</p><progress value="'+data.won.length+'" max="12"></progress><small>劇情 '+data.won.length+' / 12　・　分章 '+data.passed.length+' / '+lessons.length+'</small>',0)
+ button(data.won.length===12?'查看結局':data.won.length||data.seen.length?'繼續調查':harbor?'接手執行卷':'接下委任',()=>data.won.length===12?ending():intro(),'go')
+ button(harbor?'執行分章練習':'刑訴分章練習',library)
+ if(data.seen.length)button('重開劇情',()=>{if(confirm('重開四幕劇情？分章成績會保留。')){Object.assign(data,{act:0,seen:[],won:[],wrong:[]});save();intro()}})
+}
+const chapter=()=>chapters[data.act],rows=()=>chapter()[3],base=()=>3*data.act,place=()=>chapter()[1]
+function intro(){
+ set(data.act);music(data.act<2?'field':'court')
+ const [title,loc,intro]=chapter()
+ render(loc,'<small>第 '+(data.act+1)+' 幕　／　'+loc+'</small><h2>'+title+'</h2><p>'+intro+'</p><p>用左下搖桿或 WASD 行走，拖曳轉向。靠近物件按「調查」或 E，收齊三份卷證後反駁主張。</p>',[0,2,1,0][data.act])
+ button('進入'+loc,field,'go')
+ if(data.won.length)button('回顧卷宗',journal)
+}
+function journal(){
+ render('劇情卷宗','<small>'+titleGame+'　／　取得順序</small><h2>卷證與審查紀錄</h2>'+data.seen.map(n=>{
+  const r=chapters[Math.floor(n/3)][3][n%3]
+  return '<h3>'+r[4]+'</h3>'+r[5]+rule(r[6],r[7])+(data.won.includes(n)?'<p>'+r[9]+'</p>'+practice(r[11]):'')
+ }).join(''),null,false,'shelf')
+ button('返回調查',field,'go')
+}
+async function field(){
+ const id=mini?[1,3,4,6,0,11,12][Number(selected)]:(harbor?26:22)+data.act
+ const names=mini?lessons.map(r=>r[1]):rows().map(r=>r[2])
+ const seen=names.map((_,i)=>mini?data.passed.includes(i):data.seen.includes(base()+i))
+ const count=seen.filter(Boolean).length,loc=mini?mini[2]:place()
+ const investigate=i=>mini?study(mini[2],[0,1,2],i):inspect(i)
+ const ticket=++version
+ set(mini?id%2:data.act);face(null);music(mini||data.act<2?'field':'court')
+ $('#location').textContent=loc+'　'+count+'/3'
+ main.hidden=false;main.className='roam';main.innerHTML='<p>正在進入'+loc+'…</p>'
+ const host=$('#walk'),tools=host.querySelector('.tools')
+ tools.replaceChildren()
+ if(mini)button('選卷',()=>catalog(mini[2],[0,1,2]),'',tools)
+ else if(data.seen.length)button('卷宗',journal,'',tools)
+ const next=host.querySelector('.next')
+ next.hidden=count===3
+ if(!mini&&count===3)button(data.won.length===base()+3?'整理本幕':'核對主張',advance,'go',tools)
+ try{
+  if(!walk){
+   const {explorer}=await import('./walk232.js')
+   if(ticket!==version)return
+   walk=explorer(host)
+  }
+  await walk.open(id,names,seen,investigate)
+  if(ticket===version)main.hidden=true
+ }catch(error){
+  if(ticket!==version)return
+  console.error(error)
+  render(loc,'<h2>'+loc+'</h2><p>目前無法啟動立體場景，可重試或從清單調查。</p>',null)
+  names.forEach((name,i)=>button((seen[i]?'✓ ':'◇ ')+name,()=>investigate(i)))
+  button('重試場景',field)
+  if(!mini&&count===3)button('核對主張',advance,'go')
+ }
+}
+function inspect(i){
+ const r=rows()[i]
+ render(place(),'<small>現場調查　／　'+r[2]+'</small><h2>'+r[4]+'</h2><p>'+r[3]+'</p>'+rule(r[6],r[7]),[[1,1,0],[2,2,2],[1,1,0],[1,2,0]][data.act][i])
+ button(data.seen.includes(base()+i)?'回到現場':'記入卷宗',()=>{add(data.seen,base()+i);field()},'go')
+}
+function advance(){
+ const i=rows().findIndex((_,j)=>!data.won.includes(base()+j))
+ if(i<0){
+  if(data.act===3)return ending()
+  data.act++;save();return intro()
+ }
+ review(i)
+}
+function review(i){
+ const r=rows()[i];music('court')
+ render(place(),'<small>程序攻防　／　'+(i+1)+' · 3</small><h2>'+(harbor?['受理執行','現場查封','拍賣變價','扣押與分配']:['車站調查','警詢爭議','證據調查','上訴審查'])[data.act]+'</h2>'+rule(r[6],r[7])+'<p>聽完陳述，選一份卷證，對著有問題的那一句發射。可以暫停或逐句核對。</p>',[1,2,0][i])
+ button('進入交鋒',()=>fight(i),'go');button('翻閱卷宗',journal)
+}
+function shuffled(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function duel(title,context,lines,items,correct,back,submit,who){
+ main.hidden=true;$('#bar').hidden=true;face(who,false,true)
+ const finish=fn=>{main.hidden=false;$('#bar').hidden=false;fn()}
+ wheel205(document.body,{title,context,sequence:lines,items,ask:'選取卷證或主張，反駁錯誤推論。',backLabel:'回到爭點',isHit:(_,n)=>items[n].id===correct,classic:()=>finish(back),submit:n=>finish(()=>submit(items[n]))})
+}
+function sequence(a,b,c,target){
+ const list=[{speaker:'卷內紀錄',text:a,target:false},{speaker:'審判長',text:c,target:false}]
+ list.splice(target,0,{speaker:'爭議主張',text:b,target:true});return list
+}
+function fight(i){
+ const r=rows()[i],id=base()+i
+ const items=shuffled(rows().map((s,j)=>({name:s[4],desc:s[5],id:j})))
+ const fact=harbor?facts[data.act][i]:[['東側有監視器。','陸言在車站被逮捕。','唐禾打開了皮箱。'],['當晚已經日沒。','員警曾告知權利。','陸言簽過這份筆錄。'],['修理工起初未到庭。','兩人合併審理。','卷內有三份附件。'],['判決已經宣示。','上訴書只寫不服。','灰衣人的姓名仍然不明。']][data.act][i]
+ duel(r[2],r[7],sequence(fact,r[8],'請指出這個判斷的依據。',[1,2,0,2,1,0,1,0,2,0,2,1][id]),items,i,()=>review(i),item=>{
+  const ok=item.id===i
+  if(ok)add(data.won,id);else add(data.wrong,id)
+  render(place(),'<small>'+ (ok?'反駁成立':'證物不符')+'　／　'+item.name+'</small><h2>'+(ok?r[10]:'這份資料能證明什麼？')+'</h2><p>'+(ok?r[9]:item.desc+'　重新比對「'+r[8]+'」')+'</p>'+rule(r[6],r[7])+practice(r[11]),[1,2,0][i],ok)
+  button(ok?(i===2?'完成本幕':'下一爭點'):'重新反駁',ok?advance:()=>fight(i),'go')
+  button('回到現場',field)
+ },[1,2,0][i])
+}
+function ending(){
+ set(3);music('field')
+ render('終幕',(harbor?'<small>民事執行處　／　結案</small><h2>清單上少了一台機器</h2><p>查封清冊、拍賣價款和分配表終於核對完畢。夏拓傳來一段聲音。那台誤封的老印刷機，今晚又開工了。</p>':'<small>第零軌　／　判決日</small><h2>沒有聲音的證人</h2><p>二審撤銷原判決，改判陸言無罪。唐禾收起空盒。「我們還不知道是誰拿走了母帶。但我知道，那天站在櫃子前的人，並不是他。」</p>')+'<p>首次答對 '+(12-data.wrong.length)+' / 12　'+data.wrong.map(n=>chapters[Math.floor(n/3)][3][n%3][4]).join('、')+'</p>',0)
+ button(harbor?'進入執行分章':'進入刑訴分章',library,'go');button('回顧卷宗',journal);button('回首頁',home)
+}
+function library(){
+ if(mini||indexMode)return courses()
+ set(3)
+ render(subject,'<small>分章演練　／　各案獨立</small><h2>'+subject+'　'+data.passed.length+' / '+lessons.length+'</h2><div class="list"></div>',null,false,'shelf')
+ const list=$('.list')
+ function entry(label,ids){
+  const b=button(label,()=>catalog(label,ids),'',list)
+  b.innerHTML+='<b>'+ids.filter(n=>data.passed.includes(n)).length+' / '+ids.length+'</b>'
+ }
+ if(data.review.length)entry('錯題重練',[...data.review])
+ parts.forEach(part=>entry(part,lessons.flatMap((r,n)=>r[0]===part?[n]:[])))
+ button('回到'+titleGame,home)
+}
+function catalog(label,ids){
+ render(label,'<small>'+(mini?subject+'　／　':'')+'選擇卷次</small><h2>'+label+'</h2><div class="list"></div>',null,false,'shelf')
+ ids.forEach((n,j)=>button((data.review.includes(n)?'↺ ':data.passed.includes(n)?'✓ ':'')+(j+1)+'　'+lessons[n][1],()=>study(label,ids,j),'',$('.list')))
+ button('返回分章',library);if(mini)button('回到現場',field)
+}
+function study(label,ids,j){
+ const n=ids[j],[part,title,fact,claim,law,reason,note,src,url,ask]=lessons[n]
+ set(n%4);music('court')
+ const back=()=>study(label,ids,j)
+ render(label,'<small>'+part+'　／　'+(j+1)+' · '+ids.length+'</small><h2>'+title+'</h2><p>'+fact+'</p>'+rule(law,note)+(ask?'<p>'+ask+'</p>':''),n%3)
+ button('進入交鋒',()=>{
+  const pool=shuffled(lessons.flatMap((x,k)=>x[0]===part&&x[4]!==law&&x[1]!==title?[k]:[]))
+  const items=shuffled([n,...pool.slice(0,2)]).map(id=>({id,name:lessons[id][5].split(/[。；，]/)[0].slice(0,19),desc:lessons[id][5]}))
+  duel(part,fact,sequence(fact,claim,ask||'哪一項理由能直接反駁對方？',n%3),items,n,back,item=>{
+   const ok=item.id===n
+   if(ok){data.review=data.review.filter(v=>v!==n);add(data.passed,n)}else add(data.review,n)
+   render(label,'<small>'+(ok?'反駁成立':'重查爭點')+'</small><h2>'+title+'</h2><p>「'+claim+'」</p>'+rule(law,reason)+(src&&src!=='刑事訴訟法'?source(src,url):''),n%3,ok)
+   button(ok?(j+1===ids.length?'回到分章':'下一卷'):'重試本卷',ok?j+1===ids.length?library:()=>study(label,ids,j+1):back,'go')
+   button('分章索引',library);if(mini)button('回到現場',field)
+  },n%3)
+ },'go');button('返回選卷',()=>catalog(label,ids));if(mini)button('回到現場',field)
+}
+function courses(){
+ set(1);render('跨科卷宗','<small>港灣印刷廠　／　跨科卷宗</small><h2>廠區風波</h2><div class="list"></div>',null,false,'shelf')
+ files.forEach((row,i)=>button(row?row[0]+' · '+row[2]:'強制執行法 · 封條之後',()=>location.replace('./zero225.html?'+(row?'course='+i:'case=harbor')),'',$('.list')))
+ button('刑事訴訟法 · 第零軌',()=>location.replace('./zero225.html'))
+}
+if(mini||indexMode){
+ document.title='廠區風波｜'+(mini?subject:'跨科卷宗')
+ $('#home').textContent=mini?mini[0]:'廠區風波';$('#book').textContent='換科目'
+ set(1)
+}
+if(location.hash==='#library')library();else home()

@@ -1,0 +1,22 @@
+#walk,main.roam{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#walk{background:#181729;z-index:2}
+#walk canvas{position:absolute;width:100%;height:100%;inset:0;touch-action:none}
+#walk button{cursor:pointer;font:700 clamp(13px,1.8vmin,18px) system-ui;color:#fff4dc;padding:.68em .93em;background:#141425e8;border:1px solid #ffda926e;border-radius:5px;min-height:40px;box-shadow:0 3px 14px #09071956}
+#walk .guide,#walk .tools{position:absolute;top:calc(var(--top) + 3px);display:flex;gap:6px}
+#walk .guide{left:3vw;background:#111326cc;padding:.52em .9em;border-left:3px solid var(--gold);font-size:clamp(12px,1.72vmin,17px);pointer-events:none}
+#walk .tools{right:3vw;z-index:3}
+#walk .controls{position:absolute;display:flex;gap:6px;align-items:center;right:max(3vw,env(safe-area-inset-right));bottom:max(5dvh,env(safe-area-inset-bottom));z-index:3}
+#walk .go,#walk .inspect{background:var(--gold);color:#1b1421}
+#walk .inspect:disabled{background:#19172ac7;color:#e2d7c8}
+#walk .mark{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:600;font-size:clamp(12px,1.67vmin,17px);padding:.44em .7em;min-height:33px}
+#walk .mark.near{border-color:#ffdc90;background:#482a19ed}
+#walk .mark.found{color:#81ffe6;border-color:#81ffe6;background:#0b2928e0}
+#walk .mark:after{content:'';position:absolute;left:50%;bottom:-9px;background:currentColor;width:7px;height:7px;transform:translateX(-50%) rotate(45deg)}
+#walk .stick{position:absolute;left:max(4vw,env(safe-area-inset-left));bottom:max(5dvh,env(safe-area-inset-bottom));display:grid;place-items:center;width:clamp(88px,24vmin,146px);aspect-ratio:1;border-radius:50%;border:1px solid #ffffff80;background:#17162c72;touch-action:none;box-shadow:inset 0 0 0 6px #fff1}
+#walk .stick i{width:39%;aspect-ratio:1;border:1px solid #fff9;border-radius:50%;background:#efe8e394;pointer-events:none}
+.cross{position:absolute;top:50%;left:50%;width:13px;height:13px;border:1px solid white;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;box-shadow:0 0 3px #000}
+@media(max-width:540px){#walk .tools{top:calc(var(--top) + 49px)}#walk .controls{flex-direction:column;align-items:stretch}#walk .guide{max-width:94vw}}
+@media(max-height:450px){#walk button{min-height:34px;padding:.46em .65em}#walk .guide{font-size:12px}#walk .tools{top:var(--top)}}
+
+#walk .mark{transform:translate(-50%,calc(-100% - 2.3em))}
+#walk .mark.near{transform:translate(-50%,calc(-100% - 3.4em))}
