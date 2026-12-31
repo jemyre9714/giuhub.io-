@@ -1,0 +1,18 @@
+#law:empty{display:none}
+.brief{font-size:clamp(14px,1.85vmin,18px);line-height:1.5;background:#0b1124ea;border-left:3px solid var(--accent,#ffc452);padding:.48em .85em;width:100%;margin:.35em 0 .55em;font-weight:500;letter-spacing:.02em}
+.brief b{font-size:1.08em;color:var(--accent,#ffd77a)}
+#law .brief a,#folder .brief a{font-size:.96em;text-decoration:underline;text-underline-offset:3px;display:inline-block}
+#law .brief p,#folder .brief p{margin:.32em 0}
+.brief aside{background:#26203f;padding:.35em .6em}
+.brief .apply{color:#ffdf9d}
+#folder summary{cursor:pointer;padding:10px;background:#263557}
+#stage:has(.brief) #talk{max-height:74dvh;overscroll-behavior:contain}
+#stage[data-speaker=none]:has(.brief) #talk{max-height:88dvh}
+#stage:has(.brief) #options button:first-child{background:#1c2840;color:#fff;border-color:#a8c0d8}
+#stage:has(.brief) #options button:focus-visible,#stage:has(.brief) #options button:hover{background:#4c4262}
+@media(orientation:landscape) and (max-height:540px){
+ #stage:has(.brief) #talk{bottom:1dvh;max-height:94dvh;padding:5px 10px}
+ #stage[data-speaker=none]:has(.brief) #talk{width:89vw;right:7vw;max-height:96dvh}
+ .brief{line-height:1.35;padding:.24em .6em}
+ #talk:has(.brief) #options{gap:4px}
+}
