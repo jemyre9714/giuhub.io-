@@ -1,0 +1,16 @@
+body #veil::before,body:not(.court) #stage:not([data-speaker=none])::before,body #folder.evidence222::before,body.court #stage{
+ background-image:var(--plate)!important;background-position:var(--side,0%) var(--row,0%)!important;background-size:max(200vw,300dvh) max(133.34vw,200dvh)!important
+}
+body #veil::before{background-position:0% var(--row,0%)!important}
+body #folder.evidence222::before{background-size:200% auto!important}
+body #veil{align-items:flex-start}
+#veil #logo{margin-top:auto;border-left:3px solid var(--accent);padding:1em;background:linear-gradient(90deg,#0e1021ed,#0e102171)}
+#load button{display:inline-block;margin-right:.45em;min-width:0}
+#tools{flex-wrap:wrap}
+#tools button{padding:.48em .68em}
+#folder .maps{display:flex;gap:6px;align-items:center}
+#folder .maps svg{flex:1;min-width:0;max-height:32dvh}
+@media(max-height:480px){#veil h1{font-size:8vmin}#veil #logo{padding:.6em}#veil{padding:3vmin}#load{font-size:14px}}
+body.court #stage{background-image:url(plate230-8.webp)!important;background-position:right bottom!important}
+body .detail{background-image:url(plate230-3.webp);background-size:530% 340%;background-position:41% 77%}
+body #folder.evidence222::before{background-size:200% max(260px,66vw)!important}
