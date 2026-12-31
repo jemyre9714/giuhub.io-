@@ -384,20 +384,6 @@ try{
  $('#load').textContent='兩名買家，都付了第十七張版畫的錢。你是執行拘提的司法警察官。先與林澄核對現場，再決定能否進入工作室。'
  choice($('#load'),'16:10　開始調查',start)
  
- choice($('#load'),'查看三人立繪',()=>preview(0))
  choice($('#load'),'返回選單',exit)}
 }catch(e){console.error(e);$('#load').textContent='無法載入 3D 現場，請確認瀏覽器支援 WebGL 2 並重新載入。';choice($('#load'),'重新載入',()=>location.reload());choice($('#load'),'返回',exit)}
 
-function preview(i){
- $('#veil').hidden=true
- const back=()=>{room.hideActor(-1);$('#stage').hidden=true;$('#hud').hidden=false;$('#veil').hidden=false}
- const j=i%3
- talk(i,['林澄　／　司法警察','沈杭　／　涉嫌詐欺','沈岑　／　版畫師'][j],[
- '「只有一張拘票。進工作室之前，我們還要確認一件事。」',
- '「第十七張？我只賣過一次。你有證據嗎？」',
- '「你看右下角。這個月台印記，是我親手刻的。」',
- '「等等……我得再對一次筆錄。剛才那句話，我要更正。」',
- '「不可能！你說兩張畫上都有我的簽名？」',
- '「請停下來。我答應讓你看版畫，沒答應你翻我的電腦。」'
- ][i],[[i<3?'受質問':'平時',()=>preview((i+3)%6)],['下一位',()=>preview((j+1)%3)],['回到開場',back]])
-}

@@ -145,10 +145,6 @@ function start(resume){
  if(resume&&!st.done&&st.wins<4)room.jump(goal())
  field()
 }
-function preview(i,j=0){
- $('#veil').hidden=true
- talk(i+j,actors[i],j?'「等一下，讓我再看一眼那份紀錄！」':clock?(i?'「每只錶都有自己的來歷。」':'「先確認標的，再動封條。」'):'「眼睛會騙人，底片也會。」',[[j?'查看交談':'查看動搖',()=>preview(i,3-j)],['回到封面',()=>{room.hideActor(-1);$('#stage').hidden=true;$('#veil').hidden=false}]])
-}
 document.body.style.setProperty('--row',clock?'0%':'100%')
 $('h1').textContent=document.title=title;$('#logo small').textContent=law+'　／　'+place
 $('#exit').onclick=exit;$('#memo').onclick=note;$('#map').onclick=map
@@ -160,6 +156,5 @@ try{
  const el=$('#load');el.textContent=intro;el.append(document.createElement('br'))
  if(st?.flags.length)choice(el,st.done?'查看結案':'繼續調查',()=>start(true))
  choice(el,'進入現場',()=>start(false))
- actors.forEach((a,i)=>choice(el,'查看'+a.split('　')[0],()=>preview(i)))
  choice(el,'返回選單',exit)
 }catch(e){console.error(e);$('#load').textContent='場景載入失敗。';choice($('#load'),'重新載入',()=>location.reload());choice($('#load'),'返回選單',exit)}

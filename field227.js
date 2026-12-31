@@ -155,12 +155,6 @@ try{
  el.append(document.createElement('br'))
  if(st?.visited.length)choice(el,st.done?'查看結案':'接續調查',()=>start(true))
  choice(el,'進入現場',()=>start(false))
- const preview=i=>{
-  $('#veil').hidden=true
-  const done=()=>{$('#stage').hidden=true;room.hideActor(-1);$('#veil').hidden=false}
-  talk(i?5:2,'梁硯　／　印刷師',i?'「等一下，你手上那一份……哪裡找到的？」':'「這把鑰匙可以開門。至於門後的東西，你得自己查。」',[[i?'查看交談':'查看動搖',()=>preview(1-i)],['回到封面',done]])
- }
- choice(el,'查看梁硯',()=>preview(0))
  choice(el,'分章練習',()=>location.replace('./zero225.html?'+(exec?'case=harbor#library':'course='+n)))
  choice(el,'返回選單',exit)
 }catch(e){console.error(e);$('#load').textContent='場景載入失敗。';choice($('#load'),'重新載入',()=>location.reload());choice($('#load'),'返回選單',exit)}
